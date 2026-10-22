@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
+
+class SettingsController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        return view('settings.index', [
+            'user' => $user,
+            'setting' => $user->setting(),
+            'counts' => [
+                'perasaan' => $user->moodEntries()->count(),
+                'jurnal' => $user->journalEntries()->count(),
+                'curhat' => $user->chatSessions()->count(),
+                'musik' => $user->savedMusicTracks()->count(),
+            ],
+        ]);
+    }
+
+    public function updatePrivacy(Request $request)
+    {
+        $consent = $request->boolean('ai_consent');
+        $setting = $request->user()->setting();
+
+        $setting->update([
+            'save_chat_history' => $request->boolean('save_chat_history'),
+            'ai_consent' => $consent,
+            'ai_consent_at' => $consent ? ($setting->ai_consent ? $setting->ai_consent_at : now()) : null,
+        ]);
+
+        return redirect()->route('settings')->with('status', 'Pengaturan privasi disimpan.');
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
+        $request->user()->update($data);
+
+        return redirect()->route('settings')->with('status', 'Nama diperbarui.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $data = $request->validateWithBag('updatePassword', [
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)->letters()->numbers()],
+        ]);
+
+        $request->user()->update(['password' => $data['password']]);
+
+        return redirect()->route('settings')->with('status', 'Password diganti.');
+    }
+
+    /** Unduh semua data milik pengguna dalam format JSON. */
+    public function export(Request $request)
+    {
+        $user = $request->user();
+
+        $data = [
+            'diekspor_pada' => now()->toIso8601String(),
+            'akun' => ['nama' => $user->name, 'email' => $user->email],
+            'perasaan' => $user->moodEntries()->newestFirst()->get()->map(fn ($e) => [
+                'tanggal' => $e->entry_date->toDateString(),
+                'perasaan' => $e->mood->value,
+                'intensitas' => $e->intensity,
+                'catatan' => $e->note,
+            ])->all(),
+            'jurnal' => $user->journalEntries()->newestFirst()->get()->map(fn ($j) => [
+                'tanggal' => $j->entry_date->toDateString(),
+                'judul' => $j->title,
+                'isi' => $j->body,
+                'perasaan' => $j->mood?->value,
+            ])->all(),
+            'percakapan' => $user->chatSessions()->with('messages')->get()->map(fn ($s) => [
+                'judul' => $s->title,
+                'pesan' => $s->messages->map(fn ($m) => [
+                    'peran' => $m->role,
+                    'isi' => $m->content,
+                    'waktu' => $m->created_at?->toIso8601String(),
+                ])->all(),
+            ])->all(),
+            'playlist_musik' => $user->savedMusicTracks()->latest()->get()->map(fn ($track) => [
+                'sumber' => $track->provider,
+                'id_lagu' => $track->track_id,
+                'judul' => $track->title,
+                'artis' => $track->artist,
+                'album' => $track->album,
+                'tautan' => $track->source_url,
+            ])->all(),
+        ];
+
+        return response()->streamDownload(function () use ($data) {
+            echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }, 'ruangrasa-data-'.now()->format('Ymd').'.json', ['Content-Type' => 'application/json']);
+    }
+
+    public function destroyData(Request $request, string $type)
+    {
+        abort_unless(in_array($type, ['curhat', 'jurnal', 'perasaan', 'playlist', 'semua'], true), 404);
+
+        $user = $request->user();
+
+        if (in_array($type, ['curhat', 'semua'], true)) {
+            $user->chatSessions()->delete(); // pesan ikut terhapus lewat foreign key cascade
+            $request->session()->forget('temp_chat');
+        }
+        if (in_array($type, ['jurnal', 'semua'], true)) {
+            $user->journalEntries()->delete();
+        }
+        if (in_array($type, ['perasaan', 'semua'], true)) {
+            $user->moodEntries()->delete();
+        }
+        if ($type === 'playlist' || $type === 'semua') {
+            $user->savedMusicTracks()->delete();
+        }
+        if ($type === 'semua') {
+            $user->musicPreference()->delete();
+        }
+
+        return redirect()->route('settings')->with('status', 'Data yang kamu pilih sudah dihapus.');
+    }
+
+    public function destroyAccount(Request $request)
+    {
+        $request->validateWithBag('deleteAccount', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();
+        $user->delete(); // seluruh data terkait ikut terhapus (foreign key cascade)
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('status', 'Akun dan seluruh datamu sudah dihapus.');
+    }
+}

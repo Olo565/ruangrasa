@@ -1,0 +1,51 @@
+# Integrasi API
+
+Semua pemanggilan API dilakukan dari backend Laravel. API key hanya dibaca dari `.env` melalui `config/services.php`; tidak pernah dikirim ke browser atau dicatat di log.
+
+## 1. Google Gemini (Teman Curhat)
+Sumber: https://ai.google.dev/gemini-api/docs, halaman harga Gemini API (diperiksa 21 Okt 2026).
+
+- **Berkas:** `app/Services/GeminiService.php`
+- **Endpoint:** `POST {GEMINI_BASE_URL}/models/{GEMINI_MODEL}:generateContent` (bawaan `https://generativelanguage.googleapis.com/v1beta`)
+- **Autentikasi:** header `x-goog-api-key` (bukan di URL, supaya tidak masuk log).
+- **Payload:** `systemInstruction` (persona dan batasan), `contents` (giliran bergantian user/model), `generationConfig` (temperature 0.9, `maxOutputTokens`).
+- **Model:** bawaan `gemini-3.8-flash`. Pada halaman harga saat diperiksa, model berikut tercantum **dengan free tier**: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-2.5-flash`. Ketersediaan dan kuota nyata bergantung pada akun dan wilayahmu; cek di Google AI Studio. Ganti lewat `GEMINI_MODEL`. Angka kuota sengaja tidak ditulis di sini karena berubah-ubah.
+- **Catatan versi API:** Interactions API kini default di dokumentasi Google; `generateContent` berstatus legacy namun masih didukung penuh. Jika suatu hari dihentikan, ubah hanya `GeminiService`.
+- **Penanganan error:** timeout/koneksi (`network`), 429 kuota (`quota`), 401/403 & 400 "API key" (`auth`), 404 model (`model`), 400 wilayah (`region`), 5xx (`server`), JSON/struktur tidak valid (`invalid_response`), diblokir keamanan (`blocked`). Pengguna melihat pesan ramah; log hanya mencatat kode status.
+- **Privasi:** hanya teks percakapan (maks. 20 pesan terakhir, 3000 karakter per pesan) yang dikirim; tanpa nama, email, atau ID. **Pada free tier, halaman harga menyatakan konten dapat dipakai untuk meningkatkan produk Google**; paket berbayar tidak. Ini diberitahukan di UI persetujuan dan kebijakan privasi.
+- **Batas:** 1500 karakter per pesan; 8 pesan/menit dan 150/hari per pengguna (ubah di `config/ruangrasa.php`).
+- **Uji:** `php artisan ruangrasa:cek-ai`.
+
+## 2. Jamendo (musik)
+Sumber: https://developer.jamendo.com/v3.0/docs dan Syarat Penggunaan API (https://devportal.jamendo.com/api_terms_of_use), diperiksa 21 Okt 2026.
+
+- **Berkas:** `app/Services/JamendoService.php`
+- **Endpoint:** `GET https://api.jamendo.com/v3.0/tracks/` dengan `client_id`, `format=json`, `fuzzytags` (OR antar-tag; yang cocok banyak tag lebih dulu), `vocalinstrumental=instrumental` (opsional), `include=musicinfo`, `imagesize`, `audioformat=mp31`, `boost=popularity_month`, `groupby=artist_id`.
+- **Validasi respons:** wajib `headers.status=success` dan `headers.code=0`, serta `results` berupa daftar. Setiap lagu harus punya id, nama, artis, URL audio dan URL halaman `https`; yang tidak lengkap dibuang. Tidak ada judul atau tautan yang dikarang.
+- **Pemutaran:** elemen `<audio>` memakai URL streaming dari API. RuangRasa **tidak mengunduh atau meng-host ulang** musik.
+- **Syarat yang dipatuhi:** kredit artis dan Jamendo, tautan ke halaman lagu di Jamendo, tautan lisensi Creative Commons per lagu, cache hanya singkat (10 menit, `JAMENDO_CACHE_SECONDS`), kebijakan privasi tersedia.
+- **PENTING — lisensi:** API Jamendo **gratis hanya untuk penggunaan non-komersial**. Penggunaan komersial (termasuk iklan atau pendapatan afiliasi) memerlukan lisensi/izin dari Jamendo. Jangan mengklaim semua musiknya bebas untuk komersial.
+- **Rekomendasi:** pemetaan suasana → tag (di `Mood::musicTags()`) hanyalah heuristik. UI menyatakan musik tidak menjamin menyembuhkan sedih/cemas.
+- **Uji:** `php artisan ruangrasa:cek-musik`.
+
+## 3. Spotify (musik Indonesia dan Inggris)
+Sumber: Spotify for Developers — changelog Februari dan Juli 2026, panduan migrasi Februari 2026, dokumentasi Client Credentials dan Embeds (diperiksa 21 Okt 2026).
+
+- **Berkas:** `app/Services/SpotifyService.php`; uji dengan `php artisan ruangrasa:cek-spotify`.
+- **Autentikasi:** alur *Client Credentials* (`POST https://accounts.spotify.com/api/token`, Basic auth Client ID:Secret). Token disimpan di cache selama masa berlaku (dikurangi 60 detik) dan diambil ulang sekali bila ditolak (401). Tidak ada login Spotify per pengguna.
+- **Pencarian:** `GET https://api.spotify.com/v1/search?type=track&market=ID&limit=…`. Sejak Feb 2026 `limit` maksimum **10** (bawaan 5). Pencarian mood memakai 2 kata kunci × 5 hasil; pencarian bebas memakai 10 hasil.
+- **Bahasa lagu:** pilihan *Indonesia / Inggris / Keduanya* hanya mengganti kata kunci mood (`Mood::spotifyKeywords()`), karena Spotify mencocokkan kata pada judul/artis/album dan tidak punya filter bahasa. Jadi kecocokan bahasa dan suasana bersifat **perkiraan**. Kotak pencarian bebas (judul/artis) memberi kendali penuh. `SPOTIFY_MARKET=ID` menentukan katalog yang tersedia.
+- **Pemutaran:** Embed resmi (`https://open.spotify.com/embed/track/{id}`), baru dimuat setelah pengguna menekan "Putar di sini" (agar tidak ada pihak ketiga yang dimuat sebelum diminta). ID dari API divalidasi (22 karakter alfanumerik). Tanpa login Spotify di browser, Embed biasanya hanya memutar cuplikan. Tidak ada unduhan atau hosting ulang.
+- **Validasi:** lagu tanpa ID valid, tanpa artis, atau `is_playable=false` dibuang; tidak ada data karangan. Cache hasil hanya 10 menit (`SPOTIFY_CACHE_SECONDS`).
+- **Syarat dan batas Spotify (penting):**
+  - Aplikasi mode pengembangan **mensyaratkan pemilik akun developer berlangganan Spotify Premium**; jika langganan berhenti, aplikasi berhenti bekerja.
+  - Mode pengembangan ditujukan untuk eksperimen/proyek pribadi non-komersial; kuota dihitung per akun developer dan 429 dapat membawa `reason: QUOTA_EXCEEDED`.
+  - Field `popularity` dan `available_markets` sudah dihapus dari respons; kode tidak memakainya.
+  - **Belum bisa diverifikasi dari sini:** apakah pencarian dengan Client Credentials tetap diizinkan untuk akunmu. Jalankan `ruangrasa:cek-spotify`. Bila Spotify menjawab 403, jalur ini tidak tersedia tanpa login Spotify per pengguna (dibatasi 5 pengguna di mode pengembangan) dan tidak diimplementasikan; gunakan Jamendo.
+  - Konten Spotify tidak boleh dipakai untuk melatih model AI; RuangRasa tidak melakukannya.
+
+## 4. Alternatif: YouTube
+Jika Jamendo tidak bisa dipakai, halaman Musik menyediakan **tautan pencarian resmi** YouTube (dibuka di tab baru). Embedded Player (https://developers.google.com/youtube/iframe_api_reference) **belum diimplementasikan** karena membutuhkan ID video nyata (tidak boleh dikarang) dan YouTube Data API tidak diasumsikan gratis tanpa batas (ada kuota). Pengembangan lanjutan yang aman: pengguna menempelkan tautan YouTube miliknya sendiri, lalu aplikasi menyematkannya lewat `youtube-nocookie.com`.
+
+## 5. OpenRouter (tidak dipakai)
+Tidak diperlukan karena Gemini free tier tersedia. Jika dibutuhkan, tambahkan service baru dengan antarmuka `reply()` yang sama dan pastikan hanya memakai model berlabel gratis.

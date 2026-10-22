@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+
+class PasswordResetController extends Controller
+{
+    public function requestForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendLink(Request $request)
+    {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $data = $request->validate(['email' => ['required', 'email', 'max:190']]);
+        try {
+            Password::sendResetLink($data);
+        } catch (\Throwable $exception) {
+            Log::warning('Password reset email delivery failed.', ['exception' => $exception::class]);
+
+            return back()->withErrors([
+                'email' => 'Email reset belum berhasil dikirim. Coba lagi beberapa saat lagi.',
+            ]);
+        }
+
+        // Gunakan respons yang sama agar keberadaan alamat email tidak bocor.
+        return back()->with('status', 'Jika email tersebut terdaftar, tautan untuk mengatur ulang password akan dikirim.');
+    }
+
+    public function resetForm(string $token)
+    {
+        return view('auth.reset-password', ['token' => $token]);
+    }
+
+    public function reset(Request $request)
+    {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $data = $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email', 'max:190'],
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
+        ]);
+
+        $status = Password::reset($data, function ($user, $password) {
+            $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
+            event(new PasswordReset($user));
+        });
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')->with('status', 'Password berhasil diperbarui. Silakan masuk dengan password barumu.');
+        }
+
+        return back()->withErrors(['email' => 'Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru untuk melanjutkan.']);
+    }
+}

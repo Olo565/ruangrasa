@@ -1,0 +1,98 @@
+@extends('layouts.app')
+@section('title', 'Pengaturan')
+@section('content')
+<h1 class="rr-h h2 mb-4">Pengaturan dan privasi</h1>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form method="POST" action="{{ route('settings.privacy') }}" class="rr-panel mb-4">
+            @csrf
+            @method('PATCH')
+            <h2 class="rr-h h5">Privasi</h2>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="save_chat_history" name="save_chat_history" value="1" @checked($setting->save_chat_history)>
+                <label class="form-check-label" for="save_chat_history"><strong>Simpan riwayat percakapan secara bawaan</strong><br><span class="small text-muted">Bila mati, tombol utama di Beranda memulai cerita sementara yang tidak disimpan di database. Kamu tetap bisa memilih per percakapan.</span></label>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="ai_consent" name="ai_consent" value="1" @checked($setting->ai_consent)>
+                <label class="form-check-label" for="ai_consent"><strong>Izinkan pesanku diproses layanan AI eksternal</strong><br><span class="small text-muted">Diperlukan agar Teman Curhat bisa membalas. Nama dan emailmu tidak ikut dikirim. Matikan untuk berhenti memakai Teman Curhat.</span></label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </form>
+
+        <form method="POST" action="{{ route('settings.profile') }}" class="rr-panel mb-4">
+            @csrf
+            @method('PATCH')
+            <h2 class="rr-h h5">Profil</h2>
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama panggilan</label>
+                <input id="name" type="text" name="name" maxlength="100" value="{{ old('name', $user->name) }}" class="form-control @error('name') is-invalid @enderror" required>
+                @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                <div class="form-text">Email: {{ $user->email }}</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan nama</button>
+        </form>
+
+        <form method="POST" action="{{ route('settings.password') }}" class="rr-panel">
+            @csrf
+            @method('PUT')
+            <h2 class="rr-h h5">Ganti password</h2>
+            <div class="mb-3">
+                <label for="current_password" class="form-label">Password saat ini</label>
+                <input id="current_password" type="password" name="current_password" autocomplete="current-password" class="form-control @error('current_password', 'updatePassword') is-invalid @enderror" required>
+                @error('current_password', 'updatePassword')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
+                <label for="new_password" class="form-label">Password baru</label>
+                <input id="new_password" type="password" name="password" autocomplete="new-password" class="form-control @error('password', 'updatePassword') is-invalid @enderror" required>
+                @error('password', 'updatePassword')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
+                <label for="new_password_confirmation" class="form-label">Ulangi password baru</label>
+                <input id="new_password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Ganti password</button>
+        </form>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="rr-panel mb-4">
+            <h2 class="rr-h h5">Datamu</h2>
+            <p class="small text-muted">Tersimpan: {{ $counts['perasaan'] }} catatan perasaan, {{ $counts['jurnal'] }} jurnal, {{ $counts['curhat'] }} percakapan, {{ $counts['musik'] }} lagu playlist.</p>
+            <a class="btn btn-soft btn-sm mb-3" href="{{ route('settings.export') }}"><i class="bi bi-download"></i> Unduh semua datamu (JSON)</a>
+            <hr class="rr-divider">
+            <h3 class="rr-h h6">Hapus data</h3>
+            <p class="small text-muted">Penghapusan bersifat permanen.</p>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (['curhat' => 'Semua percakapan', 'jurnal' => 'Semua jurnal', 'perasaan' => 'Semua catatan perasaan', 'playlist' => 'Semua lagu playlist', 'semua' => 'Semua data pribadi'] as $type => $label)
+                    <form method="POST" action="{{ route('settings.data.destroy', $type) }}" data-confirm="Hapus {{ strtolower($label) }} secara permanen? Ini tidak bisa dibatalkan.">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger-soft btn-sm">{{ $label }}</button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan.">
+            @csrf
+            @method('DELETE')
+            <h2 class="rr-h h5">Hapus akun</h2>
+            <p class="small text-muted">Akun beserta seluruh catatan, jurnal, percakapan, playlist, dan pengaturanmu akan dihapus permanen.</p>
+            <div class="mb-3">
+                <label for="delete_password" class="form-label">Masukkan password untuk konfirmasi</label>
+                <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
+                @error('password', 'deleteAccount')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>
+        </form>
+    </div>
+</div>
+@endsection

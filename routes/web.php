@@ -1,0 +1,106 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\MoodController;
+use App\Http\Controllers\MusicController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SettingsController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [PageController::class, 'landing'])->name('home');
+Route::get('/bantuan', [PageController::class, 'help'])->name('help');
+Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.attempt');
+    Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.store');
+    Route::get('/lupa-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:login')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:login')->name('password.update');
+    Route::get('/masuk/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
+    Route::get('/masuk/google/kembali', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/email/verifikasi', fn () => view('auth.verify-email'))->name('verification.notice');
+    Route::get('/email/verifikasi/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('dashboard')->with('status', 'Email berhasil diverifikasi. Selamat datang di RuangRasa.');
+    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verifikasi-kirim', function (\Illuminate\Http\Request $request) {
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $exception) {
+            Log::warning('Email verification resend failed.', ['exception' => $exception::class]);
+
+            return back()->withErrors([
+                'email_delivery' => 'Email verifikasi belum berhasil dikirim. Coba lagi beberapa saat lagi.',
+            ]);
+        }
+
+        return back()->with('status', 'Tautan verifikasi baru sudah dikirim. Periksa kotak masuk dan folder Spam.');
+    })->middleware('throttle:6,1')->name('verification.send');
+
+    Route::middleware('verified')->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Teman Curhat
+    Route::get('/curhat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/curhat', [ChatController::class, 'store'])->name('chat.store');
+    Route::post('/curhat/persetujuan', [ChatController::class, 'consent'])->name('chat.consent');
+    Route::get('/curhat/sementara', [ChatController::class, 'temporary'])->name('chat.temporary');
+    Route::post('/curhat/sementara/pesan', [ChatController::class, 'sendTemporary'])->middleware('throttle:chat')->name('chat.temporary.send');
+    Route::delete('/curhat/sementara', [ChatController::class, 'resetTemporary'])->name('chat.temporary.reset');
+    Route::get('/curhat/{id}', [ChatController::class, 'show'])->whereNumber('id')->name('chat.show');
+    Route::post('/curhat/{id}/pesan', [ChatController::class, 'send'])->whereNumber('id')->middleware('throttle:chat')->name('chat.send');
+    Route::delete('/curhat/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy');
+
+    // Perjalanan Perasaan: check-in, kalender, jurnal
+    Route::get('/perasaan', [MoodController::class, 'index'])->name('mood.index');
+    Route::post('/perasaan', [MoodController::class, 'store'])->name('mood.store');
+    Route::get('/perasaan/{id}/ubah', [MoodController::class, 'edit'])->whereNumber('id')->name('mood.edit');
+    Route::put('/perasaan/{id}', [MoodController::class, 'update'])->whereNumber('id')->name('mood.update');
+    Route::delete('/perasaan/{id}', [MoodController::class, 'destroy'])->whereNumber('id')->name('mood.destroy');
+    Route::get('/kalender', [CalendarController::class, 'index'])->name('calendar');
+
+    Route::get('/jurnal', [JournalController::class, 'index'])->name('journal.index');
+    Route::get('/jurnal/baru', [JournalController::class, 'create'])->name('journal.create');
+    Route::post('/jurnal', [JournalController::class, 'store'])->name('journal.store');
+    Route::get('/jurnal/{id}', [JournalController::class, 'show'])->whereNumber('id')->name('journal.show');
+    Route::get('/jurnal/{id}/ubah', [JournalController::class, 'edit'])->whereNumber('id')->name('journal.edit');
+    Route::put('/jurnal/{id}', [JournalController::class, 'update'])->whereNumber('id')->name('journal.update');
+    Route::delete('/jurnal/{id}', [JournalController::class, 'destroy'])->whereNumber('id')->name('journal.destroy');
+
+    // Musik
+    Route::get('/musik', [MusicController::class, 'index'])->middleware('throttle:music')->name('music.index');
+    Route::put('/musik/preferensi', [MusicController::class, 'updatePreferences'])->name('music.preferences');
+    Route::post('/musik/playlist', [MusicController::class, 'saveTrack'])->middleware('throttle:music')->name('music.playlist.store');
+    Route::delete('/musik/playlist/{track}', [MusicController::class, 'removeTrack'])->whereNumber('track')->name('music.playlist.destroy');
+
+    // Riwayat pribadi
+    Route::get('/riwayat', [HistoryController::class, 'index'])->name('history');
+
+    // Pengaturan, privasi, penghapusan
+    Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings');
+    Route::patch('/pengaturan/privasi', [SettingsController::class, 'updatePrivacy'])->name('settings.privacy');
+    Route::patch('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('settings.profile');
+    Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
+    Route::get('/pengaturan/ekspor', [SettingsController::class, 'export'])->name('settings.export');
+    Route::delete('/pengaturan/data/{type}', [SettingsController::class, 'destroyData'])->name('settings.data.destroy');
+    Route::delete('/pengaturan/akun', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
+    });
+});
