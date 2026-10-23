@@ -16,6 +16,20 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->headers->set('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "form-action 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net https://open.spotify.com",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+            "font-src 'self' https://cdn.jsdelivr.net data:",
+            "img-src 'self' data: https:",
+            "media-src 'self' https: blob:",
+            "connect-src 'self' https://*.spotify.com https://*.spotifycdn.com",
+            "frame-src https://open.spotify.com https://*.spotify.com",
+        ]));
 
         if (app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');

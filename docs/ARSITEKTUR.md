@@ -36,7 +36,8 @@ Browser ──> routes/web.php ──> Controller ──> Model (Eloquent, selal
 5. **Percakapan sementara** disimpan di sesi server (`session('temp_chat')`, maksimal 40 pesan), bukan di database. Hilang saat dihapus, logout, atau sesi berakhir. Sesi dienkripsi (`SESSION_ENCRYPT=true`).
 6. **Tanpa data palsu:** jika API belum dikonfigurasi, UI menampilkan status jelas; tidak ada balasan atau lagu contoh.
 7. **Rate limiting** (`AppServiceProvider`): login 6/menit per email+IP, registrasi 10/jam per IP, chat 8/menit dan 150/hari per pengguna, musik 20/menit.
-8. **Tanggal** disimpan sebagai `DATE` dan dibandingkan dengan `whereDate` agar sama di MySQL dan SQLite (tes).
+8. **Sesi autentikasi**: middleware `auth.session` mengikat sesi ke hash password; ganti password memaksa perangkat lain masuk ulang.
+9. **Tanggal** disimpan sebagai `DATE` dan dibandingkan dengan `whereDate` agar sama di MySQL dan SQLite (tes).
 
 ## Alur Teman Curhat
 1. Pengguna menyetujui pemrosesan AI eksternal (sekali; bisa dicabut di Pengaturan).

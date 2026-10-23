@@ -50,12 +50,12 @@ class SettingsController extends Controller
     {
         $data = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::min(12)->letters()->numbers()],
         ]);
 
-        $request->user()->update(['password' => $data['password']]);
+        Auth::logoutOtherDevices($data['current_password']);
 
-        return redirect()->route('settings')->with('status', 'Password diganti.');
+        return redirect()->route('settings')->with('status', 'Password diganti. Sesi di perangkat lain sudah dikeluarkan.');
     }
 
     /** Unduh semua data milik pengguna dalam format JSON. */

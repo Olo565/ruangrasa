@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
+        // Store a password fingerprint in authenticated sessions so a password
+        // change can invalidate sessions on other devices.
+        $middleware->authenticateSessions();
         // Render terminates TLS at its proxy; trust forwarded HTTPS headers so
         // URL generation and secure session cookies use the public HTTPS scheme.
         $middleware->trustProxies(at: '*');

@@ -47,14 +47,15 @@
             </div>
             <div class="mb-3">
                 <label for="new_password" class="form-label">Password baru</label>
-                <input id="new_password" type="password" name="password" autocomplete="new-password" class="form-control @error('password', 'updatePassword') is-invalid @enderror" required>
+                <input id="new_password" type="password" name="password" minlength="12" autocomplete="new-password" class="form-control @error('password', 'updatePassword') is-invalid @enderror" required>
+                <div class="form-text">Minimal 12 karakter, mengandung huruf dan angka.</div>
                 @error('password', 'updatePassword')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <div class="mb-3">
                 <label for="new_password_confirmation" class="form-label">Ulangi password baru</label>
-                <input id="new_password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="form-control" required>
+                <input id="new_password_confirmation" type="password" name="password_confirmation" minlength="12" autocomplete="new-password" class="form-control" required>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Ganti password</button>
         </form>

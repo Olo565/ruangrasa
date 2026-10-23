@@ -30,15 +30,15 @@
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
-                <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required>
-                <div class="form-text">Minimal 8 karakter, mengandung huruf dan angka.</div>
+                <input id="password" type="password" name="password" minlength="12" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required>
+                <div class="form-text">Minimal 12 karakter, mengandung huruf dan angka.</div>
                 @error('password')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <div class="mb-3">
                 <label for="password_confirmation" class="form-label">Ulangi password</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" class="form-control" autocomplete="new-password" required>
+                <input id="password_confirmation" type="password" name="password_confirmation" minlength="12" class="form-control" autocomplete="new-password" required>
             </div>
             <p class="small text-muted">Dengan mendaftar, kamu menyetujui <a href="{{ route('privacy') }}">Kebijakan Privasi</a>. RuangRasa bukan pengganti tenaga kesehatan mental.</p>
             <button type="submit" class="btn btn-primary w-100">Daftar</button>
