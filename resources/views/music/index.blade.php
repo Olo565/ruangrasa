@@ -120,7 +120,7 @@
                     @endif
                     <div class="small text-muted">{{ $t['artist'] }}@if ($t['album']), album {{ $t['album'] }}@endif @if ($t['duration'] > 0)(durasi {{ gmdate('i:s', $t['duration']) }})@endif</div>
                     <div class="mt-2">
-                        <button type="button" class="btn btn-soft btn-sm" data-spotify-id="{{ $t['id'] }}" data-title="{{ $t['name'] }}" data-artist="{{ $t['artist'] }}"><i class="bi bi-play-fill"></i> Putar di sini</button>
+                        <button type="button" class="btn btn-soft btn-sm" data-spotify-id="{{ $t['id'] }}" data-title="{{ $t['name'] }}" data-artist="{{ $t['artist'] }}" data-duration="{{ (int) $t['duration'] }}"><i class="bi bi-play-fill"></i> Putar di sini</button>
                         <a class="btn btn-sm" href="{{ $t['url'] }}" target="_blank" rel="noopener noreferrer">Buka di Spotify</a>
                         @if (! isset($savedTrackKeys['spotify|'.$t['id']]))
                             <form method="POST" action="{{ route('music.playlist.store') }}" class="d-inline" data-preserve-player-navigation><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="provider" value="spotify"><input type="hidden" name="track_id" value="{{ $t['id'] }}"><input type="hidden" name="title" value="{{ $t['name'] }}"><input type="hidden" name="artist" value="{{ $t['artist'] }}"><input type="hidden" name="album" value="{{ $t['album'] }}"><input type="hidden" name="image_url" value="{{ $t['image'] }}"><input type="hidden" name="source_url" value="{{ $t['url'] }}"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-bookmark-plus"></i> Simpan ke Playlist RuangRasa</button></form>
