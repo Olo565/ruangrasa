@@ -4,21 +4,10 @@
 
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
-  let spotifyIframeAPI = null;
-  let spotifyController = null;
-  let pendingSpotifyTrack = null;
-  let spotifyCandidates = [];
-  let spotifyQueue = [];
-  let spotifyCurrentId = null;
-  let spotifyEndHandled = false;
-  let spotifyWasNearEnd = false;
-  let spotifyPendingNext = null;
-  let spotifyRetryTimer = null;
-  let spotifyRetryAttempts = 0;
-  let spotifyAdvanceTimer = null;
-  let spotifyApiLoading = false;
+  let activeMusicProvider = null;
   let jamendoCandidates = [];
   let jamendoQueue = [];
+  let jamendoCurrentSrc = null;
   let jamendoPendingPlayback = null;
   let jamendoRetryTimer = null;
   let jamendoRetryAttempts = 0;
@@ -26,6 +15,90 @@
   function setMusicPlayerStatus(message) {
     const status = document.getElementById('music-player-status');
     if (status) { status.textContent = message; }
+  }
+
+  function setPlayerOpen(open, focusPlayer = false) {
+    const player = document.getElementById('spotify-player');
+    const launcher = document.getElementById('music-player-launcher');
+    if (!player || !launcher) { return; }
+    player.classList.toggle('is-open', open);
+    player.setAttribute('aria-hidden', String(!open));
+    if (open) { player.removeAttribute('inert'); }
+    else { player.setAttribute('inert', ''); }
+    launcher.hidden = open;
+    launcher.setAttribute('aria-expanded', String(open));
+    if (open && focusPlayer) { document.getElementById('spotify-player-close')?.focus(); }
+    if (!open && focusPlayer) { launcher.focus(); }
+  }
+
+  function setPlayerPlaying(playing) {
+    const indicator = document.getElementById('music-player-playing-indicator');
+    if (indicator) { indicator.hidden = !playing; }
+  }
+
+  function setPlayerTrack(track) {
+    if (!track) { return; }
+    const heading = document.getElementById('spotify-player-title');
+    const meta = document.getElementById('music-player-meta');
+    const label = document.getElementById('music-player-label');
+    const cover = document.getElementById('music-player-cover');
+    const fallback = document.getElementById('music-player-cover-fallback');
+    const name = document.getElementById('music-player-track');
+    const artist = document.getElementById('music-player-artist');
+    const source = document.getElementById('music-player-source');
+    const player = document.getElementById('spotify-player');
+    const title = track.title || 'Musik pendamping';
+    if (name) { name.textContent = title; }
+    if (artist) { artist.textContent = track.artist || 'RuangRasa'; }
+    if (source) { source.textContent = track.provider === 'spotify' ? 'Spotify' : 'Jamendo'; }
+    if (player) { player.dataset.provider = track.provider || ''; }
+    if (cover) {
+      if (track.image) {
+        cover.src = track.image;
+        cover.hidden = false;
+        if (fallback) { fallback.hidden = true; }
+      } else {
+        cover.removeAttribute('src');
+        cover.hidden = true;
+        if (fallback) { fallback.hidden = false; }
+      }
+    }
+    if (meta) { meta.hidden = false; }
+    if (label) { label.hidden = true; }
+    const empty = document.getElementById('music-player-empty');
+    if (empty) { empty.hidden = true; }
+    if (heading) { heading.title = title + (track.artist ? ' — ' + track.artist : ''); }
+  }
+
+  function setJamendoTrack(track) {
+    setPlayerTrack(track);
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) { return '0:00'; }
+    const value = Math.floor(seconds);
+    return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+  }
+
+  function updateJamendoProgress(audio) {
+    const seek = document.getElementById('jamendo-seek');
+    const current = document.getElementById('jamendo-current-time');
+    const duration = document.getElementById('jamendo-duration');
+    if (!audio) { return; }
+    if (current) { current.textContent = formatTime(audio.currentTime); }
+    if (duration) { duration.textContent = formatTime(audio.duration); }
+    if (seek && Number.isFinite(audio.duration) && audio.duration > 0 && !seek.matches(':active')) {
+      seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+    }
+  }
+
+  function setJamendoPlayState(playing) {
+    const button = document.getElementById('music-player-play-pause');
+    if (button) {
+      button.setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
+      button.innerHTML = playing ? '<i class="bi bi-pause-fill"></i>' : '<i class="bi bi-play-fill"></i>';
+    }
+    setPlayerPlaying(playing);
   }
 
   function shuffled(items) {
@@ -54,28 +127,6 @@
     });
   }
 
-  function stopSpotifyRetry() {
-    clearTimeout(spotifyRetryTimer);
-    spotifyRetryTimer = null;
-    spotifyRetryAttempts = 0;
-  }
-
-  function stopSpotifyAdvanceTimer() {
-    clearTimeout(spotifyAdvanceTimer);
-    spotifyAdvanceTimer = null;
-  }
-
-  function retryPendingSpotifyPlayback() {
-    if (!spotifyPendingNext || !spotifyController) { return; }
-    spotifyController.resume();
-    spotifyRetryAttempts += 1;
-    if (spotifyRetryAttempts >= 20) {
-      setMusicPlayerStatus('Spotify belum memulai lagu berikutnya. Browser mungkin sedang menahan pemutar latar.');
-      return;
-    }
-    spotifyRetryTimer = window.setTimeout(retryPendingSpotifyPlayback, Math.min(5000, 1000 + spotifyRetryAttempts * 500));
-  }
-
   function attemptPendingJamendoPlayback() {
     const audio = jamendoPendingPlayback;
     if (!audio || !audio.isConnected || !audio.paused) { return; }
@@ -95,10 +146,11 @@
   function playNextJamendo() {
     const audio = document.getElementById('jamendo-player');
     if (!audio) { return; }
-    const next = nextRandom(jamendoQueue, jamendoCandidates, audio.currentSrc || audio.src, 'src');
+    const next = nextRandom(jamendoQueue, jamendoCandidates, jamendoCurrentSrc, 'src');
     if (!next) { return; }
-    const title = document.getElementById('spotify-player-title');
-    if (title) { title.textContent = next.title; }
+    jamendoCurrentSrc = next.src;
+    setJamendoTrack(next);
+    activeMusicProvider = 'jamendo';
     setMediaMetadata(next.title, next.artist);
     audio.preload = 'auto';
     audio.src = next.src;
@@ -113,18 +165,15 @@
     if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') { return; }
     try {
       navigator.mediaSession.setActionHandler('nexttrack', function () {
-        if (spotifyController && spotifyCandidates.length) { playNextSpotify(); }
-        else { playNextJamendo(); }
+        if (activeMusicProvider === 'jamendo') { playNextJamendo(); }
       });
       navigator.mediaSession.setActionHandler('play', function () {
         const audio = document.getElementById('jamendo-player');
-        if (audio) { audio.play().catch(function () {}); }
-        else if (spotifyController) { spotifyController.resume(); }
+        if (activeMusicProvider === 'jamendo' && audio) { audio.play().catch(function () {}); }
       });
       navigator.mediaSession.setActionHandler('pause', function () {
         const audio = document.getElementById('jamendo-player');
-        if (audio) { audio.pause(); }
-        else if (spotifyController) { spotifyController.pause(); }
+        if (activeMusicProvider === 'jamendo' && audio) { audio.pause(); }
       });
     } catch (_) {
       // Aksi media berbeda dukungannya pada tiap browser.
@@ -135,130 +184,99 @@
 
   function ensureSpotifyHost() {
     const dock = document.querySelector('.rr-player-in');
-    if (!dock || document.getElementById('spotify-player-frame')) { return; }
+    if (!dock) { return; }
+    const existing = document.getElementById('spotify-player-frame');
+    if (existing && existing.tagName !== 'IFRAME') { return; }
     const host = document.createElement('div');
     host.id = 'spotify-player-frame';
     host.hidden = true;
-    dock.insertBefore(host, document.getElementById('jamendo-player') || null);
+    if (existing) { existing.replaceWith(host); }
+    else { dock.insertBefore(host, document.getElementById('jamendo-player') || null); }
   }
 
   function stopSpotify() {
-    pendingSpotifyTrack = null;
-    spotifyCurrentId = null;
-    spotifyEndHandled = false;
-    spotifyWasNearEnd = false;
-    spotifyPendingNext = null;
-    stopSpotifyRetry();
-    stopSpotifyAdvanceTimer();
-    if (spotifyController) {
-      spotifyController.destroy();
-      spotifyController = null;
-    }
     const oldHost = document.getElementById('spotify-player-frame');
     if (oldHost) { oldHost.remove(); }
     ensureSpotifyHost();
   }
 
-  function playNextSpotify() {
-    const next = nextRandom(spotifyQueue, spotifyCandidates, spotifyCurrentId, 'id');
-    if (!next || !spotifyController) { return; }
-    spotifyCurrentId = next.id;
-    spotifyEndHandled = true;
-    spotifyPendingNext = next;
-    stopSpotifyRetry();
-    stopSpotifyAdvanceTimer();
-    setMusicPlayerStatus('Memuat lagu berikutnya…');
-    const title = document.getElementById('spotify-player-title');
-    if (title) { title.textContent = next.title; }
-    setMediaMetadata(next.title, next.artist || 'Spotify');
-    spotifyController.loadUri(next.uri);
-    spotifyController.play();
-    spotifyRetryTimer = window.setTimeout(retryPendingSpotifyPlayback, 1500);
-  }
-
-  function createSpotifyController() {
+  function renderSpotifyEmbed(track) {
+    if (!track || !/^[A-Za-z0-9]{22}$/.test(track.id)) { return; }
+    ensureSpotifyHost();
     const host = document.getElementById('spotify-player-frame');
-    if (!spotifyIframeAPI || !host || !pendingSpotifyTrack || spotifyController) { return; }
+    if (!host) { return; }
+    host.replaceChildren();
     host.hidden = false;
-    spotifyIframeAPI.createController(host, {
-      width: '100%',
-      height: 80,
-      uri: pendingSpotifyTrack.uri,
-    }, function (controller) {
-      spotifyController = controller;
-      controller.addListener('playback_started', function (event) {
-        const uri = event.data && event.data.playingURI ? event.data.playingURI : '';
-        const match = uri.match(/([A-Za-z0-9]{22})$/);
-        if (match) {
-          spotifyCurrentId = match[1];
-          if (spotifyPendingNext && spotifyPendingNext.id === match[1]) {
-            spotifyPendingNext = null;
-            stopSpotifyRetry();
-          }
-          const current = spotifyCandidates.find(function (item) { return item.id === match[1]; });
-          if (current) { setMediaMetadata(current.title, current.artist || 'Spotify'); }
-        }
-        setMusicPlayerStatus('');
-        if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
-        spotifyEndHandled = false;
-        spotifyWasNearEnd = false;
-        stopSpotifyAdvanceTimer();
-      });
-      controller.addListener('playback_update', function (event) {
-        const state = event.data || {};
-        if (state.duration > 0 && state.position >= state.duration - 2500) { spotifyWasNearEnd = true; }
-        else if (!state.isPaused && state.duration > 0) { spotifyWasNearEnd = false; }
-        if (!state.isPaused && state.duration > 0 && state.position < state.duration && spotifyCurrentId && !spotifyEndHandled) {
-          stopSpotifyAdvanceTimer();
-          const trackId = spotifyCurrentId;
-          spotifyAdvanceTimer = window.setTimeout(function () {
-            if (spotifyCurrentId === trackId && !spotifyEndHandled) { playNextSpotify(); }
-          }, Math.max(0, state.duration - state.position - 150));
-        } else if (state.isPaused && !(state.duration > 0 && (state.position >= state.duration - 1500 || spotifyWasNearEnd))) {
-          stopSpotifyAdvanceTimer();
-        }
-        if (!spotifyEndHandled && spotifyCurrentId && state.isPaused && state.duration > 0 && (state.position >= state.duration - 1500 || spotifyWasNearEnd)) {
-          spotifyEndHandled = true;
-          playNextSpotify();
-        }
-      });
-      const iframe = document.querySelector('#spotify-player-frame iframe');
-      if (iframe) { iframe.title = 'Pemutar Spotify'; }
-    });
-  }
-
-  function startSpotify(track, candidates) {
-    spotifyCandidates = candidates;
-    spotifyQueue = shuffled(candidates.filter(function (item) { return item.id !== track.id; }));
-    spotifyCurrentId = track.id;
-    spotifyEndHandled = false;
-    spotifyWasNearEnd = false;
-    spotifyPendingNext = null;
-    stopSpotifyRetry();
-    stopSpotifyAdvanceTimer();
-    pendingSpotifyTrack = track;
-    if (spotifyController) {
-      spotifyController.loadUri(track.uri);
-      spotifyController.play();
-      return;
-    }
-    if (spotifyIframeAPI) { createSpotifyController(); return; }
-    if (spotifyApiLoading) { return; }
-    spotifyApiLoading = true;
-    window.onSpotifyIframeApiReady = function (api) {
-      spotifyIframeAPI = api;
-      spotifyApiLoading = false;
-      createSpotifyController();
-    };
-    const script = document.createElement('script');
-    script.src = 'https://open.spotify.com/embed/iframe-api/v1';
-    script.async = true;
-    script.onerror = function () { spotifyApiLoading = false; };
-    document.body.appendChild(script);
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://open.spotify.com/embed/track/' + track.id + '?utm_source=generator';
+    iframe.title = 'Spotify: ' + track.title + ' oleh ' + track.artist;
+    iframe.width = '100%';
+    iframe.height = '152';
+    iframe.loading = 'eager';
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('frameborder', '0');
+    iframe.style.borderRadius = '12px';
+    host.appendChild(iframe);
+    const playPause = document.getElementById('music-player-play-pause');
+    const nextButton = document.getElementById('music-player-next');
+    if (playPause) { playPause.hidden = true; }
+    if (nextButton) { nextButton.hidden = true; }
+    setMusicPlayerStatus('');
   }
 
   function hasActivePlayer() {
-    return Boolean(spotifyController || pendingSpotifyTrack || document.getElementById('jamendo-player'));
+    const audio = document.getElementById('jamendo-player');
+    const spotifyEmbed = document.getElementById('spotify-player-frame');
+    const spotifyMounted = spotifyEmbed && (spotifyEmbed.tagName === 'IFRAME' || spotifyEmbed.querySelector('iframe'));
+    return Boolean(activeMusicProvider === 'spotify' && spotifyMounted)
+      || Boolean(activeMusicProvider === 'jamendo' && audio && !audio.paused);
+  }
+
+  function playJamendoTrack(track, candidates) {
+    const player = document.getElementById('spotify-player');
+    const audio = document.getElementById('jamendo-player');
+    if (!player || !audio || !track || !track.src) { return; }
+
+    stopSpotify();
+    clearTimeout(jamendoRetryTimer);
+    jamendoPendingPlayback = null;
+    jamendoRetryAttempts = 0;
+    jamendoCandidates = candidates.filter(function (item, index, all) {
+      return item.src && all.findIndex(function (candidate) { return candidate.src === item.src; }) === index;
+    });
+    jamendoQueue = shuffled(jamendoCandidates.filter(function (item) { return item.src !== track.src; }));
+    jamendoCurrentSrc = track.src;
+    activeMusicProvider = 'jamendo';
+    setJamendoTrack(track);
+    setMediaMetadata(track.title, track.artist);
+
+    const controls = document.getElementById('music-player-controls');
+    const progress = document.getElementById('jamendo-player-progress');
+    const volume = document.getElementById('jamendo-player-volume');
+    const spotifyLink = document.getElementById('spotify-open-player');
+    if (controls) { controls.hidden = false; }
+    if (progress) { progress.hidden = false; }
+    if (volume) { volume.hidden = false; }
+    if (spotifyLink) { spotifyLink.hidden = true; }
+    const playPause = document.getElementById('music-player-play-pause');
+    if (playPause) { playPause.hidden = false; }
+    const nextButton = document.getElementById('music-player-next');
+    if (nextButton) { nextButton.hidden = false; }
+    setPlayerOpen(true, true);
+
+    audio.pause();
+    audio.src = track.src;
+    audio.preload = 'auto';
+    audio.load();
+    const volumeInput = document.getElementById('jamendo-volume');
+    if (volumeInput) { audio.volume = Number(volumeInput.value); }
+    setJamendoPlayState(true);
+    setMusicPlayerStatus('Memuat lagu…');
+    audio.play().catch(function () {
+      setJamendoPlayState(false);
+      setMusicPlayerStatus('Lagu tidak dapat diputar. Coba lagi atau pilih lagu lain.');
+    });
   }
 
   // Konfirmasi sebelum menghapus: <form data-confirm="Pesan...">
@@ -269,45 +287,31 @@
     }
   });
 
-  // Hanya satu lagu yang diputar dalam satu waktu
-  document.addEventListener('play', function (e) {
-    if (e.target && e.target.tagName === 'AUDIO') {
-      document.querySelectorAll('audio').forEach(function (a) {
-        if (a !== e.target) { a.pause(); }
-      });
-      if (e.target.id !== 'jamendo-player') {
-        const dock = document.getElementById('spotify-player');
-        const oldAudio = document.getElementById('jamendo-player');
-        const availableTracks = Array.from(document.querySelectorAll('.track audio')).map(function (audio) {
-          return {
-            src: audio.currentSrc || audio.src,
-            title: (audio.closest('.track') && audio.closest('.track').querySelector('strong') ? audio.closest('.track').querySelector('strong').textContent.trim() : 'Musik Jamendo'),
-            artist: (audio.closest('.track') && audio.closest('.track').querySelector('.small.text-muted') ? audio.closest('.track').querySelector('.small.text-muted').textContent.trim() : 'Jamendo'),
-          };
-        }).filter(function (item) { return item.src; });
-        const seenTracks = new Set();
-        jamendoCandidates = availableTracks.filter(function (item) {
-          if (seenTracks.has(item.src)) { return false; }
-          seenTracks.add(item.src);
-          return true;
-        });
-        jamendoQueue = shuffled(jamendoCandidates.filter(function (item) { return item.src !== (e.target.currentSrc || e.target.src); }));
-        stopSpotify();
-        if (oldAudio && oldAudio !== e.target) { oldAudio.pause(); oldAudio.remove(); }
-        if (dock) {
-          e.target.id = 'jamendo-player';
-          e.target.classList.add('rr-player-audio');
-          dock.appendChild(e.target);
-          dock.hidden = false;
-        }
-        const title = document.getElementById('spotify-player-title');
-        const trackTitle = e.target.closest('.track') && e.target.closest('.track').querySelector('strong');
-        if (title && trackTitle) { title.textContent = trackTitle.textContent.trim(); }
-        const trackArtist = e.target.closest('.track') && e.target.closest('.track').querySelector('.small.text-muted');
-        setMediaMetadata(trackTitle ? trackTitle.textContent.trim() : 'Musik Jamendo', trackArtist ? trackArtist.textContent.trim() : 'Jamendo');
-      }
+  document.addEventListener('click', function (e) {
+    const button = e.target.closest ? e.target.closest('[data-jamendo-play]') : null;
+    if (!button) { return; }
+    const candidates = Array.from(document.querySelectorAll('[data-jamendo-play]')).map(function (item) {
+      return {
+        src: item.getAttribute('data-audio') || '',
+        title: item.getAttribute('data-title') || 'Lagu Jamendo',
+        artist: item.getAttribute('data-artist') || 'Jamendo',
+        image: item.getAttribute('data-image') || '',
+        provider: 'jamendo',
+      };
+    }).filter(function (item) { return item.src !== ''; });
+    const selected = {
+      src: button.getAttribute('data-audio') || '',
+      title: button.getAttribute('data-title') || 'Lagu Jamendo',
+      artist: button.getAttribute('data-artist') || 'Jamendo',
+      image: button.getAttribute('data-image') || '',
+      provider: 'jamendo',
+    };
+    if (!/^https:\/\//i.test(selected.src)) {
+      setMusicPlayerStatus('Tautan lagu tidak valid.');
+      return;
     }
-  }, true);
+    playJamendoTrack(selected, candidates);
+  });
 
   document.addEventListener('ended', function (e) {
     if (!e.target || e.target.id !== 'jamendo-player') { return; }
@@ -321,20 +325,60 @@
       clearTimeout(jamendoRetryTimer);
     }
     if (e.target && e.target.id === 'jamendo-player') {
+      setJamendoPlayState(true);
+      updateJamendoProgress(e.target);
       setMusicPlayerStatus('');
       if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
     }
   }, true);
 
   document.addEventListener('pause', function (e) {
-    if (e.target && e.target.id === 'jamendo-player' && 'mediaSession' in navigator) {
-      navigator.mediaSession.playbackState = 'paused';
+    if (e.target && e.target.id === 'jamendo-player') {
+      setJamendoPlayState(false);
+      if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
     }
   }, true);
 
+  document.addEventListener('timeupdate', function (e) {
+    if (e.target && e.target.id === 'jamendo-player') { updateJamendoProgress(e.target); }
+  }, true);
+  document.addEventListener('loadedmetadata', function (e) {
+    if (e.target && e.target.id === 'jamendo-player') { updateJamendoProgress(e.target); }
+  }, true);
+  document.addEventListener('waiting', function (e) {
+    if (e.target && e.target.id === 'jamendo-player') { setMusicPlayerStatus('Memuat lagu…'); }
+  }, true);
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.id === 'jamendo-player') {
+      setJamendoPlayState(false);
+      setMusicPlayerStatus('Lagu ini tidak dapat diputar. Pilih lagu lain atau buka halaman Jamendo.');
+    }
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#music-player-play-pause')) {
+      const audio = document.getElementById('jamendo-player');
+      if (activeMusicProvider === 'jamendo' && audio) {
+        if (audio.paused) { audio.play().catch(function () { setMusicPlayerStatus('Browser menahan pemutaran. Tekan putar sekali lagi.'); }); }
+        else { audio.pause(); }
+      }
+    }
+    if (e.target.closest && e.target.closest('#music-player-next')) {
+      if (activeMusicProvider === 'jamendo') { playNextJamendo(); }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const audio = document.getElementById('jamendo-player');
+    if (!audio) { return; }
+    if (e.target && e.target.id === 'jamendo-seek' && Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = (Number(e.target.value) / 1000) * audio.duration;
+    }
+    if (e.target && e.target.id === 'jamendo-volume') { audio.volume = Number(e.target.value); }
+  });
+
   function resumePendingMusic() {
     attemptPendingJamendoPlayback();
-    retryPendingSpotifyPlayback();
   }
 
   document.addEventListener('visibilitychange', resumePendingMusic);
@@ -542,87 +586,74 @@
     if (!/^[A-Za-z0-9]{22}$/.test(id)) { return; }
 
     const player = document.getElementById('spotify-player');
-    const title = document.getElementById('spotify-player-title');
     if (!player) { return; }
     const audio = document.getElementById('jamendo-player');
-    if (audio) { audio.pause(); audio.remove(); }
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    clearTimeout(jamendoRetryTimer);
+    jamendoPendingPlayback = null;
     const candidates = Array.from(document.querySelectorAll('[data-spotify-id]')).map(function (candidate) {
       const candidateId = candidate.getAttribute('data-spotify-id') || '';
-      return { id: candidateId, uri: 'spotify:track:' + candidateId, title: candidate.getAttribute('data-title') || 'Lagu Spotify', artist: candidate.getAttribute('data-artist') || 'Spotify' };
-    }).filter(function (item) { return /^[A-Za-z0-9]{22}$/.test(item.id); });
+      const cover = candidate.closest('.track') && candidate.closest('.track').querySelector('.track-cover');
+      return {
+        id: candidateId,
+        uri: 'spotify:track:' + candidateId,
+        title: candidate.getAttribute('data-title') || 'Lagu Spotify',
+        artist: candidate.getAttribute('data-artist') || 'Spotify',
+        image: cover && cover.tagName === 'IMG' ? cover.src : '',
+        provider: 'spotify',
+      };
+    }).filter(function (item, index, all) {
+      return /^[A-Za-z0-9]{22}$/.test(item.id)
+        && all.findIndex(function (candidate) { return candidate.id === item.id; }) === index;
+    });
     const track = candidates.find(function (item) { return item.id === id; });
     if (!track) { return; }
-    spotifyWasNearEnd = false;
-    spotifyPendingNext = null;
-    stopSpotifyRetry();
-    if (!spotifyController) { ensureSpotifyHost(); }
-    if (title) { title.textContent = track.title; }
+    stopSpotify();
+    ensureSpotifyHost();
+    const spotifyFrame = document.getElementById('spotify-player-frame');
+    if (spotifyFrame) { spotifyFrame.replaceChildren(); }
+    const controls = document.getElementById('music-player-controls');
+    const progress = document.getElementById('jamendo-player-progress');
+    const volume = document.getElementById('jamendo-player-volume');
+    const spotifyLink = document.getElementById('spotify-open-player');
+    const playPause = document.getElementById('music-player-play-pause');
+    const nextButton = document.getElementById('music-player-next');
+    if (controls) { controls.hidden = false; }
+    if (progress) { progress.hidden = true; }
+    if (volume) { volume.hidden = true; }
+    if (playPause) { playPause.hidden = true; }
+    if (nextButton) { nextButton.hidden = true; }
+    if (spotifyLink) {
+      spotifyLink.href = 'https://open.spotify.com/track/' + id;
+      spotifyLink.hidden = false;
+    }
+    activeMusicProvider = 'spotify';
+    setJamendoPlayState(false);
+    setPlayerTrack(track);
     setMediaMetadata(track.title, track.artist);
-    player.hidden = false;
-    startSpotify(track, candidates);
+    setPlayerOpen(true, true);
+    setMusicPlayerStatus('Memuat Spotify…');
+    renderSpotifyEmbed(track);
   });
 
-  // Posisi popup bisa dipindahkan dan diingat pada perangkat ini.
-  function initializePlayerDragging() {
-    const player = document.getElementById('spotify-player');
-    const handle = player && player.querySelector('[data-player-drag-handle]');
-    if (!player || !handle || handle.dataset.dragReady) { return; }
-    handle.dataset.dragReady = 'true';
-    try {
-      const saved = JSON.parse(localStorage.getItem('ruangrasa-player-position') || 'null');
-      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-        player.style.width = Math.min(360, window.innerWidth - 16) + 'px';
-        const x = Math.max(0, Math.min(saved.x, window.innerWidth - player.offsetWidth));
-        const y = Math.max(0, Math.min(saved.y, window.innerHeight - player.offsetHeight));
-        player.style.left = x + 'px';
-        player.style.top = y + 'px';
-        player.style.width = Math.min(360, window.innerWidth - 16) + 'px';
-        player.style.right = 'auto';
-        player.style.bottom = 'auto';
-      }
-    } catch (_) {}
-    handle.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0 || player.hidden) { return; }
-      const rect = player.getBoundingClientRect();
-      const offsetX = event.clientX - rect.left;
-      const offsetY = event.clientY - rect.top;
-      handle.setPointerCapture(event.pointerId);
-      function move(moveEvent) {
-        player.style.width = Math.min(360, window.innerWidth - 16) + 'px';
-        const x = Math.max(0, Math.min(moveEvent.clientX - offsetX, window.innerWidth - player.offsetWidth));
-        const y = Math.max(0, Math.min(moveEvent.clientY - offsetY, window.innerHeight - player.offsetHeight));
-        player.style.left = x + 'px';
-        player.style.top = y + 'px';
-        player.style.right = 'auto';
-        player.style.bottom = 'auto';
-      }
-      function finish() {
-        handle.removeEventListener('pointermove', move);
-        handle.removeEventListener('pointerup', finish);
-        handle.removeEventListener('pointercancel', finish);
-        const position = player.getBoundingClientRect();
-        try { localStorage.setItem('ruangrasa-player-position', JSON.stringify({ x: position.left, y: position.top })); } catch (_) {}
-      }
-      handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', finish, { once: true });
-      handle.addEventListener('pointercancel', finish, { once: true });
-    });
-    window.addEventListener('resize', function () {
-      if (!player.style.left || player.hidden) { return; }
-      const rect = player.getBoundingClientRect();
-      player.style.left = Math.max(0, Math.min(rect.left, window.innerWidth - player.offsetWidth)) + 'px';
-      player.style.top = Math.max(0, Math.min(rect.top, window.innerHeight - player.offsetHeight)) + 'px';
-    });
-  }
-  initializePlayerDragging();
-
+  document.getElementById('music-player-launcher')?.addEventListener('click', function () {
+    setPlayerOpen(true, true);
+  });
   document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('#spotify-player-close')) {
-      const player = document.getElementById('spotify-player');
-      const audio = document.getElementById('jamendo-player');
-      stopSpotify();
-      if (audio) { audio.pause(); audio.remove(); }
-      if (player) { player.hidden = true; }
+    if (!e.target.closest) { return; }
+    if (e.target.closest('#spotify-player-close')) { setPlayerOpen(false, true); return; }
+    const player = document.getElementById('spotify-player');
+    if (player?.classList.contains('is-open') && !e.target.closest('#spotify-player, #music-player-launcher, [data-spotify-id], [data-jamendo-play]')) {
+      setPlayerOpen(false);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('spotify-player')?.classList.contains('is-open')) {
+      setPlayerOpen(false, true);
     }
   });
 

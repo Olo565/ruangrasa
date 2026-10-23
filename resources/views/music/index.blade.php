@@ -64,7 +64,7 @@
                             <a class="btn btn-sm" href="{{ $saved->source_url }}" target="_blank" rel="noopener noreferrer">Buka di Spotify</a>
                         </div>
                     @else
-                        <audio controls preload="none" src="{{ $saved->audio_url }}">Peramban kamu tidak mendukung pemutar audio.</audio>
+                        <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-audio="{{ $saved->audio_url }}" data-title="{{ $saved->title }}" data-artist="{{ $saved->artist }}" data-image="{{ $saved->image_url }}"><i class="bi bi-play-fill"></i> Putar</button>
                         <div class="small mt-1">
                             <a href="{{ $saved->source_url }}" target="_blank" rel="noopener noreferrer">Lihat di Jamendo</a>
                             @if ($saved->license_url)
@@ -148,7 +148,7 @@
                 <div>
                     <strong>{{ $t['name'] }}</strong>
                     <div class="small text-muted">{{ $t['artist'] }}@if ($t['album']), album {{ $t['album'] }}@endif @if ($t['duration'] > 0)(durasi {{ gmdate('i:s', $t['duration']) }})@endif</div>
-                    <audio controls preload="none" src="{{ $t['audio'] }}">Peramban kamu tidak mendukung pemutar audio.</audio>
+                    <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-audio="{{ $t['audio'] }}" data-title="{{ $t['name'] }}" data-artist="{{ $t['artist'] }}" data-image="{{ $t['image'] }}"><i class="bi bi-play-fill"></i> Putar</button>
                     @if (! isset($savedTrackKeys['jamendo|'.$t['id']]))
                         <form method="POST" action="{{ route('music.playlist.store') }}" class="mt-2" data-preserve-player-navigation><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="provider" value="jamendo"><input type="hidden" name="track_id" value="{{ $t['id'] }}"><input type="hidden" name="title" value="{{ $t['name'] }}"><input type="hidden" name="artist" value="{{ $t['artist'] }}"><input type="hidden" name="album" value="{{ $t['album'] }}"><input type="hidden" name="image_url" value="{{ $t['image'] }}"><input type="hidden" name="audio_url" value="{{ $t['audio'] }}"><input type="hidden" name="source_url" value="{{ $t['share_url'] }}"><input type="hidden" name="license_url" value="{{ $t['license_url'] }}"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-bookmark-plus"></i> Simpan ke Playlist RuangRasa</button></form>
                     @else

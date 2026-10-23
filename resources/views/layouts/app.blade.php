@@ -56,12 +56,42 @@
 
 @include('partials.footer')
 
-<aside id="spotify-player" class="rr-player" aria-label="Pemutar musik Spotify" hidden>
-    <div class="container rr-player-in">
-        <span id="spotify-player-title" class="small fw-semibold" data-player-drag-handle title="Seret untuk memindahkan pemutar">Pemutar Spotify</span>
-        <button type="button" id="spotify-player-close" class="btn btn-sm btn-soft" aria-label="Tutup pemutar">Tutup</button>
-        <span id="music-player-status" class="small text-muted" aria-live="polite"></span>
+<button type="button" id="music-player-launcher" class="rr-player-launcher" aria-controls="spotify-player" aria-expanded="false" aria-label="Buka pemutar musik">
+    <i class="bi bi-spotify" aria-hidden="true"></i>
+    <span class="rr-player-launcher-label">Musik</span>
+    <span id="music-player-playing-indicator" class="rr-player-playing-indicator" aria-hidden="true" hidden></span>
+</button>
+
+<aside id="spotify-player" class="rr-player" aria-label="Pemutar musik" aria-hidden="true" inert>
+    <div class="rr-player-in">
+        <div id="spotify-player-title" class="rr-player-heading">
+            <img id="music-player-cover" class="rr-player-cover" alt="" hidden>
+            <span id="music-player-cover-fallback" class="rr-player-cover rr-player-cover-fallback" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></span>
+            <span id="music-player-meta" class="rr-player-meta" hidden>
+                <strong id="music-player-track">Musik pendamping</strong>
+                <span id="music-player-artist">RuangRasa</span>
+                <span id="music-player-source" class="rr-player-source">Musik</span>
+            </span>
+            <span id="music-player-label" class="small fw-semibold">Pemutar musik</span>
+        </div>
+        <button type="button" id="spotify-player-close" class="rr-player-close" aria-label="Ciutkan pemutar" title="Ciutkan pemutar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        <div id="music-player-empty" class="rr-player-empty">Pilih lagu di halaman Musik untuk mulai mendengarkan.</div>
         <div id="spotify-player-frame" hidden></div>
+        <audio id="jamendo-player" class="rr-player-audio" preload="none"></audio>
+        <div id="music-player-controls" class="rr-player-controls" hidden>
+            <div id="jamendo-player-progress" class="rr-player-progress" hidden>
+                <span id="jamendo-current-time">0:00</span>
+                <input id="jamendo-seek" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu">
+                <span id="jamendo-duration">0:00</span>
+            </div>
+            <div class="rr-player-actions">
+                <button type="button" id="music-player-play-pause" class="rr-player-play" aria-label="Putar"><i class="bi bi-play-fill"></i></button>
+                <button type="button" id="music-player-next" class="rr-player-next" aria-label="Lagu berikutnya"><i class="bi bi-skip-forward-fill"></i></button>
+                <label id="jamendo-player-volume" class="rr-player-volume" aria-label="Volume"><i class="bi bi-volume-up-fill"></i><input id="jamendo-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></label>
+                <a id="spotify-open-player" class="rr-player-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka Spotify <i class="bi bi-box-arrow-up-right"></i></a>
+            </div>
+        </div>
+        <span id="music-player-status" class="small text-muted" aria-live="polite"></span>
     </div>
 </aside>
 
