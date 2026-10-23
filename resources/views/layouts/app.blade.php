@@ -87,6 +87,7 @@
             <div class="rr-player-actions">
                 <button type="button" id="music-player-play-pause" class="rr-player-play" aria-label="Putar"><i class="bi bi-play-fill"></i></button>
                 <button type="button" id="music-player-previous" class="rr-player-previous" aria-label="Lagu sebelumnya" title="Lagu sebelumnya" disabled><i class="bi bi-skip-backward-fill" aria-hidden="true"></i></button>
+                <span id="music-player-equalizer" class="rr-player-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                 <button type="button" id="music-player-next" class="rr-player-next" aria-label="Lagu berikutnya"><i class="bi bi-skip-forward-fill"></i></button>
                 <label id="jamendo-player-volume" class="rr-player-volume" aria-label="Volume"><i class="bi bi-volume-up-fill"></i><input id="jamendo-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></label>
                 <a id="spotify-open-player" class="rr-player-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka Spotify <i class="bi bi-box-arrow-up-right"></i></a>

@@ -48,6 +48,8 @@
   function setPlayerPlaying(playing) {
     const indicator = document.getElementById('music-player-playing-indicator');
     if (indicator) { indicator.hidden = !playing; }
+    const equalizer = document.getElementById('music-player-equalizer');
+    if (equalizer) { equalizer.classList.toggle('is-playing', playing); }
   }
 
   function setPlayerTrack(track) {
@@ -280,6 +282,7 @@
     spotifyIframeApi.createController(host, { uri: firstTrack.uri, width: '100%', height: 152 }, function (controller) {
       spotifyController = controller;
       controller.addListener('playback_started', function () {
+        setPlayerPlaying(true);
         if (activeMusicProvider === 'spotify' && spotifyTrackDurationMs > 0) {
           scheduleSpotifyAdvance(spotifyTrackDurationMs);
         }
@@ -287,6 +290,7 @@
       controller.addListener('playback_update', function (event) {
         const state = event && event.data;
         if (!state || activeMusicProvider !== 'spotify') { return; }
+        setPlayerPlaying(!state.isPaused && !state.isBuffering);
         spotifyLastPlayback = state;
         const duration = Number(state.duration) > 0 ? Number(state.duration) : spotifyTrackDurationMs;
         if (state.isPaused && !state.isBuffering && duration > 0
