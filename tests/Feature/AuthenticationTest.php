@@ -28,8 +28,8 @@ class AuthenticationTest extends TestCase
         $response = $this->post('/daftar', [
             'name' => 'Rani',
             'email' => 'Rani@Example.com',
-            'password' => 'Rahasia123',
-            'password_confirmation' => 'Rahasia123',
+            'password' => 'Rahasia12345',
+            'password_confirmation' => 'Rahasia12345',
         ]);
 
         $response->assertRedirect('/email/verifikasi');
@@ -37,8 +37,8 @@ class AuthenticationTest extends TestCase
 
         $user = User::where('email', 'rani@example.com')->first();
         $this->assertNotNull($user);
-        $this->assertNotSame('Rahasia123', $user->password);
-        $this->assertTrue(Hash::check('Rahasia123', $user->password));
+        $this->assertNotSame('Rahasia12345', $user->password);
+        $this->assertTrue(Hash::check('Rahasia12345', $user->password));
         $this->assertNull($user->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
         $this->assertDatabaseHas('user_settings', ['user_id' => $user->id, 'ai_consent' => false]);
@@ -57,8 +57,8 @@ class AuthenticationTest extends TestCase
         $this->post('/daftar', [
             'name' => 'Rani',
             'email' => 'rani@domain-yang-tidak-ada.invalid',
-            'password' => 'Rahasia123',
-            'password_confirmation' => 'Rahasia123',
+            'password' => 'Rahasia12345',
+            'password_confirmation' => 'Rahasia12345',
         ])->assertSessionHasErrors('email');
 
         $this->assertDatabaseCount('users', 0);

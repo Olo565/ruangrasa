@@ -54,6 +54,7 @@ class SettingsController extends Controller
         ]);
 
         Auth::logoutOtherDevices($data['current_password']);
+        $request->user()->update(['password' => $data['password']]);
 
         return redirect()->route('settings')->with('status', 'Password diganti. Sesi di perangkat lain sudah dikeluarkan.');
     }

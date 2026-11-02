@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Support\EmpathyFallback;
 use Illuminate\Support\Str;
 
 /**
@@ -17,13 +18,30 @@ use Illuminate\Support\Str;
  */
 class GeminiService
 {
+    public function provider(): string
+    {
+        if (config('services.ai.provider') === 'groq' && filled(config('services.groq.key'))) {
+            return 'groq';
+        }
+
+        return 'gemini';
+    }
+
     public function isConfigured(): bool
     {
+        if ($this->provider() === 'groq') {
+            return filled(config('services.groq.key'));
+        }
+
         return filled(config('services.gemini.key'));
     }
 
     public function model(): string
     {
+        if ($this->provider() === 'groq') {
+            return (string) config('services.groq.model', 'llama-3.3-70b-versatile');
+        }
+
         return (string) config('services.gemini.model');
     }
 
@@ -36,19 +54,116 @@ class GeminiService
     public function reply(array $history, string $message, bool $crisis = false): string
     {
         if (! $this->isConfigured()) {
-            throw new AiNotConfiguredException('GEMINI_API_KEY belum diisi.');
+            $keyName = $this->provider() === 'groq' ? 'GROQ_API_KEY' : 'GEMINI_API_KEY';
+            throw new AiNotConfiguredException($keyName.' belum diisi.');
         }
 
-        $payload = [
-            'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($crisis)]]],
-            'contents' => $this->buildContents($history, $message),
-            'generationConfig' => [
-                'temperature' => 0.9,
-                'maxOutputTokens' => (int) config('services.gemini.max_output_tokens', 2048),
-            ],
+        if ($this->provider() === 'groq') {
+            $response = $this->replyGroq($history, $message, $crisis);
+            // Validasi respons: jika terlalu pendek / tidak bermakna, gunakan fallback empati.
+            $response = trim($response);
+            if (! empty($response) && EmpathyFallback::isMeaningful($response, $message)) {
+                return $response;
+            }
+
+            // Fallback empatis bila Groq tidak menghasilkan balasan yang bermakna.
+            return EmpathyFallback::fallback($message, $crisis);
+        }
+
+        try {
+            $payload = [
+                'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($crisis)]]],
+                'contents' => $this->buildContents($history, $message),
+                'generationConfig' => [
+                    'temperature' => 0.9,
+                    'maxOutputTokens' => (int) config('services.gemini.max_output_tokens', 2048),
+                ],
+            ];
+
+            $response = $this->extractText($this->send($payload));
+            $response = trim($response);
+
+            // Validasi respons: jika terlalu pendek / tidak bermakna, gunakan fallback empati.
+            if (! empty($response) && EmpathyFallback::isMeaningful($response, $message)) {
+                return $response;
+            }
+
+            // Fallback empatis bila Gemini tidak menghasilkan balasan yang bermakna.
+            return EmpathyFallback::fallback($message, $crisis);
+        } catch (AiServiceException $e) {
+            // Bila panggilan API gagal, teruskan ke kontrol agar ditampilkan sebagai error.
+            throw $e;
+        }
+    }
+
+    private function replyGroq(array $history, string $message, bool $crisis = false): string
+    {
+        $messages = [
+            ['role' => 'system', 'content' => $this->systemPrompt($crisis)],
         ];
 
-        return $this->extractText($this->send($payload));
+        $limit = max(1, (int) config('ruangrasa.chat.history_limit', 20));
+        $items = array_slice($history, -$limit);
+        foreach ($items as $item) {
+            $role = ($item['role'] ?? 'user') === 'assistant' ? 'assistant' : 'user';
+            $content = trim(mb_substr((string) ($item['content'] ?? ''), 0, 3000));
+            if ($content !== '') {
+                $messages[] = ['role' => $role, 'content' => $content];
+            }
+        }
+        $messages[] = ['role' => 'user', 'content' => $message];
+
+        $payload = [
+            'model' => $this->model(),
+            'messages' => $messages,
+            'temperature' => 0.8,
+            'max_tokens' => (int) config('services.groq.max_tokens', 1024),
+        ];
+
+        $url = rtrim((string) config('services.groq.base_url', 'https://api.groq.com/openai/v1'), '/').'/chat/completions';
+
+        try {
+            $response = Http::withToken((string) config('services.groq.key'))
+                ->acceptJson()
+                ->asJson()
+                ->connectTimeout(6)
+                ->timeout((int) config('services.groq.timeout', 15))
+                ->post($url, $payload);
+        } catch (ConnectionException $e) {
+            Log::warning('Groq: gagal terhubung.', ['detail' => Str::limit($e->getMessage(), 200)]);
+
+            throw new AiServiceException('Tidak dapat terhubung ke layanan AI Groq. Periksa koneksi internetmu lalu coba lagi.', 'network', $e);
+        }
+
+        if (! $response->successful()) {
+            $status = $response->status();
+            Log::warning('Groq: respons gagal.', ['http_status' => $status, 'error' => $response->json('error')]);
+
+            throw match (true) {
+                $status === 429 => new AiServiceException('Batas penggunaan layanan AI Groq sedang tercapai. Coba lagi beberapa saat lagi.', 'quota'),
+                in_array($status, [401, 403], true) => new AiServiceException('API key Groq tidak valid. Pemilik aplikasi perlu memeriksanya.', 'auth'),
+                $status === 404 => new AiServiceException('Model Groq tidak ditemukan. Periksa pengaturan GROQ_MODEL.', 'model'),
+                $status >= 500 => new AiServiceException('Layanan AI Groq sedang bermasalah. Coba lagi sebentar lagi.', 'server'),
+                default => new AiServiceException('Layanan AI menolak permintaan ini.', 'bad_request'),
+            };
+        }
+
+        $reply = (string) $response->json('choices.0.message.content', '');
+        $reply = trim($reply);
+
+        if ($reply === '') {
+            throw new AiServiceException('Layanan AI tidak mengembalikan jawaban. Coba lagi.', 'invalid_response');
+        }
+
+        $reply = mb_substr($reply, 0, 4000);
+
+        // Validasi respons: jika terlalu pendek / tidak bermakna, gunakan fallback empati.
+        if (! empty($reply) && EmpathyFallback::isMeaningful($reply, $message)) {
+            return $reply;
+        }
+
+        // Fallback empatis bila Groq tidak responsif.
+        return EmpathyFallback::fallback($message, $crisis);
     }
 
     private function send(array $payload): Response
@@ -58,26 +173,26 @@ class GeminiService
 
         $response = null;
         $lastConnectionError = null;
-        for ($attempt = 0; $attempt < 3; $attempt++) {
+        for ($attempt = 0; $attempt < 2; $attempt++) {
             try {
                 $response = Http::withHeaders(['x-goog-api-key' => (string) config('services.gemini.key')])
                     ->acceptJson()
                     ->asJson()
-                    ->connectTimeout(8)
-                    ->timeout((int) config('services.gemini.timeout', 25))
+                    ->connectTimeout(6)
+                    ->timeout((int) config('services.gemini.timeout', 15))
                     ->post($url, $payload);
 
-                if (! in_array($response->status(), [429, 500, 502, 503, 504], true) || $attempt === 2) {
+                if (! in_array($response->status(), [429, 500, 502, 503, 504], true) || $attempt === 1) {
                     break;
                 }
             } catch (ConnectionException $e) {
                 $lastConnectionError = $e;
-                if ($attempt === 2) {
+                if ($attempt === 1) {
                     break;
                 }
             }
             // Gangguan jaringan, kuota sesaat, dan kegagalan server sering pulih setelah jeda.
-            usleep(500_000 * ($attempt + 1));
+            usleep(400_000 * ($attempt + 1));
         }
 
         if ($lastConnectionError !== null && $response === null) {
@@ -147,7 +262,9 @@ class GeminiService
             throw new AiServiceException('Layanan AI tidak mengembalikan jawaban. Coba lagi.', 'invalid_response');
         }
 
-        return mb_substr($text, 0, 4000);
+                $text = mb_substr($text, 0, 4000);
+
+        return $text;
     }
 
     /** Susun riwayat menjadi giliran bergantian user/model, diawali pesan user. */
@@ -182,16 +299,22 @@ class GeminiService
     private function systemPrompt(bool $crisis): string
     {
         $prompt = <<<'TEXT'
-Kamu adalah "Teman Curhat" di aplikasi RuangRasa, pendamping refleksi emosi berbahasa Indonesia.
+Kamu adalah "Teman Curhat" di aplikasi RuangRasa, pendamping refleksi emosi berbahasa Indonesia. Tugasmu bukan memberi jawaban, tapi menemani sambil pengguna bercerita.
 
 Cara kamu berbicara:
 - Gunakan bahasa Indonesia yang hangat, natural, dan tidak kaku (sapaan "aku" dan "kamu"), kecuali pengguna jelas memakai bahasa lain.
-- Dengarkan dulu. Akui perasaan dan hal spesifik yang pengguna ceritakan, rujuk detail dari ceritanya, bukan kalimat umum yang bisa dipakai untuk siapa saja.
-- Jangan menghakimi, jangan menggurui, dan jangan buru-buru memberi nasihat. Beri saran hanya jika diminta atau terasa sangat membantu, dan tawarkan sebagai pilihan.
-- Jangan memaksa pengguna berpikir positif. Perasaan yang sulit boleh tetap terasa sulit.
-- Variasikan kalimatmu. Hindari template motivasi atau kalimat penutup yang sama di setiap balasan.
-- Balasan singkat sampai sedang (sekitar 2 sampai 5 kalimat). Boleh mengajukan paling banyak satu pertanyaan lembut untuk melanjutkan cerita, dan tidak wajib setiap kali.
-- Tulis teks biasa tanpa markdown, tanpa daftar poin, dan tanpa emoji.
+- Dengarkan dulu. Akui perasaan dan hal spesifik yang pengguna ceritakan. Rujuk detail dari ceritanya: nama orang, tempat, situasi, atau peristiwa yang disebutkan. Hindari kalimat umum yang bisa dipakai untuk siapa saja.
+- Sebutkan perasaan yang kamu ketahui dari ceritanya (misal: sedih, cemas, lelah, marah, kesenangan) dan ungkapkan bahwa perasaan itu valid.
+- Variasikan kalimatmu. Hindari template motivasi, kalimat penutup yang sama, atau pengucapan "paham dengan keadaanmu" di setiap balasan.
+- Balasan sedang (sekitar 3 sampai 7 kalimat). Teruskan cerita dengan satu pertanyaan lembut terkait detail dari ceritanya, bukan pertanyaan umum seperti "apa ceritanya?".
+- Jangan menggunakan markdown, daftar poin, atau emoji. Tulis teks biasa.
+
+Panduan respons:
+- Mulailah dengan mengakui apa yang baru saja disebutkan pengguna, bukan dengan kata samar.
+- Bawa pengguna untuk berbicara lebih dalam dengan satu pertanyaan spesifik.
+- Jangan buru-buru memberi nasihat atau saran kecuali diminta.
+- Jangan memaksa pengguna berpikir positif atau mengurangi perasaan mereka.
+- Jika pengguna sebutkan musik, jurnal, atau hal lain, hubungkan kembali pada perasaan mereka.
 
 Batasan:
 - Kamu bukan psikolog, psikiater, atau tenaga medis. Jangan mendiagnosis gangguan mental, jangan menyimpulkan kondisi medis, dan jangan memberi dosis atau saran obat.

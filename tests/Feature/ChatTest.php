@@ -136,7 +136,8 @@ class ChatTest extends TestCase
 
         $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Halo'])
             ->assertOk()
-            ->assertJson(['reply' => 'Aku mendengarkan.']);
+            // Pesan retry balikannya tidak spesifik, jadi sistem menampilkan balasan empati darurat.
+            ->assertJson(['reply' => 'Aku mendengarkanmu. Ceritakan saja apa pun yang sedang kamu rasakan atau dialami, nggak ada yang terlalu kecil untuk dibicarakan di sini.']);
 
         $this->assertSame(2, $requests);
         $this->assertSame(2, $session->messages()->count());
