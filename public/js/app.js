@@ -83,7 +83,7 @@
     if (label) { label.hidden = true; }
     const empty = document.getElementById('music-player-empty');
     if (empty) { empty.hidden = true; }
-    if (heading) { heading.title = title + (track.artist ? ' — ' + track.artist : ''); }
+    if (heading) { heading.title = title + (track.artist ? ' â€” ' + track.artist : ''); }
   }
 
   function setJamendoTrack(track) {
@@ -154,7 +154,7 @@
         setMusicPlayerStatus('Browser membatasi putar otomatis. Gunakan tombol putar di pemutar untuk melanjutkan.');
         return;
       }
-      setMusicPlayerStatus('Lagu berikutnya tertahan browser. Pemutar mencoba lagi otomatis…');
+      setMusicPlayerStatus('Lagu berikutnya tertahan browser. Pemutar mencoba lagi otomatisâ€¦');
       clearTimeout(jamendoRetryTimer);
       jamendoRetryTimer = window.setTimeout(attemptPendingJamendoPlayback, Math.min(5000, 750 + jamendoRetryAttempts * 500));
     });
@@ -164,7 +164,7 @@
     const next = nextRandom(jamendoQueue, jamendoCandidates, jamendoCurrentSrc, 'src');
     if (!next) { setMusicPlayerStatus('Tidak ada lagu Jamendo lain di daftar ini.'); return; }
     if (jamendoCurrentTrack) { jamendoHistory.push(jamendoCurrentTrack); }
-    startJamendoTrack(next, 'Mencoba memutar lagu berikutnya…');
+    startJamendoTrack(next, 'Mencoba memutar lagu berikutnyaâ€¦');
   }
 
   function startJamendoTrack(track, status) {
@@ -184,7 +184,7 @@
     jamendoPendingPlayback = audio;
     jamendoRetryAttempts = 0;
     setJamendoPlayState(true);
-    setMusicPlayerStatus(status || 'Memuat lagu…');
+    setMusicPlayerStatus(status || 'Memuat laguâ€¦');
     attemptPendingJamendoPlayback();
   }
 
@@ -192,7 +192,7 @@
     const previous = jamendoHistory.pop();
     if (!previous) { setMusicPlayerStatus('Belum ada lagu sebelumnya.'); return; }
     if (jamendoCurrentTrack) { jamendoQueue.unshift(jamendoCurrentTrack); }
-    startJamendoTrack(previous, 'Memutar lagu sebelumnya…');
+    startJamendoTrack(previous, 'Memutar lagu sebelumnyaâ€¦');
     const button = document.getElementById('music-player-previous');
     if (button) { button.disabled = jamendoHistory.length === 0; }
   }
@@ -230,7 +230,7 @@
     spotifyAdvancing = true;
     const current = spotifyCandidates.find(function (item) { return item.id === spotifyCurrentId; });
     if (current) { spotifyHistory.push(current); }
-    playSpotifyTrack(next, 'Memuat lagu berikutnya…');
+    playSpotifyTrack(next, 'Memuat lagu berikutnyaâ€¦');
   }
 
   function playSpotifyTrack(track, status) {
@@ -242,7 +242,7 @@
     setMediaMetadata(track.title, track.artist);
     const openLink = document.getElementById('spotify-open-player');
     if (openLink) { openLink.href = 'https://open.spotify.com/track/' + track.id; }
-    setMusicPlayerStatus(status || 'Memuat lagu…');
+    setMusicPlayerStatus(status || 'Memuat laguâ€¦');
     spotifyLastPlayback = null;
     if (spotifyController) {
       spotifyController.loadUri(track.uri);
@@ -264,7 +264,7 @@
     const current = spotifyCandidates.find(function (item) { return item.id === spotifyCurrentId; });
     if (current) { spotifyQueue.unshift(current); }
     spotifyAdvancing = true;
-    playSpotifyTrack(previous, 'Memutar lagu sebelumnya…');
+    playSpotifyTrack(previous, 'Memutar lagu sebelumnyaâ€¦');
   }
 
   function scheduleSpotifyAdvance(milliseconds) {
@@ -384,7 +384,7 @@
     if (!host) { return; }
     host.hidden = false;
     spotifyPendingTrack = track;
-    setMusicPlayerStatus('Memuat pemutar Spotify…');
+    setMusicPlayerStatus('Memuat pemutar Spotifyâ€¦');
     loadSpotifyIframeApi();
     createSpotifyController();
     clearTimeout(spotifyApiFallbackTimer);
@@ -456,7 +456,7 @@
     const volumeInput = document.getElementById('jamendo-volume');
     if (volumeInput) { audio.volume = Number(volumeInput.value); }
     setJamendoPlayState(true);
-    setMusicPlayerStatus('Memuat lagu…');
+    setMusicPlayerStatus('Memuat laguâ€¦');
     audio.play().catch(function () {
       setJamendoPlayState(false);
       setMusicPlayerStatus('Lagu tidak dapat diputar. Coba lagi atau pilih lagu lain.');
@@ -525,7 +525,7 @@
     if (e.target && e.target.id === 'jamendo-player') { updateJamendoProgress(e.target); }
   }, true);
   document.addEventListener('waiting', function (e) {
-    if (e.target && e.target.id === 'jamendo-player') { setMusicPlayerStatus('Memuat lagu…'); }
+    if (e.target && e.target.id === 'jamendo-player') { setMusicPlayerStatus('Memuat laguâ€¦'); }
   }, true);
   document.addEventListener('error', function (e) {
     if (e.target && e.target.id === 'jamendo-player') {
@@ -756,9 +756,551 @@
   }
   }
 
+  // ---------- Halaman Awal / Landing Interaktif ----------
+  let breathingInterval = null;
+  let breathingPhase = 0;
+  let breathingCycle = 1;
+  let breathingRunning = false;
+  let breathingTimerCount = 0;
+
+  function stopBreathingExercise() {
+    clearInterval(breathingInterval);
+    breathingInterval = null;
+    breathingRunning = false;
+    const core = document.getElementById('breathing-core');
+    const stateText = document.getElementById('breathing-state-text');
+    const timerText = document.getElementById('breathing-timer-text');
+    const btnText = document.getElementById('breathing-btn-text');
+    const icon = document.getElementById('breathing-icon');
+    const cycleInfo = document.getElementById('breathing-cycle-info');
+    if (core) { core.className = 'rr-breathing-core'; }
+    if (stateText) { stateText.textContent = 'Mulai Latihan'; }
+    if (timerText) { timerText.textContent = '4-4-4'; }
+    if (btnText) { btnText.textContent = 'Mulai Napas Tenang'; }
+    if (icon) { icon.className = 'bi bi-play-fill me-1'; }
+    if (cycleInfo) { cycleInfo.textContent = 'Siklus: Siap'; }
+  }
+
+  function initializeLanding() {
+    // 1. Scroll Reveal Observer
+    const reveals = document.querySelectorAll('.rr-reveal');
+    if (reveals.length > 0) {
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { observer.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('is-revealed'); });
+      }
+    }
+
+    // 2. Interactive Mood Arch
+    const arch = document.getElementById('mood-interactive-arch');
+    if (arch) {
+      const dots = arch.querySelectorAll('.rr-arch-dot');
+      const aura = document.getElementById('arch-aura');
+      const defaultView = document.getElementById('arch-default-view');
+      const activeView = document.getElementById('arch-active-view');
+      const moodBadge = document.getElementById('arch-mood-badge');
+      const moodIcon = document.getElementById('arch-mood-icon');
+      const moodLabel = document.getElementById('arch-mood-label');
+      const moodQuote = document.getElementById('arch-mood-quote');
+      const moodHint = document.getElementById('arch-mood-hint');
+
+      const quotes = {
+        sedih: 'Hati yang terasa berat boleh menangis. Air mata adalah caramu menyembuhkan apa yang tidak sanggup diucapkan.',
+        lelah: 'Tubuh dan pikiranmu sedang butuh jeda. Berhenti sejenak bukan berarti kamu menyerah.',
+        kecewa: 'Harapan yang pupus memang menyakitkan. Beri waktu hatimu untuk pulih dan memaafkan situasi.',
+        cemas: 'Tarik napas perlahan. Hal yang kamu khawatirkan belum tentu terjadi saat ini. Kamu aman.',
+        marah: 'Rasa kesalmu valid. Mari beri ruang untuk meredakannya tanpa menyakiti dirimu sendiri.',
+        tenang: 'Nikmati keheningan ini. Simpan rasa damai ini sebagai tempat beristirahat di hatimu.',
+        bahagia: 'Rayakan senyum kecil ini. Kamu layak menikmati hari yang menyenangkan!'
+      };
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          dots.forEach(function (d) { d.classList.remove('active'); });
+          dot.classList.add('active');
+
+          const mood = dot.getAttribute('data-mood') || '';
+          const label = dot.getAttribute('data-label') || '';
+          const icon = dot.getAttribute('data-icon') || '';
+          const color = dot.getAttribute('data-color') || '#82977A';
+          const hint = dot.getAttribute('data-hint') || '';
+
+          if (aura) {
+            aura.style.setProperty('--arch-glow-color', color);
+            aura.style.opacity = '0.9';
+          }
+          if (moodBadge) {
+            moodBadge.style.background = color;
+          }
+          if (moodIcon) {
+            moodIcon.className = 'bi ' + icon;
+          }
+          if (moodLabel) {
+            moodLabel.textContent = label;
+          }
+          if (moodQuote) {
+            moodQuote.textContent = quotes[mood] || hint;
+          }
+          if (moodHint) {
+            moodHint.textContent = hint;
+          }
+
+          if (defaultView) { defaultView.hidden = true; }
+          if (activeView) {
+            activeView.hidden = false;
+          }
+        });
+      });
+    }
+
+    // 3. Calming Box Breathing Exercise
+    const breathBtn = document.getElementById('btn-breathing-toggle');
+    const breathCore = document.getElementById('breathing-core');
+    const breathState = document.getElementById('breathing-state-text');
+    const breathTimer = document.getElementById('breathing-timer-text');
+    const breathBtnText = document.getElementById('breathing-btn-text');
+    const breathIcon = document.getElementById('breathing-icon');
+    const breathCycleInfo = document.getElementById('breathing-cycle-info');
+    const breathInst = document.getElementById('breathing-instruction');
+
+    if (breathBtn && breathCore) {
+      stopBreathingExercise();
+
+      const phases = [
+        { name: 'Tarik Napas', duration: 4, cls: 'inhale', inst: 'Hirup napas perlahan melalui hidung...' },
+        { name: 'Tahan', duration: 4, cls: 'hold', inst: 'Tahan napasmu dengan lembut, rasakan ketenangan...' },
+        { name: 'Hembuskan', duration: 4, cls: 'exhale', inst: 'Keluarkan napas perlahan melalui mulut...' },
+        { name: 'Rileks', duration: 2, cls: 'rest', inst: 'Biarkan tubuhmu terasa ringan sejenak...' }
+      ];
+
+      function stepPhase() {
+        if (!breathingRunning) { return; }
+        const current = phases[breathingPhase];
+        breathCore.className = 'rr-breathing-core ' + current.cls;
+        breathState.textContent = current.name;
+        if (breathInst) { breathInst.textContent = current.inst; }
+        breathingTimerCount = current.duration;
+        breathTimer.textContent = breathingTimerCount + 's';
+
+        clearInterval(breathingInterval);
+        breathingInterval = setInterval(function () {
+          if (!breathingRunning) { return; }
+          breathingTimerCount--;
+          if (breathingTimerCount > 0) {
+            breathTimer.textContent = breathingTimerCount + 's';
+          } else {
+            clearInterval(breathingInterval);
+            breathingPhase = (breathingPhase + 1) % phases.length;
+            if (breathingPhase === 0) {
+              breathingCycle++;
+              if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: ' + breathingCycle + '/3'; }
+            }
+            stepPhase();
+          }
+        }, 1000);
+      }
+
+      breathBtn.addEventListener('click', function () {
+        if (breathingRunning) {
+          stopBreathingExercise();
+          if (breathInst) { breathInst.textContent = 'Latihan dijeda. Tekan mulai kapan saja kamu siap.'; }
+        } else {
+          breathingRunning = true;
+          breathingPhase = 0;
+          breathingCycle = 1;
+          if (breathBtnText) { breathBtnText.textContent = 'Jeda Latihan'; }
+          if (breathIcon) { breathIcon.className = 'bi bi-pause-fill me-1'; }
+          if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: 1/3'; }
+          stepPhase();
+        }
+      });
+    }
+
+    // 4. Live Chat Empathy Simulator
+    const curhatChips = document.querySelectorAll('.btn-demo-chip');
+    const demoUser = document.getElementById('demo-user-bubble');
+    const demoAi = document.getElementById('demo-ai-text');
+    const demoTyping = document.getElementById('demo-typing');
+
+    if (curhatChips.length > 0 && demoUser && demoAi && demoTyping) {
+      const demoData = [
+        {
+          user: '"Hari ini rasanya capek banget dan hampa..."',
+          ai: '"Aku mendengarkanmu. Rasa lelah dan hampa itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Mau ceritakan apa yang paling menguras energimu?"'
+        },
+        {
+          user: '"Banyak pikiran numpuk sampai susah tenang..."',
+          ai: '"Wajar sekali merasa cemas saat banyak hal berkecamuk di kepala. Mari tarik napas sejenak bersama. Apa satu hal kecil yang paling mendesak di pikiranmu sekarang?"'
+        },
+        {
+          user: '"Ada hal kecil yang bikin aku senang hari ini!"',
+          ai: '"Senang sekali mendengarnya! Hal sekecil apa pun sangat berharga untuk dirayakan. Boleh aku tahu apa hal baik yang membuat hatimu tersenyum hari ini?"'
+        }
+      ];
+
+      curhatChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          curhatChips.forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+
+          const idx = parseInt(chip.getAttribute('data-curhat-index') || '0', 10);
+          const data = demoData[idx] || demoData[0];
+
+          demoUser.textContent = data.user;
+          demoAi.hidden = true;
+          demoTyping.hidden = false;
+
+          setTimeout(function () {
+            demoTyping.hidden = true;
+            demoAi.textContent = data.ai;
+            demoAi.hidden = false;
+          }, 650);
+        });
+      });
+    }
+
+    // 5. Interactive Prompts Shuffler
+    const shuffleBtn = document.getElementById('btn-shuffle-prompts');
+    const shuffleIcon = document.getElementById('shuffle-icon');
+    const promptCards = document.querySelectorAll('.interactive-prompt');
+    const copyToast = document.getElementById('prompt-copied-toast');
+
+    if (shuffleBtn && promptCards.length > 0) {
+      const promptSets = [
+        [
+          'Hal yang paling memenuhi pikiranku hari ini...',
+          'Sekarang, yang paling aku butuhkan...',
+          'Satu hal kecil yang berhasil kulalui...'
+        ],
+        [
+          'Perasaan yang paling sulit kuungkapkan akhir-akhir ini...',
+          'Jika hariku punya warna hari ini, warnanya adalah...',
+          'Satu beban yang sebenarnya ingin kulepaskan...'
+        ],
+        [
+          'Kapan terakhir kali aku merasa bangga pada diriku sendiri?',
+          'Apa yang sebenarnya ingin kudengar dari seseorang hari ini?',
+          'Hal apa yang membuatku merasa aman dan tenang?'
+        ]
+      ];
+
+      let currentSetIdx = 0;
+      let rot = 0;
+
+      shuffleBtn.addEventListener('click', function () {
+        rot += 360;
+        if (shuffleIcon) {
+          shuffleIcon.style.transition = 'transform 0.5s ease';
+          shuffleIcon.style.transform = 'rotate(' + rot + 'deg)';
+        }
+
+        currentSetIdx = (currentSetIdx + 1) % promptSets.length;
+        const set = promptSets[currentSetIdx];
+
+        promptCards.forEach(function (card, i) {
+          card.style.opacity = '0.3';
+          card.style.transform = 'scale(0.96)';
+          card.classList.remove('is-selected');
+
+          setTimeout(function () {
+            const textEl = card.querySelector('.prompt-text');
+            if (textEl && set[i]) { textEl.textContent = set[i]; }
+            card.style.opacity = '1';
+            card.style.transform = 'none';
+          }, 200);
+        });
+      });
+
+      promptCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          promptCards.forEach(function (c) { c.classList.remove('is-selected'); });
+          card.classList.add('is-selected');
+
+          const textEl = card.querySelector('.prompt-text');
+          const promptText = textEl ? textEl.textContent.trim() : '';
+          if (promptText && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(promptText).then(function () {
+              if (copyToast) {
+                copyToast.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Kalimat disalin! Siap kamu tempel saat bercerita.';
+                setTimeout(function () { if (copyToast) { copyToast.innerHTML = ''; } }, 3500);
+              }
+            }).catch(function () {});
+          }
+        });
+      });
+    }
+  }
+
+  // ---------- Password Visibility Toggle & Live Strength Meter ----------
+  function initializePasswordToggles() {
+    const passwordInputs = document.querySelectorAll('input[type="password"]');
+    passwordInputs.forEach(function (input) {
+      if (input.dataset.hasToggle) { return; }
+      input.dataset.hasToggle = 'true';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'rr-password-wrapper';
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rr-password-toggle';
+      btn.setAttribute('aria-label', 'Lihat atau sembunyikan password');
+      btn.tabIndex = -1;
+      btn.innerHTML = '<i class="bi bi-eye"></i>';
+
+      btn.addEventListener('click', function () {
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        btn.setAttribute('aria-label', isPassword ? 'Sembunyikan password' : 'Lihat password');
+      });
+
+      wrapper.appendChild(btn);
+    });
+  }
+
+  function initializePasswordMeter() {
+    const pwdInput = document.querySelector('form[action*="daftar"] input#password, form[action*="password"] input#password');
+    if (!pwdInput || pwdInput.dataset.hasMeter) { return; }
+    pwdInput.dataset.hasMeter = 'true';
+
+    const meter = document.createElement('div');
+    meter.className = 'rr-password-meter';
+    const fill = document.createElement('div');
+    fill.className = 'rr-password-meter-fill';
+    meter.appendChild(fill);
+
+    const helper = document.createElement('div');
+    helper.className = 'small mt-1 text-muted';
+    helper.id = 'password-meter-feedback';
+
+    const parent = pwdInput.closest('.rr-password-wrapper') || pwdInput;
+    if (parent.nextSibling) {
+      parent.parentNode.insertBefore(meter, parent.nextSibling);
+      parent.parentNode.insertBefore(helper, meter.nextSibling);
+    } else {
+      parent.parentNode.appendChild(meter);
+      parent.parentNode.appendChild(helper);
+    }
+
+    pwdInput.addEventListener('input', function () {
+      const val = pwdInput.value;
+      if (val.length === 0) {
+        fill.style.width = '0%';
+        helper.textContent = '';
+        return;
+      }
+
+      const hasLen = val.length >= 12;
+      const hasLetters = /[a-zA-Z]/.test(val);
+      const hasNumbers = /[0-9]/.test(val);
+
+      let score = 0;
+      if (hasLen) { score++; }
+      if (hasLetters) { score++; }
+      if (hasNumbers) { score++; }
+
+      if (score === 1) {
+        fill.style.width = '33%';
+        fill.style.backgroundColor = '#C0645A';
+        helper.textContent = 'Kurang kuat: pastikan minimal 12 karakter dan kombinasi huruf & angka.';
+        helper.style.color = '#C0645A';
+      } else if (score === 2) {
+        fill.style.width = '66%';
+        fill.style.backgroundColor = '#D9A53A';
+        helper.textContent = 'Cukup: ' + (!hasLen ? 'tambah hingga 12 karakter.' : 'tambahkan huruf dan angka.');
+        helper.style.color = '#B58B6B';
+      } else if (score === 3) {
+        fill.style.width = '100%';
+        fill.style.backgroundColor = '#82977A';
+        helper.textContent = 'Kuat: memenuhi seluruh syarat keamanan!';
+        helper.style.color = '#344638';
+      }
+    });
+  }
+
+  // ---------- Live Mood & Intensity Interactions ----------
+  function initializeMoodFormInteractions() {
+    const moodRadios = document.querySelectorAll('input[name="mood"]');
+    if (moodRadios.length === 0) { return; }
+
+    const intensityMap = {
+      '': '1 = ringan, 5 = sangat kuat.',
+      '1': '1 = Sangat ringan, hampir tidak terasa',
+      '2': '2 = Ringan, terasa sepintas',
+      '3': '3 = Sedang, mulai memengaruhi harimu',
+      '4': '4 = Kuat, sangat terasa di tubuh dan pikiran',
+      '5': '5 = Sangat kuat, mendominasi perhatianmu'
+    };
+
+    moodRadios.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        if (!radio.checked) { return; }
+        const chip = radio.closest('.mood-chip');
+        const form = radio.closest('form');
+        const panel = radio.closest('.rr-panel');
+        if (!chip || !panel) { return; }
+
+        const color = chip.style.getPropertyValue('--m') || '#82977A';
+        const soft = chip.style.getPropertyValue('--ms') || '#E6ECE0';
+
+        panel.classList.add('rr-panel-mood-tint');
+        panel.style.backgroundColor = soft;
+        panel.style.borderColor = color;
+
+        let feedback = form.querySelector('.rr-mood-live-feedback');
+        if (!feedback) {
+          feedback = document.createElement('div');
+          feedback.className = 'rr-mood-live-feedback small text-center my-2 fw-semibold';
+          const fieldset = radio.closest('fieldset');
+          if (fieldset && fieldset.nextSibling) {
+            fieldset.parentNode.insertBefore(feedback, fieldset.nextSibling);
+          }
+        }
+        const moodName = chip.textContent.trim();
+        feedback.innerHTML = '<span class="badge rounded-pill text-white" style="background:' + color + '"><i class="bi bi-heart-fill me-1"></i> ' + moodName + '</span>';
+        feedback.style.animation = 'moodPop 0.3s ease';
+      });
+
+      if (radio.checked) {
+        radio.dispatchEvent(new Event('change'));
+      }
+    });
+
+    const intensityRadios = document.querySelectorAll('input[name="intensity"]');
+    intensityRadios.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        if (!radio.checked) { return; }
+        const form = radio.closest('form');
+        if (!form) { return; }
+        const formText = form.querySelector('.form-text');
+        if (formText && intensityMap[radio.value] !== undefined) {
+          formText.textContent = intensityMap[radio.value];
+          formText.style.color = 'var(--rr-forest)';
+          formText.style.fontWeight = '500';
+        }
+      });
+    });
+  }
+
+  // ---------- Auto-expanding Textareas & Word Counters ----------
+  function initializeAutoResizeTextareas() {
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(function (ta) {
+      if (ta.dataset.hasAutoResize) { return; }
+      ta.dataset.hasAutoResize = 'true';
+
+      function resize() {
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 220) + 'px';
+      }
+
+      ta.addEventListener('input', resize);
+      if (ta.value.length > 0) {
+        resize();
+      }
+    });
+
+    const journalBody = document.getElementById('body');
+    if (journalBody && !journalBody.dataset.hasWordCounter) {
+      journalBody.dataset.hasWordCounter = 'true';
+      const counterDiv = document.createElement('div');
+      counterDiv.className = 'small text-muted mt-1 text-end';
+      counterDiv.id = 'journal-live-word-count';
+      counterDiv.textContent = '0 kata · ~0 menit membaca';
+      journalBody.parentNode.appendChild(counterDiv);
+
+      journalBody.addEventListener('input', function () {
+        const text = journalBody.value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const readTime = Math.ceil(words / 180);
+        counterDiv.textContent = words + ' kata · ~' + (words > 0 ? readTime : 0) + ' menit membaca';
+      });
+    }
+  }
+
+  // ---------- Quick Curhat Starters Chips ----------
+  function initializeQuickCurhatChips() {
+    const chatForm = document.getElementById('chat-form');
+    if (!chatForm || chatForm.dataset.hasQuickChips) { return; }
+    chatForm.dataset.hasQuickChips = 'true';
+
+    const textarea = chatForm.querySelector('textarea[name="message"]');
+    if (!textarea) { return; }
+
+    const chipsContainer = document.createElement('div');
+    chipsContainer.className = 'chat-quick-chips';
+
+    const starterPrompts = [
+      'Tolong dengarkan dulu tanpa nasihat ya...',
+      'Hari ini rasanya capek dan kewalahan...',
+      'Ada hal yang bikin aku cemas akhir-akhir ini...',
+      'Aku bingung harus mulai cerita dari mana...'
+    ];
+
+    starterPrompts.forEach(function (prompt) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chat-quick-chip';
+      chip.innerHTML = '<i class="bi bi-chat-dots me-1"></i>' + prompt;
+      chip.addEventListener('click', function () {
+        textarea.value = prompt;
+        textarea.focus();
+        textarea.dispatchEvent(new Event('input'));
+      });
+      chipsContainer.appendChild(chip);
+    });
+
+    chatForm.parentNode.insertBefore(chipsContainer, chatForm);
+  }
+
+  // ---------- Animated Number Counters ----------
+  function initializeStatCounters() {
+    const numbers = document.querySelectorAll('.rr-counter-number');
+    numbers.forEach(function (el) {
+      const target = parseInt(el.textContent.trim(), 10);
+      if (isNaN(target) || target <= 0 || el.dataset.animated) { return; }
+      el.dataset.animated = 'true';
+      el.textContent = '0';
+
+      const duration = 700;
+      const start = performance.now();
+
+      function updateCounter(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const current = Math.floor(progress * target);
+        el.textContent = String(current);
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        } else {
+          el.textContent = String(target);
+        }
+      }
+      requestAnimationFrame(updateCounter);
+    });
+  }
+
   function initializePage() {
     initializeChat();
     initializeMoodChart();
+    initializeLanding();
+    initializePasswordToggles();
+    initializePasswordMeter();
+    initializeMoodFormInteractions();
+    initializeAutoResizeTextareas();
+    initializeQuickCurhatChips();
+    initializeStatCounters();
   }
   initializePage();
 
@@ -828,7 +1370,7 @@
     setPlayerTrack(track);
     setMediaMetadata(track.title, track.artist);
     setPlayerOpen(true, true);
-    setMusicPlayerStatus('Memuat Spotify…');
+    setMusicPlayerStatus('Memuat Spotifyâ€¦');
     renderSpotifyEmbed(track);
   });
 
@@ -892,7 +1434,7 @@
     e.preventDefault();
     const submitter = e.submitter;
     if (submitter) { submitter.disabled = true; }
-    setMusicPlayerStatus('Menyimpan…');
+    setMusicPlayerStatus('Menyimpanâ€¦');
     try {
       const response = await fetch(form.action, {
         method: 'POST',
@@ -930,13 +1472,13 @@
       if (status) { status.textContent = 'Ketik minimal 3 karakter untuk mencari.'; }
       return;
     }
-    if (status) { status.textContent = 'Pencarian dijadwalkan…'; }
+    if (status) { status.textContent = 'Pencarian dijadwalkanâ€¦'; }
     const version = ++musicSearchVersion;
     musicSearchTimer = setTimeout(async function () {
       const target = new URL(form.action, window.location.href);
       new FormData(form).forEach(function (value, key) { target.searchParams.set(key, value); });
       musicSearchController = new AbortController();
-      if (status) { status.textContent = 'Mencari lagu…'; }
+      if (status) { status.textContent = 'Mencari laguâ€¦'; }
       try {
         const response = await fetch(target.href, {
           headers: { 'X-Requested-With': 'XMLHttpRequest' },

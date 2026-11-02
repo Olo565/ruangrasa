@@ -64,6 +64,32 @@
     <div class="col-lg-6">
         <div class="rr-panel mb-4">
             <h2 class="rr-h h5">Datamu</h2>
+            <div class="row g-2 mb-3 text-center">
+                <div class="col-6 col-sm-3">
+                    <div class="p-2 border rounded-3 bg-light">
+                        <span class="fs-4 rr-counter-number d-block text-primary">{{ $counts['perasaan'] }}</span>
+                        <span class="small text-muted" style="font-size:0.75rem;">Perasaan</span>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <div class="p-2 border rounded-3 bg-light">
+                        <span class="fs-4 rr-counter-number d-block text-primary">{{ $counts['jurnal'] }}</span>
+                        <span class="small text-muted" style="font-size:0.75rem;">Jurnal</span>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <div class="p-2 border rounded-3 bg-light">
+                        <span class="fs-4 rr-counter-number d-block text-primary">{{ $counts['curhat'] }}</span>
+                        <span class="small text-muted" style="font-size:0.75rem;">Curhat</span>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <div class="p-2 border rounded-3 bg-light">
+                        <span class="fs-4 rr-counter-number d-block text-primary">{{ $counts['musik'] }}</span>
+                        <span class="small text-muted" style="font-size:0.75rem;">Playlist</span>
+                    </div>
+                </div>
+            </div>
             <p class="small text-muted">Tersimpan: {{ $counts['perasaan'] }} catatan perasaan, {{ $counts['jurnal'] }} jurnal, {{ $counts['curhat'] }} percakapan, {{ $counts['musik'] }} lagu playlist.</p>
             <a class="btn btn-soft btn-sm mb-3" href="{{ route('settings.export') }}"><i class="bi bi-download"></i> Unduh semua datamu (JSON)</a>
             <hr class="rr-divider">
