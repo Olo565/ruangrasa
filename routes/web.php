@@ -14,7 +14,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facedes\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
@@ -103,12 +103,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengaturan/ekspor', [SettingsController::class, 'export'])->name('settings.export');
     Route::delete('/pengaturan/data/{type}', [SettingsController::class, 'destroyData'])->name('settings.data.destroy');
     Route::delete('/pengaturan/akun', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
-    });
 
-    Route::get('/tes-gemini-ruangrasa', function () {
+    // ROUTE TES KONEKSI GEMINI
+Route::get('/tes-gemini-ruangrasa', function () {
     $key = config('services.gemini.key');
     $model = config('services.gemini.model');
-    $baseUrl = rtrim(config('services.gemini.base_url'), '/');
+    $baseUrl = rtrim(
+        config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'),
+        '/'
+    );
 
     if (empty($key)) {
         return response()->json([
@@ -156,4 +159,5 @@ Route::middleware('auth')->group(function () {
         ], 500);
     }
 })->middleware('throttle:5,1');
+    });
 });
