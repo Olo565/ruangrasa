@@ -129,8 +129,8 @@ Route::get('/tes-gemini-ruangrasa', function () {
         ])
         ->acceptJson()
         ->asJson()
-        ->connectTimeout(6)
-        ->timeout(15)
+        ->connectTimeout(10)
+        ->timeout(45)
         ->post($baseUrl.'/models/'.rawurlencode($model).':generateContent', [
             'contents' => [
                 [
