@@ -154,13 +154,13 @@ Route::get('/tes-gemini-ruangrasa', function () {
                 : $response->json('error.message'),
         ]);
 
-    } catch (\Throwable $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => class_basename($e),
-            'detail' => 'Koneksi ke Gemini gagal.'
-        ], 500);
-    }
+            } catch (\Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ], 500);
+        }
 })->middleware('throttle:5,1');
     });
 });
