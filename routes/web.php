@@ -14,6 +14,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
@@ -103,4 +104,56 @@ Route::middleware('auth')->group(function () {
     Route::delete('/pengaturan/data/{type}', [SettingsController::class, 'destroyData'])->name('settings.data.destroy');
     Route::delete('/pengaturan/akun', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
     });
+
+    Route::get('/tes-gemini-ruangrasa', function () {
+    $key = config('services.gemini.key');
+    $model = config('services.gemini.model');
+    $baseUrl = rtrim(config('services.gemini.base_url'), '/');
+
+    if (empty($key)) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'GEMINI_API_KEY tidak terbaca.'
+        ], 500);
+    }
+
+    try {
+        $response = Http::withHeaders([
+            'x-goog-api-key' => $key,
+        ])
+        ->acceptJson()
+        ->asJson()
+        ->connectTimeout(6)
+        ->timeout(15)
+        ->post($baseUrl.'/models/'.rawurlencode($model).':generateContent', [
+            'contents' => [
+                [
+                    'role' => 'user',
+                    'parts' => [
+                        ['text' => 'Balas singkat: Koneksi RuangRasa berhasil.']
+                    ]
+                ]
+            ],
+            'generationConfig' => [
+                'maxOutputTokens' => 100,
+            ],
+        ]);
+
+        return response()->json([
+            'status' => $response->successful() ? 'berhasil' : 'gagal',
+            'http_status' => $response->status(),
+            'model' => $model,
+            'response' => $response->successful()
+                ? $response->json('candidates.0.content.parts.0.text')
+                : $response->json('error.message'),
+        ]);
+
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => class_basename($e),
+            'detail' => 'Koneksi ke Gemini gagal.'
+        ], 500);
+    }
+})->middleware('throttle:5,1');
 });
