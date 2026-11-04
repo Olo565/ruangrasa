@@ -19,6 +19,9 @@ use Illuminate\Support\Facedes\Http;
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/tes-route-ruangrasa', function () {
+    return 'ROUTE RUANGRASA BERHASIL TERBACA';
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
