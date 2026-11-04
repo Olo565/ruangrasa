@@ -14,7 +14,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facedes\Http;
+use Illuminate\Support\Facades\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
