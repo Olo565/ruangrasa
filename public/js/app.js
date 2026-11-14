@@ -135,13 +135,81 @@
     return queue.shift() || null;
   }
 
-  function setMediaMetadata(title, artist) {
+  let wakeLockSentinel = null;
+  async function requestAudioWakeLock() {
+    if ('wakeLock' in navigator && !wakeLockSentinel) {
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', function () {
+          wakeLockSentinel = null;
+        });
+      } catch (_) {}
+    }
+  }
+  function releaseAudioWakeLock() {
+    if (wakeLockSentinel) {
+      try { wakeLockSentinel.release(); } catch (_) {}
+      wakeLockSentinel = null;
+    }
+  }
+
+  function setMediaMetadata(title, artist, image) {
     if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') { return; }
-    navigator.mediaSession.metadata = new window.MediaMetadata({
-      title: title || 'Musik pendamping',
-      artist: artist || 'RuangRasa',
-      album: 'Playlist RuangRasa',
-    });
+    const artwork = [];
+    if (image) {
+      artwork.push(
+        { src: image, sizes: '96x96', type: 'image/jpeg' },
+        { src: image, sizes: '128x128', type: 'image/jpeg' },
+        { src: image, sizes: '192x192', type: 'image/jpeg' },
+        { src: image, sizes: '256x256', type: 'image/jpeg' },
+        { src: image, sizes: '512x512', type: 'image/jpeg' }
+      );
+    }
+    artwork.push(
+      { src: '/favicon.ico', sizes: '64x64', type: 'image/x-icon' }
+    );
+
+    try {
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: title || 'Musik pendamping',
+        artist: artist || 'RuangRasa',
+        album: 'RuangRasa Music',
+        artwork: artwork,
+      });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch (_) {}
+  }
+
+  function updateMediaPositionState() {
+    if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') { return; }
+    const audio = document.getElementById('jamendo-player');
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0 && Number.isFinite(audio.currentTime)) {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: audio.playbackRate || 1,
+          position: Math.min(audio.currentTime, audio.duration)
+        });
+      } catch (_) {}
+    }
+  }
+
+  function savePlayerState(playing) {
+    try {
+      const audio = document.getElementById('jamendo-player');
+      const state = {
+        provider: activeMusicProvider,
+        track: jamendoCurrentTrack,
+        time: audio ? audio.currentTime : 0,
+        volume: audio ? audio.volume : 1,
+        playing: typeof playing === 'boolean' ? playing : (audio ? !audio.paused : false),
+        queue: jamendoQueue,
+        history: jamendoHistory,
+        candidates: jamendoCandidates,
+        timestamp: Date.now()
+      };
+      localStorage.setItem('rr_music_state', JSON.stringify(state));
+    } catch (_) {}
   }
 
   function attemptPendingJamendoPlayback() {
@@ -176,7 +244,7 @@
     jamendoCurrentSrc = track.src;
     activeMusicProvider = 'jamendo';
     setJamendoTrack(track);
-    setMediaMetadata(track.title, track.artist);
+    setMediaMetadata(track.title, track.artist, track.image);
     audio.pause();
     audio.preload = 'auto';
     audio.src = track.src;
@@ -184,7 +252,8 @@
     jamendoPendingPlayback = audio;
     jamendoRetryAttempts = 0;
     setJamendoPlayState(true);
-    setMusicPlayerStatus(status || 'Memuat laguâ€¦');
+    setMusicPlayerStatus(status || 'Memuat lagu…');
+    savePlayerState(true);
     attemptPendingJamendoPlayback();
   }
 
@@ -331,16 +400,55 @@
   function setupMediaSessionActions() {
     if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') { return; }
     try {
-      navigator.mediaSession.setActionHandler('nexttrack', function () {
-        if (activeMusicProvider === 'jamendo') { playNextJamendo(); }
-      });
       navigator.mediaSession.setActionHandler('play', function () {
         const audio = document.getElementById('jamendo-player');
-        if (activeMusicProvider === 'jamendo' && audio) { audio.play().catch(function () {}); }
+        if (activeMusicProvider === 'jamendo' && audio) {
+          audio.play().catch(function () {});
+          if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
+        }
       });
       navigator.mediaSession.setActionHandler('pause', function () {
         const audio = document.getElementById('jamendo-player');
-        if (activeMusicProvider === 'jamendo' && audio) { audio.pause(); }
+        if (activeMusicProvider === 'jamendo' && audio) {
+          audio.pause();
+          if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
+        }
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', function () {
+        if (activeMusicProvider === 'jamendo') { playPreviousJamendo(); }
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', function () {
+        if (activeMusicProvider === 'jamendo') { playNextJamendo(); }
+        if (activeMusicProvider === 'spotify') { advanceSpotifyTrack(); }
+      });
+      navigator.mediaSession.setActionHandler('seekto', function (details) {
+        const audio = document.getElementById('jamendo-player');
+        if (activeMusicProvider === 'jamendo' && audio && Number.isFinite(details.seekTime)) {
+          audio.currentTime = details.seekTime;
+          updateMediaPositionState();
+        }
+      });
+      navigator.mediaSession.setActionHandler('seekbackward', function (details) {
+        const audio = document.getElementById('jamendo-player');
+        if (activeMusicProvider === 'jamendo' && audio) {
+          audio.currentTime = Math.max(audio.currentTime - (details.seekOffset || 10), 0);
+          updateMediaPositionState();
+        }
+      });
+      navigator.mediaSession.setActionHandler('seekforward', function (details) {
+        const audio = document.getElementById('jamendo-player');
+        if (activeMusicProvider === 'jamendo' && audio) {
+          audio.currentTime = Math.min(audio.currentTime + (details.seekOffset || 10), audio.duration || audio.currentTime);
+          updateMediaPositionState();
+        }
+      });
+      navigator.mediaSession.setActionHandler('stop', function () {
+        const audio = document.getElementById('jamendo-player');
+        if (activeMusicProvider === 'jamendo' && audio) {
+          audio.pause();
+          audio.currentTime = 0;
+          if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
+        }
       });
     } catch (_) {
       // Aksi media berbeda dukungannya pada tiap browser.
@@ -410,7 +518,8 @@
     const spotifyEmbed = document.getElementById('spotify-player-frame');
     const spotifyMounted = spotifyEmbed && (spotifyEmbed.tagName === 'IFRAME' || spotifyEmbed.querySelector('iframe'));
     return Boolean(activeMusicProvider === 'spotify' && spotifyMounted)
-      || Boolean(activeMusicProvider === 'jamendo' && audio && !audio.paused);
+      || Boolean(activeMusicProvider === 'jamendo' && audio && (audio.src || !audio.paused))
+      || Boolean(jamendoCurrentTrack);
   }
 
   function playJamendoTrack(track, candidates) {
@@ -431,7 +540,7 @@
     jamendoCurrentTrack = track;
     activeMusicProvider = 'jamendo';
     setJamendoTrack(track);
-    setMediaMetadata(track.title, track.artist);
+    setMediaMetadata(track.title, track.artist, track.image);
 
     const controls = document.getElementById('music-player-controls');
     const progress = document.getElementById('jamendo-player-progress');
@@ -456,7 +565,8 @@
     const volumeInput = document.getElementById('jamendo-volume');
     if (volumeInput) { audio.volume = Number(volumeInput.value); }
     setJamendoPlayState(true);
-    setMusicPlayerStatus('Memuat laguâ€¦');
+    setMusicPlayerStatus('Memuat lagu…');
+    savePlayerState(true);
     audio.play().catch(function () {
       setJamendoPlayState(false);
       setMusicPlayerStatus('Lagu tidak dapat diputar. Coba lagi atau pilih lagu lain.');
@@ -506,8 +616,11 @@
     if (e.target && e.target.id === 'jamendo-player') {
       setJamendoPlayState(true);
       updateJamendoProgress(e.target);
+      updateMediaPositionState();
       setMusicPlayerStatus('');
       if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
+      savePlayerState(true);
+      requestAudioWakeLock();
     }
   }, true);
 
@@ -515,17 +628,25 @@
     if (e.target && e.target.id === 'jamendo-player') {
       setJamendoPlayState(false);
       if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
+      savePlayerState(false);
+      releaseAudioWakeLock();
     }
   }, true);
 
   document.addEventListener('timeupdate', function (e) {
-    if (e.target && e.target.id === 'jamendo-player') { updateJamendoProgress(e.target); }
+    if (e.target && e.target.id === 'jamendo-player') {
+      updateJamendoProgress(e.target);
+      updateMediaPositionState();
+    }
   }, true);
   document.addEventListener('loadedmetadata', function (e) {
-    if (e.target && e.target.id === 'jamendo-player') { updateJamendoProgress(e.target); }
+    if (e.target && e.target.id === 'jamendo-player') {
+      updateJamendoProgress(e.target);
+      updateMediaPositionState();
+    }
   }, true);
   document.addEventListener('waiting', function (e) {
-    if (e.target && e.target.id === 'jamendo-player') { setMusicPlayerStatus('Memuat laguâ€¦'); }
+    if (e.target && e.target.id === 'jamendo-player') { setMusicPlayerStatus('Memuat lagu…'); }
   }, true);
   document.addEventListener('error', function (e) {
     if (e.target && e.target.id === 'jamendo-player') {
@@ -538,8 +659,11 @@
     if (e.target.closest && e.target.closest('#music-player-play-pause')) {
       const audio = document.getElementById('jamendo-player');
       if (activeMusicProvider === 'jamendo' && audio) {
-        if (audio.paused) { audio.play().catch(function () { setMusicPlayerStatus('Browser menahan pemutaran. Tekan putar sekali lagi.'); }); }
-        else { audio.pause(); }
+        if (audio.paused) {
+          audio.play().catch(function () { setMusicPlayerStatus('Browser menahan pemutaran. Tekan putar sekali lagi.'); });
+        } else {
+          audio.pause();
+        }
       }
     }
     if (e.target.closest && e.target.closest('#music-player-next')) {
@@ -557,16 +681,93 @@
     if (!audio) { return; }
     if (e.target && e.target.id === 'jamendo-seek' && Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = (Number(e.target.value) / 1000) * audio.duration;
+      updateMediaPositionState();
     }
-    if (e.target && e.target.id === 'jamendo-volume') { audio.volume = Number(e.target.value); }
+    if (e.target && e.target.id === 'jamendo-volume') {
+      audio.volume = Number(e.target.value);
+      savePlayerState();
+    }
   });
 
-  function resumePendingMusic() {
-    attemptPendingJamendoPlayback();
+  function handleVisibilityChange() {
+    const audio = document.getElementById('jamendo-player');
+    if (!document.hidden) {
+      requestAudioWakeLock();
+      if (activeMusicProvider === 'jamendo' && audio && jamendoCurrentTrack) {
+        try {
+          const raw = localStorage.getItem('rr_music_state');
+          if (raw) {
+            const state = JSON.parse(raw);
+            if (state && state.playing && audio.paused) {
+              audio.play().catch(function () {});
+            }
+          }
+        } catch (_) {}
+      }
+    } else {
+      if (activeMusicProvider === 'jamendo' && audio && !audio.paused) {
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'playing';
+        }
+      }
+    }
   }
 
-  document.addEventListener('visibilitychange', resumePendingMusic);
-  window.addEventListener('focus', resumePendingMusic);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('pageshow', handleVisibilityChange);
+  window.addEventListener('focus', handleVisibilityChange);
+
+  function restorePlayerState() {
+    try {
+      const raw = localStorage.getItem('rr_music_state');
+      if (!raw) { return; }
+      const state = JSON.parse(raw);
+      if (!state || !state.track || !state.track.src) { return; }
+
+      if (Date.now() - (state.timestamp || 0) > 12 * 3600 * 1000) { return; }
+
+      const audio = document.getElementById('jamendo-player');
+      if (!audio) { return; }
+
+      activeMusicProvider = 'jamendo';
+      jamendoCurrentTrack = state.track;
+      jamendoCurrentSrc = state.track.src;
+      jamendoQueue = Array.isArray(state.queue) ? state.queue : [];
+      jamendoHistory = Array.isArray(state.history) ? state.history : [];
+      jamendoCandidates = Array.isArray(state.candidates) ? state.candidates : [];
+
+      setJamendoTrack(state.track);
+      setMediaMetadata(state.track.title, state.track.artist, state.track.image);
+
+      audio.src = state.track.src;
+      audio.preload = 'auto';
+      if (Number.isFinite(state.volume)) { audio.volume = state.volume; }
+      if (Number.isFinite(state.time) && state.time > 0) {
+        audio.currentTime = state.time;
+      }
+
+      const controls = document.getElementById('music-player-controls');
+      const progress = document.getElementById('jamendo-player-progress');
+      const volume = document.getElementById('jamendo-player-volume');
+      const empty = document.getElementById('music-player-empty');
+      if (controls) { controls.hidden = false; }
+      if (progress) { progress.hidden = false; }
+      if (volume) { volume.hidden = false; }
+      if (empty) { empty.hidden = true; }
+
+      if (state.playing) {
+        setJamendoPlayState(true);
+        audio.play().then(function () {
+          requestAudioWakeLock();
+        }).catch(function () {
+          setJamendoPlayState(false);
+          setMusicPlayerStatus('Tekan putar untuk melanjutkan musik.');
+        });
+      } else {
+        setJamendoPlayState(false);
+      }
+    } catch (_) {}
+  }
 
   // ---------- Teman Curhat ----------
   function initializeChat() {
@@ -1303,6 +1504,7 @@
     initializeStatCounters();
   }
   initializePage();
+  restorePlayerState();
 
   // ---------- Spotify Embed: dimuat hanya setelah pengguna menekan "Putar" ----------
   document.addEventListener('click', function (e) {
@@ -1368,9 +1570,9 @@
     activeMusicProvider = 'spotify';
     setJamendoPlayState(false);
     setPlayerTrack(track);
-    setMediaMetadata(track.title, track.artist);
+    setMediaMetadata(track.title, track.artist, track.image);
     setPlayerOpen(true, true);
-    setMusicPlayerStatus('Memuat Spotifyâ€¦');
+    setMusicPlayerStatus('Memuat Spotify…');
     renderSpotifyEmbed(track);
   });
 
@@ -1391,59 +1593,137 @@
     }
   });
 
+  // Normalisasi URL internal (menghubungkan path internal tanpa terganggu oleh perbedaan domain APP_URL vs localhost)
+  function toInternalUrl(rawHref) {
+    try {
+      const parsed = new URL(rawHref, window.location.href);
+      return window.location.origin + parsed.pathname + parsed.search + parsed.hash;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function isInternalNavigableLink(link) {
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) { return false; }
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) { return false; }
+
+    try {
+      const target = new URL(link.href, window.location.href);
+      // Abaikan tautan ke domain pihak ketiga (Spotify, Jamendo, Google, Lisensi CC)
+      if (/spotify\.com|jamendo\.com|google\.com|googleapis\.com|creativecommons\.org/i.test(target.hostname)) {
+        return false;
+      }
+      // Abaikan rute logout
+      if (/\/(keluar|logout)\/?$/i.test(target.pathname)) {
+        return false;
+      }
+      // Jangan reload jika hanya klik URL yang sama persis dengan hash
+      if (target.pathname === window.location.pathname && target.search === window.location.search && target.hash) {
+        return false;
+      }
+      // Tautan di dalam layout aplikasi
+      return Boolean(link.closest('.rr-top, .rr-bottom, .rr-brand, .dropdown-menu, #konten, .chat-box, .rr-panel'));
+    } catch (_) {
+      return false;
+    }
+  }
+
   // Ganti isi halaman sambil mempertahankan pemutar yang berada di luar #konten.
   function renderPage(html, url, addHistory) {
-    const next = new DOMParser().parseFromString(html, 'text/html');
-    const incoming = next.querySelector('#konten');
-    const current = document.querySelector('#konten');
-    if (!incoming || !current || next.body.classList.contains('rr-auth') !== document.body.classList.contains('rr-auth')) { return false; }
-    current.innerHTML = incoming.innerHTML;
-    document.title = next.title;
-    document.body.classList.toggle('rr-chat-page', next.body.classList.contains('rr-chat-page'));
-    ['.rr-nav', '.rr-bottom'].forEach(function (selector) {
-      document.querySelectorAll(selector + ' a').forEach(function (link) {
-        const match = Array.from(next.querySelectorAll(selector + ' a')).find(function (candidate) {
-          return candidate.pathname === link.pathname;
+    try {
+      const next = new DOMParser().parseFromString(html, 'text/html');
+      const incoming = next.querySelector('#konten');
+      const current = document.querySelector('#konten');
+      if (!incoming || !current || next.body.classList.contains('rr-auth') !== document.body.classList.contains('rr-auth')) {
+        return false;
+      }
+      current.innerHTML = incoming.innerHTML;
+      document.title = next.title || document.title;
+      document.body.classList.toggle('rr-chat-page', next.body.classList.contains('rr-chat-page'));
+
+      // Sinkronkan token CSRF baru jika ada
+      const nextCsrf = next.querySelector('meta[name="csrf-token"]');
+      if (nextCsrf) {
+        const curCsrf = document.querySelector('meta[name="csrf-token"]');
+        if (curCsrf) { curCsrf.setAttribute('content', nextCsrf.getAttribute('content')); }
+      }
+
+      // Perbarui navigasi aktif (desktop & mobile)
+      ['.rr-nav', '.rr-bottom'].forEach(function (selector) {
+        document.querySelectorAll(selector + ' a').forEach(function (link) {
+          const match = Array.from(next.querySelectorAll(selector + ' a')).find(function (candidate) {
+            return candidate.pathname === link.pathname;
+          });
+          if (match) { link.className = match.className; }
         });
-        if (match) { link.className = match.className; }
       });
-    });
-    if (addHistory) { history.pushState({}, '', url); }
-    window.scrollTo(0, 0);
-    initializePage();
-    return true;
+
+      if (addHistory) {
+        const cleanUrl = toInternalUrl(url);
+        if (cleanUrl) { history.pushState({}, '', cleanUrl); }
+      }
+      window.scrollTo(0, 0);
+
+      try {
+        initializePage();
+      } catch (err) {
+        console.warn('initializePage error:', err);
+      }
+
+      return true;
+    } catch (err) {
+      console.warn('renderPage error:', err);
+      return false;
+    }
   }
 
   async function visit(url, addHistory) {
+    const internalUrl = toInternalUrl(url) || url;
     try {
-      const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-      if (!response.ok) { window.location.href = url; return; }
+      const response = await fetch(internalUrl, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' }
+      });
+      if (!response.ok) { window.location.href = internalUrl; return; }
       const html = await response.text();
-      if (!renderPage(html, response.url, addHistory)) { window.location.href = url; }
+      const finalUrl = response.url ? (toInternalUrl(response.url) || internalUrl) : internalUrl;
+      if (!renderPage(html, finalUrl, addHistory)) { window.location.href = internalUrl; }
     } catch (_) {
-      window.location.href = url;
+      window.location.href = internalUrl;
     }
   }
 
   // Semua form halaman yang berhasil diarahkan ulang diproses tanpa membongkar pemutar.
   document.addEventListener('submit', async function (e) {
     const form = e.target;
-    if (e.defaultPrevented || !form || form.method.toLowerCase() === 'get' || !hasActivePlayer() || form.target === '_blank') { return; }
-    const target = new URL(form.action, window.location.href);
-    if (target.origin !== window.location.origin || /\/(logout|account\/destroy)\/?$/.test(target.pathname)) { return; }
+    if (e.defaultPrevented || !form || form.method.toLowerCase() === 'get' || form.target === '_blank') { return; }
+    // Chat interaktif ditangani oleh script chat mandiri
+    if (form.id === 'chat-form') { return; }
+
+    const rawAction = form.getAttribute('action') || window.location.href;
+    const internalAction = toInternalUrl(rawAction);
+    if (!internalAction) { return; }
+
+    const parsedAction = new URL(internalAction);
+    if (/\/(keluar|logout)\/?$/i.test(parsedAction.pathname)) { return; }
+
+    // Intersep form jika player aktif atau form ditandai preserve
+    if (!hasActivePlayer() && !form.hasAttribute('data-preserve-player-navigation')) { return; }
+
     e.preventDefault();
     const submitter = e.submitter;
     if (submitter) { submitter.disabled = true; }
-    setMusicPlayerStatus('Menyimpanâ€¦');
+    setMusicPlayerStatus('Menyimpan…');
     try {
-      const response = await fetch(form.action, {
+      const response = await fetch(internalAction, {
         method: 'POST',
         body: new FormData(form),
         headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
       });
       if (!response.ok) { throw new Error('Permintaan gagal'); }
       const html = await response.text();
-      if (!renderPage(html, response.url, true)) { throw new Error('Halaman tujuan tidak dapat dimuat'); }
+      const redirectUrl = response.url ? (toInternalUrl(response.url) || internalAction) : internalAction;
+      if (!renderPage(html, redirectUrl, true)) { throw new Error('Halaman tujuan tidak dapat dimuat'); }
       setMusicPlayerStatus('');
     } catch (_) {
       if (submitter) { submitter.disabled = false; }
@@ -1472,13 +1752,14 @@
       if (status) { status.textContent = 'Ketik minimal 3 karakter untuk mencari.'; }
       return;
     }
-    if (status) { status.textContent = 'Pencarian dijadwalkanâ€¦'; }
+    if (status) { status.textContent = 'Pencarian dijadwalkan…'; }
     const version = ++musicSearchVersion;
     musicSearchTimer = setTimeout(async function () {
-      const target = new URL(form.action, window.location.href);
+      const rawAction = form.getAttribute('action') || window.location.href;
+      const target = new URL(toInternalUrl(rawAction) || rawAction);
       new FormData(form).forEach(function (value, key) { target.searchParams.set(key, value); });
       musicSearchController = new AbortController();
-      if (status) { status.textContent = 'Mencari laguâ€¦'; }
+      if (status) { status.textContent = 'Mencari lagu…'; }
       try {
         const response = await fetch(target.href, {
           headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -1501,22 +1782,29 @@
 
   document.addEventListener('click', function (e) {
     const link = e.target.closest ? e.target.closest('a[href]') : null;
-    if (!link || !hasActivePlayer() || link.target || link.hasAttribute('download')) { return; }
-    const target = new URL(link.href, window.location.href);
-    if (target.origin !== window.location.origin || target.pathname === window.location.pathname && target.search === window.location.search || target.hash) { return; }
-    if (!link.closest('.rr-top, .rr-bottom, .rr-brand, .dropdown-menu, #konten')) { return; }
+    if (!isInternalNavigableLink(link)) { return; }
+    const targetUrl = toInternalUrl(link.href);
+    if (!targetUrl) { return; }
+
     e.preventDefault();
-    visit(target.href, true);
+    visit(targetUrl, true);
   });
 
   document.addEventListener('submit', function (e) {
     const form = e.target;
-    if (!form || form.method.toLowerCase() !== 'get' || !form.closest('#konten') || !hasActivePlayer()) { return; }
+    if (!form || form.method.toLowerCase() !== 'get' || !form.closest('#konten')) { return; }
+    const rawAction = form.getAttribute('action') || window.location.href;
+    const targetUrl = toInternalUrl(rawAction);
+    if (!targetUrl) { return; }
+
     e.preventDefault();
-    const target = new URL(form.action, window.location.href);
+    const target = new URL(targetUrl);
     new FormData(form).forEach(function (value, key) { target.searchParams.set(key, value); });
     visit(target.href, true);
   });
 
-  window.addEventListener('popstate', function () { visit(window.location.href, false); });
+  window.addEventListener('popstate', function () {
+    const curUrl = toInternalUrl(window.location.href) || window.location.href;
+    visit(curUrl, false);
+  });
 })();

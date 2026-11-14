@@ -8,13 +8,13 @@ return [
 
     // Konfigurasi Layanan AI (Teman Curhat)
     'ai' => [
-        'provider' => env('AI_PROVIDER', 'gemini'), // gemini | groq
+        'provider' => env('AI_PROVIDER', 'auto'), // auto | groq | gemini
     ],
 
     // Google Gemini API (Teman Curhat). Dipanggil HANYA dari backend Laravel.
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 15),
         'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 2048),
@@ -24,7 +24,7 @@ return [
     // Dapatkan API key gratis tanpa kartu kredit di https://console.groq.com/keys
     'groq' => [
         'key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
         'base_url' => env('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'),
         'timeout' => (int) env('GROQ_TIMEOUT', 15),
         'max_tokens' => (int) env('GROQ_MAX_TOKENS', 1024),
