@@ -97,4 +97,54 @@ class DataIsolationTest extends TestCase
         $this->assertStringNotContainsString('CATATAN-ALICE', $export);
         $this->assertStringNotContainsString('CERITA-ALICE', $export);
     }
+
+    public function test_user_cannot_delete_another_users_saved_music_track(): void
+    {
+        $track = $this->alice->savedMusicTracks()->create([
+            'provider' => 'jamendo',
+            'track_id' => '12345',
+            'title' => 'Lagu Alice',
+            'artist' => 'Musisi Alice',
+            'source_url' => 'https://www.jamendo.com/track/12345/lagu-alice',
+            'audio_url' => 'https://mp3d.jamendo.com/?trackid=12345',
+        ]);
+
+        $this->actingAs($this->bob);
+        $this->delete("/musik/playlist/{$track->id}")->assertNotFound();
+
+        $this->assertDatabaseHas('saved_music_tracks', ['id' => $track->id, 'user_id' => $this->alice->id]);
+    }
+
+    public function test_user_changing_url_id_to_another_users_id_returns_404(): void
+    {
+        // Simulasi persis: Alice punya data (mis. 12), Bob punya data (mis. 13)
+        $aliceJournal = JournalEntry::factory()->create(['user_id' => $this->alice->id, 'title' => 'Alice Data 12']);
+        $bobJournal = JournalEntry::factory()->create(['user_id' => $this->bob->id, 'title' => 'Bob Data 13']);
+
+        $aliceMood = MoodEntry::factory()->create(['user_id' => $this->alice->id]);
+        $bobMood = MoodEntry::factory()->create(['user_id' => $this->bob->id]);
+
+        $aliceChat = ChatSession::factory()->create(['user_id' => $this->alice->id]);
+        $bobChat = ChatSession::factory()->create(['user_id' => $this->bob->id]);
+
+        // Alice login
+        $this->actingAs($this->alice);
+
+        // Alice bisa buka datanya sendiri
+        $this->get("/jurnal/{$aliceJournal->id}")->assertOk();
+        $this->get("/curhat/{$aliceChat->id}")->assertOk();
+
+        // Alice mencoba iseng mengganti ID di URL ke ID milik Bob -> wajib 404
+        $this->get("/jurnal/{$bobJournal->id}")->assertNotFound();
+        $this->get("/jurnal/{$bobJournal->id}/ubah")->assertNotFound();
+        $this->put("/jurnal/{$bobJournal->id}", ['body' => 'coba ubah'])->assertNotFound();
+        $this->delete("/jurnal/{$bobJournal->id}")->assertNotFound();
+
+        $this->get("/curhat/{$bobChat->id}")->assertNotFound();
+        $this->delete("/curhat/{$bobChat->id}")->assertNotFound();
+
+        $this->get("/perasaan/{$bobMood->id}/ubah")->assertNotFound();
+        $this->put("/perasaan/{$bobMood->id}", ['mood' => 'tenang'])->assertNotFound();
+        $this->delete("/perasaan/{$bobMood->id}")->assertNotFound();
+    }
 }

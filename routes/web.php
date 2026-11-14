@@ -22,9 +22,12 @@ use Illuminate\Support\Facades\Http;
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
-Route::get('/tes-route-ruangrasa', function () {
-    return 'ROUTE RUANGRASA BERHASIL TERBACA';
-});
+
+if (app()->environment('local', 'testing')) {
+    Route::get('/tes-route-ruangrasa', function () {
+        return 'ROUTE RUANGRASA BERHASIL TERBACA';
+    });
+}
 
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
@@ -138,60 +141,62 @@ Route::middleware('auth')->group(function () {
     Route::delete('/pengaturan/data/{type}', [SettingsController::class, 'destroyData'])->name('settings.data.destroy');
     Route::delete('/pengaturan/akun', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
 
-    // ROUTE TES KONEKSI GEMINI
-Route::get('/tes-gemini-ruangrasa', function () {
-    $key = config('services.gemini.key');
-    $model = config('services.gemini.model');
-    $baseUrl = rtrim(
-        config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'),
-        '/'
-    );
+    // ROUTE TES KONEKSI GEMINI (Hanya aktif di local/testing untuk mencegah kebocoran/penyalahgunaan di production)
+    if (app()->environment('local', 'testing')) {
+        Route::get('/tes-gemini-ruangrasa', function () {
+            $key = config('services.gemini.key');
+            $model = config('services.gemini.model');
+            $baseUrl = rtrim(
+                config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'),
+                '/'
+            );
 
-    if (empty($key)) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'GEMINI_API_KEY tidak terbaca.'
-        ], 500);
-    }
+            if (empty($key)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'GEMINI_API_KEY tidak terbaca.'
+                ], 500);
+            }
 
-    try {
-        $response = Http::withHeaders([
-            'x-goog-api-key' => $key,
-        ])
-        ->acceptJson()
-        ->asJson()
-        ->connectTimeout(10)
-        ->timeout(45)
-        ->post($baseUrl.'/models/'.rawurlencode($model).':generateContent', [
-            'contents' => [
-                [
-                    'role' => 'user',
-                    'parts' => [
-                        ['text' => 'Balas singkat: Koneksi RuangRasa berhasil.']
-                    ]
-                ]
-            ],
-            'generationConfig' => [
-                'maxOutputTokens' => 100,
-            ],
-        ]);
+            try {
+                $response = Http::withHeaders([
+                    'x-goog-api-key' => $key,
+                ])
+                ->acceptJson()
+                ->asJson()
+                ->connectTimeout(10)
+                ->timeout(45)
+                ->post($baseUrl.'/models/'.rawurlencode($model).':generateContent', [
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [
+                                ['text' => 'Balas singkat: Koneksi RuangRasa berhasil.']
+                            ]
+                        ]
+                    ],
+                    'generationConfig' => [
+                        'maxOutputTokens' => 100,
+                    ],
+                ]);
 
-        return response()->json([
-            'status' => $response->successful() ? 'berhasil' : 'gagal',
-            'http_status' => $response->status(),
-            'model' => $model,
-            'response' => $response->successful()
-                ? $response->json('candidates.0.content.parts.0.text')
-                : $response->json('error.message'),
-        ]);
+                return response()->json([
+                    'status' => $response->successful() ? 'berhasil' : 'gagal',
+                    'http_status' => $response->status(),
+                    'model' => $model,
+                    'response' => $response->successful()
+                        ? $response->json('candidates.0.content.parts.0.text')
+                        : $response->json('error.message'),
+                ]);
 
             } catch (\Throwable $e) {
-            return response()->json([
-                'status' => 'error',
-                'exception' => get_class($e),
-                'message' => $e->getMessage(),
-            ], 500);
-        }
-})->middleware('throttle:5,1');
+                return response()->json([
+                    'status' => 'error',
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                ], 500);
+            }
+        })->middleware('throttle:5,1');
+    }
     });
 });
