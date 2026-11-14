@@ -77,7 +77,7 @@
         <button type="button" id="spotify-player-close" class="rr-player-close" aria-label="Ciutkan pemutar" title="Ciutkan pemutar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         <div id="music-player-empty" class="rr-player-empty">Pilih lagu di halaman Musik untuk mulai mendengarkan.</div>
         <div id="spotify-player-frame" hidden></div>
-        <audio id="jamendo-player" class="rr-player-audio" preload="none"></audio>
+        <audio id="jamendo-player" class="rr-player-audio" preload="auto" playsinline webkit-playsinline></audio>
         <div id="music-player-controls" class="rr-player-controls" hidden>
             <div id="jamendo-player-progress" class="rr-player-progress" hidden>
                 <span id="jamendo-current-time">0:00</span>

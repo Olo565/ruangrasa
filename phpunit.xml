@@ -28,7 +28,9 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SESSION_ENCRYPT" value="false"/>
+        <env name="AI_PROVIDER" value="gemini"/>
         <env name="GEMINI_API_KEY" value=""/>
+        <env name="GROQ_API_KEY" value=""/>
         <env name="JAMENDO_CLIENT_ID" value=""/>
         <env name="SPOTIFY_CLIENT_ID" value=""/>
         <env name="SPOTIFY_CLIENT_SECRET" value=""/>
