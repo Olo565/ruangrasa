@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use App\Models\User;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChatController;
@@ -36,16 +39,44 @@ Route::middleware('guest')->group(function () {
     Route::get('/masuk/google/kembali', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 });
 
+Route::get('/email/verifikasi/{id}/{hash}', function (Request $request, $id, $hash) {
+    $user = User::findOrFail($id);
+
+    if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+        abort(403, 'Tautan verifikasi tidak valid.');
+    }
+
+    if (! $user->hasVerifiedEmail()) {
+        $user->markEmailAsVerified();
+        event(new Verified($user));
+    }
+
+    $request->session()->forget('url.intended');
+
+    if (! Auth::check() || Auth::id() !== $user->id) {
+        Auth::login($user);
+        $request->session()->regenerate();
+    }
+
+    return redirect()->route('dashboard')->with('status', 'Email berhasil diverifikasi. Selamat datang di RuangRasa.');
+})->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/email/verifikasi', fn () => view('auth.verify-email'))->name('verification.notice');
-    Route::get('/email/verifikasi/{id}/{hash}', function (EmailVerificationRequest $request) {
-        $request->fulfill();
+    Route::get('/email/verifikasi', function (Request $request) {
+        if ($request->user() && $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
 
-        return redirect()->route('dashboard')->with('status', 'Email berhasil diverifikasi. Selamat datang di RuangRasa.');
-    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('/email/verifikasi-kirim', function (\Illuminate\Http\Request $request) {
+        return view('auth.verify-email');
+    })->name('verification.notice');
+
+    Route::post('/email/verifikasi-kirim', function (Request $request) {
+        if ($request->user() && $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
+
         try {
             $request->user()->sendEmailVerificationNotification();
         } catch (\Throwable $exception) {

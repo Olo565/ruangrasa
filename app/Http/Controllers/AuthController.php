@@ -39,6 +39,11 @@ class AuthController extends Controller
             return redirect()->route('verification.notice');
         }
 
+        $intended = (string) $request->session()->get('url.intended');
+        if ($intended !== '' && (str_contains($intended, '/email/verifikasi') || str_contains($intended, '/masuk') || str_contains($intended, '/daftar'))) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 
@@ -115,10 +120,6 @@ class AuthController extends Controller
                 return redirect()->route($returnRoute)->withErrors(['google' => 'Email ini sudah terhubung dengan akun Google lain.']);
             }
             if (! $user) {
-                if ($intent === 'login') {
-                    return redirect()->route('login')->withErrors(['google' => 'Akun belum ditemukan. Daftar terlebih dahulu dengan Google atau email yang sama.']);
-                }
-
                 $user = User::create([
                     'name' => Str::limit(trim((string) ($profile['name'] ?? '')) ?: Str::before($email, '@'), 100, ''),
                     'email' => $email,
@@ -136,6 +137,11 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        $intended = (string) $request->session()->get('url.intended');
+        if ($intended !== '' && (str_contains($intended, '/email/verifikasi') || str_contains($intended, '/masuk') || str_contains($intended, '/daftar'))) {
+            $request->session()->forget('url.intended');
+        }
 
         return redirect()->intended(route('dashboard'))->with('status', 'Kamu berhasil masuk lewat Google.');
     }

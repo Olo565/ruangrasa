@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -146,5 +147,101 @@ class AuthenticationTest extends TestCase
 
         $this->post('/masuk', ['email' => 'd@example.com', 'password' => UserFactory::TEST_PASSWORD])->assertStatus(429);
         $this->assertGuest();
+    }
+
+    public function test_guest_can_verify_email_via_signed_link_and_is_logged_in(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'guestverify@example.com']);
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $user->id,
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+
+        $this->get($url)->assertRedirect('/dashboard');
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_already_verified_user_accessing_verification_notice_redirects_to_dashboard(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/email/verifikasi')->assertRedirect('/dashboard');
+    }
+
+    public function test_login_clears_stale_verification_intended_url(): void
+    {
+        $user = User::factory()->create(['email' => 'cleartarget@example.com']);
+
+        $this->withSession(['url.intended' => route('verification.notice')])
+            ->post('/masuk', ['email' => $user->email, 'password' => UserFactory::TEST_PASSWORD])
+            ->assertRedirect('/dashboard');
+    }
+
+    public function test_google_login_auto_registers_and_marks_email_verified_even_in_login_mode(): void
+    {
+        config([
+            'services.google.client_id' => 'dummy-client-id',
+            'services.google.client_secret' => 'dummy-client-secret',
+            'services.google.redirect' => 'http://localhost/masuk/google/kembali',
+        ]);
+
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'dummy-token']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'sub' => 'google-sub-12345',
+                'email' => 'googlenew@example.com',
+                'email_verified' => true,
+                'name' => 'Google User',
+            ]),
+        ]);
+
+        $state = 'teststate123456789012345678901234567890';
+
+        $response = $this->withSession([
+            'google_oauth_state' => $state,
+            'google_oauth_intent' => 'login',
+            'url.intended' => route('verification.notice'),
+        ])->get('/masuk/google/kembali?state='.$state.'&code=testcode');
+
+        $response->assertRedirect('/dashboard');
+        $user = User::where('email', 'googlenew@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('google-sub-12345', $user->google_id);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_google_login_links_existing_unverified_email_and_marks_verified(): void
+    {
+        config([
+            'services.google.client_id' => 'dummy-client-id',
+            'services.google.client_secret' => 'dummy-client-secret',
+            'services.google.redirect' => 'http://localhost/masuk/google/kembali',
+        ]);
+
+        $user = User::factory()->unverified()->create(['email' => 'existing@example.com']);
+
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'dummy-token']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'sub' => 'google-sub-99999',
+                'email' => 'existing@example.com',
+                'email_verified' => true,
+                'name' => 'Existing User',
+            ]),
+        ]);
+
+        $state = 'teststate123456789012345678901234567890';
+
+        $response = $this->withSession([
+            'google_oauth_state' => $state,
+            'google_oauth_intent' => 'login',
+        ])->get('/masuk/google/kembali?state='.$state.'&code=testcode');
+
+        $response->assertRedirect('/dashboard');
+        $this->assertSame('google-sub-99999', $user->fresh()->google_id);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertAuthenticatedAs($user);
     }
 }
