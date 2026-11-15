@@ -16,18 +16,18 @@ return [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-        'timeout' => (int) env('GEMINI_TIMEOUT', 15),
-        'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 2048),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 10),
+        'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 600),
     ],
 
     // Groq API (Alternatif AI ultra-cepat berbasis LPU: response time < 1 detik).
     // Dapatkan API key gratis tanpa kartu kredit di https://console.groq.com/keys
     'groq' => [
         'key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+        'model' => env('GROQ_MODEL', 'qwen/qwen3.8-27b'),
         'base_url' => env('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'),
-        'timeout' => (int) env('GROQ_TIMEOUT', 15),
-        'max_tokens' => (int) env('GROQ_MAX_TOKENS', 1024),
+        'timeout' => (int) env('GROQ_TIMEOUT', 8),
+        'max_tokens' => (int) env('GROQ_MAX_TOKENS', 450),
     ],
 
     // Jamendo API v3.0 (rekomendasi musik). Gratis hanya untuk penggunaan non-komersial.
