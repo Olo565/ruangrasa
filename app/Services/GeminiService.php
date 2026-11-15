@@ -21,26 +21,21 @@ class GeminiService
 {
     public function provider(): string
     {
-        $setting = config('services.ai.provider', 'auto');
-        if ($setting === 'auto') {
-            // Jika Groq tersedia, utamakan Groq karena ultra-cepat (<1 detik) dan kuota stabil.
-            if (filled(config('services.groq.key'))) {
-                return 'groq';
-            }
-            if (filled(config('services.gemini.key'))) {
-                return 'gemini';
-            }
-        }
-
-        if ($setting === 'groq' && filled(config('services.groq.key'))) {
-            return 'groq';
-        }
-
-        if ($setting === 'gemini' && filled(config('services.gemini.key'))) {
+        $setting = (string) config('services.ai.provider', 'auto');
+        if ($setting === 'gemini_only') {
             return 'gemini';
         }
 
-        return filled(config('services.groq.key')) ? 'groq' : 'gemini';
+        // Jika Groq tersedia, utamakan Groq karena inferensi LPU ultra-cepat (<1 detik) dan kuota stabil
+        if (filled(config('services.groq.key'))) {
+            return 'groq';
+        }
+
+        if (filled(config('services.gemini.key'))) {
+            return 'gemini';
+        }
+
+        return 'gemini';
     }
 
     public function isConfigured(): bool
@@ -52,10 +47,10 @@ class GeminiService
     {
         $target = $provider ?? $this->provider();
         if ($target === 'groq') {
-            $model = (string) config('services.groq.model', 'openai/gpt-oss-120b');
-            // Jika model Groq lama yang sudah deprecated masih tersimpan, alihkan ke model aktif
+            $model = (string) config('services.groq.model', 'qwen/qwen3.8-27b');
+            // Jika model Groq lama yang sudah deprecated masih tersimpan, alihkan ke model aktif super cepat
             if (in_array($model, ['llama-3.3-70b-versatile', 'llama3-70b-8192', 'mixtral-8x7b-32768'], true)) {
-                return 'openai/gpt-oss-120b';
+                return 'qwen/qwen3.8-27b';
             }
             return $model;
         }
@@ -155,7 +150,7 @@ class GeminiService
         }
         $messages[] = ['role' => 'user', 'content' => $message];
 
-        $modelsToTry = array_unique([$this->model('groq'), 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b']);
+        $modelsToTry = array_unique([$this->model('groq'), 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
         $url = rtrim((string) config('services.groq.base_url', 'https://api.groq.com/openai/v1'), '/').'/chat/completions';
         $lastResponse = null;
 
@@ -163,16 +158,16 @@ class GeminiService
             $payload = [
                 'model' => $candidateModel,
                 'messages' => $messages,
-                'temperature' => 0.8,
-                'max_tokens' => (int) config('services.groq.max_tokens', 1024),
+                'temperature' => 0.75,
+                'max_tokens' => (int) config('services.groq.max_tokens', 450),
             ];
 
             try {
                 $response = Http::withToken((string) config('services.groq.key'))
                     ->acceptJson()
                     ->asJson()
-                    ->connectTimeout(6)
-                    ->timeout((int) config('services.groq.timeout', 15))
+                    ->connectTimeout(3)
+                    ->timeout((int) config('services.groq.timeout', 8))
                     ->post($url, $payload);
 
                 $lastResponse = $response;
@@ -218,28 +213,32 @@ class GeminiService
         $url = rtrim((string) config('services.gemini.base_url'), '/')
             .'/models/'.rawurlencode($this->model('gemini')).':generateContent';
 
+        $hasBackup = filled(config('services.groq.key'));
+        $maxAttempts = $hasBackup ? 1 : 2;
+        $timeout = $hasBackup ? 6 : (int) config('services.gemini.timeout', 10);
+
         $response = null;
         $lastConnectionError = null;
-        for ($attempt = 0; $attempt < 2; $attempt++) {
+        for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
             try {
                 $response = Http::withHeaders(['x-goog-api-key' => (string) config('services.gemini.key')])
                     ->acceptJson()
                     ->asJson()
-                    ->connectTimeout(6)
-                    ->timeout((int) config('services.gemini.timeout', 15))
+                    ->connectTimeout(3)
+                    ->timeout($timeout)
                     ->post($url, $payload);
 
-                if (! in_array($response->status(), [429, 500, 502, 503, 504], true) || $attempt === 1) {
+                if (! in_array($response->status(), [429, 500, 502, 503, 504], true) || $attempt === ($maxAttempts - 1)) {
                     break;
                 }
             } catch (ConnectionException $e) {
                 $lastConnectionError = $e;
-                if ($attempt === 1) {
+                if ($attempt === ($maxAttempts - 1)) {
                     break;
                 }
             }
             // Gangguan jaringan, kuota sesaat, dan kegagalan server sering pulih setelah jeda.
-            usleep(400_000 * ($attempt + 1));
+            usleep(300_000 * ($attempt + 1));
         }
 
         if ($lastConnectionError !== null && $response === null) {
