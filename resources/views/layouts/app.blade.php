@@ -102,6 +102,62 @@
         <a class="{{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($route) }}"><i class="bi {{ $icon }}"></i>{{ $label }}</a>
     @endforeach
 </nav>
+
+{{-- Modal Konfirmasi Kustom (Menggantikan confirm putih bawaan browser) --}}
+<div id="rr-confirm-modal" class="rr-confirm-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rr-confirm-title">
+    <div class="rr-confirm-box" tabindex="-1">
+        <div class="rr-confirm-icon-wrap" aria-hidden="true">
+            <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h3 id="rr-confirm-title" class="rr-confirm-title">Konfirmasi Hapus</h3>
+        <p id="rr-confirm-message" class="rr-confirm-desc">Apakah kamu yakin ingin menghapus data ini?</p>
+        <div class="rr-confirm-actions">
+            <button type="button" id="rr-confirm-cancel" class="btn btn-outline-secondary btn-sm">Batal</button>
+            <button type="button" id="rr-confirm-ok" class="btn btn-danger btn-sm">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+{{-- Pengingat Harian Ramah & Menghangatkan (Belum Check-in / Belum Curhat) --}}
+@auth
+@php
+    $reminderUser = auth()->user();
+    $hasMoodToday = $reminderUser->moodEntries()->whereDate('entry_date', now()->toDateString())->exists();
+    $hasChatToday = $reminderUser->chatSessions()->whereDate('last_message_at', now()->toDateString())->exists();
+@endphp
+<aside id="rr-gentle-reminder"
+       class="rr-gentle-reminder"
+       data-user-name="{{ \Illuminate\Support\Str::limit($reminderUser->name, 20) }}"
+       data-has-mood="{{ $hasMoodToday ? '1' : '0' }}"
+       data-has-chat="{{ $hasChatToday ? '1' : '0' }}"
+       data-curhat-url="{{ route('chat.index') }}"
+       data-mood-url="{{ route('mood.index') }}"
+       hidden
+       aria-label="Pengingat hari ini">
+    <div class="rr-reminder-card">
+        <button type="button" class="rr-reminder-close" id="rr-reminder-close" aria-label="Tutup pengingat">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="rr-reminder-icon-box" id="rr-reminder-icon-box">
+            <i class="bi bi-heart-pulse-fill" id="rr-reminder-icon"></i>
+        </div>
+        <div class="rr-reminder-content">
+            <span class="rr-reminder-badge" id="rr-reminder-badge">RuangRasa Menyapa</span>
+            <strong class="rr-reminder-title" id="rr-reminder-title">Hari ini belum curhat dong...</strong>
+            <p class="rr-reminder-text" id="rr-reminder-text">Luangkan waktu sejenak untuk melegakan perasaanmu hari ini.</p>
+            <div class="rr-reminder-actions">
+                <a href="{{ route('chat.index') }}" class="btn btn-primary btn-sm rr-reminder-btn" id="rr-reminder-btn">
+                    <i class="bi bi-chat-heart-fill me-1"></i>Curhat Sekarang
+                </a>
+                <button type="button" class="btn btn-link btn-sm text-muted rr-reminder-snooze" id="rr-reminder-snooze">
+                    Nanti dulu
+                </button>
+            </div>
+        </div>
+    </div>
+</aside>
+@endauth
+
 @include('partials.scripts')
 </body>
 </html>

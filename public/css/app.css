@@ -828,3 +828,210 @@ details.rr-faq summary { cursor: pointer; font-weight: 600; color: var(--rr-fore
   .rr-panel:hover, .interactive-prompt:hover, button.rr-arch-dot:hover, .btn:hover, .track:hover, .cal-day:hover { transform: none !important; }
   .chat-msg, .bar-fill, .mood-chip input:checked + span { animation: none !important; }
 }
+
+/* ========================================================
+   MODAL KONFIRMASI HAPUS ELEGAN (Menggantikan confirm bawaan browser)
+   ======================================================== */
+.rr-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background-color: rgba(38, 51, 42, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rr-confirm-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.rr-confirm-box {
+  background: var(--rr-paper);
+  border: 1px solid var(--rr-line);
+  border-radius: 24px;
+  box-shadow: 0 24px 50px -12px rgba(38, 51, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  width: 100%;
+  max-width: 420px;
+  padding: 2.2rem 1.85rem 1.65rem;
+  text-align: center;
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+.rr-confirm-overlay.is-open .rr-confirm-box {
+  transform: scale(1) translateY(0);
+}
+.rr-confirm-icon-wrap {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #fdf2f0;
+  color: #c94a3d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 8px 22px -4px rgba(201, 74, 61, 0.25);
+}
+.rr-confirm-title {
+  font-family: var(--rr-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--rr-forest);
+  margin-bottom: 0.65rem;
+  line-height: 1.25;
+}
+.rr-confirm-desc {
+  font-size: 0.95rem;
+  color: var(--rr-muted);
+  line-height: 1.55;
+  margin-bottom: 1.65rem;
+  padding: 0 0.5rem;
+}
+.rr-confirm-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+.rr-confirm-actions .btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 0.6rem 1.2rem;
+}
+.rr-confirm-actions .btn-danger {
+  background-color: #c94a3d;
+  border-color: #c94a3d;
+  color: #fff;
+}
+.rr-confirm-actions .btn-danger:hover {
+  background-color: #b13e32;
+  border-color: #b13e32;
+}
+
+/* ========================================================
+   NOTIFIKASI PENGINGAT HARIAN RAMAH (Gentle Reminder Card)
+   ======================================================== */
+.rr-gentle-reminder {
+  position: fixed;
+  bottom: 5.5rem;
+  right: 1.5rem;
+  z-index: 1040;
+  max-width: 380px;
+  width: calc(100vw - 2rem);
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 992px) {
+  .rr-gentle-reminder {
+    bottom: 2rem;
+    right: 2rem;
+  }
+}
+.rr-gentle-reminder.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.rr-reminder-card {
+  position: relative;
+  background: linear-gradient(145deg, #FFFDF8 0%, #F5F1E6 100%);
+  border: 1.5px solid var(--rr-line);
+  border-radius: 20px;
+  padding: 1.25rem 1.25rem 1.15rem 4.75rem;
+  box-shadow: 0 16px 36px -8px rgba(38, 51, 42, 0.18), 0 4px 12px rgba(38, 51, 42, 0.06);
+  overflow: hidden;
+}
+.rr-reminder-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: var(--rr-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.rr-reminder-close:hover {
+  background-color: rgba(38, 51, 42, 0.08);
+  color: var(--rr-forest);
+}
+.rr-reminder-icon-box {
+  position: absolute;
+  left: 1.15rem;
+  top: 1.25rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--rr-sage-soft) 0%, #d5e0cd 100%);
+  color: var(--rr-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  box-shadow: 0 6px 14px -3px rgba(130, 151, 122, 0.35);
+  animation: rr-pulse-subtle 2.5s ease-in-out infinite;
+}
+@keyframes rr-pulse-subtle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); box-shadow: 0 8px 18px -2px rgba(130, 151, 122, 0.45); }
+}
+.rr-reminder-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.rr-reminder-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rr-sage);
+}
+.rr-reminder-title {
+  font-family: var(--rr-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--rr-forest);
+  line-height: 1.3;
+}
+.rr-reminder-text {
+  font-size: 0.86rem;
+  color: var(--rr-muted);
+  line-height: 1.4;
+  margin: 0.15rem 0 0.6rem;
+}
+.rr-reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.rr-reminder-actions .btn-primary {
+  padding: 0.35rem 0.95rem;
+  font-size: 0.85rem;
+}
+.rr-reminder-actions .btn-link {
+  text-decoration: none;
+  font-size: 0.82rem;
+  padding: 0;
+}
+.rr-reminder-actions .btn-link:hover {
+  color: var(--rr-forest) !important;
+  text-decoration: underline;
+}
