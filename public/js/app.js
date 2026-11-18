@@ -136,6 +136,32 @@
   }
 
   let wakeLockSentinel = null;
+  let jamendoUserInitiatedPause = false;
+  let audioContextKeepAlive = null;
+  let audioKeepAliveNode = null;
+
+  function ensureMobileAudioKeepAlive() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioContextKeepAlive) {
+        audioContextKeepAlive = new AudioCtx();
+      }
+      if (audioContextKeepAlive.state === 'suspended') {
+        audioContextKeepAlive.resume();
+      }
+      if (!audioKeepAliveNode && audioContextKeepAlive) {
+        // Buffer hening (silent buffer) 1 detik yang di-loop agar audio pipeline tetap aktif di OS HP
+        const buffer = audioContextKeepAlive.createBuffer(1, audioContextKeepAlive.sampleRate, audioContextKeepAlive.sampleRate);
+        audioKeepAliveNode = audioContextKeepAlive.createBufferSource();
+        audioKeepAliveNode.buffer = buffer;
+        audioKeepAliveNode.loop = true;
+        audioKeepAliveNode.connect(audioContextKeepAlive.destination);
+        audioKeepAliveNode.start(0);
+      }
+    } catch (_) {}
+  }
+
   async function requestAudioWakeLock() {
     if ('wakeLock' in navigator && !wakeLockSentinel) {
       try {
@@ -156,17 +182,19 @@
   function setMediaMetadata(title, artist, image) {
     if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') { return; }
     const artwork = [];
+    const origin = window.location.origin;
     if (image) {
+      const fullImage = image.startsWith('http') ? image : origin + (image.startsWith('/') ? '' : '/') + image;
       artwork.push(
-        { src: image, sizes: '96x96', type: 'image/jpeg' },
-        { src: image, sizes: '128x128', type: 'image/jpeg' },
-        { src: image, sizes: '192x192', type: 'image/jpeg' },
-        { src: image, sizes: '256x256', type: 'image/jpeg' },
-        { src: image, sizes: '512x512', type: 'image/jpeg' }
+        { src: fullImage, sizes: '96x96', type: 'image/jpeg' },
+        { src: fullImage, sizes: '128x128', type: 'image/jpeg' },
+        { src: fullImage, sizes: '192x192', type: 'image/jpeg' },
+        { src: fullImage, sizes: '256x256', type: 'image/jpeg' },
+        { src: fullImage, sizes: '512x512', type: 'image/jpeg' }
       );
     }
     artwork.push(
-      { src: '/favicon.ico', sizes: '64x64', type: 'image/x-icon' }
+      { src: origin + '/favicon.ico', sizes: '64x64', type: 'image/x-icon' }
     );
 
     try {
@@ -238,6 +266,7 @@
   function startJamendoTrack(track, status) {
     const audio = document.getElementById('jamendo-player');
     if (!audio || !track) { return; }
+    jamendoUserInitiatedPause = false;
     clearTimeout(jamendoRetryTimer);
     jamendoPendingPlayback = null;
     jamendoCurrentTrack = track;
@@ -245,7 +274,7 @@
     activeMusicProvider = 'jamendo';
     setJamendoTrack(track);
     setMediaMetadata(track.title, track.artist, track.image);
-    audio.pause();
+    ensureMobileAudioKeepAlive();
     audio.preload = 'auto';
     audio.src = track.src;
     audio.load();
@@ -403,6 +432,8 @@
       navigator.mediaSession.setActionHandler('play', function () {
         const audio = document.getElementById('jamendo-player');
         if (activeMusicProvider === 'jamendo' && audio) {
+          jamendoUserInitiatedPause = false;
+          ensureMobileAudioKeepAlive();
           audio.play().catch(function () {});
           if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
         }
@@ -410,6 +441,7 @@
       navigator.mediaSession.setActionHandler('pause', function () {
         const audio = document.getElementById('jamendo-player');
         if (activeMusicProvider === 'jamendo' && audio) {
+          jamendoUserInitiatedPause = true;
           audio.pause();
           if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
         }
@@ -445,6 +477,7 @@
       navigator.mediaSession.setActionHandler('stop', function () {
         const audio = document.getElementById('jamendo-player');
         if (activeMusicProvider === 'jamendo' && audio) {
+          jamendoUserInitiatedPause = true;
           audio.pause();
           audio.currentTime = 0;
           if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
@@ -573,13 +606,97 @@
     });
   }
 
-  // Konfirmasi sebelum menghapus: <form data-confirm="Pesan...">
-  document.addEventListener('submit', function (e) {
-    const msg = e.target && e.target.getAttribute ? e.target.getAttribute('data-confirm') : null;
-    if (msg && !window.confirm(msg)) {
-      e.preventDefault();
+  // ---------- Modal Konfirmasi Kustom (Menggantikan confirm bawaan browser) ----------
+  function initializeCustomConfirm() {
+    const modal = document.getElementById('rr-confirm-modal');
+    if (!modal || modal._rr_initialized) { return; }
+    modal._rr_initialized = true;
+
+    const titleEl = document.getElementById('rr-confirm-title');
+    const descEl = document.getElementById('rr-confirm-message');
+    const okBtn = document.getElementById('rr-confirm-ok');
+    const cancelBtn = document.getElementById('rr-confirm-cancel');
+    let pendingForm = null;
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      setTimeout(function () { modal.hidden = true; }, 260);
+      pendingForm = null;
     }
-  });
+
+    function openModal(form, rawMessage) {
+      pendingForm = form;
+      let title = 'Konfirmasi Hapus';
+      let desc = rawMessage || 'Apakah kamu yakin ingin menghapus data ini?';
+
+      const lower = (rawMessage || '').toLowerCase();
+      if (lower.includes('lagu') || lower.includes('playlist')) {
+        title = 'Hapus Lagu dari Playlist?';
+        desc = 'Lagu ini akan dikeluarkan dari playlist pribadimu. Kamu masih bisa menambahkannya kembali nanti.';
+      } else if (lower.includes('percakapan') || lower.includes('curhat') || lower.includes('pesan')) {
+        title = 'Hapus Percakapan Curhat?';
+        desc = 'Riwayat percakapan ini beserta seluruh ceritamu di dalamnya akan dihapus secara permanen.';
+      } else if (lower.includes('jurnal')) {
+        title = 'Hapus Catatan Jurnal?';
+        desc = 'Catatan jurnal ini akan dihapus secara permanen. RuangRasa menjaga penuh privasimu.';
+      } else if (lower.includes('perasaan')) {
+        title = 'Hapus Catatan Perasaan?';
+        desc = 'Catatan check-in perasaan ini akan dihapus dari riwayat grafik perasaanmu.';
+      } else if (lower.includes('akun')) {
+        title = 'Hapus Akun Permanen?';
+        desc = 'Seluruh data perasaan, jurnal, curhat, dan playlist akan dihapus selamanya. Ini tidak bisa dibatalkan.';
+      }
+
+      if (titleEl) { titleEl.textContent = title; }
+      if (descEl) { descEl.textContent = desc; }
+
+      modal.hidden = false;
+      void modal.offsetWidth;
+      modal.classList.add('is-open');
+      if (cancelBtn) { cancelBtn.focus(); }
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', closeModal);
+    }
+    if (okBtn) {
+      okBtn.addEventListener('click', function () {
+        if (pendingForm) {
+          const formToSubmit = pendingForm;
+          closeModal();
+          formToSubmit._rr_confirmed = true;
+          if (typeof formToSubmit.requestSubmit === 'function') {
+            formToSubmit.requestSubmit();
+          } else {
+            formToSubmit.submit();
+          }
+        }
+      });
+    }
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target;
+      if (!form || !form.getAttribute) { return; }
+      const msg = form.getAttribute('data-confirm');
+      if (msg && !form._rr_confirmed) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openModal(form, msg);
+      }
+    }, true);
+  }
 
   document.addEventListener('click', function (e) {
     const button = e.target.closest ? e.target.closest('[data-jamendo-play]') : null;
@@ -626,6 +743,16 @@
 
   document.addEventListener('pause', function (e) {
     if (e.target && e.target.id === 'jamendo-player') {
+      // Jika pause terjadi otomatis oleh browser saat tab pindah ke latar belakang di HP (bukan ditekan user):
+      if (document.hidden && !jamendoUserInitiatedPause) {
+        if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'playing'; }
+        setTimeout(function () {
+          if (document.hidden && !jamendoUserInitiatedPause && e.target && e.target.paused) {
+            e.target.play().catch(function () {});
+          }
+        }, 120);
+        return;
+      }
       setJamendoPlayState(false);
       if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'paused'; }
       savePlayerState(false);
@@ -660,8 +787,11 @@
       const audio = document.getElementById('jamendo-player');
       if (activeMusicProvider === 'jamendo' && audio) {
         if (audio.paused) {
+          jamendoUserInitiatedPause = false;
+          ensureMobileAudioKeepAlive();
           audio.play().catch(function () { setMusicPlayerStatus('Browser menahan pemutaran. Tekan putar sekali lagi.'); });
         } else {
+          jamendoUserInitiatedPause = true;
           audio.pause();
         }
       }
@@ -691,6 +821,7 @@
 
   function handleVisibilityChange() {
     const audio = document.getElementById('jamendo-player');
+    ensureMobileAudioKeepAlive();
     if (!document.hidden) {
       requestAudioWakeLock();
       if (activeMusicProvider === 'jamendo' && audio && jamendoCurrentTrack) {
@@ -698,7 +829,7 @@
           const raw = localStorage.getItem('rr_music_state');
           if (raw) {
             const state = JSON.parse(raw);
-            if (state && state.playing && audio.paused) {
+            if (state && state.playing && audio.paused && !jamendoUserInitiatedPause) {
               audio.play().catch(function () {});
             }
           }
@@ -1492,6 +1623,95 @@
     });
   }
 
+  // ---------- Gentle Daily Reminder Notification ----------
+  function initializeGentleReminder() {
+    const reminder = document.getElementById('rr-gentle-reminder');
+    if (!reminder || reminder._rr_initialized) { return; }
+    reminder._rr_initialized = true;
+
+    // Periksa apakah sudah ditutup di sesi browsing hari ini
+    const todayKey = 'rr_reminder_' + new Date().toISOString().slice(0, 10);
+    if (sessionStorage.getItem(todayKey)) {
+      return;
+    }
+
+    const userName = reminder.getAttribute('data-user-name') || 'Teman';
+    const hasMood = reminder.getAttribute('data-has-mood') === '1';
+    const hasChat = reminder.getAttribute('data-has-chat') === '1';
+
+    // Jika hari ini pengguna sudah check-in dan sudah curhat, tidak perlu diingatkan
+    if (hasMood && hasChat) {
+      return;
+    }
+
+    const iconEl = document.getElementById('rr-reminder-icon');
+    const badgeEl = document.getElementById('rr-reminder-badge');
+    const titleEl = document.getElementById('rr-reminder-title');
+    const textEl = document.getElementById('rr-reminder-text');
+    const btnEl = document.getElementById('rr-reminder-btn');
+    const closeBtn = document.getElementById('rr-reminder-close');
+    const snoozeBtn = document.getElementById('rr-reminder-snooze');
+
+    const curhatUrl = reminder.getAttribute('data-curhat-url') || '/curhat';
+    const moodUrl = reminder.getAttribute('data-mood-url') || '/perasaan';
+
+    if (!hasChat && !hasMood) {
+      if (badgeEl) { badgeEl.textContent = 'Menyapa Hatimu'; }
+      if (titleEl) { titleEl.textContent = 'Hari ini belum curhat dong...'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', ada cerita atau beban yang mengganjal hari ini? Curhat dong, aku selalu siap mendengarkanmu.'; }
+      if (btnEl) {
+        btnEl.href = curhatUrl;
+        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Curhat Sekarang';
+      }
+      if (iconEl) { iconEl.className = 'bi bi-chat-heart-fill'; }
+    } else if (!hasChat) {
+      if (badgeEl) { badgeEl.textContent = 'Teman Curhat'; }
+      if (titleEl) { titleEl.textContent = 'Hari ini belum curhat dong...'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', luangkan beberapa menit untuk melegakan pikiranmu.'; }
+      if (btnEl) {
+        btnEl.href = curhatUrl;
+        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Curhat Dong';
+      }
+      if (iconEl) { iconEl.className = 'bi bi-chat-dots-fill'; }
+    } else {
+      if (badgeEl) { badgeEl.textContent = 'Perjalanan Perasaan'; }
+      if (titleEl) { titleEl.textContent = 'Hari ini belum check-in perasaan'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', bagaimana cuaca hatimu hari ini? Tandai perasaanmu sejenak.'; }
+      if (btnEl) {
+        btnEl.href = moodUrl;
+        btnEl.innerHTML = '<i class="bi bi-heart-pulse-fill me-1"></i>Check-in Perasaan';
+      }
+      if (iconEl) { iconEl.className = 'bi bi-heart-pulse-fill'; }
+    }
+
+    function dismissReminder() {
+      reminder.classList.remove('is-visible');
+      sessionStorage.setItem(todayKey, 'dismissed');
+      setTimeout(function () { reminder.hidden = true; }, 420);
+    }
+
+    if (closeBtn) { closeBtn.addEventListener('click', dismissReminder); }
+    if (snoozeBtn) { snoozeBtn.addEventListener('click', dismissReminder); }
+
+    // Tampilkan secara halus setelah 2.2 detik halaman termuat
+    setTimeout(function () {
+      reminder.hidden = false;
+      void reminder.offsetWidth;
+      reminder.classList.add('is-visible');
+
+      // Tawarkan browser notification jika didukung
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('RuangRasa 🌿', {
+            body: titleEl ? titleEl.textContent + ' ' + (textEl ? textEl.textContent : '') : 'Hari ini belum curhat dong...',
+            icon: '/favicon.svg',
+            badge: '/favicon.svg'
+          });
+        } catch (_) {}
+      }
+    }, 2200);
+  }
+
   function initializePage() {
     initializeChat();
     initializeMoodChart();
@@ -1502,6 +1722,8 @@
     initializeAutoResizeTextareas();
     initializeQuickCurhatChips();
     initializeStatCounters();
+    initializeCustomConfirm();
+    initializeGentleReminder();
   }
   initializePage();
   restorePlayerState();
