@@ -7,6 +7,7 @@ WORKDIR /var/www/html
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        curl \
         libcurl4-openssl-dev \
         libonig-dev \
         unzip \
