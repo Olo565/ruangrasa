@@ -122,8 +122,23 @@
 @auth
 @php
     $reminderUser = auth()->user();
-    $hasMoodToday = $reminderUser->moodEntries()->whereDate('entry_date', now()->toDateString())->exists();
-    $hasChatToday = $reminderUser->chatSessions()->whereDate('last_message_at', now()->toDateString())->exists();
+    $hasMoodToday = false;
+    $hasChatToday = false;
+    if ($reminderUser) {
+        try {
+            $todayStr = now()->format('Y-m-d');
+            $hasMoodToday = $reminderUser->moodEntries()
+                ->where('entry_date', $todayStr)
+                ->exists();
+            $hasChatToday = $reminderUser->chatSessions()
+                ->whereNotNull('last_message_at')
+                ->whereDate('last_message_at', $todayStr)
+                ->exists();
+        } catch (\Throwable $e) {
+            $hasMoodToday = false;
+            $hasChatToday = false;
+        }
+    }
 @endphp
 <aside id="rr-gentle-reminder"
        class="rr-gentle-reminder"

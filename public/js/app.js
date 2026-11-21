@@ -1984,7 +1984,7 @@
       if (status) { status.textContent = 'Mencari lagu…'; }
       try {
         const response = await fetch(target.href, {
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
           signal: musicSearchController.signal
         });
         if (!response.ok) { throw new Error('Pencarian gagal'); }

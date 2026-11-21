@@ -34,7 +34,7 @@ class SpotifyService
      * @throws MusicNotConfiguredException
      * @throws MusicServiceException
      */
-    public function searchByMood(Mood $mood, string $language = 'semua'): array
+    public function searchByMood(Mood $mood, string $language = 'semua', int $offset = 0): array
     {
         $id = $mood->spotifyKeywords('id');
         $en = $mood->spotifyKeywords('en');
@@ -47,34 +47,43 @@ class SpotifyService
 
         $batches = [];
         foreach ($keywords as $keyword) {
-            $batches[] = $this->search($keyword, 5);
+            $batches[] = $this->search($keyword, 15, $offset);
         }
 
-        return $this->interleave($batches, 10);
+        return $this->interleave($batches, 30);
     }
 
     /** Pencarian bebas oleh pengguna (judul lagu atau artis, bahasa apa pun). */
-    public function searchText(string $query): array
+    public function searchText(string $query, int $limit = 30, int $offset = 0): array
     {
-        return $this->search($query, 10);
+        return $this->search($query, $limit, $offset);
     }
 
-    public function search(string $query, int $limit): array
+    public function search(string $query, int $limit = 30, int $offset = 0): array
     {
         if (! $this->isConfigured()) {
             throw new MusicNotConfiguredException('SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET belum diisi.');
         }
 
-        $limit = max(1, min(10, $limit));
+        $limit = max(1, min(100, $limit));
         $market = strtoupper((string) config('services.spotify.market', 'ID'));
 
-        $cacheKey = 'spotify:search:'.md5($market.'|'.$limit.'|'.mb_strtolower($query));
+        $cacheKey = 'spotify:search:'.md5($market.'|'.$limit.'|'.$offset.'|'.mb_strtolower($query));
         $cached = Cache::get($cacheKey);
         if (is_array($cached)) {
             return $cached;
         }
 
-        $tracks = $this->normalize($this->fetchSearch($query, $limit, $market));
+        $tracks = [];
+        // Spotify limits each search request to 10 tracks; fetch successive pages for a longer list.
+        for ($fetched = 0; $fetched < $limit; $fetched += 10) {
+            $pageLimit = min(10, $limit - $fetched);
+            $page = $this->normalize($this->fetchSearch($query, $pageLimit, $market, $offset + $fetched));
+            $tracks = [...$tracks, ...$page];
+            if (count($page) < $pageLimit) {
+                break;
+            }
+        }
 
         $ttl = (int) config('services.spotify.cache_seconds', 600);
         if ($ttl > 0 && $tracks !== []) {
@@ -84,21 +93,27 @@ class SpotifyService
         return $tracks;
     }
 
-    private function fetchSearch(string $query, int $limit, string $market, bool $retry = true): array
+    private function fetchSearch(string $query, int $limit, string $market, int $offset = 0, bool $retry = true): array
     {
+        $limit = max(1, min(10, $limit));
         $token = $this->token();
+
+        $params = [
+            'q' => $query,
+            'type' => 'track',
+            'market' => $market,
+            'limit' => $limit,
+        ];
+        if ($offset > 0) {
+            $params['offset'] = $offset;
+        }
 
         try {
             $response = Http::withToken($token)
                 ->acceptJson()
                 ->connectTimeout(6)
                 ->timeout((int) config('services.spotify.timeout', 10))
-                ->get(rtrim((string) config('services.spotify.base_url'), '/').'/search', [
-                    'q' => $query,
-                    'type' => 'track',
-                    'market' => $market,
-                    'limit' => $limit,
-                ]);
+                ->get(rtrim((string) config('services.spotify.base_url'), '/').'/search', $params);
         } catch (ConnectionException $e) {
             Log::warning('Spotify: gagal terhubung.', ['detail' => Str::limit($e->getMessage(), 200)]);
 
@@ -108,7 +123,7 @@ class SpotifyService
         if ($response->status() === 401 && $retry) {
             Cache::forget(self::TOKEN_CACHE_KEY); // token kedaluwarsa: ambil baru, coba sekali lagi
 
-            return $this->fetchSearch($query, $limit, $market, false);
+            return $this->fetchSearch($query, $limit, $market, $offset, false);
         }
 
         if (! $response->successful()) {
