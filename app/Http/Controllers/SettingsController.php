@@ -5,18 +5,19 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
+use App\Services\PushNotificationService;
 
 class SettingsController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PushNotificationService $push)
     {
         $user = $request->user();
 
         return view('settings.index', [
             'user' => $user,
             'setting' => $user->setting(),
-            'pushPublicKey' => (string) config('services.webpush.public_key'),
-            'pushConfigured' => filled(config('services.webpush.public_key')) && filled(config('services.webpush.private_key')),
+            'pushPublicKey' => $push->publicKey(),
+            'pushConfigured' => $push->configured(),
             'counts' => [
                 'perasaan' => $user->moodEntries()->count(),
                 'jurnal' => $user->journalEntries()->count(),
