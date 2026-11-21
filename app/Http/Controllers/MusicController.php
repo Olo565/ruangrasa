@@ -93,6 +93,10 @@ class MusicController extends Controller
                 ->mapWithKeys(fn (SavedMusicTrack $track) => [$track->provider.'|'.$track->track_id => true])
                 ->all(),
             'latestMood' => $request->user()->moodEntries()->newestFirst()->first()?->mood,
+            'spotifyPlaybackConfigured' => filled(config('services.spotify.client_id')),
+            'spotifyPlaybackConnected' => filled($request->user()->spotify_refresh_token)
+                && str_contains(' '.(string) $request->user()->spotify_scopes.' ', ' streaming '),
+            'spotifyRedirectUri' => (string) config('services.spotify.redirect_uri'),
         ]);
     }
 

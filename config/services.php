@@ -46,6 +46,7 @@ return [
         'market' => env('SPOTIFY_MARKET', 'ID'),
         'base_url' => env('SPOTIFY_BASE_URL', 'https://api.spotify.com/v1'),
         'token_url' => env('SPOTIFY_TOKEN_URL', 'https://accounts.spotify.com/api/token'),
+        'redirect_uri' => env('SPOTIFY_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/spotify/callback'),
         'timeout' => (int) env('SPOTIFY_TIMEOUT', 10),
         'cache_seconds' => (int) env('SPOTIFY_CACHE_SECONDS', 600),
     ],
