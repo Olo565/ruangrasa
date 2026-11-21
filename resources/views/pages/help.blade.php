@@ -1,5 +1,6 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
 @section('title', 'Bantuan')
+@section('meta_description', 'Temukan panduan menggunakan RuangRasa, Teman Curhat, check-in perasaan, jurnal, dan musik pendamping.')
 @section('content')
 <div class="rr-prose">
     <h1 class="rr-h h2 mb-3">Bantuan</h1>

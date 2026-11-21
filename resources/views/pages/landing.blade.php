@@ -1,5 +1,6 @@
 @extends('layouts.guest')
 @section('title', 'Dengarkan dirimu')
+@section('meta_description', 'RuangRasa adalah ruang tenang untuk bercerita, mencatat perasaan harian, menulis jurnal, dan menemukan musik pendamping tanpa penilaian.')
 @section('content')
 <!-- Ambient living glow orbs -->
 <div class="rr-ambient-glow rr-ambient-1" aria-hidden="true"></div>
