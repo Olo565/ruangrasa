@@ -33,24 +33,6 @@
             <a class="btn btn-sm {{ $language === $key ? 'btn-primary' : 'btn-soft' }}" href="{{ route('music.index', $params(['bahasa' => $key])) }}">{{ $label }}</a>
         @endforeach
     </div>
-    <div class="rr-panel mb-3">
-        @if ($spotifyPlaybackConnected)
-            <div id="spotify-playback-config" data-token-url="{{ route('spotify.token') }}"></div>
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <p class="small text-success mb-0"><i class="bi bi-check-circle-fill me-1"></i>Spotify terhubung. Pemutaran penuh tersedia dengan akun Premium.</p>
-                <form method="POST" action="{{ route('spotify.disconnect') }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Putuskan akun</button>
-                </form>
-            </div>
-        @elseif ($spotifyPlaybackConfigured)
-            <h2 class="rr-h h6">Putar lagu penuh di RuangRasa</h2>
-            <p class="small text-muted">Hubungkan akun Spotify Premium-mu. Izin ini dipakai untuk pemutaran di browser, terpisah dari API pencarian lagu.</p>
-            <a class="btn btn-soft btn-sm" data-full-navigation href="{{ route('spotify.connect', $params(['q' => $query ?: null, 'acak' => $refreshSeed ?: null])) }}"><i class="bi bi-spotify me-1"></i>Hubungkan Spotify</a>
-            <p class="small text-muted mt-2 mb-0">Sebelum menghubungkan, tambahkan alamat ini ke Redirect URIs di Spotify Developer Dashboard: <code>{{ $spotifyRedirectUri }}</code></p>
-        @endif
-    </div>
 @endif
 
 <div class="mood-grid mb-4">
@@ -155,7 +137,7 @@
                 </div>
             </div>
         @endforeach
-        <p class="small text-muted mt-3 mb-0">Lagu dicari lewat API Spotify. Setelah akun Premium dihubungkan di atas, RuangRasa memutar lagu penuh lewat Spotify Web Playback SDK. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
+        <p class="small text-muted mt-3 mb-0">Lagu dicari lewat API Spotify, tetapi durasi pemutaran ditentukan oleh Spotify Embed dan dukungan browser/perangkat. Jika hanya terdengar preview singkat, coba Chrome, Firefox, Edge, atau Safari terbaru dan buka Spotify untuk memastikan lagu dapat diputar penuh di akunmu. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik. <a href="https://developer.spotify.com/documentation/embeds/tutorials/troubleshooting" target="_blank" rel="noopener noreferrer">Bantuan pemutaran Spotify</a>.</p>
     </div>
 @endif
 

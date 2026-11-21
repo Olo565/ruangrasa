@@ -17,7 +17,6 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\SpotifyOAuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
@@ -68,8 +67,6 @@ Route::get('/email/verifikasi/{id}/{hash}', function (Request $request, $id, $ha
 
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/spotify/hubungkan', [SpotifyOAuthController::class, 'connect'])->name('spotify.connect');
-    Route::get('/spotify/callback', [SpotifyOAuthController::class, 'callback'])->middleware('throttle:10,1')->name('spotify.callback');
 
     Route::get('/email/verifikasi', function (Request $request) {
         if ($request->user() && $request->user()->hasVerifiedEmail()) {
@@ -99,8 +96,6 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/spotify/token', [SpotifyOAuthController::class, 'token'])->name('spotify.token');
-    Route::delete('/spotify/hubungkan', [SpotifyOAuthController::class, 'disconnect'])->name('spotify.disconnect');
 
     // Teman Curhat
     Route::get('/curhat', [ChatController::class, 'index'])->name('chat.index');
