@@ -17,6 +17,15 @@
     @endforeach
 </div>
 
+<form method="GET" action="{{ route('music.index') }}" class="search-bar mb-4" role="search">
+    <input type="hidden" name="sumber" value="{{ $source }}">
+    <input type="hidden" name="bahasa" value="{{ $language }}">
+    <label for="q" class="visually-hidden">Cari lagu atau artis</label>
+    <input id="q" type="search" name="q" maxlength="80" value="{{ $query }}" class="form-control" placeholder="Cari judul lagu atau artis..." autocomplete="off">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i><span class="visually-hidden">Cari</span></button>
+    <span id="music-search-status" class="visually-hidden" aria-live="polite"></span>
+</form>
+
 @if ($source === 'spotify')
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <span class="small fw-semibold">Bahasa lagu:</span>
@@ -24,14 +33,6 @@
             <a class="btn btn-sm {{ $language === $key ? 'btn-primary' : 'btn-soft' }}" href="{{ route('music.index', $params(['bahasa' => $key])) }}">{{ $label }}</a>
         @endforeach
     </div>
-    <form method="GET" action="{{ route('music.index') }}" class="search-bar mb-4" role="search">
-        <input type="hidden" name="sumber" value="spotify">
-        <input type="hidden" name="bahasa" value="{{ $language }}">
-        <label for="q" class="visually-hidden">Cari lagu atau artis</label>
-        <input id="q" type="search" name="q" maxlength="80" value="{{ $query }}" class="form-control" placeholder="Cari judul lagu atau artis, bahasa apa pun" autocomplete="off">
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i><span class="visually-hidden">Cari</span></button>
-        <span id="music-search-status" class="visually-hidden" aria-live="polite"></span>
-    </form>
 @endif
 
 <div class="mood-grid mb-4">
@@ -39,6 +40,11 @@
         <a class="mood-link {{ $mood === $m && $query === '' ? 'active' : '' }}" style="--m: {{ $m->color() }}; --ms: {{ $m->soft() }}" href="{{ route('music.index', $params(['mood' => $m->value])) }}"><i class="bi {{ $m->icon() }}"></i>{{ $m->label() }}</a>
     @endforeach
 </div>
+@if ($mood || $query !== '')
+    <div class="mb-4">
+        <a class="btn btn-soft btn-sm" href="{{ route('music.index', $params(['q' => $query ?: null, 'acak' => random_int(1, 1000)])) }}"><i class="bi bi-arrow-repeat"></i> Muat rekomendasi lain</a>
+    </div>
+@endif
 @if ($latestMood && ! $mood && $query === '')
     <p class="small text-muted">Check-in terakhirmu: <a href="{{ route('music.index', $params(['mood' => $latestMood->value])) }}">{{ $latestMood->label() }}</a>. Ketuk untuk mencari lagu yang cocok.</p>
 @endif
@@ -135,9 +141,9 @@
     </div>
 @endif
 
-@if ($status === 'ok' && $source === 'jamendo' && $mood)
+@if ($status === 'ok' && $source === 'jamendo')
     <div class="rr-panel mb-4">
-        <h2 class="rr-h h5">Jamendo untuk suasana {{ strtolower($mood->label()) }}</h2>
+        <h2 class="rr-h h5">{{ $query !== '' ? 'Hasil Jamendo untuk "'.$query.'"' : 'Jamendo untuk suasana '.strtolower($mood->label()) }}</h2>
         @foreach ($tracks as $t)
             <div class="track">
                 @if ($t['image'])

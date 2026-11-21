@@ -24,12 +24,15 @@ class MusicController extends Controller
             'sumber' => ['nullable', Rule::in(['spotify', 'jamendo'])],
             'bahasa' => ['nullable', Rule::in(['semua', 'id', 'en'])],
             'q' => ['nullable', 'string', 'max:80'],
+            'acak' => ['nullable', 'integer', 'min:0', 'max:1000'],
         ]);
 
         $mood = isset($validated['mood']) ? Mood::from($validated['mood']) : null;
         $language = $validated['bahasa'] ?? 'semua';
         $source = $validated['sumber'] ?? ($this->spotify->isConfigured() ? 'spotify' : 'jamendo');
-        $query = $source === 'spotify' ? trim((string) ($validated['q'] ?? '')) : '';
+        $query = trim((string) ($validated['q'] ?? ''));
+        $refreshSeed = (int) ($validated['acak'] ?? 0);
+        $offset = $refreshSeed > 0 ? (($refreshSeed % 6) * 15) : 0;
 
         $preference = $request->user()->musicPreference;
         $configured = $source === 'spotify' ? $this->spotify->isConfigured() : $this->jamendo->isConfigured();
@@ -44,14 +47,18 @@ class MusicController extends Controller
             try {
                 if ($source === 'spotify') {
                     $tracks = $query !== ''
-                        ? $this->spotify->searchText($query)
-                        : $this->spotify->searchByMood($mood, $language);
+                        ? $this->spotify->searchText($query, 30, $offset)
+                        : $this->spotify->searchByMood($mood, $language, $offset);
                 } else {
-                    $tracks = $this->jamendo->searchByMood(
-                        $mood,
-                        $preference?->genres ?? [],
-                        (bool) ($preference?->instrumental_only ?? false),
-                    );
+                    $tracks = $query !== ''
+                        ? $this->jamendo->searchText($query, 30, $offset)
+                        : $this->jamendo->searchByMood(
+                            $mood,
+                            $preference?->genres ?? [],
+                            (bool) ($preference?->instrumental_only ?? false),
+                            30,
+                            $offset
+                        );
                 }
                 $status = $tracks === [] ? 'empty' : 'ok';
             } catch (MusicServiceException $e) {
@@ -60,11 +67,22 @@ class MusicController extends Controller
             }
         }
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'status' => $status,
+                'tracks' => $tracks,
+                'source' => $source,
+                'offset' => $offset,
+                'error' => $error,
+            ]);
+        }
+
         return view('music.index', [
             'mood' => $mood,
             'source' => $source,
             'language' => $language,
             'query' => $query,
+            'refreshSeed' => $refreshSeed,
             'status' => $status,
             'tracks' => $tracks,
             'error' => $error,

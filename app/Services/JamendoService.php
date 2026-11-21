@@ -31,24 +31,59 @@ class JamendoService
      * @throws MusicNotConfiguredException
      * @throws MusicServiceException
      */
-    public function searchByMood(Mood $mood, array $genres = [], bool $instrumentalOnly = false, int $limit = 8): array
+    public function searchByMood(Mood $mood, array $genres = [], bool $instrumentalOnly = false, int $limit = 30, int $offset = 0): array
     {
         $tags = array_values(array_unique([...$mood->musicTags(), ...array_map('strval', $genres)]));
 
         $params = [
             'format' => 'json',
-            'limit' => $limit,
+            'limit' => max(1, min(50, $limit)),
             'fuzzytags' => implode(' ', $tags),   // OR antar-tag; yang cocok banyak tag diurutkan lebih dulu
             'include' => 'musicinfo',
             'imagesize' => 200,
             'audioformat' => 'mp31',
             'type' => 'single albumtrack',
+            'order' => 'popularity_month_desc',
             'boost' => 'popularity_month',
             'groupby' => 'artist_id',
         ];
 
+        if ($offset > 0) {
+            $params['offset'] = $offset;
+        }
+
         if ($instrumentalOnly) {
             $params['vocalinstrumental'] = 'instrumental';
+        }
+
+        return $this->fetch($params);
+    }
+
+    /**
+     * Pencarian bebas teks lagu Jamendo berdasarkan judul lagu atau nama artis.
+     *
+     * @return array<int, array<string, mixed>>
+     *
+     * @throws MusicNotConfiguredException
+     * @throws MusicServiceException
+     */
+    public function searchText(string $query, int $limit = 30, int $offset = 0): array
+    {
+        $params = [
+            'format' => 'json',
+            'limit' => max(1, min(50, $limit)),
+            'namesearch' => $query,
+            'include' => 'musicinfo',
+            'imagesize' => 200,
+            'audioformat' => 'mp31',
+            'type' => 'single albumtrack',
+            'order' => 'popularity_month_desc',
+            'boost' => 'popularity_month',
+            'groupby' => 'artist_id',
+        ];
+
+        if ($offset > 0) {
+            $params['offset'] = $offset;
         }
 
         return $this->fetch($params);

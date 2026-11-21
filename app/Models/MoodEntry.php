@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Mood;
+use App\Models\Concerns\SafeEncryptedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MoodEntry extends Model
 {
-    use HasFactory;
+    use HasFactory, SafeEncryptedAttributes;
 
     protected $fillable = ['mood', 'intensity', 'note', 'entry_date'];
 

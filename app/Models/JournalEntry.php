@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Mood;
+use App\Models\Concerns\SafeEncryptedAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 class JournalEntry extends Model
 {
-    use HasFactory;
+    use HasFactory, SafeEncryptedAttributes;
 
     protected $fillable = ['title', 'body', 'mood', 'entry_date'];
 
