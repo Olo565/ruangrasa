@@ -420,7 +420,7 @@
     host.replaceChildren();
     host.hidden = false;
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://open.spotify.com/embed/track/' + track.id + '?utm_source=generator&autoplay=1';
+    iframe.src = 'https://open.spotify.com/embed/track/' + track.id + '?utm_source=generator';
     iframe.title = 'Spotify: ' + track.title + ' oleh ' + track.artist;
     iframe.width = '100%';
     iframe.height = '152';
@@ -532,8 +532,7 @@
     host.hidden = false;
     spotifyPendingTrack = track;
     setMusicPlayerStatus('Memuat pemutar Spotifyâ€¦');
-    loadSpotifyIframeApi();
-    createSpotifyController();
+    renderSpotifyFallback(track);
     clearTimeout(spotifyApiFallbackTimer);
     spotifyApiFallbackTimer = window.setTimeout(function () {
       if (activeMusicProvider === 'spotify') {
