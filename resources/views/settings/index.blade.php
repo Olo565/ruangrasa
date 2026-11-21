@@ -19,6 +19,38 @@
             <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
         </form>
 
+        <form method="POST" action="{{ route('settings.reminders') }}" class="rr-panel mb-4">
+            @csrf
+            @method('PUT')
+            <h2 class="rr-h h5">Pengingat harian ke HP</h2>
+            <p class="small text-muted">Pilih hal yang ingin diingatkan. Pengingat dikirim sekitar pukul 19.00 waktu server hanya jika belum dilakukan hari itu.</p>
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="push_mood_reminders" name="push_mood_reminders" value="1" @checked($setting->push_mood_reminders)>
+                <label class="form-check-label" for="push_mood_reminders">Check-in perasaan</label>
+            </div>
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="push_chat_reminders" name="push_chat_reminders" value="1" @checked($setting->push_chat_reminders)>
+                <label class="form-check-label" for="push_chat_reminders">Curhat</label>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="push_journal_reminders" name="push_journal_reminders" value="1" @checked($setting->push_journal_reminders)>
+                <label class="form-check-label" for="push_journal_reminders">Menulis jurnal</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan pilihan pengingat</button>
+            <hr class="rr-divider">
+            @if ($pushConfigured)
+                <div id="push-device-controls" data-public-key="{{ $pushPublicKey }}" data-store-url="{{ route('settings.push.store') }}" data-delete-url="{{ route('settings.push.destroy') }}">
+                    <p class="small text-muted">Aktifkan notifikasi di perangkat ini. Ulangi di setiap perangkat yang ingin menerima pengingat. Di iPhone/iPad, tambahkan RuangRasa ke Layar Utama terlebih dulu (iOS/iPadOS 16.4+).</p>
+                    <button type="button" class="btn btn-soft btn-sm" id="push-enable">Aktifkan notifikasi perangkat ini</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="push-disable">Nonaktifkan di perangkat ini</button>
+                    <p id="push-status" class="small mt-2 mb-0" aria-live="polite"></p>
+                </div>
+                <script src="{{ asset('js/push-notifications.js') }}?v={{ filemtime(public_path('js/push-notifications.js')) }}" defer></script>
+            @else
+                <p class="small text-muted mb-0">Notifikasi perangkat belum disiapkan oleh pengelola situs (VAPID keys belum dikonfigurasi).</p>
+            @endif
+        </form>
+
         <form method="POST" action="{{ route('settings.profile') }}" class="rr-panel mb-4">
             @csrf
             @method('PATCH')

@@ -51,6 +51,13 @@ Jika MySQL-mu memang tanpa password, biarkan `DB_PASSWORD=` kosong. Jika port My
 - Dengan Laragon Auto Virtual Host: `APP_URL=http://ruangrasa.test` (sudah bawaan).
 - Jika alamat itu tidak jalan, pakai server bawaan Laravel: `APP_URL=http://127.0.0.1:8000` lalu jalankan `> php artisan serve` (biarkan jendelanya terbuka).
 
+## Notifikasi pengingat ke ponsel
+Notifikasi push perlu situs HTTPS yang bisa diakses dari ponsel (localhost hanya untuk uji di perangkat yang sama). Setelah deploy:
+1. Jalankan `php artisan ruangrasa:generate-vapid-keys` satu kali, lalu simpan `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` ke `.env` server. Jangan bagikan private key atau membuat pasangan baru setelah pengguna berlangganan.
+2. Jalankan `php artisan migrate` dan `php artisan config:cache`.
+3. Pastikan scheduler Laravel berjalan setiap menit (`php artisan schedule:run` lewat cron/task scheduler). Pengingat akan diperiksa setiap hari pukul 19.00 sesuai `APP_TIMEZONE`.
+4. Pengguna membuka Pengaturan, memilih pengingat, lalu mengaktifkan notifikasi pada setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi.
+
 ## 9. Memasang dependensi Composer
 ```
 > composer install

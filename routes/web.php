@@ -14,6 +14,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\MusicController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -135,6 +136,9 @@ Route::middleware('auth')->group(function () {
     // Pengaturan, privasi, penghapusan
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings');
     Route::patch('/pengaturan/privasi', [SettingsController::class, 'updatePrivacy'])->name('settings.privacy');
+    Route::put('/pengaturan/pengingat', [SettingsController::class, 'updateNotificationPreferences'])->name('settings.reminders');
+    Route::post('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'store'])->name('settings.push.store');
+    Route::delete('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'destroy'])->name('settings.push.destroy');
     Route::patch('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
     Route::get('/pengaturan/ekspor', [SettingsController::class, 'export'])->name('settings.export');

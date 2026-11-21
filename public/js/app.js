@@ -1699,16 +1699,6 @@
       void reminder.offsetWidth;
       reminder.classList.add('is-visible');
 
-      // Tawarkan browser notification jika didukung
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('RuangRasa 🌿', {
-            body: titleEl ? titleEl.textContent + ' ' + (textEl ? textEl.textContent : '') : 'Hari ini belum curhat dong...',
-            icon: '/favicon.svg',
-            badge: '/favicon.svg'
-          });
-        } catch (_) {}
-      }
     }, 2200);
   }
 
