@@ -23,11 +23,6 @@ use Illuminate\Support\Facades\Http;
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
-Route::get('/sitemap.xml', function () {
-    return response()->view('seo.sitemap', [
-        'urls' => [route('home'), route('help'), route('privacy')],
-    ], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
-})->name('seo.sitemap');
 
 if (app()->environment('local', 'testing')) {
     Route::get('/tes-route-ruangrasa', function () {
