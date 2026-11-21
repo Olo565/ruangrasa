@@ -17,10 +17,26 @@
       message = label + ' wajib diisi.';
     } else if (field.validity.typeMismatch && field.type === 'email') {
       message = 'Masukkan alamat email dengan format yang benar.';
+    } else if (field.validity.typeMismatch && field.type === 'url') {
+      message = 'Masukkan tautan dengan format yang benar.';
     } else if (field.validity.tooShort) {
       message = label + ' minimal ' + field.minLength + ' karakter.';
+    } else if (field.validity.tooLong) {
+      message = label + ' maksimal ' + field.maxLength + ' karakter.';
     } else if (field.validity.patternMismatch) {
       message = 'Format ' + label.toLowerCase() + ' tidak valid.';
+    } else if (field.validity.rangeUnderflow) {
+      message = label + ' tidak boleh kurang dari ' + field.min + '.';
+    } else if (field.validity.rangeOverflow) {
+      message = label + ' tidak boleh lebih dari ' + field.max + '.';
+    } else if (field.validity.stepMismatch || field.validity.badInput) {
+      message = 'Masukkan nilai ' + label.toLowerCase() + ' dengan format yang benar.';
+    } else if (field.validity.typeMismatch) {
+      message = 'Format ' + label.toLowerCase() + ' tidak valid.';
+    } else if (field.validity.customError) {
+      return;
+    } else {
+      message = 'Periksa kembali ' + label.toLowerCase() + '.';
     }
 
     field.setCustomValidity(message);
