@@ -1,5 +1,6 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
 @section('title', 'Kebijakan Privasi')
+@section('meta_description', 'Pelajari data yang disimpan RuangRasa, cara perlindungannya, layanan pihak ketiga, dan kendali privasi yang tersedia untukmu.')
 @section('content')
 <div class="rr-prose">
     <h1 class="rr-h h2 mb-3">Kebijakan Privasi</h1>
