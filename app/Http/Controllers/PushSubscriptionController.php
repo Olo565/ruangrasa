@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class PushSubscriptionController extends Controller
 {
@@ -16,12 +17,30 @@ class PushSubscriptionController extends Controller
             'contentEncoding' => ['nullable', 'in:aes128gcm,aesgcm'],
         ]);
 
-        \App\Models\PushSubscription::query()->updateOrCreate(
-            ['endpoint_hash' => hash('sha256', $data['endpoint'])],
+        $host = strtolower((string) parse_url($data['endpoint'], PHP_URL_HOST));
+        $allowedHosts = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com'];
+        $allowedSuffixes = ['.push.services.mozilla.com', '.notify.windows.com'];
+        $allowed = in_array($host, $allowedHosts, true);
+        foreach ($allowedSuffixes as $suffix) {
+            $allowed = $allowed || str_ends_with($host, $suffix);
+        }
+        if (! $allowed) {
+            throw ValidationException::withMessages([
+                'endpoint' => 'Alamat notifikasi perangkat tidak didukung.',
+            ]);
+        }
+
+        $endpointHash = hash('sha256', $data['endpoint']);
+        $subscription = \App\Models\PushSubscription::query()->where('endpoint_hash', $endpointHash)->first();
+        if ($subscription && (int) $subscription->user_id !== (int) $request->user()->id) {
+            return response()->json(['message' => 'Perangkat ini sudah terhubung ke akun lain.'], 409);
+        }
+
+        $request->user()->pushSubscriptions()->updateOrCreate(
+            ['endpoint_hash' => $endpointHash],
             [
-                'user_id' => $request->user()->id,
                 'endpoint' => $data['endpoint'],
-                'endpoint_hash' => hash('sha256', $data['endpoint']),
+                'endpoint_hash' => $endpointHash,
                 'public_key' => $data['keys']['p256dh'],
                 'auth_token' => $data['keys']['auth'],
                 'content_encoding' => $data['contentEncoding'] ?? 'aes128gcm',

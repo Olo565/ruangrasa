@@ -97,7 +97,7 @@ class SpotifyTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer token-uji')
             && str_contains($request->url(), 'market=ID')
             && str_contains($request->url(), 'type=track')
-            && str_contains($request->url(), 'limit=5'));
+            && str_contains($request->url(), 'limit=10'));
     }
 
     public function test_language_changes_the_keywords_used(): void
