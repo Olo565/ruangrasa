@@ -58,11 +58,6 @@ Notifikasi push perlu situs HTTPS yang bisa diakses dari ponsel (localhost hanya
 3. Pastikan scheduler Laravel berjalan setiap menit (`php artisan schedule:run` lewat cron/task scheduler). Pengingat akan diperiksa setiap hari pukul 19.00 sesuai `APP_TIMEZONE`.
 4. Pengguna membuka Pengaturan, memilih pengingat, lalu mengaktifkan notifikasi pada setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi.
 
-## Pemutaran penuh Spotify
-1. Di Spotify Developer Dashboard, tambahkan Redirect URI yang ditampilkan di panel Musik RuangRasa (default: `APP_URL/spotify/callback`). Nilainya harus sama persis dengan `SPOTIFY_REDIRECT_URI`.
-2. Pastikan `SPOTIFY_CLIENT_ID` tersedia. Pengguna membuka Musik, memilih Spotify, lalu menekan **Hubungkan Spotify** dan menyetujui izin `streaming`.
-3. Akun Spotify tiap pendengar harus Premium aktif. Web Playback SDK memutar lagu penuh di browser desktop dan mobile; akun yang tidak Premium hanya dapat memakai Embed/preview sesuai dukungan Spotify.
-
 ## 9. Memasang dependensi Composer
 ```
 > composer install
