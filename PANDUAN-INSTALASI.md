@@ -53,8 +53,8 @@ Jika MySQL-mu memang tanpa password, biarkan `DB_PASSWORD=` kosong. Jika port My
 
 ## Notifikasi pengingat ke ponsel
 Notifikasi push perlu situs HTTPS yang bisa diakses dari ponsel (localhost hanya untuk uji di perangkat yang sama). Setelah deploy:
-1. Jalankan `php artisan ruangrasa:generate-vapid-keys` satu kali, lalu simpan `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` ke `.env` server. Jangan bagikan private key atau membuat pasangan baru setelah pengguna berlangganan.
-2. Jalankan `php artisan migrate` dan `php artisan config:cache`.
+1. VAPID keys diturunkan secara stabil dari `APP_KEY`, jadi tidak perlu memasukkan secret baru ke panel hosting. Jaga `APP_KEY` agar tidak berubah setelah perangkat berlangganan. Jika ingin memakai pasangan sendiri, jalankan `php artisan ruangrasa:generate-vapid-keys` satu kali dan simpan kedua key ke `.env` server.
+2. Jalankan `php artisan migrate --force` setelah deploy dan `php artisan config:cache`.
 3. Pastikan scheduler Laravel berjalan setiap menit (`php artisan schedule:run` lewat cron/task scheduler). Pengingat akan diperiksa setiap hari pukul 19.00 sesuai `APP_TIMEZONE`.
 4. Pengguna membuka Pengaturan, memilih pengingat, lalu mengaktifkan notifikasi pada setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi.
 
