@@ -15,6 +15,8 @@ class SettingsController extends Controller
         return view('settings.index', [
             'user' => $user,
             'setting' => $user->setting(),
+            'pushPublicKey' => (string) config('services.webpush.public_key'),
+            'pushConfigured' => filled(config('services.webpush.public_key')) && filled(config('services.webpush.private_key')),
             'counts' => [
                 'perasaan' => $user->moodEntries()->count(),
                 'jurnal' => $user->journalEntries()->count(),
@@ -22,6 +24,17 @@ class SettingsController extends Controller
                 'musik' => $user->savedMusicTracks()->count(),
             ],
         ]);
+    }
+
+    public function updateNotificationPreferences(Request $request)
+    {
+        $request->user()->setting()->update([
+            'push_mood_reminders' => $request->boolean('push_mood_reminders'),
+            'push_chat_reminders' => $request->boolean('push_chat_reminders'),
+            'push_journal_reminders' => $request->boolean('push_journal_reminders'),
+        ]);
+
+        return redirect()->route('settings')->with('status', 'Preferensi pengingat disimpan.');
     }
 
     public function updatePrivacy(Request $request)

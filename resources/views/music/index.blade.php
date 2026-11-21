@@ -137,7 +137,7 @@
                 </div>
             </div>
         @endforeach
-        <p class="small text-muted mt-3 mb-0">Lagu dari Spotify. Pemutar Spotify baru dimuat saat kamu menekan "Putar di sini", dan memakai Embed resmi Spotify (dengan akun Spotify yang sedang masuk di browser, lagu diputar penuh; tanpa itu biasanya hanya cuplikan). Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
+        <p class="small text-muted mt-3 mb-0">Lagu dicari lewat API Spotify, tetapi durasi pemutaran ditentukan oleh Spotify Embed dan dukungan browser/perangkat. Jika hanya terdengar preview singkat, coba Chrome, Firefox, Edge, atau Safari terbaru dan buka Spotify untuk memastikan lagu dapat diputar penuh di akunmu. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik. <a href="https://developer.spotify.com/documentation/embeds/tutorials/troubleshooting" target="_blank" rel="noopener noreferrer">Bantuan pemutaran Spotify</a>.</p>
     </div>
 @endif
 

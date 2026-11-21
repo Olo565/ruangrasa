@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "RuangRasa",
+  "short_name": "RuangRasa",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f4",
+  "theme_color": "#344638",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
