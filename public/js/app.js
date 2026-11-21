@@ -2,6 +2,35 @@
 (function () {
   'use strict';
 
+  // Browser native constraint messages follow the browser language, not <html lang>.
+  // Replace them with Indonesian while keeping native form validation enabled.
+  document.addEventListener('invalid', function (event) {
+    const field = event.target;
+    if (!field || typeof field.setCustomValidity !== 'function' || !field.validity) { return; }
+
+    let label = field.labels && field.labels.length ? field.labels[0].textContent.trim() : '';
+    if (!label) { label = field.getAttribute('aria-label') || field.name || 'Kolom ini'; }
+    label = label.replace(/\s+/g, ' ');
+
+    let message = '';
+    if (field.validity.valueMissing) {
+      message = label + ' wajib diisi.';
+    } else if (field.validity.typeMismatch && field.type === 'email') {
+      message = 'Masukkan alamat email dengan format yang benar.';
+    } else if (field.validity.tooShort) {
+      message = label + ' minimal ' + field.minLength + ' karakter.';
+    } else if (field.validity.patternMismatch) {
+      message = 'Format ' + label.toLowerCase() + ' tidak valid.';
+    }
+
+    field.setCustomValidity(message);
+  }, true);
+
+  document.addEventListener('input', function (event) {
+    const field = event.target;
+    if (field && typeof field.setCustomValidity === 'function') { field.setCustomValidity(''); }
+  }, true);
+
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
   let activeMusicProvider = null;
