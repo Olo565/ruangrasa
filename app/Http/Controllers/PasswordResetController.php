@@ -19,7 +19,8 @@ class PasswordResetController extends Controller
 
     public function sendLink(Request $request)
     {
-        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $email = $request->input('email');
+        $request->merge(['email' => is_string($email) ? Str::lower(trim($email)) : '']);
         $data = $request->validate(['email' => ['required', 'email', 'max:190']]);
         try {
             Password::sendResetLink($data);
@@ -42,9 +43,10 @@ class PasswordResetController extends Controller
 
     public function reset(Request $request)
     {
-        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $email = $request->input('email');
+        $request->merge(['email' => is_string($email) ? Str::lower(trim($email)) : '']);
         $data = $request->validate([
-            'token' => ['required'],
+            'token' => ['required', 'string'],
             'email' => ['required', 'email', 'max:190'],
             'password' => ['required', 'confirmed', PasswordRule::min(12)->letters()->numbers()],
         ]);

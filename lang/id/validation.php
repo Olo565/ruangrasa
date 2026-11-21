@@ -1,8 +1,10 @@
 <?php
 
 return [
+    'accepted' => ':attribute harus disetujui.',
     'array' => ':attribute harus berupa daftar.',
     'before_or_equal' => ':attribute tidak boleh melewati hari ini.',
+    'date_format' => 'Format :attribute tidak sesuai.',
     'between' => [
         'numeric' => ':attribute harus di antara :min dan :max.',
         'string' => ':attribute harus di antara :min dan :max karakter.',
@@ -17,6 +19,7 @@ return [
     'enum' => 'Pilihan :attribute tidak valid.',
     'in' => 'Pilihan :attribute tidak valid.',
     'integer' => ':attribute harus berupa angka bulat.',
+    'ip' => ':attribute harus berupa alamat IP yang valid.',
     'max' => [
         'numeric' => ':attribute tidak boleh lebih dari :max.',
         'string' => ':attribute tidak boleh lebih dari :max karakter.',
@@ -29,8 +32,10 @@ return [
     ],
     'numeric' => ':attribute harus berupa angka.',
     'required' => ':attribute wajib diisi.',
+    'regex' => 'Format :attribute tidak valid.',
     'string' => ':attribute harus berupa teks.',
     'unique' => ':attribute sudah terdaftar.',
+    'url' => ':attribute harus berupa tautan yang valid.',
     'password' => [
         'letters' => ':attribute harus mengandung minimal satu huruf.',
         'mixed' => ':attribute harus mengandung huruf besar dan kecil.',
@@ -54,5 +59,22 @@ return [
         'message' => 'Pesan',
         'genres' => 'Genre',
         'instrumental_only' => 'Pilihan instrumental',
+        'token' => 'Token',
+        'endpoint' => 'Alamat notifikasi perangkat',
+        'keys.p256dh' => 'Kunci publik perangkat',
+        'keys.auth' => 'Kunci autentikasi perangkat',
+        'contentEncoding' => 'Format enkripsi notifikasi',
+        'provider' => 'Layanan musik',
+        'track_id' => 'ID lagu',
+        'artist' => 'Artis',
+        'album' => 'Album',
+        'image_url' => 'Tautan sampul',
+        'audio_url' => 'Tautan audio',
+        'source_url' => 'Tautan sumber',
+        'license_url' => 'Tautan lisensi',
+        'bahasa' => 'Bahasa lagu',
+        'sumber' => 'Sumber musik',
+        'q' => 'Kata kunci',
+        'acak' => 'Urutan rekomendasi',
     ],
 ];
