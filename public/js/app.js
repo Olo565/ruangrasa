@@ -379,6 +379,12 @@
     host.replaceChildren();
     spotifyIframeApi.createController(host, { uri: firstTrack.uri, width: '100%', height: 152 }, function (controller) {
       spotifyController = controller;
+      // Explicitly preserve Spotify's encrypted-media permission on API-created embeds.
+      const iframe = host.querySelector('iframe');
+      if (iframe) {
+        iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', '');
+      }
       controller.addListener('playback_started', function () {
         setPlayerPlaying(true);
         if (activeMusicProvider === 'spotify' && spotifyTrackDurationMs > 0) {
