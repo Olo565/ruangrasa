@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'support_email' => env('RUANGRASA_SUPPORT_EMAIL', 'olotuatamba52@gmail.com'),
     'chat' => [
         'max_message_length' => 1500,   // karakter per pesan
         'history_limit' => 20,          // jumlah pesan terakhir yang dikirim sebagai konteks

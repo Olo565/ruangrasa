@@ -14,6 +14,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\MusicController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
@@ -96,6 +97,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/profil', ProfileController::class)->name('profile');
 
     // Teman Curhat
     Route::get('/curhat', [ChatController::class, 'index'])->name('chat.index');

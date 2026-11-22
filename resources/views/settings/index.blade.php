@@ -1,10 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Pengaturan')
 @section('content')
-<h1 class="rr-h h2 mb-4">Pengaturan dan privasi</h1>
-<div class="row g-4">
+<header class="rr-page-heading">
+    <div><span class="rr-eyebrow">Kendali akun</span><h1 class="rr-h h2 mb-1">Pengaturan</h1><p class="text-muted mb-0">Atur pengalaman, keamanan, dan data RuangRasa-mu.</p></div>
+    <a class="btn btn-outline-primary" href="{{ route('profile') }}"><i class="bi bi-person me-1" aria-hidden="true"></i>Kembali ke profil</a>
+</header>
+<nav class="rr-settings-nav" aria-label="Bagian pengaturan">
+    <a href="#privasi">Privasi</a><a href="#pengingat">Pengingat</a><a href="#profil">Profil</a><a href="#keamanan">Keamanan</a><a href="#data">Data</a><a href="#hapus-akun">Hapus akun</a>
+</nav>
+<div class="row g-4 rr-settings-grid">
     <div class="col-lg-6">
-        <form method="POST" action="{{ route('settings.privacy') }}" class="rr-panel mb-4">
+        <form id="privasi" method="POST" action="{{ route('settings.privacy') }}" class="rr-panel rr-settings-card mb-4">
             @csrf
             @method('PATCH')
             <h2 class="rr-h h5">Privasi</h2>
@@ -19,7 +25,7 @@
             <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
         </form>
 
-        <form method="POST" action="{{ route('settings.reminders') }}" class="rr-panel mb-4">
+        <form id="pengingat" method="POST" action="{{ route('settings.reminders') }}" class="rr-panel rr-settings-card mb-4">
             @csrf
             @method('PUT')
             <h2 class="rr-h h5">Pengingat harian ke HP</h2>
@@ -51,7 +57,7 @@
             @endif
         </form>
 
-        <form method="POST" action="{{ route('settings.profile') }}" class="rr-panel mb-4">
+        <form id="profil" method="POST" action="{{ route('settings.profile') }}" class="rr-panel rr-settings-card mb-4">
             @csrf
             @method('PATCH')
             <h2 class="rr-h h5">Profil</h2>
@@ -66,7 +72,7 @@
             <button type="submit" class="btn btn-primary btn-sm">Simpan nama</button>
         </form>
 
-        <form method="POST" action="{{ route('settings.password') }}" class="rr-panel">
+        <form id="keamanan" method="POST" action="{{ route('settings.password') }}" class="rr-panel rr-settings-card">
             @csrf
             @method('PUT')
             <h2 class="rr-h h5">Ganti password</h2>
@@ -94,7 +100,7 @@
     </div>
 
     <div class="col-lg-6">
-        <div class="rr-panel mb-4">
+        <div id="data" class="rr-panel rr-settings-card mb-4">
             <h2 class="rr-h h5">Datamu</h2>
             <div class="row g-2 mb-3 text-center">
                 <div class="col-6 col-sm-3">
@@ -138,7 +144,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan.">
+        <form id="hapus-akun" method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel rr-settings-card rr-settings-danger" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan.">
             @csrf
             @method('DELETE')
             <h2 class="rr-h h5">Hapus akun</h2>
