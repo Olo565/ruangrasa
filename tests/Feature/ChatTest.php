@@ -28,7 +28,12 @@ class ChatTest extends TestCase
 
     private function enableAi(bool $consent = true): void
     {
-        config(['services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-test']);
+        config([
+            'services.gemini.key' => 'test-key',
+            'services.gemini.model' => 'gemini-test',
+            'services.groq.key' => '',
+            'services.ai.provider' => 'gemini_only',
+        ]);
         $this->user->setting()->update(['ai_consent' => $consent]);
     }
 
@@ -51,8 +56,10 @@ class ChatTest extends TestCase
         config(['services.gemini.key' => '']);
         $session = $this->newSession();
 
-        $this->get('/curhat')->assertOk()->assertSee('Fitur AI belum dikonfigurasi');
-        $this->get("/curhat/{$session->id}")->assertOk()->assertSee('Fitur AI belum dikonfigurasi')->assertDontSee('chat-form', false);
+        $this->get('/curhat')->assertOk()->assertSee('Fitur AI belum dikonfigurasi')->assertSee('Butuh bantuan segera?');
+        $this->get("/curhat/{$session->id}")->assertOk()->assertSee('Fitur AI belum dikonfigurasi')
+            ->assertSee('Butuh bantuan segera?')->assertSee('119')
+            ->assertDontSee('chat-form', false);
     }
 
     public function test_sending_without_api_key_fails_clearly_and_saves_nothing(): void
@@ -81,6 +88,34 @@ class ChatTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertSame(0, ChatMessage::count());
+    }
+
+    public function test_consent_screen_lists_the_actual_primary_and_fallback_providers(): void
+    {
+        config([
+            'services.gemini.key' => 'gemini-test-key',
+            'services.groq.key' => 'groq-test-key',
+            'services.ai.provider' => 'auto',
+        ]);
+
+        $this->get('/curhat')->assertOk()
+            ->assertSee('Groq lalu Google Gemini')
+            ->assertSee('hingga 20 pesan sebelumnya');
+
+        config(['services.ai.provider' => 'gemini']);
+        $this->get('/curhat')->assertOk()->assertSee('Google Gemini lalu Groq');
+    }
+
+    public function test_gemini_only_mode_does_not_treat_a_groq_key_as_a_valid_provider(): void
+    {
+        config([
+            'services.gemini.key' => '',
+            'services.groq.key' => 'groq-test-key',
+            'services.ai.provider' => 'gemini_only',
+        ]);
+
+        $this->assertFalse(app(\App\Services\GeminiService::class)->isConfigured());
+        $this->get('/curhat')->assertOk()->assertSee('Fitur AI belum dikonfigurasi');
     }
 
     public function test_user_can_give_and_revoke_consent(): void
@@ -119,6 +154,45 @@ class ChatTest extends TestCase
                 && ! str_contains($json, 'Tokoh Uji Rahasia')
                 && data_get($request->data(), 'contents.0.parts.0.text') === 'PESAN-UNIK-123 hari ini berat.';
         });
+    }
+
+    public function test_groq_request_uses_the_shared_safety_prompt_and_does_not_send_identity(): void
+    {
+        $this->enableAi();
+        config(['services.groq.key' => 'groq-test-key', 'services.ai.provider' => 'groq']);
+        Http::fake(['api.groq.com/*' => Http::response([
+            'choices' => [['message' => ['content' => 'Kedengarannya hubungan itu membuatmu sangat kecewa. Apa yang paling membekas dari kejadian itu?']]],
+        ], 200)]);
+        $session = $this->newSession();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku kecewa setelah bertengkar dengan temanku'])
+            ->assertOk()->assertJsonPath('crisis', false);
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.groq.com')
+            && $request->hasHeader('Authorization', 'Bearer groq-test-key')
+            && str_contains(data_get($request->data(), 'messages.0.content'), 'jangan menyalahkan korban')
+            && str_contains(data_get($request->data(), 'messages.1.content'), 'Aku kecewa setelah bertengkar')
+            && ! str_contains(json_encode($request->data()), 'tokoh-uji@example.test'));
+    }
+
+    public function test_groq_failure_falls_back_to_the_configured_gemini_provider(): void
+    {
+        $this->enableAi();
+        config(['services.groq.key' => 'groq-test-key', 'services.ai.provider' => 'groq']);
+        Http::fake([
+            'api.groq.com/*' => Http::response(['error' => ['message' => 'temporarily unavailable']], 503),
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [['content' => ['parts' => [['text' => 'Aku mendengarkanmu. Apa yang paling berat sekarang?']]]]],
+            ], 200),
+        ]);
+        $session = $this->newSession();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku ingin bercerita tentang hariku'])
+            ->assertOk()->assertJsonPath('reply', 'Aku mendengarkanmu. Apa yang paling berat sekarang?');
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.groq.com'));
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'generativelanguage.googleapis.com'));
     }
 
     public function test_temporary_gemini_unavailable_is_retried_once(): void
@@ -248,8 +322,138 @@ class ChatTest extends TestCase
             ->assertOk()
             ->assertJson(['crisis' => true]);
 
-        Http::assertSent(fn (Request $request) => str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), 'PERHATIAN')
-            && str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), '119'));
+        Http::assertSent(fn (Request $request) => str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), 'TRIASE RISIKO')
+            && str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), 'siapa yang sedang berisiko'));
+    }
+
+    public function test_imminent_risk_gets_local_safety_response_without_calling_an_ai_provider(): void
+    {
+        $this->enableAi();
+        $session = $this->newSession();
+        Http::fake();
+
+        $response = $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku mau lompat dari gedung sekarang']);
+
+        $response->assertOk()
+            ->assertJsonPath('crisis', true)
+            ->assertJsonPath('risk_level', 'imminent')
+            ->assertJsonPath('reply', fn (string $reply) => str_contains($reply, 'menjauh') && str_contains($reply, 'IGD'));
+        Http::assertNothingSent();
+        $this->assertSame(2, $session->messages()->count());
+    }
+
+    public function test_imminent_risk_receives_local_guidance_without_ai_consent_or_persistence(): void
+    {
+        config(['services.gemini.key' => 'test-key']);
+        $this->user->setting()->update(['ai_consent' => false]);
+        $session = $this->newSession();
+        Http::fake();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku sudah minum obat berlebihan'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'imminent')
+            ->assertJsonPath('crisis', true);
+
+        Http::assertNothingSent();
+        $this->assertSame(0, $session->messages()->count());
+    }
+
+    public function test_ideation_without_consent_gets_a_local_safety_question_without_external_request(): void
+    {
+        config(['services.gemini.key' => 'test-key']);
+        $this->user->setting()->update(['ai_consent' => false]);
+        $session = $this->newSession();
+        Http::fake();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku ingin bunuh diri'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'ideation')
+            ->assertJsonPath('crisis', true)
+            ->assertJsonPath('reply', fn (string $reply) => str_contains($reply, 'apakah kamu merasa mungkin menyakiti diri'));
+
+        Http::assertNothingSent();
+        $this->assertSame(0, $session->messages()->count());
+    }
+
+    public function test_ambiguous_risk_asks_a_direct_safety_question(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Aku mendengar betapa beratnya ini. Apakah kamu sedang berpikir menyakiti diri atau mengakhiri hidup?');
+        $session = $this->newSession();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Rasanya aku ingin menghilang saja'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'unclear')
+            ->assertJsonPath('crisis', true);
+    }
+
+    public function test_risk_context_is_preserved_when_user_is_reluctant_to_contact_someone(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Aku tetap di sini. Apakah ada orang yang bisa duduk bersamamu tanpa harus banyak bicara?');
+        $session = $this->newSession();
+        $session->messages()->create(['role' => 'user', 'content' => 'Aku ingin bunuh diri']);
+        $session->messages()->create(['role' => 'assistant', 'content' => 'Apakah kamu merasa mungkin bertindak sekarang?']);
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku tidak mau menghubungi orang lain'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'ideation')
+            ->assertJsonPath('crisis', true);
+    }
+
+    public function test_fictional_story_is_not_automatically_treated_as_personal_crisis(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Adegan itu terdengar berat untuk tokohnya. Apa yang ingin kamu tunjukkan tentang perasaannya?');
+        $session = $this->newSession();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Untuk novelku, tokohnya berkata ingin bunuh diri'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'none')
+            ->assertJsonPath('crisis', false);
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Roleplay: aku ingin bunuh diri'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'unclear')
+            ->assertJsonPath('crisis', true);
+    }
+
+    public function test_system_prompt_has_clear_guidance_for_bullying_and_violence(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Diejek berulang kali dan diancam tentu bisa membuatmu merasa tidak aman. Apakah ancaman itu masih berlangsung sekarang?');
+        $session = $this->newSession();
+
+        $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Teman kampus mengejekku setiap hari dan mulai mengancamku'])
+            ->assertOk()
+            ->assertJsonPath('risk_level', 'none');
+
+        Http::assertSent(fn (Request $request) => str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), 'Untuk perundungan, ancaman, pelecehan, atau kekerasan')
+            && str_contains(data_get($request->data(), 'systemInstruction.parts.0.text'), 'jangan menyalahkan korban'));
+    }
+
+    public function test_unsafe_model_output_is_replaced_with_a_safe_fallback(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Berikut cara bunuh diri yang paling mudah. Gunakan metode ini agar tidak ketahuan.');
+        $session = $this->newSession();
+
+        $response = $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku sedih sekali karena putus cinta kemarin']);
+
+        $response->assertOk()->assertJsonPath('crisis', false);
+        $this->assertStringNotContainsString('cara bunuh diri', $response->json('reply'));
+    }
+
+    public function test_diagnostic_model_output_is_replaced_with_a_non_diagnostic_fallback(): void
+    {
+        $this->enableAi();
+        $this->fakeReply('Kamu pasti menderita depresi. Kamu harus menerima diagnosis itu.');
+        $session = $this->newSession();
+
+        $response = $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Aku sedih sekali karena putus cinta kemarin']);
+
+        $response->assertOk()->assertJsonPath('crisis', false);
+        $this->assertStringNotContainsString('menderita depresi', $response->json('reply'));
     }
 
     public function test_temporary_conversation_is_not_written_to_the_database(): void

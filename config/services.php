@@ -8,7 +8,7 @@ return [
 
     // Konfigurasi Layanan AI (Teman Curhat)
     'ai' => [
-        'provider' => env('AI_PROVIDER', 'auto'), // auto | groq | gemini
+        'provider' => env('AI_PROVIDER', 'auto'), // auto | groq | gemini | gemini_only
     ],
 
     // Google Gemini API (Teman Curhat). Dipanggil HANYA dari backend Laravel.
@@ -20,8 +20,7 @@ return [
         'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 600),
     ],
 
-    // Groq API (Alternatif AI ultra-cepat berbasis LPU: response time < 1 detik).
-    // Dapatkan API key gratis tanpa kartu kredit di https://console.groq.com/keys
+    // Groq API (penyedia alternatif; dapat menjadi utama atau cadangan sesuai AI_PROVIDER).
     'groq' => [
         'key' => env('GROQ_API_KEY'),
         'model' => env('GROQ_MODEL', 'qwen/qwen3.8-27b'),

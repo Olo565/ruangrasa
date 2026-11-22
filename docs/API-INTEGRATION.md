@@ -12,11 +12,20 @@ Sumber: https://ai.google.dev/gemini-api/docs, halaman harga Gemini API (diperik
 - **Model:** bawaan `gemini-3.8-flash`. Pada halaman harga saat diperiksa, model berikut tercantum **dengan free tier**: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-2.5-flash`. Ketersediaan dan kuota nyata bergantung pada akun dan wilayahmu; cek di Google AI Studio. Ganti lewat `GEMINI_MODEL`. Angka kuota sengaja tidak ditulis di sini karena berubah-ubah.
 - **Catatan versi API:** Interactions API kini default di dokumentasi Google; `generateContent` berstatus legacy namun masih didukung penuh. Jika suatu hari dihentikan, ubah hanya `GeminiService`.
 - **Penanganan error:** timeout/koneksi (`network`), 429 kuota (`quota`), 401/403 & 400 "API key" (`auth`), 404 model (`model`), 400 wilayah (`region`), 5xx (`server`), JSON/struktur tidak valid (`invalid_response`), diblokir keamanan (`blocked`). Pengguna melihat pesan ramah; log hanya mencatat kode status.
-- **Privasi:** hanya teks percakapan (maks. 20 pesan terakhir, 3000 karakter per pesan) yang dikirim; tanpa nama, email, atau ID. **Pada free tier, halaman harga menyatakan konten dapat dipakai untuk meningkatkan produk Google**; paket berbayar tidak. Ini diberitahukan di UI persetujuan dan kebijakan privasi.
+- **Privasi:** isi pesan dan konteks sesuai `ruangrasa.chat.history_limit` (default 20 pesan; maksimal 3000 karakter per pesan) dikirim ke provider yang ditampilkan di layar persetujuan. Identitas akun tidak ditambahkan otomatis, tetapi teks pribadi yang pengguna masukkan ikut terkirim. Jika primary gagal, request yang sama dapat dikirim ke provider cadangan yang ditampilkan. Kebijakan dan retensi mengikuti provider serta jenis akun; tautan kebijakan tersedia di UI.
 - **Batas:** 1500 karakter per pesan; 8 pesan/menit dan 150/hari per pengguna (ubah di `config/ruangrasa.php`).
 - **Uji:** `php artisan ruangrasa:cek-ai`.
 
-## 2. Jamendo (musik)
+## 2. Groq (alternatif Teman Curhat)
+
+- **Berkas:** `app/Services/GeminiService.php`
+- **Endpoint:** `POST {GROQ_BASE_URL}/chat/completions` (bawaan `https://api.groq.com/openai/v1`)
+- **Autentikasi:** `Authorization: Bearer` dengan `GROQ_API_KEY`.
+- **Urutan provider:** `AI_PROVIDER=auto` memilih Groq lebih dulu jika tersedia; `gemini` atau `groq` mengatur provider utama dan provider lain menjadi cadangan; `gemini_only` menonaktifkan Groq. Layar persetujuan menampilkan urutan yang akan dicoba.
+- **Privasi:** baca [dokumentasi data Groq](https://console.groq.com/docs/your-data); pengaturan serta pengecualian retensi dapat bergantung pada fitur dan pengaturan akun pengelola.
+- **Uji:** `tests/Feature/ChatTest.php` memakai HTTP fake untuk jalur Groq dan failover ke Gemini, tanpa menghubungi API sungguhan.
+
+## 3. Jamendo (musik)
 Sumber: https://developer.jamendo.com/v3.0/docs dan Syarat Penggunaan API (https://devportal.jamendo.com/api_terms_of_use), diperiksa 21 Okt 2026.
 
 - **Berkas:** `app/Services/JamendoService.php`

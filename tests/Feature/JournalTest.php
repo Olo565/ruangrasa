@@ -38,6 +38,16 @@ class JournalTest extends TestCase
         $this->get('/jurnal')->assertOk()->assertSee('Hari yang panjang');
     }
 
+    public function test_journal_form_can_start_with_a_selected_writing_prompt(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)
+            ->get(route('journal.create', ['prompt' => 'Hal yang paling memenuhi pikiranku hari ini...']))
+            ->assertOk()
+            ->assertSeeText('Hal yang paling memenuhi pikiranku hari ini...');
+    }
+
     public function test_journal_content_is_encrypted_at_rest(): void
     {
         $this->post('/jurnal', ['title' => 'JUDUL-UNIK-XYZ', 'body' => 'ISI-UNIK-XYZ'])->assertRedirect();

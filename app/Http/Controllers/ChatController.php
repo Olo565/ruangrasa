@@ -26,6 +26,7 @@ class ChatController extends Controller
             'sessions' => $user->chatSessions()->orderByDesc('last_message_at')->orderByDesc('id')->limit(30)->get(),
             'setting' => $user->setting(),
             'aiReady' => $this->gemini->isConfigured(),
+            'aiProviders' => $this->gemini->providerNames(),
         ]);
     }
 
@@ -102,6 +103,7 @@ class ChatController extends Controller
             'temporary' => $session === null,
             'setting' => $request->user()->setting(),
             'aiReady' => $this->gemini->isConfigured(),
+            'aiProviders' => $this->gemini->providerNames(),
         ]);
     }
 
@@ -112,25 +114,50 @@ class ChatController extends Controller
         ]);
 
         $text = trim($data['message']);
-        $crisis = CrisisDetector::detect($text);
+        $history = $session
+            ? $session->messages()->reorder('id', 'desc')->limit((int) config('ruangrasa.chat.history_limit', 20))->get()
+                ->reverse()->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->values()->all()
+            : $request->session()->get('temp_chat', []);
+        $riskLevel = CrisisDetector::assessConversation($history, $text);
+        $crisis = $riskLevel !== CrisisDetector::NONE;
+        $consented = (bool) $request->user()->setting()->ai_consent;
 
-        if (! $request->user()->setting()->ai_consent) {
-            return $this->fail($request, 'Setujui dulu pemrosesan oleh layanan AI eksternal sebelum bercerita.', 403, $crisis);
+        // Pada sinyal keadaan darurat, berikan dukungan dasar tanpa mengirim pesan ke model.
+        // Jika pengguna belum menyetujui pemrosesan AI, respons lokal ini tidak disimpan.
+        if ($riskLevel === CrisisDetector::IMMINENT) {
+            $reply = CrisisDetector::immediateResponse();
+
+            if ($consented) {
+                $this->storeExchange($request, $session, $history, $text, $reply);
+            }
+
+            return $this->success($request, $reply, $riskLevel, ! $consented);
         }
 
-        $history = $session
-            ? $session->messages()->get()->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->all()
-            : $request->session()->get('temp_chat', []);
+        if (! $consented) {
+            if ($riskLevel === CrisisDetector::UNCLEAR || $riskLevel === CrisisDetector::IDEATION) {
+                // Pertanyaan keselamatan lokal tidak dikirim ke provider dan tidak disimpan.
+                return $this->success($request, \App\Support\EmpathyFallback::fallback($text, $riskLevel), $riskLevel, true);
+            }
+
+            return $this->fail($request, 'Setujui dulu pemrosesan oleh layanan AI eksternal sebelum bercerita.', 403, $riskLevel);
+        }
 
         try {
-            $reply = $this->gemini->reply($history, $text, $crisis);
+            $reply = $this->gemini->reply($history, $text, $riskLevel);
         } catch (AiNotConfiguredException) {
-            return $this->fail($request, 'Fitur AI belum dikonfigurasi, jadi aku belum bisa membalas. Pemilik aplikasi perlu mengisi GEMINI_API_KEY di file .env.', 503, $crisis);
+            return $this->fail($request, 'Fitur AI belum dikonfigurasi, jadi aku belum bisa membalas. Pemilik aplikasi perlu memeriksa pengaturan layanan AI.', 503, $riskLevel);
         } catch (AiServiceException $e) {
-            return $this->fail($request, $e->getMessage(), 502, $crisis);
+            return $this->fail($request, $e->getMessage(), 502, $riskLevel);
         }
 
-        // Simpan pasangan pesan hanya setelah balasan berhasil, dalam satu transaksi.
+        $this->storeExchange($request, $session, $history, $text, $reply);
+
+        return $this->success($request, $reply, $riskLevel);
+    }
+
+    private function storeExchange(Request $request, ?ChatSession $session, array $history, string $text, string $reply): void
+    {
         if ($session) {
             DB::transaction(function () use ($session, $text, $reply): void {
                 $session->messages()->create(['role' => 'user', 'content' => $text]);
@@ -145,20 +172,35 @@ class ChatController extends Controller
             $history[] = ['role' => 'assistant', 'content' => $reply];
             $request->session()->put('temp_chat', array_slice($history, -40));
         }
-
-        if ($request->expectsJson()) {
-            return response()->json(['reply' => $reply, 'crisis' => $crisis]);
-        }
-
-        return redirect()->back()->with('crisis', $crisis);
     }
 
-    private function fail(Request $request, string $message, int $status, bool $crisis): JsonResponse|RedirectResponse
+    private function success(Request $request, string $reply, string $riskLevel, bool $flashReply = false): JsonResponse|RedirectResponse
     {
         if ($request->expectsJson()) {
-            return response()->json(['error' => $message, 'crisis' => $crisis], $status);
+            return response()->json([
+                'reply' => $reply,
+                'crisis' => $riskLevel !== CrisisDetector::NONE,
+                'risk_level' => $riskLevel,
+            ]);
         }
 
-        return redirect()->back()->withInput()->with('chat_error', $message)->with('crisis', $crisis);
+        $redirect = redirect()->back()->with('crisis', $riskLevel !== CrisisDetector::NONE);
+
+        return $flashReply ? $redirect->with('crisis_reply', $reply) : $redirect;
+    }
+
+    private function fail(Request $request, string $message, int $status, string $riskLevel): JsonResponse|RedirectResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'error' => $message,
+                'crisis' => $riskLevel !== CrisisDetector::NONE,
+                'risk_level' => $riskLevel,
+            ], $status);
+        }
+
+        return redirect()->back()->withInput()->with('chat_error', $message)
+            ->with('crisis', $riskLevel !== CrisisDetector::NONE)
+            ->with('risk_level', $riskLevel);
     }
 }

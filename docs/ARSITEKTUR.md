@@ -6,7 +6,7 @@ Aplikasi Laravel 12 monolit dengan Blade. Tidak ada SPA; JavaScript hanya untuk 
 ```
 Browser ──> routes/web.php ──> Controller ──> Model (Eloquent, selalu lewat relasi $request->user())
                                    │
-                                   ├──> GeminiService   ──HTTP──> Google Gemini API
+                                   ├──> GeminiService   ──HTTP──> Gemini / Groq API (primary + fallback)
                                    ├──> JamendoService  ──HTTP──> Jamendo API
                                    ├──> ReflectionService (hitung ringkasan mingguan dari DB)
                                    └──> CrisisDetector (pola kata krisis)
@@ -17,13 +17,13 @@ Browser ──> routes/web.php ──> Controller ──> Model (Eloquent, selal
 |---|---|
 | `app/Enums/Mood.php` | 7 suasana hati: label, ikon, warna, tag musik, kata kunci pencarian |
 | `app/Services/` | `GeminiService`, `JamendoService`, `ReflectionService` |
-| `app/Support/CrisisDetector.php` | Deteksi pola kata krisis |
+| `app/Support/CrisisDetector.php` | Triase heuristik konteks risiko; bukan diagnosis |
 | `app/Exceptions/` | Exception khusus AI/Musik (pesan sudah ramah pengguna) |
 | `app/Http/Controllers/` | Satu controller per area fitur |
 | `app/Http/Middleware/SecurityHeaders.php` | Header keamanan, `no-store` untuk halaman login |
 | `app/Console/Commands/` | `ruangrasa:cek-ai`, `ruangrasa:cek-musik` |
 | `config/ruangrasa.php` | Batas panjang pesan/jurnal, batas rate, nomor darurat |
-| `config/services.php` | Konfigurasi Gemini dan Jamendo (dibaca dari `.env`) |
+| `config/services.php` | Konfigurasi Gemini, Groq, musik, dan provider AI (dibaca dari `.env`) |
 | `resources/views/` | Blade: `layouts/`, `partials/`, per fitur |
 | `public/css/app.css`, `public/js/app.js` | Gaya dan skrip (tanpa build step/Node) |
 | `lang/id/` | Pesan validasi dan auth berbahasa Indonesia |
@@ -41,6 +41,6 @@ Browser ──> routes/web.php ──> Controller ──> Model (Eloquent, selal
 
 ## Alur Teman Curhat
 1. Pengguna menyetujui pemrosesan AI eksternal (sekali; bisa dicabut di Pengaturan).
-2. `POST /curhat/{id}/pesan` (atau `/curhat/sementara/pesan`): validasi panjang → `CrisisDetector` → cek persetujuan → `GeminiService::reply()` dengan riwayat terakhir.
-3. Sukses: simpan 2 pesan (atau tambahkan ke sesi), balas JSON `{reply, crisis}`. Gagal: JSON `{error, crisis}` dengan status 502/503/403.
-4. Jika `crisis=true`, UI menampilkan kartu bantuan (112, Healing119) walau AI gagal.
+2. `POST /curhat/{id}/pesan` (atau `/curhat/sementara/pesan`): validasi pesan → triase heuristik `CrisisDetector` (none/unclear/ideation/imminent) dengan konteks pesan terbaru → cek persetujuan.
+3. Sinyal imminent mendapat respons keselamatan lokal tanpa request ke penyedia AI. Tingkat lain menggunakan `GeminiService::reply()` dengan konteks sesuai `ruangrasa.chat.history_limit` (default 20 pesan); provider dan urutan failover mengikuti `AI_PROVIDER` serta kunci yang tersedia.
+4. Respons JSON memuat `{reply, crisis, risk_level}`. Bila ada sinyal risiko, UI menampilkan kartu bantuan meski AI gagal. Deteksi ini heuristik, bukan penilaian klinis atau layanan darurat.

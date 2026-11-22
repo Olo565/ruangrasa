@@ -4,6 +4,11 @@
 <h1 class="rr-h h2 mb-1">Teman Curhat</h1>
 <p class="text-muted mb-4">Ceritakan apa pun yang sedang kamu rasakan. Aku mendengarkan dulu.</p>
 
+<details class="rr-crisis-help mb-3">
+    <summary class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>Butuh bantuan segera?</summary>
+    <div class="mt-2">@include('partials.crisis-card')</div>
+</details>
+
 @if (! $aiReady)
     @include('partials.ai-not-ready')
 @elseif (! $setting->ai_consent)

@@ -83,10 +83,11 @@
                 <h2 class="rr-h h2 mb-3">Tarik napas, lepaskan beban sejenak.</h2>
                 <p class="text-muted mb-4">Ikuti tiga siklus napas singkat dengan ritme 4-4-4-2. Sesuaikan dengan kenyamananmu dan berhenti kapan saja.</p>
                 
-                <div class="d-flex align-items-center gap-3">
-                    <button type="button" class="btn btn-primary" id="btn-breathing-toggle">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <button type="button" class="btn btn-primary" id="btn-breathing-toggle" aria-controls="breathing-ring" aria-pressed="false">
                         <i class="bi bi-play-fill me-1" id="breathing-icon"></i> <span id="breathing-btn-text">Mulai Napas Tenang</span>
                     </button>
+                    <button type="button" class="btn btn-outline-secondary" id="btn-breathing-stop" aria-controls="breathing-ring" hidden>Hentikan</button>
                     <span class="small text-muted" id="breathing-cycle-info">Siklus: Siap</span>
                 </div>
             </div>
@@ -95,11 +96,11 @@
                 <div class="rr-breathing-stage">
                     <div class="rr-breathing-ring" id="breathing-ring" aria-hidden="true">
                         <div class="rr-breathing-core" id="breathing-core">
-                            <span class="rr-breathing-state" id="breathing-state-text">Mulai Latihan</span>
-                            <span class="rr-breathing-timer" id="breathing-timer-text">4-4-4-2</span>
+                            <span class="rr-breathing-state" id="breathing-state-text" aria-live="polite">Mulai Latihan</span>
+                            <span class="rr-breathing-timer" id="breathing-timer-text" aria-live="off">4-4-4-2</span>
                         </div>
                     </div>
-                    <p class="rr-breathing-subtext mt-3 mb-0 small text-muted" id="breathing-instruction">
+                    <p class="rr-breathing-subtext mt-3 mb-0 small text-muted" id="breathing-instruction" aria-live="polite">
                         Tekan tombol mulai untuk menyelaraskan napasmu.
                     </p>
                 </div>
@@ -159,27 +160,32 @@
         <div class="col-lg-8 rr-reveal" style="transition-delay: 0.15s">
             <div class="row g-3" id="prompt-cards-container">
                 <div class="col-md-4">
-                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" data-prompt-id="0" title="Klik untuk menyalin inspirasi ini">
+                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" aria-pressed="false" aria-label="Pilih inspirasi: Hal yang paling memenuhi pikiranku hari ini" data-prompt-id="0" title="Pilih untuk menyalin inspirasi ini">
                         <i class="bi bi-cloud-sun" aria-hidden="true"></i>
                         <p class="mb-0 prompt-text">Hal yang paling memenuhi pikiranku hari ini...</p>
                         <span class="prompt-hint small text-muted"><i class="bi bi-clipboard me-1"></i> Klik untuk salin</span>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" data-prompt-id="1" title="Klik untuk menyalin inspirasi ini">
+                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" aria-pressed="false" aria-label="Pilih inspirasi: Sekarang, yang paling aku butuhkan" data-prompt-id="1" title="Pilih untuk menyalin inspirasi ini">
                         <i class="bi bi-heart" aria-hidden="true"></i>
                         <p class="mb-0 prompt-text">Sekarang, yang paling aku butuhkan...</p>
                         <span class="prompt-hint small text-muted"><i class="bi bi-clipboard me-1"></i> Klik untuk salin</span>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" data-prompt-id="2" title="Klik untuk menyalin inspirasi ini">
+                    <div class="rr-prompt-card interactive-prompt" tabindex="0" role="button" aria-pressed="false" aria-label="Pilih inspirasi: Satu hal kecil yang berhasil kulalui" data-prompt-id="2" title="Pilih untuk menyalin inspirasi ini">
                         <i class="bi bi-stars" aria-hidden="true"></i>
                         <p class="mb-0 prompt-text">Satu hal kecil yang berhasil kulalui...</p>
                         <span class="prompt-hint small text-muted"><i class="bi bi-clipboard me-1"></i> Klik untuk salin</span>
                     </div>
                 </div>
             </div>
+            @auth
+                <a class="btn btn-soft btn-sm mt-3" id="prompt-journal-link" data-base-url="{{ route('journal.create') }}" href="{{ route('journal.create', ['prompt' => 'Hal yang paling memenuhi pikiranku hari ini...']) }}"><i class="bi bi-journal-plus me-1" aria-hidden="true"></i>Tulis inspirasi ini di jurnal</a>
+            @else
+                <a class="btn btn-soft btn-sm mt-3" href="{{ route('register') }}"><i class="bi bi-journal-plus me-1" aria-hidden="true"></i>Daftar untuk menulis jurnal</a>
+            @endauth
             <div id="prompt-copied-toast" class="small text-success mt-2 text-end" style="min-height: 22px;"></div>
         </div>
     </div>

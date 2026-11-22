@@ -882,7 +882,15 @@ body.rr-body { line-height: 1.5; }
 .rr-breathing-panel { padding: 24px; }
 .rr-breathing-panel .rr-h { max-width: 18ch; }
 .rr-breathing-ring { border-style: solid; }
-.rr-breathing-core { transition: transform 4s ease-in-out, background-color 200ms ease; }
+.rr-breathing-core { transition: background-color 200ms ease; animation-duration: var(--breathing-duration, 4s); animation-timing-function: linear; animation-fill-mode: both; }
+.rr-breathing-core.inhale { animation-name: rr-breath-inhale; }
+.rr-breathing-core.hold { transform: scale(1.36); }
+.rr-breathing-core.exhale { animation-name: rr-breath-exhale; }
+.rr-breathing-core.rest { animation-name: rr-breath-rest; }
+.rr-breathing-core.is-paused { animation-play-state: paused; }
+@keyframes rr-breath-inhale { from { transform: scale(1); } to { transform: scale(1.36); } }
+@keyframes rr-breath-exhale { from { transform: scale(1.36); } to { transform: scale(.92); } }
+@keyframes rr-breath-rest { from { transform: scale(.92); } to { transform: scale(1); } }
 .rr-prompt-card { min-height: 144px; padding: 16px; }
 .rr-list-icons { gap: 20px; }
 .rr-list-icons li { gap: 12px; }
@@ -1029,6 +1037,7 @@ a:hover, .rr-text-link:hover { color: #344f39; }
 
 @media (prefers-reduced-motion: reduce) {
   .rr-feature-panel:hover, .rr-mood-choice:hover, .rr-mood-choice.active { transform: none; }
+  .rr-breathing-core.inhale, .rr-breathing-core.hold, .rr-breathing-core.exhale, .rr-breathing-core.rest { animation: none; transform: none; }
 }
 
 /* Account, profile, support and settings pages. */

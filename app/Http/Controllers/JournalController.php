@@ -22,9 +22,17 @@ class JournalController extends Controller
         return view('journal.index', ['entries' => $entries, 'activeMood' => $filter['mood'] ?? null]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('journal.form', ['entry' => new JournalEntry(['entry_date' => now()->toDateString()])]);
+        $prompt = $request->query('prompt', '');
+        $prompt = is_string($prompt)
+            ? mb_substr(trim($prompt), 0, (int) config('ruangrasa.journal.max_length'))
+            : '';
+
+        return view('journal.form', ['entry' => new JournalEntry([
+            'entry_date' => now()->toDateString(),
+            'body' => $prompt,
+        ])]);
     }
 
     public function store(Request $request)
