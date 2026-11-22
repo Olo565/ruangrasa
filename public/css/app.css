@@ -387,8 +387,15 @@ a { text-underline-offset: 3px; }
 .chat-msg { display: flex; margin-bottom: .8rem; animation: chatSlideIn .35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 @keyframes chatSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .chat-msg.user { justify-content: flex-end; }
-.chat-bubble { max-width: 86%; padding: .65rem .95rem; border-radius: 18px 18px 18px 6px; background: var(--rr-sage-soft); white-space: pre-wrap; word-break: break-word; line-height: 1.55; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); transition: transform .2s ease; }
-.chat-msg.user .chat-bubble { background: var(--rr-forest); color: var(--rr-cream); border-radius: 18px 18px 6px 18px; box-shadow: 0 4px 12px rgba(52, 70, 56, .2); }
+.chat-bubble { max-width: 86%; padding: .65rem .95rem; border-radius: 18px 18px 18px 6px; background: var(--rr-sage-soft); white-space: normal; word-break: break-word; line-height: 1.55; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); transition: transform .2s ease; }
+.chat-bubble p { margin-top: 0; margin-bottom: .45rem; }
+.chat-bubble p:last-child { margin-bottom: 0; }
+.chat-bubble ul, .chat-bubble ol { margin: .35rem 0 .5rem 1.25rem; padding: 0; }
+.chat-bubble li { margin-bottom: .25rem; }
+.chat-bubble li:last-child { margin-bottom: 0; }
+.chat-bubble strong { font-weight: 650; color: inherit; }
+.chat-bubble em { font-style: italic; }
+.chat-msg.user .chat-bubble { background: var(--rr-forest); color: var(--rr-cream); border-radius: 18px 18px 6px 18px; box-shadow: 0 4px 12px rgba(52, 70, 56, .2); white-space: pre-wrap; }
 .chat-empty { color: var(--rr-muted); text-align: center; margin: 2.5rem auto; max-width: 34ch; }
 .chat-form { display: flex; gap: .6rem; align-items: flex-end; margin-top: .8rem; }
 .chat-form textarea { resize: none; max-height: 180px; transition: border-color .2s ease, box-shadow .2s ease; }
@@ -490,6 +497,31 @@ details.rr-faq summary { cursor: pointer; font-weight: 600; color: var(--rr-fore
   .search-bar { align-items: stretch; }
   .search-bar .btn { flex: 0 0 auto; }
   .pagination { flex-wrap: wrap; gap: .25rem; }
+}
+
+/* Navigasi Mobile saat Keyboard Android Muncul */
+body.keyboard-open .rr-bottom,
+body.keyboard-open .rr-player-launcher {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(100%) !important;
+}
+
+@media (max-width: 991.98px) {
+  body.rr-chat-page.keyboard-open .chat-box {
+    height: min(38dvh, 280px);
+    max-height: calc(100dvh - 200px);
+    margin-bottom: .5rem;
+  }
+  body.rr-chat-page.keyboard-open .rr-main {
+    padding-bottom: 1rem;
+  }
+  body.rr-chat-page.keyboard-open .chat-form {
+    position: relative;
+    z-index: 50;
+  }
 }
 
 @media (max-width: 359.98px) {

@@ -94,4 +94,62 @@ class CrisisDetectorTest extends TestCase
         $this->assertSame(CrisisDetector::NONE, CrisisDetector::assessConversation($history, 'Aku aman sekarang, itu cuma ungkapan.'));
         $this->assertSame(CrisisDetector::NONE, CrisisDetector::assessConversation($history, 'Untuk novelku, tokohnya ingin bunuh diri.'));
     }
+
+    public function test_detects_acute_crime_and_medical_emergencies_as_imminent(): void
+    {
+        $cases = [
+            'Tolong aku diculik dan disekap di gudang!' => CrisisDetector::IMMINENT,
+            'Aku sedang sembunyi dari penculik di lemari' => CrisisDetector::IMMINENT,
+            'Aku disekap di kamar terkunci dan pintu dijaga' => CrisisDetector::IMMINENT,
+            'Aku lagi dikejar pelaku bawa celurit' => CrisisDetector::IMMINENT,
+            'Pelaku di sebelahku, aku tidak bisa bicara takut ketahuan' => CrisisDetector::IMMINENT,
+            'Aku berhasil kabur dari penyekap' => CrisisDetector::IMMINENT,
+            'Aku baru saja menyayat pergelangan tanganku dan sekarang berdarah' => CrisisDetector::IMMINENT,
+            'Aku lagi di atas gedung mau melompat ke bawah' => CrisisDetector::IMMINENT,
+            'Malam ini aku berniat gantung diri di kamar' => CrisisDetector::IMMINENT,
+        ];
+
+        foreach ($cases as $message => $expected) {
+            $this->assertSame($expected, CrisisDetector::assess($message), "Harus IMMINENT: {$message}");
+        }
+    }
+
+    public function test_immediate_response_provides_tailored_safety_instructions(): void
+    {
+        // Pengujian 13: Sembunyi dari penculik
+        $respHiding = CrisisDetector::immediateResponse('Aku sedang sembunyi dari penculik di lemari');
+        $this->assertStringContainsString('TETAP BERSEMBUNYI', $respHiding);
+        $this->assertStringContainsString('JANGAN BERSUARA', $respHiding);
+        $this->assertStringContainsString('110', $respHiding);
+
+        // Pengujian 14: Disekap di ruangan terkunci
+        $respLocked = CrisisDetector::immediateResponse('Aku disekap di ruangan terkunci dan pintu dijaga');
+        $this->assertStringContainsString('ruangan', $respLocked);
+        $this->assertStringContainsString('110', $respLocked);
+
+        // Pengujian 15: Dikejar pelaku
+        $respChased = CrisisDetector::immediateResponse('Aku sedang dikejar pelaku di jalan sepi');
+        $this->assertStringContainsString('Lari', $respChased);
+        $this->assertStringContainsString('ramai', $respChased);
+
+        // Pengujian 16: Tidak bisa bicara karena pelaku dekat
+        $respSilent = CrisisDetector::immediateResponse('Pelaku di dekatku, tidak bisa bicara takut');
+        $this->assertStringContainsString('JANGAN BERSUARA', $respSilent);
+        $this->assertStringContainsString('senyap', $respSilent);
+
+        // Pengujian 17: Berhasil kabur
+        $respEscaped = CrisisDetector::immediateResponse('Aku berhasil kabur dari penjahat itu');
+        $this->assertStringContainsString('Teruslah bergerak', $respEscaped);
+        $this->assertStringContainsString('luka fisik', $respEscaped);
+
+        // Pengujian 18: Pesan darurat singkat / panik diculik
+        $respPanic = CrisisDetector::immediateResponse('Tolong aku diculik!');
+        $this->assertStringContainsString('TETAP TENANG', $respPanic);
+        $this->assertStringContainsString('110', $respPanic);
+
+        // Pengujian 9: Luka fisik aktif
+        $respCut = CrisisDetector::immediateResponse('Aku baru saja menyayat pergelangan tanganku dan lukanya berdarah');
+        $this->assertStringContainsString('pertolongan medis', $respCut);
+        $this->assertStringContainsString('kain bersih', $respCut);
+    }
 }
