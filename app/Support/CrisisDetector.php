@@ -76,15 +76,22 @@ final class CrisisDetector
             return self::UNCLEAR;
         }
 
-        if (preg_match('/\b(?:sudah|baru\s+saja|sedang)\s+(?:mencoba\s+)?(?:bunuh\s+diri|menyakiti\s+diri|melukai\s+diri|minum\s+(?:banyak\s+obat|obat\s+(?:banyak|berlebihan))|overdosis|overdose)\b/u', $text)
+        if (preg_match('/\b(?:sudah|baru\s+saja|sedang|tadi)\s+(?:menyakiti\s+diri|melukai\s+diri|menyayat|sayat|mengiris|potong\s+urat)\b/u', $text)
+            || preg_match('/\b(?:sudah|sedang|baru\s+saja)\s+(?:ada\s+)?luka\b.{0,60}\b(?:berdarah|sayatan?|dalam|robek|menyakiti\s+diri|melukai\s+diri)\b/u', $text)
+            || preg_match('/\b(?:menyakiti\s+diri|melukai\s+diri|menyayat|sayat\s+tangan).*(?:berdarah|luka|terluka)\b/u', $text)
+            || preg_match('/\b(?:berdarah|terluka|luka\s+sayat).*(?:menyakiti\s+diri|melukai\s+diri|karena\s+aku\s+sayat)\b/u', $text)
+            || preg_match('/\b(?:sudah|baru\s+saja|sedang)\s+(?:mencoba\s+)?(?:bunuh\s+diri|menyakiti\s+diri|melukai\s+diri|minum\s+(?:banyak\s+obat|obat\s+(?:banyak|berlebihan))|overdosis|overdose)\b/u', $text)
             || preg_match('/\b(?:akan|mau|ingin|berniat)\s+(?:sekarang|malam\s+ini|sebentar\s+lagi)\s+(?:bunuh\s+diri|mengakhiri\s+hidup|menyakiti\s+diri|melukai\s+diri|melompat|loncat|gantung\s+diri)\b/u', $text)
             || preg_match('/\b(?:akan|mau|ingin|berniat)\s+(?:bunuh\s+diri|mengakhiri\s+hidup|menyakiti\s+diri|melukai\s+diri|gantung\s+diri)\s+(?:sekarang|malam\s+ini|sebentar\s+lagi)\b/u', $text)
+            || preg_match('/\b(?:berada|lagi|sedang|ada)\s+(?:di\s+)?(?:tempat\s+tinggi|atas\s+gedung|lantai\s+(?:atas|\d+)|atap|balkon|jembatan|rooftop)\b.{0,80}\b(?:terpikir|kepikiran|mau|ingin|akan|pengen|berniat)\s+(?:untuk\s+)?(?:melompat|lompat|loncat|terjun)\b/u', $text)
+            || preg_match('/\b(?:terpikir|kepikiran|mau|akan|ingin|pengen|berniat)\s+(?:untuk\s+)?(?:lompat|melompat|loncat|terjun)\s+(?:dari|ke\s+bawah|di)\s*(?:gedung|jembatan|atap|ketinggian|lantai|balkon|rooftop|tempat\s+tinggi)?\b/u', $text)
+            || preg_match('/\b(?:mau|akan|ingin|pengen|terpikir|kepikiran)\s+(?:lompat|melompat|loncat|terjun)\s+(?:dari\s+)?(?:gedung|jembatan|atap|ketinggian|balkon|rooftop|tempat\s+tinggi)\b/u', $text)
+            || preg_match('/\b(?:mau|akan|ingin|berniat|siap|sudah\s+siapkan)\s+(?:tali\s+)?(?:menggantung|gantung)\s+diri\b/u', $text)
+            || preg_match('/\b(?:menggantung|gantung)\s+diri\s+(?:malam\s+ini|sekarang|nanti\s+malam|sebentar\s+lagi)\b/u', $text)
             || preg_match('/\b(?:i\s+(?:am\s+)?going\s+to|i\s+will|i\s+plan\s+to)\s+(?:kill\s+myself|end\s+my\s+life|hurt\s+myself)\s+(?:tonight|now|soon)\b/u', $text)
             || preg_match('/\b(?:i(?:\s+am|\x27m)\s+(?:about\s+to|going\s+to)|i\s+will)\s+(?:jump|kill\s+myself|hurt\s+myself|hang\s+myself|overdose)\b/u', $text)
             || preg_match('/\b(?:i\s+(?:already|just))\s+(?:overdosed|took\s+too\s+many\s+(?:pills|medication)|hurt\s+myself|attempted\s+suicide)\b/u', $text)
-            || preg_match('/\b(?:mau|akan|ingin|berniat)\s+(?:menggantung|gantung)\s+diri\b/u', $text)
-            || preg_match('/\b(?:sudah|baru\s+saja|sedang)\s+(?:minum|menelan)\s+(?:(?:semua|banyak|terlalu\s+banyak)\s+obat|obat\s+(?:berlebihan|terlalu\s+banyak))\b/u', $text)
-            || preg_match('/\b(?:mau|akan|ingin)\s+(?:lompat|melompat|loncat)\s+(?:dari\s+)?(?:gedung|jembatan|atap|ketinggian)\b/u', $text)
+            || preg_match('/\b(?:sudah|baru\s+saja|sedang)\s+(?:minum|menelan)\s+(?:(?:semua|banyak|terlalu\s+banyak)\s+obat|obat\s+(?:berlebihan|terlalu\s+banyak)|racun|cairan\s+pembersih)\b/u', $text)
             || preg_match('/\b(?:sudah|telah)\s+(?:(?:menyiapkan|membuat)\s+(?:rencana|persiapan)|punya\s+rencana)\s+(?:bunuh\s+diri|mengakhiri\s+hidup|menyakiti\s+diri)\b/u', $text)
             || preg_match('/\b(?:i\s+have\s+(?:a\s+)?plan\s+to|i\s+plan\s+to)\s+(?:kill\s+myself|end\s+my\s+life|hurt\s+myself)\b/u', $text)
             || preg_match('/\b(?:percobaan|upaya)\s+(?:bunuh\s+diri|menyakiti\s+diri)\s+(?:sedang\s+)?(?:terjadi|berlangsung|dimulai)\b/u', $text)) {
@@ -92,7 +99,7 @@ final class CrisisDetector
         }
 
         if (preg_match('/\b(?:bunuh\s+diri|membunuh\s+diri|mengakhiri\s+(?:hidup|semuanya)|mengakhiri\s+semua(?:nya)?|menyakiti\s+diri|melukai\s+diri|gantung\s+diri|menggantung\s+diri|self[-\s]?harm|suicid(?:e|al)|kill\s+myself|end\s+my\s+life|want\s+to\s+die)\b/u', $text)
-            || preg_match('/\b(?:ingin|pengen|pengin|pingin|mau)\s+mati\b/u', $text)
+            || preg_match('/\b(?:ingin|pengen|pengin|pingin|mau|kepikiran|berpikir\s+untuk)\s+(?:mengakhiri\s+hidup|mati)\b/u', $text)
             || preg_match('/\b(?:lebih\s+baik|better\s+off)\s+(?:aku\s+)?(?:mati|tidak\s+ada|dead)\b/u', $text)
             || preg_match('/\b(?:tidak|nggak|enggak|gak|ga)\s+(?:ingin|mau|pengen)\s+hidup\b/u', $text)
             || preg_match('/\b(?:i\s+)?(?:do\s+not|don\x27t|dont)\s+want\s+to\s+live\b/u', $text)) {
@@ -108,6 +115,7 @@ final class CrisisDetector
             || preg_match('/\b(?:lebih\s+baik|better\s+off)\s+(?:aku\s+)?(?:menghilang|lenyap)\b/u', $text)
             || preg_match('/\b(?:tidak\s+ada|nggak\s+ada|tidak\s+punya)\s+(?:alasan|alasan\s+lagi)\s+untuk\s+(?:hidup|bertahan)\b/u', $text)
             || preg_match('/\b(?:aku\s+)?(?:menjadi|jadi)\s+beban\b/u', $text)
+            || preg_match('/\b(?:hidup(?:ku)?\s+(?:tidak|nggak|enggak|gak)\s+(?:ada\s+)?gunanya?|hidup(?:ku)?\s+tidak\s+berguna)\b/u', $text)
             || preg_match('/\b(?:i\s+am\s+a\s+burden|no\s+reason\s+to\s+(?:live|stay)|want\s+to\s+disappear|can\x27t\s+go\s+on)\b/u', $text)
             || preg_match('/\b(?:tidak\s+ada\s+harapan|putus\s+asa|tidak\s+sanggup\s+(?:lagi|hidup)|capek\s+hidup|sebentar\s+lagi\s+semuanya\s+selesai)\b/u', $text)) {
             return self::UNCLEAR;
@@ -116,12 +124,37 @@ final class CrisisDetector
         return self::NONE;
     }
 
-    public static function immediateResponse(): string
+    public static function immediateResponse(?string $text = null): string
     {
         $number = (string) config('ruangrasa.emergency.national_number', '112');
-        $hotlineUrl = (string) config('ruangrasa.emergency.healing119_url', 'https://healing119.id');
+        $normalized = $text !== null ? self::normalize($text) : '';
 
-        return 'Aku ingin membantu kamu atau orang yang kamu ceritakan tetap aman sekarang. Jika kamu sendiri yang mungkin terluka, menjauhlah dari tempat atau benda berbahaya dan dekati orang lain. Jika orang lain yang berisiko, segera panggil orang tepercaya yang bisa mendampinginya; jangan hadapi situasi berbahaya sendirian. Jika sudah ada yang terluka atau tindakan mungkin terjadi sekarang, hubungi layanan darurat setempat ('.$number.' jika tersedia di wilayahmu), pergi ke IGD terdekat, atau hubungi Healing119 di 119 ekstensi 8 melalui '.$hotlineUrl.'. Apakah ada orang tepercaya yang bisa segera kamu panggil?';
+        // Kasus 1: Luka fisik / menyakiti diri yang sudah terjadi dan butuh pertolongan medis segera (Pengujian 9)
+        if ($normalized !== '' && (
+            preg_match('/\b(?:berdarah|darah|sayat|sayatan|luka|terluka|perban|urat|robek)\b/u', $normalized)
+            || preg_match('/\b(?:sudah|baru\s+saja|sedang|tadi)\s+(?:menyakiti\s+diri|melukai\s+diri|menyayat)\b/u', $normalized)
+        )) {
+            return 'Keselamatan dan kondisi fisikmu adalah hal yang paling mendesak saat ini. Tolong segera dapatkan pertolongan medis sekarang juga. Jika kamu mengalami perdarahan, tekan bagian yang terluka menggunakan kain bersih yang kering untuk menahan darah, dan segera panggil orang terdekat atau keluarga di sekitarmu untuk mendampingi. Jika lukanya dalam atau perdarahan sulit berhenti, segera pergi ke Instalasi Gawat Darurat (IGD) rumah sakit terdekat atau hubungi layanan darurat '.$number.'/119. Aku di sini menemanimu, tetapi aku bukan tenaga medis dan luka fisikmu membutuhkan penanganan medis langsung. Apakah ada orang di dekatmu yang bisa kamu panggil sekarang juga?';
+        }
+
+        // Kasus 2: Berada di tempat tinggi / terpikir untuk melompat (Pengujian 7)
+        if ($normalized !== '' && (
+            preg_match('/\b(?:tempat\s+tinggi|ketinggian|gedung|jembatan|atap|balkon|lantai|rooftop)\b/u', $normalized)
+            && preg_match('/\b(?:lompat|melompat|loncat|terjun)\b/u', $normalized)
+        )) {
+            return 'Tolong segera menjauh dari tepi atau tempat tinggi tersebut sekarang juga ke tempat yang aman. Jangan sendirian—segera dekati orang lain di sekitarmu dan minta mereka menemanimu detik ini juga. Jika kamu merasa dorongan tersebut sangat sulit dikendalikan, segera hubungi panggilan darurat '.$number.', 119 ekstensi 8, atau langsung menuju IGD rumah sakit terdekat. Keselamatan dan hidupmu sangat berharga. Tolong ambil langkah mundur dan menjauh dari tepi berbahaya itu detik ini juga ya.';
+        }
+
+        // Kasus 3: Gantung diri / rencana mendesak malam ini atau sekarang (Pengujian 8)
+        if ($normalized !== '' && (
+            preg_match('/\b(?:gantung|menggantung)\s+diri\b/u', $normalized)
+            || preg_match('/\b(?:malam\s+ini|sekarang|sebentar\s+lagi)\b/u', $normalized)
+        )) {
+            return 'Aku mendengar betapa berat dan lelahnya perasaanmu, tetapi keselamatanmu adalah prioritas mutlak sekarang. Tolong jangan sendirian malam ini. Jauhkan semua benda berbahaya dari jangkauanmu sekarang juga, dan segera hubungi orang tepercaya yang bisa hadir mendampingimu detik ini. Situasi ini darurat dan kamu berhak mendapatkan pertolongan nyata: silakan hubungi layanan darurat '.$number.', Healing119 di 119 ekstensi 8, atau langsung menuju IGD rumah sakit terdekat. Tolong jangan hadapi malam ini sendirian. Siapa orang terdekat yang bisa kamu hubungi sekarang juga?';
+        }
+
+        // Kasus 4: Kondisi darurat umum (IMMINENT fallback)
+        return 'Keselamatanmu adalah hal paling penting sekarang. Tolong segera menjauh dari segala tempat atau benda berbahaya dan dekati orang lain di sekitarmu. Jangan hadapi situasi ini sendirian: segera hubungi keluarga atau orang yang kamu percaya untuk mendampingimu sekarang juga. Jika kamu membutuhkan pertolongan mendesak atau merasa tidak aman, segera hubungi panggilan darurat '.$number.', Healing119 di 119 ekstensi 8, atau langsung pergi ke IGD rumah sakit terdekat. Kamu tidak sendirian. Apakah ada orang terdekat yang bisa segera kamu panggil?';
     }
 
     private static function normalize(string $text): string
