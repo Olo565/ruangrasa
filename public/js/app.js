@@ -1157,80 +1157,41 @@
     const cycleInfo = document.getElementById('breathing-cycle-info');
     if (core) { core.className = 'rr-breathing-core'; }
     if (stateText) { stateText.textContent = 'Mulai Latihan'; }
-    if (timerText) { timerText.textContent = '4-4-4'; }
+    if (timerText) { timerText.textContent = '4-4-4-2'; }
     if (btnText) { btnText.textContent = 'Mulai Napas Tenang'; }
     if (icon) { icon.className = 'bi bi-play-fill me-1'; }
     if (cycleInfo) { cycleInfo.textContent = 'Siklus: Siap'; }
   }
 
   function initializeLanding() {
-    // 1. Scroll Reveal Observer
-    const reveals = document.querySelectorAll('.rr-reveal');
-    if (reveals.length > 0) {
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-revealed');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12 });
-        reveals.forEach(function (el) { observer.observe(el); });
-      } else {
-        reveals.forEach(function (el) { el.classList.add('is-revealed'); });
-      }
-    }
-
-    // 2. Interactive Mood Arch
-    const arch = document.getElementById('mood-interactive-arch');
-    if (arch) {
-      const dots = arch.querySelectorAll('.rr-arch-dot');
-      const aura = document.getElementById('arch-aura');
-      const defaultView = document.getElementById('arch-default-view');
-      const activeView = document.getElementById('arch-active-view');
-      const moodBadge = document.getElementById('arch-mood-badge');
-      const moodIcon = document.getElementById('arch-mood-icon');
-      const moodLabel = document.getElementById('arch-mood-label');
-      const moodQuote = document.getElementById('arch-mood-quote');
-      const moodHint = document.getElementById('arch-mood-hint');
-
-      const quotes = {
-        sedih: 'Hati yang terasa berat boleh menangis. Air mata adalah caramu menyembuhkan apa yang tidak sanggup diucapkan.',
-        lelah: 'Tubuh dan pikiranmu sedang butuh jeda. Berhenti sejenak bukan berarti kamu menyerah.',
-        kecewa: 'Harapan yang pupus memang menyakitkan. Beri waktu hatimu untuk pulih dan memaafkan situasi.',
-        cemas: 'Tarik napas perlahan. Hal yang kamu khawatirkan belum tentu terjadi saat ini. Kamu aman.',
-        marah: 'Rasa kesalmu valid. Mari beri ruang untuk meredakannya tanpa menyakiti dirimu sendiri.',
-        tenang: 'Nikmati keheningan ini. Simpan rasa damai ini sebagai tempat beristirahat di hatimu.',
-        bahagia: 'Rayakan senyum kecil ini. Kamu layak menikmati hari yang menyenangkan!'
-      };
+    // Interaksi pilihan perasaan
+    const moodPicker = document.getElementById('mood-picker');
+    if (moodPicker) {
+      const dots = moodPicker.querySelectorAll('.rr-mood-choice');
+      const defaultView = document.getElementById('mood-picker-default');
+      const activeView = document.getElementById('mood-picker-selected');
+      const moodIcon = document.getElementById('mood-picker-icon');
+      const moodLabel = document.getElementById('mood-picker-label');
+      const moodHint = document.getElementById('mood-picker-hint');
 
       dots.forEach(function (dot) {
         dot.addEventListener('click', function () {
-          dots.forEach(function (d) { d.classList.remove('active'); });
+          dots.forEach(function (d) {
+            d.classList.remove('active');
+            d.setAttribute('aria-pressed', 'false');
+          });
           dot.classList.add('active');
+          dot.setAttribute('aria-pressed', 'true');
 
-          const mood = dot.getAttribute('data-mood') || '';
           const label = dot.getAttribute('data-label') || '';
           const icon = dot.getAttribute('data-icon') || '';
-          const color = dot.getAttribute('data-color') || '#82977A';
           const hint = dot.getAttribute('data-hint') || '';
 
-          if (aura) {
-            aura.style.setProperty('--arch-glow-color', color);
-            aura.style.opacity = '0.9';
-          }
-          if (moodBadge) {
-            moodBadge.style.background = color;
-          }
           if (moodIcon) {
             moodIcon.className = 'bi ' + icon;
           }
           if (moodLabel) {
             moodLabel.textContent = label;
-          }
-          if (moodQuote) {
-            moodQuote.textContent = quotes[mood] || hint;
           }
           if (moodHint) {
             moodHint.textContent = hint;
@@ -1244,7 +1205,7 @@
       });
     }
 
-    // 3. Calming Box Breathing Exercise
+    // Latihan napas
     const breathBtn = document.getElementById('btn-breathing-toggle');
     const breathCore = document.getElementById('breathing-core');
     const breathState = document.getElementById('breathing-state-text');
@@ -1283,6 +1244,12 @@
             clearInterval(breathingInterval);
             breathingPhase = (breathingPhase + 1) % phases.length;
             if (breathingPhase === 0) {
+              if (breathingCycle >= 3) {
+                stopBreathingExercise();
+                if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: Selesai'; }
+                if (breathInst) { breathInst.textContent = 'Latihan selesai. Istirahat sejenak atau mulai lagi jika kamu mau.'; }
+                return;
+              }
               breathingCycle++;
               if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: ' + breathingCycle + '/3'; }
             }
@@ -1307,50 +1274,7 @@
       });
     }
 
-    // 4. Live Chat Empathy Simulator
-    const curhatChips = document.querySelectorAll('.btn-demo-chip');
-    const demoUser = document.getElementById('demo-user-bubble');
-    const demoAi = document.getElementById('demo-ai-text');
-    const demoTyping = document.getElementById('demo-typing');
-
-    if (curhatChips.length > 0 && demoUser && demoAi && demoTyping) {
-      const demoData = [
-        {
-          user: '"Hari ini rasanya capek banget dan hampa..."',
-          ai: '"Aku mendengarkanmu. Rasa lelah dan hampa itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Mau ceritakan apa yang paling menguras energimu?"'
-        },
-        {
-          user: '"Banyak pikiran numpuk sampai susah tenang..."',
-          ai: '"Wajar sekali merasa cemas saat banyak hal berkecamuk di kepala. Mari tarik napas sejenak bersama. Apa satu hal kecil yang paling mendesak di pikiranmu sekarang?"'
-        },
-        {
-          user: '"Ada hal kecil yang bikin aku senang hari ini!"',
-          ai: '"Senang sekali mendengarnya! Hal sekecil apa pun sangat berharga untuk dirayakan. Boleh aku tahu apa hal baik yang membuat hatimu tersenyum hari ini?"'
-        }
-      ];
-
-      curhatChips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          curhatChips.forEach(function (c) { c.classList.remove('active'); });
-          chip.classList.add('active');
-
-          const idx = parseInt(chip.getAttribute('data-curhat-index') || '0', 10);
-          const data = demoData[idx] || demoData[0];
-
-          demoUser.textContent = data.user;
-          demoAi.hidden = true;
-          demoTyping.hidden = false;
-
-          setTimeout(function () {
-            demoTyping.hidden = true;
-            demoAi.textContent = data.ai;
-            demoAi.hidden = false;
-          }, 650);
-        });
-      });
-    }
-
-    // 5. Interactive Prompts Shuffler
+    // Pengacak inspirasi cerita
     const shuffleBtn = document.getElementById('btn-shuffle-prompts');
     const shuffleIcon = document.getElementById('shuffle-icon');
     const promptCards = document.querySelectorAll('.interactive-prompt');
