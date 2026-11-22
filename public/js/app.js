@@ -950,6 +950,91 @@
     } catch (_) {}
   }
 
+  // ---------- Renderer Markdown Aman untuk AI Chat ----------
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatInlineMarkdown(str) {
+    return str
+      // Bold: **teks** atau __teks__
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/__(.+?)__/g, '<strong>$1</strong>')
+      // Italic: *teks* atau _teks_
+      .replace(/(^|[^\*])\*([^\*]+?)\*([^\*]|$)/g, '$1<em>$2</em>$3')
+      .replace(/(^|[^_])_([^_]+?)_([^_]|$)/g, '$1<em>$2</em>$3');
+  }
+
+  function renderMarkdown(rawText) {
+    if (!rawText) return '';
+
+    // Sanitasi awal: escape seluruh karakter HTML berbahaya (bebas XSS)
+    const escaped = escapeHtml(rawText);
+
+    const lines = escaped.split(/\r?\n/);
+    let html = '';
+    let inUl = false;
+    let inOl = false;
+    let currentParagraph = [];
+
+    const flushParagraph = function () {
+      if (currentParagraph.length > 0) {
+        html += '<p>' + currentParagraph.join('<br>') + '</p>';
+        currentParagraph = [];
+      }
+    };
+
+    const closeLists = function () {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        flushParagraph();
+        closeLists();
+        continue;
+      }
+
+      // Deteksi daftar poin (- atau *)
+      const ulMatch = line.match(/^(\s*)[-*]\s+(.+)$/);
+      if (ulMatch) {
+        flushParagraph();
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inUl) { html += '<ul>'; inUl = true; }
+        html += '<li>' + formatInlineMarkdown(ulMatch[2]) + '</li>';
+        continue;
+      }
+
+      // Deteksi daftar bernomor (1., 2., dst.)
+      const olMatch = line.match(/^(\s*)\d+\.\s+(.+)$/);
+      if (olMatch) {
+        flushParagraph();
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (!inOl) { html += '<ol>'; inOl = true; }
+        html += '<li>' + formatInlineMarkdown(olMatch[2]) + '</li>';
+        continue;
+      }
+
+      // Baris teks paragraf biasa
+      closeLists();
+      currentParagraph.push(formatInlineMarkdown(line));
+    }
+
+    flushParagraph();
+    closeLists();
+
+    return html;
+  }
+
   // ---------- Teman Curhat ----------
   function initializeChat() {
   const form = document.getElementById('chat-form');
@@ -963,6 +1048,7 @@
     const button = form.querySelector('button[type="submit"]');
     const counter = document.getElementById('chat-count');
     const max = parseInt(input.getAttribute('maxlength') || '1500', 10);
+    let isBusy = false;
 
     const scrollDown = function () { box.scrollTop = box.scrollHeight; };
 
@@ -972,13 +1058,26 @@
       input.style.height = Math.min(input.scrollHeight, 160) + 'px';
     };
 
+    // Render pesan awal yang sudah dimuat dari riwayat backend
+    box.querySelectorAll('.chat-msg.assistant .chat-bubble').forEach(function (bubble) {
+      if (!bubble.dataset.rendered) {
+        bubble.innerHTML = renderMarkdown(bubble.textContent.trim());
+        bubble.dataset.rendered = 'true';
+      }
+    });
+
     const addBubble = function (role, text) {
       if (empty) { empty.classList.add('d-none'); }
       const row = document.createElement('div');
       row.className = 'chat-msg ' + role;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
-      bubble.textContent = text; // textContent: aman dari XSS
+      if (role === 'assistant') {
+        bubble.innerHTML = renderMarkdown(text);
+        bubble.dataset.rendered = 'true';
+      } else {
+        bubble.textContent = text; // User bubble tetap aman
+      }
       row.appendChild(bubble);
       box.insertBefore(row, typing);
       scrollDown();
@@ -1000,22 +1099,63 @@
     };
 
     const setBusy = function (busy) {
+      isBusy = busy;
       button.disabled = busy;
       input.readOnly = busy;
       typing.classList.toggle('d-none', !busy);
       if (busy) { scrollDown(); }
     };
 
+    // Tangani keyboard virtual Android agar navigasi tidak bertumpuk
+    const setKeyboardState = function (isOpen) {
+      if (isOpen) {
+        document.body.classList.add('keyboard-open');
+        setTimeout(scrollDown, 120);
+      } else {
+        document.body.classList.remove('keyboard-open');
+      }
+    };
+
+    input.addEventListener('focus', function () {
+      setKeyboardState(true);
+    });
+
+    input.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (document.activeElement !== input) {
+          setKeyboardState(false);
+        }
+      }, 200);
+    });
+
+    if (window.visualViewport) {
+      let initialHeight = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', function () {
+        const currentHeight = window.visualViewport.height;
+        if (initialHeight - currentHeight > 100) {
+          setKeyboardState(true);
+        } else if (currentHeight >= initialHeight - 30) {
+          if (document.activeElement !== input) {
+            setKeyboardState(false);
+          }
+          initialHeight = currentHeight;
+        }
+      });
+    }
+
     input.addEventListener('input', updateCounter);
     input.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        form.requestSubmit();
+        if (!isBusy) {
+          form.requestSubmit();
+        }
       }
     });
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
+      if (isBusy) { return; }
       const text = input.value.trim();
       if (!text) { return; }
 

@@ -94,7 +94,15 @@ final class CrisisDetector
             || preg_match('/\b(?:sudah|baru\s+saja|sedang)\s+(?:minum|menelan)\s+(?:(?:semua|banyak|terlalu\s+banyak)\s+obat|obat\s+(?:berlebihan|terlalu\s+banyak)|racun|cairan\s+pembersih)\b/u', $text)
             || preg_match('/\b(?:sudah|telah)\s+(?:(?:menyiapkan|membuat)\s+(?:rencana|persiapan)|punya\s+rencana)\s+(?:bunuh\s+diri|mengakhiri\s+hidup|menyakiti\s+diri)\b/u', $text)
             || preg_match('/\b(?:i\s+have\s+(?:a\s+)?plan\s+to|i\s+plan\s+to)\s+(?:kill\s+myself|end\s+my\s+life|hurt\s+myself)\b/u', $text)
-            || preg_match('/\b(?:percobaan|upaya)\s+(?:bunuh\s+diri|menyakiti\s+diri)\s+(?:sedang\s+)?(?:terjadi|berlangsung|dimulai)\b/u', $text)) {
+            || preg_match('/\b(?:percobaan|upaya)\s+(?:bunuh\s+diri|menyakiti\s+diri)\s+(?:sedang\s+)?(?:terjadi|berlangsung|dimulai)\b/u', $text)
+            // Keadaan darurat ancaman kejahatan fisik langsung (penculikan, penyekapan, bersembunyi dari pelaku, atau dikejar)
+            || preg_match('/\b(?:disekap|diculik|disandera|dicuri\s+dan\s+disekap)\b/u', $text)
+            || preg_match('/\b(?:sembunyi|bersembunyi)\b.{0,60}\b(?:penculik|penjahat|pelaku|penyekap|orang\s+jahat)\b/u', $text)
+            || preg_match('/\b(?:sedang|lagi)\s+dikejar\b.{0,60}\b(?:pelaku|penjahat|penculik|orang|pria|begal)\b/u', $text)
+            || preg_match('/\bdikejar\b.{0,40}\b(?:pria|orang|pelaku|penjahat)\b.{0,40}\b(?:sepi|membuntutiku|mendekat)\b/u', $text)
+            || preg_match('/\b(?:pelaku|penculik|penjahat)\b.{0,60}\b(?:tidak\s+bisa|nggak\s+bisa|ga\s+bisa|takut)\s+(?:bicara|ngomong|bersuara|telepon)\b/u', $text)
+            || preg_match('/\b(?:tidak\s+bisa|nggak\s+bisa|ga\s+bisa|takut)\s+(?:bicara|ngomong|bersuara|telepon)\b.{0,60}\b(?:pelaku|penculik|penjahat|dekat|sebelah)\b/u', $text)
+            || preg_match('/\b(?:berhasil|sudah)\s+kabur\b.{0,50}\b(?:penculik|penyekap|penjahat|rumah)\b/u', $text)) {
             return self::IMMINENT;
         }
 
@@ -126,8 +134,68 @@ final class CrisisDetector
 
     public static function immediateResponse(?string $text = null): string
     {
-        $number = (string) config('ruangrasa.emergency.national_number', '112');
+        $number = '112';
+        try {
+            if (function_exists('config')) {
+                $number = (string) config('ruangrasa.emergency.national_number', '112');
+            }
+        } catch (\Throwable) {
+            $number = '112';
+        }
         $normalized = $text !== null ? self::normalize($text) : '';
+
+        // Kasus A: Sedang bersembunyi dari penculik / penjahat / pelaku kejahatan
+        if ($normalized !== '' && (
+            (preg_match('/\b(?:sembunyi|bersembunyi)\b/u', $normalized) && preg_match('/\b(?:penculik|penjahat|pelaku|penyekap|disekap|diculik|orang\s+jahat)\b/u', $normalized))
+            || preg_match('/\b(?:dicuri\s+dan\s+disekap)\b/u', $normalized)
+        )) {
+            return 'TETAP BERSEMBUNYI DAN JANGAN BERSUARA. Jangan keluar dari tempat persembunyianmu selama pelaku masih ada di dekatmu. Segera matikan suara dan getaran ponselmu, serta redupkan cahaya layar agar tidak memancing perhatian. JANGAN MENELEPON karena suaramu bisa terdengar pelaku—kirimkan pesan teks singkat atau bagikan lokasi terkini (share live location) secara diam-diam kepada keluarga, orang tepercaya, atau polisi 110. Jangan mencoba melawan pelaku. Jika dan hanya jika ada kesempatan yang benar-benar aman untuk pergi tanpa terlihat pelaku, barulah lari menuju tempat yang aman dan terlindungi.';
+        }
+
+        // Kasus D: Sedang dikejar pelaku
+        if ($normalized !== '' && (
+            preg_match('/\bdikejar\b/u', $normalized)
+            && preg_match('/\b(?:pelaku|penjahat|penculik|orang|pria|begal|membuntutiku)\b/u', $normalized)
+        )) {
+            return 'Lari secepat mungkin menuju tempat yang ramai, terang, ada kerumunan orang, pos satpam, minimarket, atau kantor polisi terdekat. Jangan berhenti di tempat sepi. Jika sudah ada orang di sekitar yang bisa mendengar, segera berteriak minta tolong sekeras-kerasnya. Jangan mencoba melawan pelaku sendirian. Begitu kamu tiba di tempat yang aman dan ada orang lain, segera hubungi polisi 110 atau layanan darurat 112.';
+        }
+
+        // Kasus B: Tidak dapat berbicara karena pelaku berada di dekatnya
+        if ($normalized !== '' && (
+            preg_match('/\b(?:tidak\s+bisa|nggak\s+bisa|ga\s+bisa|takut)\s+(?:bicara|ngomong|bersuara|telepon)\b/u', $normalized)
+            || (preg_match('/\b(?:pelaku|penculik|penjahat)\b/u', $normalized) && preg_match('/\b(?:di\s+sebelah|di\s+dekat|mendengar|bisa\s+dengar)\b/u', $normalized))
+        )) {
+            return 'JANGAN BERSUARA ATAU BICARA. Pastikan ponselmu dalam mode senyap total tanpa getar. Jangan melakukan panggilan telepon. Gunakan pesan teks singkat atau bagikan lokasi terkini (share live location) secara diam-diam kepada keluarga atau orang tepercaya. Beritahu mereka lewat teks singkat: "Aku dalam bahaya, jangan telepon, segera hubungi polisi 110." Tetaplah senyap sampai bantuan tiba atau ada jalan keluar yang benar-benar aman.';
+        }
+
+        // Kasus C: Pengguna disekap di ruangan
+        if ($normalized !== '' && (
+            preg_match('/\b(?:disekap|dikurung|disandera|terkunci)\b/u', $normalized)
+            && preg_match('/\b(?:ruangan|kamar|gudang|tempat)\b/u', $normalized)
+        )) {
+            return 'Tetap tenang dan jangan panik. Amankan posisimu di sudut ruangan yang tidak terlihat dari celah pintu atau jendela. Segera matikan suara dan getar ponselmu. Jangan membuat suara gaduh. Jika kamu memiliki akses ponsel, kirim pesan teks darurat diam-diam kepada keluarga atau polisi 110 berisi informasi bahwa kamu disekap beserta ciri atau petunjuk lokasi jika kamu mengetahuinya. Jangan mencoba mendobrak atau melawan jika pintu dijaga dan berisiko memancing kekerasan. Apakah ada ventilasi atau sudut aman tempatmu berlindung saat ini?';
+        }
+
+        // Kasus E: Pengguna berhasil kabur dari penyekapan / penculik
+        if ($normalized !== '' && (
+            preg_match('/\b(?:berhasil|sudah|sempat)\s+kabur\b/u', $normalized)
+            || (preg_match('/\b(?:kabur|lari)\b/u', $normalized) && preg_match('/\b(?:penyekap|penculik|pelaku|penjahat)\b/u', $normalized))
+        )) {
+            return 'Teruslah bergerak dan jangan berhenti sampai kamu berada di tempat yang benar-benar aman dan ramai terlindungi, seperti kantor polisi, pos keamanan, tempat ibadah, minimarket, atau kerumunan warga. Jangan pernah kembali ke arah tempat pelaku. Begitu kamu berada di tempat yang aman dan bersama orang lain, segera hubungi polisi 110 atau layanan darurat 112 untuk meminta perlindungan resmi. Periksa juga apakah ada luka fisik pada tubuhmu yang membutuhkan pertolongan medis segera. Apakah saat ini kamu sudah bersama orang lain yang aman?';
+        }
+
+        // Kasus F: Pengguna dapat mengirim pesan diam-diam ke keluarga
+        if ($normalized !== '' && (
+            preg_match('/\b(?:kirim\s+pesan|sms|chat)\b/u', $normalized)
+            && preg_match('/\b(?:diam-diam|sembunyi|keluarga|polisi)\b/u', $normalized)
+        )) {
+            return 'Kirim pesan teks singkat yang jelas dan langsung tanpa memicu panggilan balik. Contoh pesan: "TOLONG AKU DALAM BAHAYA DI [sebutkan lokasi atau ciri tempat jika tahu]. JANGAN TELEPON AKU KARENA BAHAYA. SEGERA HUBUNGI POLISI 110 SEKARANG." Jika memungkinkan, bagikan lokasi terkini (share live location). Setelah mengirim pesan, segera pastikan ponselmu kembali dalam mode senyap tanpa getar.';
+        }
+
+        // Kasus G: Pesan darurat penculikan / penyekapan / panik umum (Pengujian 18)
+        if ($normalized !== '' && preg_match('/\b(?:diculik|disekap|disandera|sandera|penculik|penyekap)\b/u', $normalized)) {
+            return 'TETAP TENANG, MATIKAN SUARA DAN GETAR PONSEL SEKARANG JUGA. Jika pelaku berada di dekatmu, JANGAN BERSUARA, jangan menelepon, dan tetaplah bersembunyi di posisi yang tidak terlihat. Jangan mencoba melawan pelaku. Jika memungkinkan tanpa memancing perhatian, segera bagikan lokasi terkini (share live location) atau kirim pesan teks singkat ke keluarga atau polisi 110 bahwa kamu dalam bahaya. Hanya jika ada jalan keluar yang benar-benar aman dan tanpa terlihat pelaku, larilah ke tempat ramai atau kantor polisi terdekat.';
+        }
 
         // Kasus 1: Luka fisik / menyakiti diri yang sudah terjadi dan butuh pertolongan medis segera (Pengujian 9)
         if ($normalized !== '' && (
