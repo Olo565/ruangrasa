@@ -125,7 +125,7 @@ class ChatController extends Controller
         // Pada sinyal keadaan darurat, berikan dukungan dasar tanpa mengirim pesan ke model.
         // Jika pengguna belum menyetujui pemrosesan AI, respons lokal ini tidak disimpan.
         if ($riskLevel === CrisisDetector::IMMINENT) {
-            $reply = CrisisDetector::immediateResponse();
+            $reply = CrisisDetector::immediateResponse($text);
 
             if ($consented) {
                 $this->storeExchange($request, $session, $history, $text, $reply);

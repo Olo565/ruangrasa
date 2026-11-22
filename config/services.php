@@ -14,7 +14,7 @@ return [
     // Google Gemini API (Teman Curhat). Dipanggil HANYA dari backend Laravel.
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 10),
         'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 600),

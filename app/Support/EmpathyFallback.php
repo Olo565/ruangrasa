@@ -24,16 +24,12 @@ final class EmpathyFallback
             return false;
         }
 
-        // Hindari respons yang hanya menolak bercerita.
-        if (preg_match('/\b(tidak|nggak|enggak|bisa|tidak\s+ada|coba\s+lain)\b/i', $trimmed)) {
-            // Penolakan saja atau saran menyarankan bercerita ke orang lain biasanya terlalu pendek.
-            if (mb_strlen($trimmed) < 60) {
-                return false;
-            }
+        // Hindari respons yang hanya menolak bercerita atau terlalu pendek.
+        if (preg_match('/\b(tidak|nggak|enggak|bisa|tidak\s+ada|coba\s+lain)\b/i', $trimmed) && mb_strlen($trimmed) < 60) {
+            return false;
         }
 
-        // Hindari template pembuka/pembuka yang sangat umum tanpa detail emosional.
-        $low = mb_strtolower($trimmed);
+        // Hindari template pembuka yang sangat umum tanpa detail emosional.
         $generic = [
             'halo', 'hai', 'helo', 'haii', 'hello', 'testing', 'tes', 'ok', 'oke', 'yap', 'iya',
             'iya iya', 'kamu', 'aku', 'terima kasih', 'thanks', 'terima', 'makasih', 'sorry', 'maaf',
@@ -42,19 +38,15 @@ final class EmpathyFallback
             return false;
         }
 
-        // Pastikan ada unsur penghargaan atas cerita pengguna atau pertanyaan lanjutan.
-        // Respons AI yang baik minimal menyebut isi atau perasaan pengguna.
-        $userLower = mb_strtolower($userMessage);
-        $hasEmpathy = (bool) preg_match('/\b(sedih|sengsara|lelah|luka|kecewa|kecemasan|cemas|cinta|marah|kesal|galau|sedihnya|beserk|putus|kangen|bahagia|bahagya|sombong|malu|kecewa|kecemasan|gelisah|gelisahnya|galau|sedihnya|kesepian|kesepiannya|stres|stresnya)\b/u', $userLower);
-
-        // Respons minimal dua kata (bukan respons kosong/hanya penolakan).
+        // Respons minimal 2 kata dan bukan balasan kosong.
         $wordCount = count(preg_split('/\s+/u', trim($trimmed), -1, PREG_SPLIT_NO_EMPTY) ?: []);
         if ($wordCount < 2) {
             return false;
         }
 
-        // Harus menyebutkan sesuatu dari cerita atau menanyakan perasaan pengguna.
-        // Ini tidak boleh terlalu ketat, tapi tetap memastikan respons bukan liputan kosong.
+        $userLower = mb_strtolower($userMessage);
+        $hasEmpathy = (bool) preg_match('/\b(sedih|sengsara|lelah|luka|kecewa|cemas|marah|kesal|galau|kesepian|stres|takut|capek|hampa|bingung|beban|hancur|tertekan|trauma|panik|bersalah)\b/u', $userLower);
+
         $asksQuestion = (bool) preg_match('/[?.!]\s*[^.]*\?\s*$/u', $trimmed)
             || (bool) preg_match('/\b(kamu|coba|mau|mau\s+aku|gimana|bagaimana|kenapa|apa)\b/u', $trimmed);
 
@@ -76,13 +68,13 @@ final class EmpathyFallback
         }
 
         if ($riskLevel === CrisisDetector::IMMINENT) {
-            return CrisisDetector::immediateResponse();
+            return CrisisDetector::immediateResponse($userMessage);
         }
         if ($riskLevel === CrisisDetector::IDEATION) {
             return 'Terima kasih sudah mau menceritakan ini. Aku tidak akan menghakimimu. Aku ingin memastikan kamu aman: apakah kamu merasa mungkin menyakiti diri atau bertindak dalam waktu dekat? Kalau bisa, hubungi seseorang yang kamu percaya agar menemanimu sekarang.';
         }
         if ($riskLevel === CrisisDetector::UNCLEAR) {
-            return 'Kedengarannya kamu sedang merasa sangat berat dan ingin menjauh dari semuanya. Aku ingin memastikan kamu aman: apakah kamu sedang berpikir untuk menyakiti diri atau mengakhiri hidup?';
+            return 'Aku mendengar betapa berat dan melelahkannya beban yang sedang kamu rasakan saat ini. Aku ingin memastikan keselamatanmu: apakah kamu sedang berpikir untuk menyakiti diri atau mengakhiri hidup?';
         }
 
         $trimmed = mb_strtolower(trim($userMessage));
