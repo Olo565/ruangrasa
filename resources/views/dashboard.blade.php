@@ -2,12 +2,35 @@
 @section('title', 'Beranda')
 @section('content')
 @php $first = \Illuminate\Support\Str::of(auth()->user()->name)->before(' '); @endphp
-<h1 class="rr-h h2 mb-1">{{ $greeting }}, {{ $first }}.</h1>
-<p class="text-muted mb-4">{{ now()->translatedFormat('l, d F Y') }}. Bagaimana harimu sejauh ini?</p>
+<header class="rr-dashboard-heading">
+    <div><span class="rr-eyebrow">Ruang pribadimu</span><h1 class="rr-h h2 mb-1">{{ $greeting }}, {{ $first }}.</h1><p class="text-muted mb-0">Apa pun yang terasa hari ini, kamu bisa mulai dari satu langkah kecil.</p></div>
+    <time class="rr-dashboard-date" datetime="{{ now()->toDateString() }}"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ now()->translatedFormat('l, d F Y') }}</time>
+</header>
+
+<section class="rr-dashboard-start" aria-labelledby="dashboard-start-title">
+    <div class="rr-dashboard-start-heading"><h2 class="rr-h h5 mb-1" id="dashboard-start-title">Mulai dari mana pun</h2><p class="small text-muted mb-0">Pilih ruang yang terasa paling pas buatmu sekarang.</p></div>
+    <nav class="rr-dashboard-actions" aria-label="Mulai aktivitas">
+        <a class="rr-dashboard-action" href="#checkin"><span class="rr-feature-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span><span><strong>Check-in</strong><small>Kenali perasaanmu</small></span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a>
+        <a class="rr-dashboard-action" href="{{ route('chat.index') }}"><span class="rr-feature-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span><span><strong>Curhat</strong><small>Tulis yang ingin diceritakan</small></span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a>
+        <a class="rr-dashboard-action" href="{{ route('journal.create') }}"><span class="rr-feature-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span><span><strong>Jurnal</strong><small>Simpan pikiranmu</small></span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a>
+        <a class="rr-dashboard-action" href="{{ route('music.index') }}"><span class="rr-feature-icon"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span><span><strong>Musik</strong><small>Temukan teman mendengar</small></span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a>
+    </nav>
+</section>
+
+<section class="rr-dashboard-summary" aria-label="Ringkasan aktivitas tujuh hari terakhir">
+    <div><span class="rr-summary-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span><span><strong>{{ $reflection['checkins'] }}</strong><small>check-in pekan ini</small></span><a href="{{ route('calendar') }}" aria-label="Lihat kalender"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+    <div><span class="rr-summary-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span><span><strong>{{ $reflection['journals'] }}</strong><small>jurnal pekan ini</small></span><a href="{{ route('journal.index') }}" aria-label="Lihat jurnal"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+    <div><span class="rr-summary-icon"><i class="bi bi-music-note-list" aria-hidden="true"></i></span><span><strong>{{ $savedMusicCount }}</strong><small>lagu di playlist</small></span><a href="{{ route('music.index') }}" aria-label="Buka playlist"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+</section>
+
+<aside class="rr-daily-message" aria-label="Catatan penyemangat hari ini">
+    <span class="rr-daily-message-icon"><i class="bi bi-sun" aria-hidden="true"></i></span>
+    <div><span class="rr-eyebrow">{{ $dailyMessageMood ? 'Catatan untuk perasaan '.strtolower($dailyMessageMood) : 'Catatan hari ini' }}</span><p class="mb-0">{{ $dailyMessage }}</p></div>
+</aside>
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="rr-panel rr-panel-arch">
+        <div class="rr-panel rr-panel-arch" id="checkin">
             <h2 class="rr-h h4 text-center mb-3">Check-in cepat</h2>
             @if ($todayCount > 0)
                 <p class="text-center small text-muted">Kamu sudah check-in {{ $todayCount }} kali hari ini. Perasaan bisa berubah, kamu boleh menambah lagi.</p>
@@ -90,9 +113,10 @@
                     <span class="d-block small text-muted">{{ $j->entry_date->translatedFormat('d M Y') }}</span>
                 </a>
             @empty
-                <p class="text-muted mb-0">Belum ada jurnal. Tulis satu kalimat pun sudah cukup.</p>
+                <div class="rr-dashboard-empty"><span class="rr-feature-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span><div><strong>Belum ada jurnal</strong><p class="small text-muted mb-0">Kamu bisa mulai dengan satu kalimat tentang hari ini.</p></div></div>
             @endforelse
             <a class="btn btn-soft btn-sm mt-3" href="{{ route('music.index') }}"><i class="bi bi-music-note-beamed"></i> Cari musik pendamping</a>
+            <a class="btn btn-outline-secondary btn-sm mt-3 ms-1" href="{{ route('history') }}">Semua riwayat <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
         </div>
     </div>
 </div>
