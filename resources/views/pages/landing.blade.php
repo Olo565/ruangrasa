@@ -2,10 +2,6 @@
 @section('title', 'Dengarkan dirimu')
 @section('meta_description', 'RuangRasa adalah ruang tenang untuk bercerita, mencatat perasaan harian, menulis jurnal, dan menemukan musik pendamping tanpa penilaian.')
 @section('content')
-<!-- Ambient living glow orbs -->
-<div class="rr-ambient-glow rr-ambient-1" aria-hidden="true"></div>
-<div class="rr-ambient-glow rr-ambient-2" aria-hidden="true"></div>
-
 <section class="rr-hero position-relative">
     <div class="row align-items-center g-5 position-relative">
         <div class="col-lg-7 rr-reveal">
@@ -37,57 +33,43 @@
             </div>
         </div>
 
-        <div class="col-lg-5 rr-reveal" style="transition-delay: 0.15s">
-            <div class="rr-arch-wrapper position-relative">
-                <div class="rr-arch-aura" id="arch-aura" aria-hidden="true"></div>
-                <div class="rr-arch" id="mood-interactive-arch" aria-label="Eksplorasi Perasaan">
-                    <div class="rr-arch-header text-center">
-                        <span class="rr-arch-badge"><i class="bi bi-hand-index-thumb"></i> Sentuh perasaanmu</span>
+        <div class="col-lg-5 rr-reveal">
+            <section class="rr-mood-picker" id="mood-picker" aria-labelledby="mood-picker-title">
+                <div class="rr-mood-picker-head">
+                    <div>
+                        <span class="rr-eyebrow">Mulai dari sini</span>
+                        <h2 id="mood-picker-title" class="rr-h h4 mb-1">Apa yang terasa hari ini?</h2>
+                        <p class="small text-muted mb-0">Pilih satu. Perasaan boleh berubah.</p>
                     </div>
-
-                    <div class="rr-arch-dots" role="group" aria-label="Pilihan Perasaan">
-                        @foreach (\App\Enums\Mood::chartOrder() as $mood)
-                            <button type="button" 
-                                    class="rr-arch-dot" 
-                                    style="--m: {{ $mood->color() }}; --ms: {{ $mood->soft() }}"
-                                    data-mood="{{ $mood->value }}"
-                                    data-label="{{ $mood->label() }}"
-                                    data-icon="{{ $mood->icon() }}"
-                                    data-color="{{ $mood->color() }}"
-                                    data-soft="{{ $mood->soft() }}"
-                                    data-hint="{{ $mood->hint() }}"
-                                    aria-label="Pilih rasa {{ $mood->label() }}"
-                                    title="{{ $mood->label() }}: {{ $mood->hint() }}">
-                                <i class="bi {{ $mood->icon() }}"></i>
-                            </button>
-                        @endforeach
-                    </div>
-
-                    <div class="rr-arch-display" id="arch-display">
-                        <div class="rr-arch-default" id="arch-default-view">
-                            <p class="rr-arch-cap mb-0">Apa pun yang kamu rasakan hari ini, boleh ada di sini.</p>
-                            <span class="small text-white-50 mt-2 d-block">Ketuk salah satu lingkaran rasa di atas</span>
-                        </div>
-                        <div class="rr-arch-active" id="arch-active-view" hidden>
-                            <div class="rr-arch-mood-badge" id="arch-mood-badge">
-                                <i id="arch-mood-icon" class="bi"></i>
-                                <span id="arch-mood-label"></span>
-                            </div>
-                            <p class="rr-arch-quote mb-2" id="arch-mood-quote"></p>
-                            <p class="rr-arch-hint small mb-3 text-white-50" id="arch-mood-hint"></p>
-                            @auth
-                                <a href="{{ route('mood.index') }}" class="btn btn-sm btn-light-on-dark rounded-pill">
-                                    Catat rasa ini <i class="bi bi-arrow-right"></i>
-                                </a>
-                            @else
-                                <a href="{{ route('register') }}" class="btn btn-sm btn-light-on-dark rounded-pill">
-                                    Mulai ceritakan ini <i class="bi bi-arrow-right"></i>
-                                </a>
-                            @endauth
-                        </div>
+                    <img class="rr-reflection-art" src="{{ asset('images/ruangrasa-reflection.svg') }}" alt="" aria-hidden="true" width="144" height="96">
+                </div>
+                <div class="rr-mood-choices" role="group" aria-label="Pilih perasaan">
+                    @foreach (\App\Enums\Mood::chartOrder() as $mood)
+                        <button type="button"
+                                class="rr-mood-choice"
+                                style="--m: {{ $mood->color() }}"
+                                data-mood="{{ $mood->value }}"
+                                data-label="{{ $mood->label() }}"
+                                data-icon="{{ $mood->icon() }}"
+                                data-hint="{{ $mood->hint() }}"
+                                aria-pressed="false">
+                            <i class="bi {{ $mood->icon() }}" aria-hidden="true"></i><span>{{ $mood->label() }}</span>
+                        </button>
+                    @endforeach
+                </div>
+                <div class="rr-mood-response" aria-live="polite">
+                    <p class="mb-2" id="mood-picker-default">Tidak perlu mencari kata yang sempurna. Pilih yang terasa paling dekat.</p>
+                    <div id="mood-picker-selected" hidden>
+                        <div class="rr-mood-response-title"><i id="mood-picker-icon" class="bi" aria-hidden="true"></i><strong id="mood-picker-label"></strong></div>
+                        <p class="small text-muted mb-3" id="mood-picker-hint"></p>
+                        @auth
+                            <a href="{{ route('mood.index') }}" class="btn btn-primary btn-sm">Catat perasaan</a>
+                        @else
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Mulai mencatat</a>
+                        @endauth
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </section>
@@ -99,7 +81,7 @@
             <div class="col-lg-6">
                 <span class="rr-badge mb-2"><i class="bi bi-wind me-1"></i> Istirahat Sejenak</span>
                 <h2 class="rr-h h2 mb-3">Tarik napas, lepaskan beban sejenak.</h2>
-                <p class="text-muted mb-4">Ketika pikiranmu terasa penuh atau harimu terlalu bising, luangkan satu menit untuk bernapas dengan ritme 4-4-4. Rasakan detak tubuhmu kembali tenang dan teratur.</p>
+                <p class="text-muted mb-4">Ikuti tiga siklus napas singkat dengan ritme 4-4-4-2. Sesuaikan dengan kenyamananmu dan berhenti kapan saja.</p>
                 
                 <div class="d-flex align-items-center gap-3">
                     <button type="button" class="btn btn-primary" id="btn-breathing-toggle">
@@ -114,7 +96,7 @@
                     <div class="rr-breathing-ring" id="breathing-ring" aria-hidden="true">
                         <div class="rr-breathing-core" id="breathing-core">
                             <span class="rr-breathing-state" id="breathing-state-text">Mulai Latihan</span>
-                            <span class="rr-breathing-timer" id="breathing-timer-text">4-4-4</span>
+                            <span class="rr-breathing-timer" id="breathing-timer-text">4-4-4-2</span>
                         </div>
                     </div>
                     <p class="rr-breathing-subtext mt-3 mb-0 small text-muted" id="breathing-instruction">
@@ -126,115 +108,39 @@
     </div>
 </section>
 
-<!-- Fitur Utama: Teman Curhat & Perjalanan Perasaan -->
+<!-- Fitur berdasarkan kemampuan yang benar-benar tersedia -->
 <section class="py-5">
-    <div class="text-center mb-5 rr-reveal">
-        <span class="rr-eyebrow mb-2 d-block">Dua Ruang</span>
-        <h2 class="rr-h h2">Dua ruang untuk dirimu</h2>
-        <p class="text-muted">Pilih cara yang paling nyaman untuk menemani langkah dan perasaanmu hari ini.</p>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 rr-reveal">
+        <div>
+            <span class="rr-eyebrow">Ruang yang tersedia</span>
+            <h2 class="rr-h h2 mb-1">Simpan yang ingin kamu ingat.</h2>
+        </div>
+        <p class="text-muted mb-0 rr-prose">Pilih alat yang terasa pas hari ini. Kamu tidak harus mengisi semuanya.</p>
     </div>
-
-    <div class="row g-4">
-        <!-- Teman Curhat with Live Simulator -->
-        <div class="col-lg-6 rr-reveal">
-            <div class="rr-panel h-100 d-flex flex-column justify-content-between">
-                <div>
-                    <div class="d-flex gap-3 align-items-start mb-3">
-                        <span class="rr-feature-icon"><i class="bi bi-chat-heart"></i></span>
-                        <div>
-                            <h3 class="rr-h h4 mb-1">Teman Curhat</h3>
-                            <p class="text-muted small mb-0">Didukung Google Gemini & Rekomendasi Musik</p>
-                        </div>
-                    </div>
-                    <p>Ceritakan apa saja dengan bahasamu sendiri. Teman Curhat mendengarkan lebih dulu, membalas dengan hangat, dan baru memberi saran bila kamu mau. Kamu juga bisa meminta rekomendasi musik yang sesuai suasana hatimu.</p>
-                    <p class="small text-muted">Balasan dibuat oleh layanan AI eksternal setelah kamu setuju. Kamu bisa memilih percakapan disimpan atau bersifat sementara.</p>
-                </div>
-
-                <!-- Interactive Chat Empathy Demo -->
-                <div class="rr-demo-chat-box mt-3 p-3 rounded-4">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="small fw-semibold text-muted"><i class="bi bi-magic me-1"></i> Coba respons Teman Curhat:</span>
-                        <span class="badge bg-white text-dark border small fw-normal">Interaktif</span>
-                    </div>
-
-                    <div class="d-flex flex-wrap gap-1 mb-3" id="demo-curhat-chips">
-                        <button type="button" class="btn btn-xs btn-demo-chip active" data-curhat-index="0">Capek & hampa</button>
-                        <button type="button" class="btn btn-xs btn-demo-chip" data-curhat-index="1">Cemas & overthinking</button>
-                        <button type="button" class="btn btn-xs btn-demo-chip" data-curhat-index="2">Ada hal baik!</button>
-                    </div>
-
-                    <div class="rr-demo-messages" id="demo-chat-messages">
-                        <div class="rr-demo-bubble user-bubble" id="demo-user-bubble">
-                            "Hari ini rasanya capek banget dan hampa..."
-                        </div>
-                        <div class="rr-demo-bubble ai-bubble" id="demo-ai-bubble">
-                            <span class="demo-typing-dots" id="demo-typing" hidden><span></span><span></span><span></span></span>
-                            <span id="demo-ai-text">"Aku mendengarkanmu. Rasa lelah dan hampa itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Ceritakan apa yang menguras energimu hari ini. Boleh aku tahu lebih detailnya?"</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-3 small text-muted">
-                    <p>Fallback AI membantu ketika layanan AI eksternal bermasalah:</p>
-                    <ul class="ps-3 mb-0 small">
-                        <li><i class="bi bi-check-circle-fill text-success me-1"></i> Menyebutkan detail spesifik dari cerita kamu</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-1"></i> Membuka ruang untuk kamu berbicara lebih lanjut</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-1"></i> Menjauhi template motivasi yang membosankan</li>
-                    </ul>
-                </div>
-            </div>
+    <div class="row g-3">
+        <div class="col-lg-4 rr-reveal">
+            <article class="rr-panel rr-feature-panel h-100">
+                <span class="rr-feature-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+                <h3 class="rr-h h4 mt-3">Teman Curhat</h3>
+                <p class="text-muted">Tulis dengan bahasamu sendiri. Kamu bisa memilih percakapan disimpan atau sementara. Pesan diproses layanan AI eksternal setelah persetujuanmu.</p>
+                <a class="rr-text-link mt-auto" href="{{ auth()->check() ? route('chat.index') : route('register') }}">Lihat ruang curhat <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </article>
         </div>
-
-        <!-- Perjalanan Perasaan with Mini Interactive Mood Visualizer -->
-        <div class="col-lg-6 rr-reveal" style="transition-delay: 0.15s">
-            <div class="rr-panel rr-panel-sage h-100 d-flex flex-column justify-content-between">
-                <div>
-                    <div class="d-flex gap-3 align-items-start mb-3">
-                        <span class="rr-feature-icon" style="background: var(--rr-paper)"><i class="bi bi-journal-text"></i></span>
-                        <div>
-                            <h3 class="rr-h h4 mb-1">Perjalanan Perasaan</h3>
-                            <p class="text-muted small mb-0">Check-in, Kalender, Jurnal & Grafik 30 Hari</p>
-                        </div>
-                    </div>
-                    <p>Catat suasana hati dengan satu ketukan, tulis jurnal harian, lalu lihat kalender dan grafik perasaanmu. Ringkasan mingguan hanya merangkum catatan yang benar-benar kamu tulis.</p>
-                    <p class="small mb-3">Kamu bisa melihat, mengubah, dan menghapus setiap catatan kapan saja.</p>
-                </div>
-
-                <!-- Mini Mood Visualizer -->
-                <div class="rr-demo-journal-box p-3 rounded-4 bg-white border">
-                    <span class="small fw-semibold text-muted d-block mb-2"><i class="bi bi-graph-up me-1"></i> Visualisasi ritme emosimu dari hari ke hari:</span>
-                    <div class="rr-demo-chart-bars d-flex align-items-end justify-content-between gap-2 pt-2 pb-1" style="height: 70px;">
-                        <div class="rr-demo-bar" style="height: 60%; background: #6F8FAF;" title="Senin: Sedih"><span>Sen</span></div>
-                        <div class="rr-demo-bar" style="height: 40%; background: #5E9C9A;" title="Selasa: Cemas"><span>Sel</span></div>
-                        <div class="rr-demo-bar" style="height: 75%; background: #9A8FB5;" title="Rabu: Lelah"><span>Rab</span></div>
-                        <div class="rr-demo-bar" style="height: 50%; background: #82977A;" title="Kamis: Tenang"><span>Kam</span></div>
-                        <div class="rr-demo-bar" style="height: 85%; background: #82977A;" title="Jumat: Tenang"><span>Jum</span></div>
-                        <div class="rr-demo-bar" style="height: 100%; background: #D9A53A;" title="Sabtu: Bahagia"><span>Sab</span></div>
-                        <div class="rr-demo-bar" style="height: 90%; background: #82977A;" title="Minggu: Tenang"><span>Min</span></div>
-                    </div>
-                    <div class="mt-2 text-center">
-                        <span class="small text-muted fst-italic">"Pekan ini perasaanmu berangsur lebih tenang menjelang akhir pekan."</span>
-                    </div>
-                </div>
-            </div>
+        <div class="col-lg-4 rr-reveal">
+            <article class="rr-panel rr-feature-panel h-100">
+                <span class="rr-feature-icon"><i class="bi bi-calendar-heart" aria-hidden="true"></i></span>
+                <h3 class="rr-h h4 mt-3">Check-in dan jurnal</h3>
+                <p class="text-muted">Catat perasaan tanpa skor baik atau buruk. Tambahkan tulisan pribadi dan lihat kembali catatanmu di kalender.</p>
+                <a class="rr-text-link mt-auto" href="{{ auth()->check() ? route('mood.index') : route('register') }}">Mulai catatan pribadi <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </article>
         </div>
-    </div>
-</section>
-
-<!-- Cara Kerjanya -->
-<section class="py-4">
-    <div class="row g-5 align-items-center">
-        <div class="col-lg-5 rr-reveal">
-            <span class="rr-eyebrow mb-2 d-block">Alur Sederhana</span>
-            <h2 class="rr-h h2">Cara kerjanya</h2>
-            <p class="text-muted">Mulai dari yang paling ringan. Tidak ada aturan baku, cukup hadir apa adanya.</p>
-        </div>
-        <div class="col-lg-7 rr-reveal" style="transition-delay: 0.15s">
-            <ul class="rr-list-icons">
-                <li><span class="rr-feature-icon"><i class="bi bi-heart-pulse"></i></span><div><strong>Check-in sebentar.</strong><br>Pilih perasaan yang paling dekat dengan keadaanmu, dan tambahkan intensitas bila mau.</div></li>
-                <li><span class="rr-feature-icon"><i class="bi bi-pencil"></i></span><div><strong>Tulis atau bercerita.</strong><br>Gunakan jurnal untuk dirimu sendiri, atau Teman Curhat saat ingin ditemani.</div></li>
-                <li><span class="rr-feature-icon"><i class="bi bi-bar-chart-line"></i></span><div><strong>Lihat polanya perlahan.</strong><br>Kalender dan grafik membantumu menyadari perubahan dari hari ke hari.</div></li>
-            </ul>
+        <div class="col-lg-4 rr-reveal">
+            <article class="rr-panel rr-feature-panel h-100">
+                <span class="rr-feature-icon"><i class="bi bi-music-note-list" aria-hidden="true"></i></span>
+                <h3 class="rr-h h4 mt-3">Musik pendamping</h3>
+                <p class="text-muted">Cari musik dari Spotify atau Jamendo. RuangRasa menyimpan tautan dan informasi lagu, bukan berkas audio.</p>
+                <a class="rr-text-link mt-auto" href="{{ auth()->check() ? route('music.index') : route('register') }}">Jelajahi musik <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </article>
         </div>
     </div>
 </section>
