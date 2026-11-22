@@ -39,4 +39,4 @@ php artisan db:seed --class=DemoSeeder   # data contoh LOKAL (password acak)
 ## Catatan lisensi dan penggunaan
 - **Jamendo API gratis hanya untuk penggunaan non-komersial.** Penggunaan komersial (termasuk iklan) memerlukan lisensi dari Jamendo. Lagu dimiliki artisnya (lisensi Creative Commons sesuai tautan per lagu).
 - **Spotify (mode pengembangan):** pemilik akun developer harus Spotify Premium; hanya untuk proyek non-komersial skala kecil. Pemutaran lewat Embed resmi Spotify.
-- Pada free tier Gemini API, Google dapat memakai konten untuk meningkatkan produknya. Lihat `docs/PRIVASI-DAN-KEAMANAN.md`.
+- Pesan Teman Curhat dikirim ke provider eksternal yang ditampilkan sebelum persetujuan; saat provider utama gagal, provider cadangan yang ditampilkan dapat menerima pesan yang sama. Lihat `docs/PRIVASI-DAN-KEAMANAN.md`.

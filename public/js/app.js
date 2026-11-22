@@ -1144,6 +1144,9 @@
   let breathingCycle = 1;
   let breathingRunning = false;
   let breathingTimerCount = 0;
+  let breathingStarted = false;
+  let breathingDeadline = 0;
+  let breathingPausedRemainingMs = 0;
 
   function stopBreathingExercise() {
     clearInterval(breathingInterval);
@@ -1155,12 +1158,23 @@
     const btnText = document.getElementById('breathing-btn-text');
     const icon = document.getElementById('breathing-icon');
     const cycleInfo = document.getElementById('breathing-cycle-info');
+    const stopButton = document.getElementById('btn-breathing-stop');
+    const toggleButton = document.getElementById('btn-breathing-toggle');
+    breathingStarted = false;
+    breathingPhase = 0;
+    breathingCycle = 1;
+    breathingTimerCount = 0;
+    breathingDeadline = 0;
+    breathingPausedRemainingMs = 0;
     if (core) { core.className = 'rr-breathing-core'; }
+    if (core) { core.style.removeProperty('--breathing-duration'); }
     if (stateText) { stateText.textContent = 'Mulai Latihan'; }
     if (timerText) { timerText.textContent = '4-4-4-2'; }
     if (btnText) { btnText.textContent = 'Mulai Napas Tenang'; }
     if (icon) { icon.className = 'bi bi-play-fill me-1'; }
     if (cycleInfo) { cycleInfo.textContent = 'Siklus: Siap'; }
+    if (stopButton) { stopButton.hidden = true; }
+    if (toggleButton) { toggleButton.setAttribute('aria-pressed', 'false'); }
   }
 
   function initializeLanding() {
@@ -1214,6 +1228,7 @@
     const breathIcon = document.getElementById('breathing-icon');
     const breathCycleInfo = document.getElementById('breathing-cycle-info');
     const breathInst = document.getElementById('breathing-instruction');
+    const breathStop = document.getElementById('btn-breathing-stop');
 
     if (breathBtn && breathCore) {
       stopBreathingExercise();
@@ -1225,23 +1240,17 @@
         { name: 'Rileks', duration: 2, cls: 'rest', inst: 'Biarkan tubuhmu terasa ringan sejenak...' }
       ];
 
-      function stepPhase() {
-        if (!breathingRunning) { return; }
-        const current = phases[breathingPhase];
-        breathCore.className = 'rr-breathing-core ' + current.cls;
-        breathState.textContent = current.name;
-        if (breathInst) { breathInst.textContent = current.inst; }
-        breathingTimerCount = current.duration;
-        breathTimer.textContent = breathingTimerCount + 's';
-
+      function runPhaseTimer() {
         clearInterval(breathingInterval);
         breathingInterval = setInterval(function () {
           if (!breathingRunning) { return; }
-          breathingTimerCount--;
-          if (breathingTimerCount > 0) {
-            breathTimer.textContent = breathingTimerCount + 's';
+          const remaining = Math.max(0, Math.ceil((breathingDeadline - Date.now()) / 1000));
+          if (remaining > 0) {
+            breathingTimerCount = remaining;
+            breathTimer.textContent = remaining + 's';
           } else {
             clearInterval(breathingInterval);
+            breathingInterval = null;
             breathingPhase = (breathingPhase + 1) % phases.length;
             if (breathingPhase === 0) {
               if (breathingCycle >= 3) {
@@ -1255,23 +1264,64 @@
             }
             stepPhase();
           }
-        }, 1000);
+        }, 200);
+      }
+
+      function stepPhase() {
+        if (!breathingRunning) { return; }
+        const current = phases[breathingPhase];
+        breathCore.className = 'rr-breathing-core ' + current.cls;
+        breathCore.style.setProperty('--breathing-duration', current.duration + 's');
+        breathState.textContent = current.name;
+        if (breathInst) { breathInst.textContent = current.inst; }
+        breathingTimerCount = current.duration;
+        breathingDeadline = Date.now() + current.duration * 1000;
+        breathTimer.textContent = breathingTimerCount + 's';
+        runPhaseTimer();
       }
 
       breathBtn.addEventListener('click', function () {
         if (breathingRunning) {
-          stopBreathingExercise();
-          if (breathInst) { breathInst.textContent = 'Latihan dijeda. Tekan mulai kapan saja kamu siap.'; }
+          breathingPausedRemainingMs = Math.max(0, breathingDeadline - Date.now());
+          breathingTimerCount = Math.ceil(breathingPausedRemainingMs / 1000);
+          clearInterval(breathingInterval);
+          breathingInterval = null;
+          breathingRunning = false;
+          breathState.textContent = 'Dijeda';
+          breathCore.classList.add('is-paused');
+          if (breathInst) { breathInst.textContent = 'Latihan dijeda. Lanjutkan saat kamu siap atau hentikan latihan.'; }
+          if (breathBtnText) { breathBtnText.textContent = 'Lanjutkan'; }
+          if (breathIcon) { breathIcon.className = 'bi bi-play-fill me-1'; }
+          breathBtn.setAttribute('aria-pressed', 'false');
         } else {
           breathingRunning = true;
-          breathingPhase = 0;
-          breathingCycle = 1;
+          if (!breathingStarted) {
+            breathingStarted = true;
+            breathingPhase = 0;
+            breathingCycle = 1;
+            if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: 1/3'; }
+            stepPhase();
+          } else {
+            breathCore.classList.remove('is-paused');
+            breathState.textContent = phases[breathingPhase].name;
+            if (breathInst) { breathInst.textContent = phases[breathingPhase].inst; }
+            breathingDeadline = Date.now() + breathingPausedRemainingMs;
+            breathingPausedRemainingMs = 0;
+            runPhaseTimer();
+          }
           if (breathBtnText) { breathBtnText.textContent = 'Jeda Latihan'; }
           if (breathIcon) { breathIcon.className = 'bi bi-pause-fill me-1'; }
-          if (breathCycleInfo) { breathCycleInfo.textContent = 'Siklus: 1/3'; }
-          stepPhase();
+          breathBtn.setAttribute('aria-pressed', 'true');
+          if (breathStop) { breathStop.hidden = false; }
         }
       });
+
+      if (breathStop) {
+        breathStop.addEventListener('click', function () {
+          stopBreathingExercise();
+          if (breathInst) { breathInst.textContent = 'Latihan dihentikan. Kamu bisa mulai lagi kapan saja.'; }
+        });
+      }
     }
 
     // Pengacak inspirasi cerita
@@ -1279,6 +1329,7 @@
     const shuffleIcon = document.getElementById('shuffle-icon');
     const promptCards = document.querySelectorAll('.interactive-prompt');
     const copyToast = document.getElementById('prompt-copied-toast');
+    const journalLink = document.getElementById('prompt-journal-link');
 
     if (shuffleBtn && promptCards.length > 0) {
       const promptSets = [
@@ -1319,7 +1370,12 @@
 
           setTimeout(function () {
             const textEl = card.querySelector('.prompt-text');
-            if (textEl && set[i]) { textEl.textContent = set[i]; }
+            if (textEl && set[i]) {
+              textEl.textContent = set[i];
+              card.setAttribute('aria-label', 'Pilih inspirasi: ' + set[i]);
+              card.setAttribute('aria-pressed', 'false');
+              card.title = 'Pilih untuk menyalin inspirasi ini';
+            }
             card.style.opacity = '1';
             card.style.transform = 'none';
           }, 200);
@@ -1327,19 +1383,36 @@
       });
 
       promptCards.forEach(function (card) {
-        card.addEventListener('click', function () {
-          promptCards.forEach(function (c) { c.classList.remove('is-selected'); });
+        function selectPrompt() {
+          promptCards.forEach(function (c) {
+            c.classList.remove('is-selected');
+            c.setAttribute('aria-pressed', 'false');
+          });
           card.classList.add('is-selected');
+          card.setAttribute('aria-pressed', 'true');
 
           const textEl = card.querySelector('.prompt-text');
           const promptText = textEl ? textEl.textContent.trim() : '';
+          card.setAttribute('aria-label', 'Pilih inspirasi: ' + promptText);
+          if (journalLink && promptText) {
+            journalLink.href = journalLink.dataset.baseUrl + '?prompt=' + encodeURIComponent(promptText);
+          }
+          if (copyToast) { copyToast.textContent = 'Inspirasi dipilih. Kamu bisa menyalinnya atau langsung menulis di jurnal.'; }
           if (promptText && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(promptText).then(function () {
               if (copyToast) {
-                copyToast.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Kalimat disalin! Siap kamu tempel saat bercerita.';
-                setTimeout(function () { if (copyToast) { copyToast.innerHTML = ''; } }, 3500);
+                copyToast.textContent = 'Inspirasi disalin. Kamu juga bisa langsung menulisnya di jurnal.';
               }
             }).catch(function () {});
+          }
+          if (copyToast) { setTimeout(function () { if (copyToast) { copyToast.textContent = ''; } }, 3500); }
+        }
+
+        card.addEventListener('click', selectPrompt);
+        card.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectPrompt();
           }
         });
       });

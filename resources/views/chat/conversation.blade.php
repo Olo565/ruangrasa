@@ -38,11 +38,19 @@
     @include('partials.ai-consent')
 @endif
 
+<details class="rr-crisis-help mb-3">
+    <summary class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>Butuh bantuan segera?</summary>
+    <div class="mt-2">@include('partials.crisis-card')</div>
+</details>
+
 <div class="chat-box" id="chat-box" aria-live="polite">
     <p class="chat-empty {{ count($messages) > 0 ? 'd-none' : '' }}" id="chat-empty">Tulis apa saja yang sedang kamu rasakan. Tidak perlu rapi atau berurutan.</p>
     @foreach ($messages as $m)
         <div class="chat-msg {{ $m['role'] === 'user' ? 'user' : 'assistant' }}"><div class="chat-bubble">{{ $m['content'] }}</div></div>
     @endforeach
+    @if (session('crisis_reply'))
+        <div class="chat-msg assistant"><div class="chat-bubble">{{ session('crisis_reply') }}</div></div>
+    @endif
     <div id="chat-typing" class="chat-msg d-none"><div class="typing" role="status" aria-label="Teman Curhat sedang menulis"><span></span><span></span><span></span></div></div>
 </div>
 

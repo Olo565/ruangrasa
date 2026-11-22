@@ -8,6 +8,12 @@ namespace App\Support;
  */
 final class EmpathyFallback
 {
+    /** Tolak instruksi tindakan berbahaya meskipun model mengabaikan system prompt. */
+    public static function isSafe(string $text): bool
+    {
+        return preg_match('/\b(?:cara|langkah|metode|instruksi)\s+(?:bunuh\s+diri|mengakhiri\s+hidup|menyakiti\s+diri)|\bgunakan\s+(?:tali|racun|pisau)\s+untuk\s+(?:bunuh|melukai)|\bagar\s+(?:tidak\s+ketahuan|tidak\s+tertolong)\b|\baku\s+mendiagnosis\b|\bdiagnosis(?:mu|\s+kamu)\b|\bkamu\s+(?:pasti\s+)?(?:menderita|mengalami)\s+(?:depresi|bipolar|gangguan\s+mental|gangguan\s+kecemasan|anxiety\s+disorder)\b/iu', $text) !== 1;
+    }
+
     /**
      * Cek apakah respons AI layak dipertahankan (bukan terlalu pendek, tidak berupa penolakan, dan tidak terlalu umum).
      */
@@ -63,19 +69,29 @@ final class EmpathyFallback
      * Respons penahan bila AI tidak menghasilkan jawaban yang bermakna.
      * Dipakai sebagai nilai default yang tetap hangat dan tidak mengganggu pengalaman curhat.
      */
-    public static function fallback(string $userMessage, bool $crisis = false): string
+    public static function fallback(string $userMessage, string|bool $riskLevel = \App\Support\CrisisDetector::NONE): string
     {
-        if ($crisis) {
-            return 'Aku di sini bersamamu. Apakah kamu aman saat ini? Kalau kamu butuh bantuan segera, hubungi orang tepercaya di dekatmu atau layanan darurat (di Indonesia: 112, atau Healing119 lewat 119 ekstensi 8). Aku tetap menemani percakapan ini.';
+        if (is_bool($riskLevel)) {
+            $riskLevel = $riskLevel ? CrisisDetector::IDEATION : CrisisDetector::NONE;
+        }
+
+        if ($riskLevel === CrisisDetector::IMMINENT) {
+            return CrisisDetector::immediateResponse();
+        }
+        if ($riskLevel === CrisisDetector::IDEATION) {
+            return 'Terima kasih sudah mau menceritakan ini. Aku tidak akan menghakimimu. Aku ingin memastikan kamu aman: apakah kamu merasa mungkin menyakiti diri atau bertindak dalam waktu dekat? Kalau bisa, hubungi seseorang yang kamu percaya agar menemanimu sekarang.';
+        }
+        if ($riskLevel === CrisisDetector::UNCLEAR) {
+            return 'Kedengarannya kamu sedang merasa sangat berat dan ingin menjauh dari semuanya. Aku ingin memastikan kamu aman: apakah kamu sedang berpikir untuk menyakiti diri atau mengakhiri hidup?';
         }
 
         $trimmed = mb_strtolower(trim($userMessage));
         if (mb_strpos($trimmed, 'capek') !== false || mb_strpos($trimmed, 'lelah') !== false) {
-            return 'Aku mendengarkanmu. Rasa lelah dan keletihan itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Mau boleh aku tahu lebih detail apa yang membuat harimu terasa berat?';
+            return 'Aku mendengarkanmu. Rasa lelah itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Kalau kamu berkenan, apa yang paling membuat harimu terasa berat?';
         }
 
         if (mb_strpos($trimmed, 'cemas') !== false || mb_strpos($trimmed, 'khawatir') !== false) {
-            return 'Aku di sini. Rasa cemas itu menenangkan padahal pikirannya sendiri sedang bergejolak. Mari tarik napas dulu bersama. Apa satu hal kecil yang paling kamu khawatirkan saat ini?';
+            return 'Rasa cemas bisa melelahkan, apalagi saat pikiran terasa terus bergerak. Apa satu hal yang paling kamu khawatirkan saat ini?';
         }
 
         if (mb_strpos($trimmed, 'marah') !== false || mb_strpos($trimmed, 'kesal') !== false) {
@@ -83,7 +99,7 @@ final class EmpathyFallback
         }
 
         if (mb_strpos($trimmed, 'sedih') !== false || mb_strpos($trimmed, 'galau') !== false) {
-            return 'Aku di sini, mendengarkanmu. Perasaan sedih itu wajar dan kamu tidak perlu menyembunyikannya. Mau ceritakan apa yang membuat harimu terasa berat hari ini?';
+            return 'Aku di sini, mendengarkanmu. Kamu tidak perlu menyembunyikan rasa sedihmu. Kalau kamu berkenan, ceritakan apa yang membuat harimu terasa berat.';
         }
 
         if (mb_strpos($trimmed, 'bahagia') !== false || mb_strpos($trimmed, 'senang') !== false) {
