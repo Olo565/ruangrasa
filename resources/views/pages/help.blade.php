@@ -9,6 +9,19 @@
     <h2 class="rr-h h4 mt-4">Butuh bantuan sekarang?</h2>
     @include('partials.crisis-card')
 
+    <section class="rr-panel rr-support-panel mt-4" id="laporkan-masalah" aria-labelledby="report-issue-title">
+        <span class="rr-support-mark"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+        <div class="flex-grow-1">
+            <h2 class="rr-h h4" id="report-issue-title">Laporkan masalah atau sampaikan pengaduan</h2>
+            <p class="text-muted">Untuk kendala akun, fitur yang tidak berfungsi, atau masukan tentang layanan, hubungi pengelola RuangRasa.</p>
+            @if (config('ruangrasa.support_email'))
+                <a class="rr-support-email" href="mailto:{{ config('ruangrasa.support_email') }}?subject={{ rawurlencode('Bantuan RuangRasa') }}"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ config('ruangrasa.support_email') }}</a>
+            @else
+                <p class="small text-muted mb-0">Kontak email dukungan belum disediakan pengelola situs. Pengelola dapat mengaturnya melalui variabel <code>RUANGRASA_SUPPORT_EMAIL</code>.</p>
+            @endif
+        </div>
+    </section>
+
     <h2 class="rr-h h4 mt-4">Pertanyaan yang sering muncul</h2>
     <details class="rr-faq"><summary>Bagaimana cara memakai Teman Curhat?</summary>
         <p class="mt-2 mb-0">Buka menu Curhat, setujui pemrosesan oleh layanan AI eksternal (sekali saja), lalu mulai cerita baru. Pilih "disimpan" bila ingin riwayatnya bisa dibaca lagi, atau "sementara" bila tidak ingin tersimpan di database.</p></details>

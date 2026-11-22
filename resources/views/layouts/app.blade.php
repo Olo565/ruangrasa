@@ -27,9 +27,11 @@
         </nav>
         <div class="dropdown">
             <button class="rr-user" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun">
-                <i class="bi bi-person-circle"></i><span class="d-none d-sm-inline">{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+                <span class="rr-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim(auth()->user()->name), 0, 1)) }}</span><span class="d-none d-sm-inline">{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ route('profile') }}"><i class="bi bi-person me-2"></i>Profil saya</a></li>
+                <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="{{ route('calendar') }}"><i class="bi bi-calendar3 me-2"></i>Kalender</a></li>
                 <li><a class="dropdown-item" href="{{ route('history') }}"><i class="bi bi-clock-history me-2"></i>Riwayat</a></li>
                 <li><a class="dropdown-item" href="{{ route('settings') }}"><i class="bi bi-sliders me-2"></i>Pengaturan</a></li>

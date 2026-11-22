@@ -96,4 +96,18 @@
         </div>
     </div>
 </div>
+
+<section class="rr-panel rr-support-panel mt-4" aria-labelledby="dashboard-support-title">
+    <div class="rr-support-mark"><i class="bi bi-chat-square-text" aria-hidden="true"></i></div>
+    <div class="flex-grow-1">
+        <h2 class="rr-h h5 mb-1" id="dashboard-support-title">Ada kendala atau ingin menyampaikan pengaduan?</h2>
+        <p class="text-muted mb-2">Laporkan masalah penggunaan RuangRasa atau baca panduan bantuan.</p>
+        @if (config('ruangrasa.support_email'))
+            <a class="rr-support-email" href="mailto:{{ config('ruangrasa.support_email') }}">{{ config('ruangrasa.support_email') }}</a>
+        @else
+            <span class="small text-muted">Kontak email dukungan belum disediakan pengelola situs.</span>
+        @endif
+    </div>
+    <a class="btn btn-outline-primary" href="{{ route('help') }}#laporkan-masalah">Bantuan & pengaduan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+</section>
 @endsection

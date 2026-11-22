@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Buku catatan dan pilihan perasaan</title>
   <desc id="desc">Ilustrasi buku terbuka dengan garis catatan dan penanda suasana hati.</desc>
-  <path d="M43 48c0-8 7-14 15-14h104c17 0 29 9 36 21 7-12 19-21 36-21h68c8 0 15 6 15 14v137c0 8-7 14-15 14h-68c-18 0-29 7-36 17-7-10-18-17-36-17H58c-8 0-15-6-15-14V48Z" fill="#1f2c22" stroke="#82977a" stroke-width="3"/>
-  <path d="M198 55v145M67 67h92M67 91h78M67 115h82M67 139h60M220 67h73M220 91h58M220 115h66M220 139h47" stroke="#999999" stroke-width="4" stroke-linecap="round" opacity=".72"/>
-  <path d="M54 34h108c17 0 29 9 36 21v145c-7-10-18-17-36-17H58c-8 0-15-6-15-14V48c0-8 5-13 11-14Z" fill="#344638" stroke="#82977a" stroke-width="2"/>
-  <circle cx="283" cy="160" r="13" fill="#82977a"/>
+  <path d="M43 48c0-8 7-14 15-14h104c17 0 29 9 36 21 7-12 19-21 36-21h68c8 0 15 6 15 14v137c0 8-7 14-15 14h-68c-18 0-29 7-36 17-7-10-18-17-36-17H58c-8 0-15-6-15-14V48Z" fill="#ffffff" stroke="#789174" stroke-width="3"/>
+  <path d="M198 55v145M67 67h92M67 91h78M67 115h82M67 139h60M220 67h73M220 91h58M220 115h66M220 139h47" stroke="#aeb9ae" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M54 34h108c17 0 29 9 36 21v145c-7-10-18-17-36-17H58c-8 0-15-6-15-14V48c0-8 5-13 11-14Z" fill="#f6f7f3" stroke="#789174" stroke-width="2"/>
+  <circle cx="283" cy="160" r="13" fill="#789174"/>
   <circle cx="247" cy="160" r="13" fill="#9A8FB5"/>
   <circle cx="211" cy="160" r="13" fill="#5E9C9A"/>
-  <path d="m277 160 4 4 8-9" stroke="#1f2c22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M72 46c1-13 12-22 26-22 8 0 15 4 20 10-4 13-15 20-29 20-7 0-13-3-17-8Z" fill="#82977a"/>
-  <path d="M84 47c8-4 17-7 27-9" stroke="#1f2c22" stroke-width="2" stroke-linecap="round"/>
+  <path d="m277 160 4 4 8-9" stroke="#26352b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 46c1-13 12-22 26-22 8 0 15 4 20 10-4 13-15 20-29 20-7 0-13-3-17-8Z" fill="#789174"/>
+  <path d="M84 47c8-4 17-7 27-9" stroke="#26352b" stroke-width="2" stroke-linecap="round"/>
 </svg>
