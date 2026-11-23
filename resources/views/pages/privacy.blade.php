@@ -17,7 +17,7 @@
         <li><strong>Hosting dan database.</strong> Data akun serta catatan yang disimpan berada pada layanan hosting dan database yang dipilih pengelola. Pengelola harus mencantumkan penyedia, wilayah penyimpanan, dan kontak penghapusan data sebelum menerima pengguna umum.</li>
         <li><strong>Google Gemini API (Teman Curhat).</strong> Pesan percakapan dan beberapa pesan sebelumnya dikirim ke layanan ini untuk membuat balasan, hanya setelah kamu menyetujuinya. Nama, email, dan ID akunmu tidak dikirim, tetapi apa pun yang kamu tulis ikut terkirim, jadi hindari menulis data pribadi seperti alamat atau nomor telepon. Pada paket gratis, Google dapat memakai konten untuk meningkatkan produknya; pada paket berbayar tidak (berdasarkan halaman harga Gemini API per Oktober 2026). Tanyakan kepada pengelola paket yang dipakai.</li>
         <li><strong>Jamendo (rekomendasi musik).</strong> Hanya kata kunci genre/suasana yang dikirim, tanpa identitasmu. Lagu diputar langsung dari server Jamendo dan hak ciptanya milik masing-masing artis.</li>
-        <li><strong>Spotify (rekomendasi musik, opsional).</strong> Hanya kata kunci pencarian yang dikirim, tanpa identitasmu. Pemutar Spotify baru dimuat setelah kamu menekan "Putar di sini"; setelah itu Spotify dapat memakai cookie dan pengaturannya sendiri di dalam pemutar tersebut. Sampul album dimuat dari server gambar Spotify.</li>
+        <li><strong>Spotify (musik, opsional).</strong> Pencarian lagu mengirim kata kunci tanpa identitasmu. Jika kamu memilih Hubungkan Spotify, RuangRasa menerima izin OAuth untuk pemutaran dan kontrol perangkat Spotify. Access token dan refresh token disimpan terenkripsi di database RuangRasa dan dipakai untuk Web Playback SDK; token dihapus saat kamu memutuskan koneksi atau menghapus akun. Lagu yang kamu pilih dan data pemutaran dikirim langsung ke Spotify. Jika tidak menghubungkan akun, pemutar Embed resmi Spotify dapat memakai cookie dan pengaturannya sendiri. Sampul album dimuat dari server gambar Spotify.</li>
         <li><strong>jsDelivr (CDN).</strong> Tampilan memuat Bootstrap dari jsDelivr, sehingga peramban kamu berhubungan dengan server mereka.</li>
     </ul>
 
@@ -30,6 +30,7 @@
         <li>Hapus catatan satuan, semua percakapan, semua jurnal, semua check-in, atau seluruh akun di Pengaturan.</li>
         <li>Unduh salinan seluruh datamu (JSON) di Pengaturan.</li>
         <li>Cabut persetujuan pemrosesan AI kapan saja.</li>
+        <li>Putuskan koneksi Spotify kapan saja dari halaman Musik; penghapusan ini menghapus token Spotify yang disimpan RuangRasa.</li>
     </ul>
 
     <h2>Cookie</h2>

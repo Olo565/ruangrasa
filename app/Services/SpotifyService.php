@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * Integrasi Spotify Web API untuk PENCARIAN lagu (alur Client Credentials, tanpa login pengguna).
- * - Pemutaran memakai Embed resmi Spotify yang dimuat browser setelah pengguna menekan "Putar".
+ * - Service ini hanya mencari metadata; pemutaran ditangani Web Playback SDK atau Spotify Embed di browser.
  * - Lagu tidak diunduh atau di-host ulang. Cache hanya singkat (default 10 menit).
  * - Batas Spotify (Feb 2026): maksimal 10 hasil per permintaan pencarian.
  */
