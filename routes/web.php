@@ -18,6 +18,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SpotifyAuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
@@ -127,6 +128,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/jurnal/{id}', [JournalController::class, 'destroy'])->whereNumber('id')->name('journal.destroy');
 
     // Musik
+    Route::get('/musik/spotify/hubungkan', [SpotifyAuthController::class, 'connect'])->name('music.spotify.connect');
+    Route::get('/musik/spotify/kembali', [SpotifyAuthController::class, 'callback'])->name('music.spotify.callback');
+    Route::get('/musik/spotify/token', [SpotifyAuthController::class, 'token'])->middleware('throttle:music')->name('music.spotify.token');
+    Route::delete('/musik/spotify', [SpotifyAuthController::class, 'disconnect'])->name('music.spotify.disconnect');
     Route::get('/musik', [MusicController::class, 'index'])->middleware('throttle:music')->name('music.index');
     Route::put('/musik/preferensi', [MusicController::class, 'updatePreferences'])->name('music.preferences');
     Route::post('/musik/playlist', [MusicController::class, 'saveTrack'])->middleware('throttle:music')->name('music.playlist.store');

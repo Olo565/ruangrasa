@@ -64,7 +64,7 @@
     <span id="music-player-playing-indicator" class="rr-player-playing-indicator" aria-hidden="true" hidden></span>
 </button>
 
-<aside id="spotify-player" class="rr-player" aria-label="Pemutar musik" aria-hidden="true" inert>
+<aside id="spotify-player" class="rr-player" aria-label="Pemutar musik" aria-hidden="true" inert data-spotify-client-id="{{ config('services.spotify.client_id') }}" data-spotify-token-url="{{ route('music.spotify.token') }}">
     <div class="rr-player-in">
         <div id="spotify-player-title" class="rr-player-heading">
             <img id="music-player-cover" class="rr-player-cover" alt="" hidden>

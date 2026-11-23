@@ -22,13 +22,13 @@ class SecurityHeaders
             "object-src 'none'",
             "frame-ancestors 'none'",
             "form-action 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net https://open.spotify.com",
+            "script-src 'self' https://cdn.jsdelivr.net https://open.spotify.com https://sdk.scdn.co",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
             "font-src 'self' https://cdn.jsdelivr.net data:",
             "img-src 'self' data: https:",
             "media-src 'self' https: blob:",
-            "connect-src 'self' https://*.spotify.com https://*.spotifycdn.com",
-            "frame-src https://open.spotify.com https://*.spotify.com",
+            "connect-src 'self' https://*.spotify.com https://*.spotifycdn.com https://*.scdn.co wss://*.spotify.com wss://*.spotifycdn.com",
+            "frame-src https://open.spotify.com https://*.spotify.com https://sdk.scdn.co https://*.scdn.co",
         ]));
 
         if (app()->environment('production')) {

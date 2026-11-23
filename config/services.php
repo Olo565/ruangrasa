@@ -37,8 +37,7 @@ return [
         'cache_seconds' => (int) env('JAMENDO_CACHE_SECONDS', 600),
     ],
 
-    // Spotify Web API (Client Credentials) hanya untuk PENCARIAN; pemutaran lewat Embed Spotify.
-    // Mode pengembangan Spotify mewajibkan pemilik akun developer berlangganan Premium.
+    // Spotify Web API search uses Client Credentials; full browser playback uses user OAuth + Web Playback SDK.
     'spotify' => [
         'client_id' => env('SPOTIFY_CLIENT_ID'),
         'client_secret' => env('SPOTIFY_CLIENT_SECRET'),
@@ -47,6 +46,7 @@ return [
         'token_url' => env('SPOTIFY_TOKEN_URL', 'https://accounts.spotify.com/api/token'),
         'timeout' => (int) env('SPOTIFY_TIMEOUT', 10),
         'cache_seconds' => (int) env('SPOTIFY_CACHE_SECONDS', 600),
+        'redirect_uri' => env('SPOTIFY_REDIRECT_URI'),
     ],
 
     'webpush' => [

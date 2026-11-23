@@ -41,16 +41,18 @@ Sumber: https://developer.jamendo.com/v3.0/docs dan Syarat Penggunaan API (https
 Sumber: Spotify for Developers — changelog Februari dan Juli 2026, panduan migrasi Februari 2026, dokumentasi Client Credentials dan Embeds (diperiksa 21 Okt 2026).
 
 - **Berkas:** `app/Services/SpotifyService.php`; uji dengan `php artisan ruangrasa:cek-spotify`.
-- **Autentikasi:** alur *Client Credentials* (`POST https://accounts.spotify.com/api/token`, Basic auth Client ID:Secret). Token disimpan di cache selama masa berlaku (dikurangi 60 detik) dan diambil ulang sekali bila ditolak (401). Tidak ada login Spotify per pengguna.
-- **Pencarian:** `GET https://api.spotify.com/v1/search?type=track&market=ID&limit=…`. Sejak Feb 2026 `limit` maksimum **10** (bawaan 5). Pencarian mood memakai 2 kata kunci × 5 hasil; pencarian bebas memakai 10 hasil.
+- **Pencarian:** alur *Client Credentials* (`POST https://accounts.spotify.com/api/token`, Basic auth Client ID:Secret). Token aplikasi disimpan di cache singkat. Pengguna tidak perlu menghubungkan akun untuk mencari lagu.
+- **Endpoint pencarian:** `GET https://api.spotify.com/v1/search?type=track&market=ID&limit=…`. Sejak Feb 2026 `limit` maksimum **10** (bawaan 5). Pencarian mood memakai 2 kata kunci × 5 hasil; pencarian bebas memakai 10 hasil.
 - **Bahasa lagu:** pilihan *Indonesia / Inggris / Keduanya* hanya mengganti kata kunci mood (`Mood::spotifyKeywords()`), karena Spotify mencocokkan kata pada judul/artis/album dan tidak punya filter bahasa. Jadi kecocokan bahasa dan suasana bersifat **perkiraan**. Kotak pencarian bebas (judul/artis) memberi kendali penuh. `SPOTIFY_MARKET=ID` menentukan katalog yang tersedia.
-- **Pemutaran:** Embed resmi (`https://open.spotify.com/embed/track/{id}`), baru dimuat setelah pengguna menekan "Putar di sini" (agar tidak ada pihak ketiga yang dimuat sebelum diminta). ID dari API divalidasi (22 karakter alfanumerik). Tanpa login Spotify di browser, Embed biasanya hanya memutar cuplikan. Tidak ada unduhan atau hosting ulang.
+- **Pemutaran:** pengguna dapat menghubungkan akun melalui OAuth Authorization Code dengan PKCE (`state` diverifikasi, verifier hanya di sesi). Access/refresh token tersimpan dalam atribut database terenkripsi Laravel; endpoint token login mengirim access token singkat dengan `Cache-Control: no-store`. Pemutaran penuh menggunakan Web Playback SDK dan scope `streaming`, `user-read-playback-state`, `user-modify-playback-state`, `user-read-email`, dan `user-read-private`. Tanpa akun terhubung, pemutar memakai Spotify Embed resmi yang mungkin hanya menyediakan preview. Tidak ada unduhan atau hosting ulang.
 - **Validasi:** lagu tanpa ID valid, tanpa artis, atau `is_playable=false` dibuang; tidak ada data karangan. Cache hasil hanya 10 menit (`SPOTIFY_CACHE_SECONDS`).
 - **Syarat dan batas Spotify (penting):**
   - Aplikasi mode pengembangan **mensyaratkan pemilik akun developer berlangganan Spotify Premium**; jika langganan berhenti, aplikasi berhenti bekerja.
   - Mode pengembangan ditujukan untuk eksperimen/proyek pribadi non-komersial; kuota dihitung per akun developer dan 429 dapat membawa `reason: QUOTA_EXCEEDED`.
   - Field `popularity` dan `available_markets` sudah dihapus dari respons; kode tidak memakainya.
-  - **Belum bisa diverifikasi dari sini:** apakah pencarian dengan Client Credentials tetap diizinkan untuk akunmu. Jalankan `ruangrasa:cek-spotify`. Bila Spotify menjawab 403, jalur ini tidak tersedia tanpa login Spotify per pengguna (dibatasi 5 pengguna di mode pengembangan) dan tidak diimplementasikan; gunakan Jamendo.
+  - Web Playback SDK memerlukan Premium dan ketersediaan konten ditentukan Spotify untuk akun/perangkat/wilayah. Lagu yang tidak dapat diputar penuh memberi pesan dan tautan Buka Spotify.
+  - Spotify menyatakan Web Playback SDK tidak boleh digunakan pada proyek komersial tanpa persetujuan tertulis terlebih dahulu. Pastikan status penggunaan RuangRasa sesuai sebelum produksi.
+  - Daftarkan callback yang persis sama dengan `SPOTIFY_REDIRECT_URI` di Spotify Developer Dashboard. Mode pengembangan Spotify membatasi aplikasi baru hingga 5 pengguna yang diizinkan; pemilik app juga wajib tetap Premium.
   - Konten Spotify tidak boleh dipakai untuk melatih model AI; RuangRasa tidak melakukannya.
 
 ## 4. Alternatif: YouTube

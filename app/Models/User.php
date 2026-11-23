@@ -52,6 +52,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(SavedMusicTrack::class);
     }
 
+    public function spotifyConnection(): HasOne
+    {
+        return $this->hasOne(SpotifyConnection::class);
+    }
+
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);

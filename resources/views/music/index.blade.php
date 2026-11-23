@@ -17,6 +17,21 @@
     @endforeach
 </div>
 
+<span id="spotify-account" data-connected="{{ $spotifyConnected ? '1' : '0' }}" hidden></span>
+@if ($source === 'spotify')
+    @error('spotify')<div class="rr-alert rr-alert-err mb-3" role="alert">{{ $message }}</div>@enderror
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-live="polite">
+        @if ($spotifyConnected)
+            <span class="small text-success"><i class="bi bi-check-circle-fill"></i> Akun Spotify terhubung</span>
+            <form method="POST" action="{{ route('music.spotify.disconnect') }}" class="d-inline" data-confirm="Putuskan koneksi Spotify dari RuangRasa?"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="DELETE"><button type="submit" class="btn btn-sm btn-soft">Putuskan koneksi</button></form>
+            <span class="small text-muted">Pemutaran penuh memerlukan Premium dan ketersediaan lagu di wilayah akun.</span>
+        @else
+            <a class="btn btn-sm btn-soft" href="{{ route('music.spotify.connect') }}"><i class="bi bi-spotify"></i> Hubungkan Spotify Premium</a>
+            <span class="small text-muted">Embed Spotify tetap dapat dipakai tanpa menghubungkan akun.</span>
+        @endif
+    </div>
+@endif
+
 <form method="GET" action="{{ route('music.index') }}" class="search-bar mb-4" role="search">
     <input type="hidden" name="sumber" value="{{ $source }}">
     <input type="hidden" name="bahasa" value="{{ $language }}">
@@ -137,7 +152,7 @@
                 </div>
             </div>
         @endforeach
-        <p class="small text-muted mt-3 mb-0">Lagu dicari lewat API Spotify, tetapi durasi pemutaran ditentukan oleh Spotify Embed dan dukungan browser/perangkat. Jika hanya terdengar preview singkat, coba Chrome, Firefox, Edge, atau Safari terbaru dan buka Spotify untuk memastikan lagu dapat diputar penuh di akunmu. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik. <a href="https://developer.spotify.com/documentation/embeds/tutorials/troubleshooting" target="_blank" rel="noopener noreferrer">Bantuan pemutaran Spotify</a>.</p>
+        <p class="small text-muted mt-3 mb-0">Jika akun Spotify Premium sudah terhubung, RuangRasa menggunakan Web Playback SDK resmi. Ketersediaan pemutaran tetap ditentukan oleh Spotify untuk akun dan wilayahmu. Embed dapat hanya memutar preview; gunakan Buka Spotify jika pemutaran penuh tidak tersedia. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
     </div>
 @endif
 

@@ -92,6 +92,7 @@ class MusicController extends Controller
                 ->get(['provider', 'track_id'])
                 ->mapWithKeys(fn (SavedMusicTrack $track) => [$track->provider.'|'.$track->track_id => true])
                 ->all(),
+            'spotifyConnected' => $request->user()->spotifyConnection()->exists(),
             'latestMood' => $request->user()->moodEntries()->newestFirst()->first()?->mood,
         ]);
     }
