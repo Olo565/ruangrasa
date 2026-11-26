@@ -67,6 +67,9 @@
   let spotifySdkLoading = false;
   let spotifySdkUnsupported = false;
   let spotifySdkPremiumRequired = false;
+  let spotifyAccessToken = null;
+  let spotifyAccessTokenExpiresAt = 0;
+  let spotifyTokenRequest = null;
   let spotifySdkHasTrack = false;
   let spotifySdkWasPlaying = false;
   let spotifySdkPlaying = false;
@@ -425,17 +428,35 @@
   }
 
   function spotifyToken(forceRefresh) {
+    if (!forceRefresh && spotifyAccessToken && spotifyAccessTokenExpiresAt > Date.now() + 30000) {
+      return Promise.resolve(spotifyAccessToken);
+    }
+    if (!forceRefresh && spotifyTokenRequest) { return spotifyTokenRequest; }
+
     const player = document.getElementById('spotify-player');
     const rawUrl = player?.dataset.spotifyTokenUrl || '/musik/spotify/token';
     const baseUrl = toInternalUrl(rawUrl) || rawUrl;
     const url = forceRefresh ? baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'refresh=1' : baseUrl;
-    return fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+    let request;
+    request = fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) {
           throw new Error(response.status === 401 ? 'Akun Spotify perlu dihubungkan kembali.' : 'Token Spotify belum tersedia.');
         }
         return response.json();
-      }).then(function (data) { return data.access_token; });
+      }).then(function (data) {
+        if (!data || typeof data.access_token !== 'string' || !data.access_token) {
+          throw new Error('Token Spotify belum tersedia.');
+        }
+        spotifyAccessToken = data.access_token;
+        const expiresIn = Number(data.expires_in);
+        spotifyAccessTokenExpiresAt = Date.now() + (Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn * 1000 : 0);
+        return spotifyAccessToken;
+      }).finally(function () {
+        if (spotifyTokenRequest === request) { spotifyTokenRequest = null; }
+      });
+    spotifyTokenRequest = request;
+    return request;
   }
 
   function playSpotifySdkTrack(track, retried) {
@@ -453,6 +474,8 @@
         spotifySdkPlaying = true;
         spotifySdkWasPlaying = true;
         spotifyPendingTrack = null;
+        const host = document.getElementById('spotify-player-frame');
+        if (host) { host.replaceChildren(); host.hidden = true; }
         setMusicPlayerStatus('Memutar penuh via Spotify');
         setPlayPauseButtonState(true);
         savePlayerState(true);
@@ -529,7 +552,25 @@
 
   function ensureSpotifySdk() {
     if (spotifySdkUnsupported || spotifySdkPremiumRequired) { return; }
-    if (spotifySdkPlayer) { return; }
+    if (spotifySdkPlayer) {
+      if (!spotifySdkReady && !spotifySdkLoading) {
+        spotifySdkLoading = true;
+        spotifySdkPlayer.connect().then(function (connected) {
+          if (!connected) {
+            spotifySdkLoading = false;
+            if (activeMusicProvider === 'spotify') {
+              setMusicPlayerStatus('Pemutar Spotify belum tersambung. Lagu tetap bisa diputar dari pemutar Spotify.');
+            }
+          }
+        }).catch(function () {
+          spotifySdkLoading = false;
+          if (activeMusicProvider === 'spotify') {
+            setMusicPlayerStatus('Pemutar Spotify belum tersambung. Lagu tetap bisa diputar dari pemutar Spotify.');
+          }
+        });
+      }
+      return;
+    }
     if (spotifySdkLoading) { return; }
     const playerEl = document.getElementById('spotify-player');
     if (!playerEl || !playerEl.dataset.spotifyClientId) {
@@ -561,6 +602,14 @@
         if (activeMusicProvider === 'spotify') {
           if (spotifyPendingTrack && isSpotifyConnected() && !spotifySdkPremiumRequired) {
             playSpotifySdkTrack(spotifyPendingTrack);
+          } else if (document.querySelector('#spotify-player-frame iframe')) {
+            const controls = document.getElementById('music-player-controls');
+            const playPause = document.getElementById('music-player-play-pause');
+            const volume = document.getElementById('jamendo-player-volume');
+            if (controls) { controls.hidden = false; }
+            if (playPause) { playPause.hidden = false; }
+            if (volume) { volume.hidden = false; }
+            setMusicPlayerStatus('Lagu siap diputar. Gunakan tombol Putar di popup atau pemutar Spotify.');
           } else {
             setMusicPlayerStatus('Pemutar Spotify siap. Tekan putar untuk memulai.');
           }
@@ -673,7 +722,7 @@
     spotifyAdvancing = true;
     const current = spotifyCandidates.find(function (item) { return item.id === spotifyCurrentId; }) || spotifyCurrentTrack;
     if (current) { spotifyHistory.push(current); }
-    activateSpotifyTrack(next, 'Memuat lagu berikutnya…', true);
+    activateSpotifyTrack(next, 'Memuat lagu berikutnya…', true, true);
   }
 
   function playPreviousSpotify() {
@@ -682,7 +731,7 @@
     const current = spotifyCandidates.find(function (item) { return item.id === spotifyCurrentId; }) || spotifyCurrentTrack;
     if (current) { spotifyQueue.unshift(current); }
     spotifyAdvancing = true;
-    activateSpotifyTrack(previous, 'Memutar lagu sebelumnya…', true);
+    activateSpotifyTrack(previous, 'Memutar lagu sebelumnya…', true, true);
   }
 
   function scheduleSpotifyAdvance(milliseconds) {
@@ -832,7 +881,7 @@
     ensureSpotifyHost();
   }
 
-  function activateSpotifyTrack(track, status, autoPlay) {
+  function activateSpotifyTrack(track, status, autoPlay, showFallbackWhilePreparing) {
     if (!track || !/^[A-Za-z0-9]{22}$/.test(track.id)) { return; }
     ensureSpotifyHost();
     const host = document.getElementById('spotify-player-frame');
@@ -844,6 +893,8 @@
     const playPause = document.getElementById('music-player-play-pause');
     const nextButton = document.getElementById('music-player-next');
     const previousButton = document.getElementById('music-player-previous');
+    const showImmediateFallback = Boolean(showFallbackWhilePreparing && autoPlay !== false
+      && (!spotifySdkPlayer || !spotifySdkReady || !spotifySdkDeviceId));
 
     activeMusicProvider = 'spotify';
     spotifyCurrentTrack = track;
@@ -868,20 +919,29 @@
 
     const canUseSdk = isSpotifyConnected() && !spotifySdkUnsupported && !spotifySdkPremiumRequired;
     if (canUseSdk) {
-      if (host) { host.replaceChildren(); host.hidden = true; }
-      if (playPause) { playPause.hidden = false; }
-      if (volume) { volume.hidden = false; }
-      if (volumeInput && Number.isFinite(playerVolume)) { volumeInput.value = String(playerVolume); }
-      setPlayPauseButtonState(false);
-      spotifyPendingTrack = autoPlay === false ? null : track;
-      if (spotifySdkPlayer && spotifySdkReady && spotifySdkDeviceId) {
+      if (showImmediateFallback) {
+        spotifyPendingTrack = null;
+        if (playPause) { playPause.hidden = true; }
+        if (volume) { volume.hidden = true; }
+        renderSpotifyFallback(track);
+        setMusicPlayerStatus('Lagu berikutnya siap diputar. Tekan tombol Putar di pemutar Spotify.');
+        ensureSpotifySdk();
+      } else {
+        if (host) { host.replaceChildren(); host.hidden = true; }
+        if (playPause) { playPause.hidden = false; }
+        if (volume) { volume.hidden = false; }
+        if (volumeInput && Number.isFinite(playerVolume)) { volumeInput.value = String(playerVolume); }
+        setPlayPauseButtonState(false);
+        spotifyPendingTrack = autoPlay === false ? null : track;
+      }
+      if (!showImmediateFallback && spotifySdkPlayer && spotifySdkReady && spotifySdkDeviceId) {
         if (autoPlay === false) {
           setMusicPlayerStatus(status || 'Pemutar Spotify siap. Tekan putar untuk memulai.');
         } else {
           setMusicPlayerStatus(status || 'Memuat Spotify…');
           playSpotifySdkTrack(track);
         }
-      } else {
+      } else if (!showImmediateFallback) {
         setMusicPlayerStatus('Menyiapkan pemutar Spotify…');
         ensureSpotifySdk();
       }
