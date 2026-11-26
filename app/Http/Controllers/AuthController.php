@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Rules\EmailDomainHasMailRecord;
+use App\Services\AccountDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -60,6 +61,31 @@ class AuthController extends Controller
             return redirect()->route($intent)->withErrors(['google' => 'Masuk lewat Google belum dikonfigurasi oleh pengelola aplikasi.']);
         }
 
+        return $this->startGoogleOAuth($request, $intent);
+    }
+
+    public function redirectToGoogleForAccountDeletion(Request $request)
+    {
+        $user = $request->user();
+        $expectedUserId = $request->session()->get('google_oauth_delete_user_id');
+
+        if (! $user || ! $user->google_id || (int) $expectedUserId !== $user->id) {
+            $request->session()->forget('google_oauth_delete_user_id');
+
+            return redirect()->route('settings')->withErrors(['google' => 'Mulai penghapusan akun dari halaman pengaturan.']);
+        }
+
+        if (! filled(config('services.google.client_id')) || ! filled(config('services.google.client_secret'))) {
+            $request->session()->forget('google_oauth_delete_user_id');
+
+            return redirect()->route('settings')->withErrors(['google' => 'Masuk lewat Google belum dikonfigurasi oleh pengelola aplikasi.']);
+        }
+
+        return $this->startGoogleOAuth($request, 'delete-account');
+    }
+
+    private function startGoogleOAuth(Request $request, string $intent)
+    {
         $state = Str::random(40);
         $request->session()->put('google_oauth_state', $state);
         $request->session()->put('google_oauth_intent', $intent);
@@ -74,14 +100,19 @@ class AuthController extends Controller
         ]));
     }
 
-    public function handleGoogleCallback(Request $request)
+    public function handleGoogleCallback(Request $request, AccountDeletionService $accountDeletion)
     {
         $state = (string) $request->session()->pull('google_oauth_state');
         $intent = $request->session()->pull('google_oauth_intent', 'register');
-        $returnRoute = $intent === 'login' ? 'login' : 'register';
+        $isAccountDeletion = $intent === 'delete-account';
+        $returnRoute = $isAccountDeletion ? 'settings' : ($intent === 'login' ? 'login' : 'register');
         abort_unless($state !== '' && hash_equals($state, (string) $request->query('state')), 419);
 
         if ($request->filled('error') || ! $request->filled('code')) {
+            if ($isAccountDeletion) {
+                $request->session()->forget('google_oauth_delete_user_id');
+            }
+
             return redirect()->route($returnRoute)->withErrors(['google' => 'Proses Google dibatalkan atau gagal.']);
         }
 
@@ -101,6 +132,10 @@ class AuthController extends Controller
             $profile = Http::withToken($token['access_token'])->timeout(10)
                 ->get('https://openidconnect.googleapis.com/v1/userinfo')->throw()->json();
         } catch (\Throwable) {
+            if ($isAccountDeletion) {
+                $request->session()->forget('google_oauth_delete_user_id');
+            }
+
             return redirect()->route($returnRoute)->withErrors(['google' => 'Google sedang tidak bisa dihubungi. Coba lagi nanti.']);
         }
 
@@ -109,7 +144,27 @@ class AuthController extends Controller
             || ! filter_var($profile['email'] ?? null, FILTER_VALIDATE_EMAIL)
             || ! is_string($profile['sub'] ?? null)
             || $profile['sub'] === '') {
+            if ($isAccountDeletion) {
+                $request->session()->forget('google_oauth_delete_user_id');
+            }
+
             return redirect()->route($returnRoute)->withErrors(['google' => 'Google harus memverifikasi alamat email sebelum melanjutkan.']);
+        }
+
+        if ($isAccountDeletion) {
+            $expectedUserId = $request->session()->pull('google_oauth_delete_user_id');
+            $user = $request->user();
+
+            if (! $user
+                || (int) $expectedUserId !== $user->id
+                || ! $user->google_id
+                || ! hash_equals((string) $user->google_id, (string) $profile['sub'])) {
+                return redirect()->route('settings')->withErrors(['google' => 'Akun Google tidak cocok dengan akun RuangRasa ini. Akun tidak dihapus.']);
+            }
+
+            $accountDeletion->delete($request, $user);
+
+            return redirect()->route('home')->with('status', 'Akun dan seluruh datamu sudah dihapus.');
         }
 
         $email = Str::lower(trim((string) $profile['email']));

@@ -149,14 +149,32 @@
             @method('DELETE')
             <h2 class="rr-h h5">Hapus akun</h2>
             <p class="small text-muted">Akun beserta seluruh catatan, jurnal, percakapan, playlist, dan pengaturanmu akan dihapus permanen.</p>
-            <div class="mb-3">
-                <label for="delete_password" class="form-label">Masukkan password untuk konfirmasi</label>
-                <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
-                @error('password', 'deleteAccount')
-                    <div class="invalid-feedback">{{ $message }}</div>
+            @if ($user->google_id)
+                <p class="small text-muted">Pilih password RuangRasa jika akun ini juga menggunakannya, atau autentikasi ulang dengan akun Google yang terhubung. Kami tidak meminta password Google.</p>
+                @error('google')
+                    <p class="small text-danger" role="alert">{{ $message }}</p>
                 @enderror
-            </div>
-            <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>
+                <div class="mb-3">
+                    <label for="delete_password" class="form-label">Password RuangRasa (opsional)</label>
+                    <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror">
+                    @error('password', 'deleteAccount')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" name="confirm_with_password" value="1" class="btn btn-danger-soft btn-sm">Hapus dengan password RuangRasa</button>
+                    <button type="submit" name="confirm_with_google" value="1" class="btn btn-danger-soft btn-sm">Verifikasi dengan Google dan hapus akun</button>
+                </div>
+            @else
+                <div class="mb-3">
+                    <label for="delete_password" class="form-label">Masukkan password untuk konfirmasi</label>
+                    <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
+                    @error('password', 'deleteAccount')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>
+            @endif
         </form>
     </div>
 </div>

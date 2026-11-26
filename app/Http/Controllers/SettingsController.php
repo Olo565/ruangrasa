@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
+use App\Services\AccountDeletionService;
 use App\Services\PushNotificationService;
 
 class SettingsController extends Controller
@@ -142,19 +143,23 @@ class SettingsController extends Controller
         return redirect()->route('settings')->with('status', 'Data yang kamu pilih sudah dihapus.');
     }
 
-    public function destroyAccount(Request $request)
+    public function destroyAccount(Request $request, AccountDeletionService $accountDeletion)
     {
+        $user = $request->user();
+
+        if ($user->google_id
+            && ($request->boolean('confirm_with_google')
+                || (! $request->boolean('confirm_with_password') && ! $request->filled('password')))) {
+            $request->session()->put('google_oauth_delete_user_id', $user->id);
+
+            return redirect()->route('google.account-delete.redirect');
+        }
+
         $request->validateWithBag('deleteAccount', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
-
-        Auth::logout();
-        $user->delete(); // seluruh data terkait ikut terhapus (foreign key cascade)
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $accountDeletion->delete($request, $user);
 
         return redirect()->route('home')->with('status', 'Akun dan seluruh datamu sudah dihapus.');
     }

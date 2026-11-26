@@ -84,6 +84,10 @@ class SpotifyTest extends TestCase
             ->assertSee('Artis Satu, Artis Dua')
             ->assertSee('data-spotify-id="'.self::TRACK_ID.'"', false)
             ->assertSee('https://open.spotify.com/track/'.self::TRACK_ID, false)
+            ->assertSee('id="spotify-open-player"', false)
+            ->assertSee('Buka Spotify')
+            ->assertSee('id="music-player-previous"', false)
+            ->assertSee('id="music-player-next"', false)
             ->assertDontSee('<iframe', false);
 
         // 1 token + 2 pencarian (dua kata kunci)

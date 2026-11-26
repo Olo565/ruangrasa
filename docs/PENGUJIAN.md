@@ -16,7 +16,7 @@ Perilaku pemutar saat navigasi halaman/form masih perlu diperiksa manual di brow
 | `ChatTest` | Key kosong, persetujuan, sukses + enkripsi + tanpa identitas, konteks riwayat, validasi, 9 jenis kegagalan API (500, 429, 403, 400, 404, respons tidak valid, bukan JSON, diblokir, kosong), putus koneksi, krisis, percakapan sementara tidak masuk DB, hapus, rate limit |
 | `MusicTest` | Belum dikonfigurasi, data hanya dari API, lagu tidak lengkap/berbahaya dibuang, hasil kosong, kegagalan API (HTTP 500, bukan JSON, struktur tidak valid, status gagal, koneksi), mood tidak valid, cache, preferensi |
 | `SpotifyTest` | Belum dikonfigurasi, token Basic auth + Bearer, keyword per bahasa, token dipakai ulang, pencarian bebas (limit 10), lagu tidak valid dibuang, hasil kosong, kegagalan (token ditolak, 403, 429, 500, bukan JSON, struktur salah, koneksi), refresh token 401, validasi parameter, sumber bawaan |
-| `AccountAndPrivacyTest` | Hapus akun (password benar/salah, cascade, tidak menyentuh pengguna lain), hapus per kategori, ekspor, pengaturan privasi, ganti password |
+| `AccountAndPrivacyTest` | Hapus akun (password email benar/salah, autentikasi ulang Google berhasil/gagal/dibatalkan, pemeriksaan identitas Google, cascade, tidak menyentuh pengguna lain), hapus per kategori, ekspor, pengaturan privasi, ganti password |
 | `ReflectionServiceTest` | Ringkasan hanya dari data nyata, kondisi tanpa data, tanpa bahasa diagnostik |
 | `Unit/CrisisDetectorTest` | Frasa krisis terdeteksi; kalimat biasa (mis. "matikan lampu") tidak |
 | `PageTest` | Halaman publik, header keamanan, tanpa statistik palsu |
