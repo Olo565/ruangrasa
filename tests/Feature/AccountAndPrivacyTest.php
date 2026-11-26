@@ -72,12 +72,30 @@ class AccountAndPrivacyTest extends TestCase
         $other = User::factory()->create();
         $this->fillData($this->user);
         $this->fillData($other);
-
+        $this->user->savedMusicTracks()->create([
+            'provider' => 'spotify',
+            'track_id' => 'abcdefghijklmnopqrstuv',
+            'title' => 'Synthetic track',
+            'artist' => 'Synthetic artist',
+            'source_url' => 'https://open.spotify.com/track/abcdefghijklmnopqrstuv',
+        ]);
+        $this->user->spotifyConnection()->create([
+            'spotify_user_id' => 'synthetic-spotify-user',
+            'access_token' => 'synthetic-access-token',
+            'refresh_token' => 'synthetic-refresh-token',
+            'expires_at' => now()->addHour(),
+        ]);
+        $this->user->pushSubscriptions()->create([
+            'endpoint' => 'https://push.example.test/audit',
+            'endpoint_hash' => hash('sha256', 'synthetic-push-endpoint'),
+            'public_key' => 'synthetic-public-key',
+            'auth_token' => 'synthetic-auth-token',
+        ]);
         $this->delete('/pengaturan/akun', ['password' => UserFactory::TEST_PASSWORD])->assertRedirect('/');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['id' => $this->user->id]);
-        foreach (['mood_entries', 'journal_entries', 'chat_sessions', 'music_preferences', 'user_settings'] as $table) {
+        foreach (['mood_entries', 'journal_entries', 'chat_sessions', 'music_preferences', 'user_settings', 'saved_music_tracks', 'spotify_connections', 'push_subscriptions'] as $table) {
             $this->assertDatabaseMissing($table, ['user_id' => $this->user->id]);
         }
         $this->assertDatabaseCount('chat_messages', 1); // hanya milik pengguna lain

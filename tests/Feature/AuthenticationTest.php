@@ -10,6 +10,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -20,6 +21,34 @@ class AuthenticationTest extends TestCase
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/dashboard')->assertRedirect('/masuk');
+    }
+
+    public function test_password_reset_flow_uses_generic_response_and_updates_password(): void
+    {
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+        Notification::fake();
+        $genericStatus = 'Jika email tersebut terdaftar, tautan untuk mengatur ulang password akan dikirim.';
+
+        $this->from('/lupa-password')->post('/lupa-password', ['email' => $user->email])
+            ->assertRedirect('/lupa-password')
+            ->assertSessionHas('status', $genericStatus);
+        $this->from('/lupa-password')->post('/lupa-password', ['email' => 'not-registered@example.com'])
+            ->assertRedirect('/lupa-password')
+            ->assertSessionHas('status', $genericStatus);
+
+        $token = Password::broker()->createToken($user);
+        $newPassword = 'ResetPassword2026';
+
+        $this->post('/reset-password', [
+            'email' => $user->email,
+            'token' => $token,
+            'password' => $newPassword,
+            'password_confirmation' => $newPassword,
+        ])->assertRedirect('/masuk')
+            ->assertSessionHas('status', 'Password berhasil diperbarui. Silakan masuk dengan password barumu.');
+
+        $this->assertTrue(Hash::check($newPassword, $user->fresh()->password));
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
     }
 
     public function test_user_can_register(): void
@@ -43,6 +72,19 @@ class AuthenticationTest extends TestCase
         $this->assertNull($user->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
         $this->assertDatabaseHas('user_settings', ['user_id' => $user->id, 'ai_consent' => false]);
+    }
+
+    public function test_verification_notification_renders_successfully(): void
+    {
+        $user = User::factory()->unverified()->create();
+        URL::forceRootUrl('http://127.0.0.1:8000');
+        URL::forceScheme('http');
+
+        $mail = (new VerifyEmail())->toMail($user)->render();
+
+        $this->assertNotSame('', $mail);
+        $this->assertStringContainsString('Verify Email Address', $mail);
+        $this->assertStringContainsString('http://127.0.0.1:8000/email/verifikasi/', $mail);
     }
 
     public function test_registration_rejects_email_with_nonexistent_domain(): void
