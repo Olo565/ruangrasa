@@ -633,10 +633,19 @@
         }
         setMusicPlayerStatus('Pemutaran di sini tidak tersedia untuk akun ini. Buka Spotify atau pilih Jamendo.');
       });
-      spotifySdkPlayer.addListener('playback_error', function () {
+      spotifySdkPlayer.addListener('playback_error', function (event) {
         spotifySdkPlaying = false;
         setPlayPauseButtonState(false);
-        setMusicPlayerStatus('Pemutaran penuh tidak tersedia untuk lagu atau wilayah akun ini. Gunakan Buka Spotify.');
+        const track = spotifyCurrentTrack;
+        const playPause = document.getElementById('music-player-play-pause');
+        const volume = document.getElementById('jamendo-player-volume');
+        if (playPause) { playPause.hidden = true; }
+        if (volume) { volume.hidden = true; }
+        if (track) { renderSpotifyFallback(track); }
+        const detail = typeof event?.message === 'string' ? event.message.trim() : '';
+        setMusicPlayerStatus(detail
+          ? 'Pemutar beralih ke Spotify. Coba tombol putar di atas. (' + detail + ')'
+          : 'Pemutar beralih ke Spotify. Coba tombol putar di atas atau buka Spotify.');
       });
       spotifySdkPlayer.connect().then(function (connected) {
         if (!connected && activeMusicProvider === 'spotify') {
