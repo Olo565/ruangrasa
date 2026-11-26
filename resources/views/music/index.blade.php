@@ -8,11 +8,11 @@
     );
 @endphp
 <h1 class="rr-h h2 mb-1">Musik pendamping</h1>
-<p class="text-muted mb-3">Pilih suasana, lalu RuangRasa mencarikan lagu. Musik hanya menemani; tidak ada jaminan lagu tertentu akan menghilangkan sedih atau cemas.</p>
+<p class="text-muted mb-3">Spotify tetap menjadi sumber utama. API Spotify di RuangRasa hanya dipakai untuk mencari lagu; pemutaran tetap mengikuti aturan player Spotify. Embed tanpa sesi Spotify yang aktif mungkin hanya memutar preview. Untuk pemutaran penuh di RuangRasa, hubungkan akun Spotify Premium. Jamendo tersedia sebagai alternatif tanpa menautkan akun.</p>
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <span class="small fw-semibold">Sumber:</span>
-    @foreach (['spotify' => 'Spotify', 'jamendo' => 'Jamendo'] as $key => $label)
+    @foreach (['spotify' => 'Spotify', 'jamendo' => 'Jamendo · putar langsung'] as $key => $label)
         <a class="btn btn-sm {{ $source === $key ? 'btn-primary' : 'btn-soft' }}" href="{{ route('music.index', $params(['sumber' => $key, 'bahasa' => $key === 'spotify' ? $language : null])) }}">{{ $label }}</a>
     @endforeach
 </div>
@@ -24,10 +24,10 @@
         @if ($spotifyConnected)
             <span class="small text-success"><i class="bi bi-check-circle-fill"></i> Akun Spotify terhubung</span>
             <form method="POST" action="{{ route('music.spotify.disconnect') }}" class="d-inline" data-confirm="Putuskan koneksi Spotify dari RuangRasa?"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="DELETE"><button type="submit" class="btn btn-sm btn-soft">Putuskan koneksi</button></form>
-            <span class="small text-muted">Pemutaran penuh memerlukan Premium dan ketersediaan lagu di wilayah akun.</span>
+            <span class="small text-muted">Pemutaran penuh memakai Web Playback SDK (wajib akun Spotify Premium, dukungan DRM browser desktop, dan ketersediaan lagu di wilayah akun).</span>
         @else
             <a class="btn btn-sm btn-soft" href="{{ route('music.spotify.connect') }}"><i class="bi bi-spotify"></i> Hubungkan Spotify Premium</a>
-            <span class="small text-muted">Embed Spotify tetap dapat dipakai tanpa menghubungkan akun.</span>
+            <span class="small text-muted">Tanpa koneksi akun masing-masing pengguna, Spotify Embed hanya memutar preview (±30 detik) jika browser belum masuk ke sesi Spotify.</span>
         @endif
     </div>
 @endif
@@ -81,11 +81,11 @@
                     <div class="small text-muted">{{ $saved->artist }}@if ($saved->album), album {{ $saved->album }}@endif · {{ ucfirst($saved->provider) }}</div>
                     @if ($saved->provider === 'spotify')
                         <div class="mt-2">
-                            <button type="button" class="btn btn-soft btn-sm" data-spotify-id="{{ $saved->track_id }}" data-title="{{ $saved->title }}" data-artist="{{ $saved->artist }}"><i class="bi bi-play-fill"></i> Putar di sini</button>
+                            <button type="button" class="btn btn-soft btn-sm" data-spotify-id="{{ $saved->track_id }}" data-title="{{ $saved->title }}" data-artist="{{ $saved->artist }}" data-duration="0"><i class="bi bi-play-fill"></i> Putar di sini</button>
                             <a class="btn btn-sm" href="{{ $saved->source_url }}" target="_blank" rel="noopener noreferrer">Buka di Spotify</a>
                         </div>
                     @else
-                        <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-audio="{{ $saved->audio_url }}" data-title="{{ $saved->title }}" data-artist="{{ $saved->artist }}" data-image="{{ $saved->image_url }}"><i class="bi bi-play-fill"></i> Putar</button>
+                        <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-track-id="{{ $saved->track_id }}" data-audio="{{ $saved->audio_url }}" data-title="{{ $saved->title }}" data-artist="{{ $saved->artist }}" data-image="{{ $saved->image_url }}" data-from-saved="1"><i class="bi bi-play-fill"></i> Putar</button>
                         <div class="small mt-1">
                             <a href="{{ $saved->source_url }}" target="_blank" rel="noopener noreferrer">Lihat di Jamendo</a>
                             @if ($saved->license_url)
@@ -108,7 +108,7 @@
         <div class="rr-alert rr-alert-warn" role="status"><i class="bi bi-info-circle"></i><div><strong>Layanan musik belum dikonfigurasi.</strong><br>Pemilik aplikasi perlu mengisi <code>JAMENDO_CLIENT_ID</code> di file <code>.env</code> (lihat PANDUAN-INSTALASI.md). Tidak ada daftar lagu contoh yang ditampilkan.</div></div>
     @endif
 @elseif ($status === 'error')
-    <div class="rr-alert rr-alert-err" role="alert"><i class="bi bi-exclamation-triangle"></i><div><strong>Lagu belum bisa dimuat.</strong><br>{{ $error }}</div></div>
+    <div class="rr-alert rr-alert-err" role="alert"><i class="bi bi-exclamation-triangle"></i><div><strong>Lagu belum bisa dimuat.</strong><br>{{ $error }}@if ($source === 'spotify' && ($jamendoConfigured ?? false))<div class="mt-2"><a class="btn btn-soft btn-sm" href="{{ route('music.index', $params(['sumber' => 'jamendo', 'bahasa' => null])) }}">Coba sumber Jamendo</a></div>@endif</div></div>
 @elseif ($status === 'empty')
     <div class="rr-alert rr-alert-warn" role="status"><i class="bi bi-search"></i><div>Tidak ada lagu yang cocok untuk pencarian ini. Coba suasana atau kata kunci lain{{ $source === 'jamendo' ? ', kurangi filter genre, atau matikan "hanya instrumental" di preferensi' : '' }}.</div></div>
 @endif
@@ -152,7 +152,7 @@
                 </div>
             </div>
         @endforeach
-        <p class="small text-muted mt-3 mb-0">Jika akun Spotify Premium sudah terhubung, RuangRasa menggunakan Web Playback SDK resmi. Ketersediaan pemutaran tetap ditentukan oleh Spotify untuk akun dan wilayahmu. Embed dapat hanya memutar preview; gunakan Buka Spotify jika pemutaran penuh tidak tersedia. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
+        <p class="small text-muted mt-3 mb-0">Akun Spotify Premium yang terhubung memakai Web Playback SDK resmi. Tanpa koneksi, pemutaran memakai Spotify Embed dan mungkin berupa preview, bergantung pada sesi Spotify, browser, dan wilayah. Gunakan Buka Spotify jika pemutaran penuh tidak tersedia. <a href="https://developer.spotify.com/documentation/embeds/tutorials/troubleshooting" target="_blank" rel="noopener noreferrer">Panduan pemecahan masalah Spotify Embed</a>. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
     </div>
 @endif
 
@@ -169,7 +169,7 @@
                 <div>
                     <strong>{{ $t['name'] }}</strong>
                     <div class="small text-muted">{{ $t['artist'] }}@if ($t['album']), album {{ $t['album'] }}@endif @if ($t['duration'] > 0)(durasi {{ gmdate('i:s', $t['duration']) }})@endif</div>
-                    <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-audio="{{ $t['audio'] }}" data-title="{{ $t['name'] }}" data-artist="{{ $t['artist'] }}" data-image="{{ $t['image'] }}"><i class="bi bi-play-fill"></i> Putar</button>
+                    <button type="button" class="btn btn-soft btn-sm mt-2" data-jamendo-play data-track-id="{{ $t['id'] }}" data-audio="{{ $t['audio'] }}" data-title="{{ $t['name'] }}" data-artist="{{ $t['artist'] }}" data-image="{{ $t['image'] }}"><i class="bi bi-play-fill"></i> Putar</button>
                     @if (! isset($savedTrackKeys['jamendo|'.$t['id']]))
                         <form method="POST" action="{{ route('music.playlist.store') }}" class="mt-2" data-preserve-player-navigation><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="provider" value="jamendo"><input type="hidden" name="track_id" value="{{ $t['id'] }}"><input type="hidden" name="title" value="{{ $t['name'] }}"><input type="hidden" name="artist" value="{{ $t['artist'] }}"><input type="hidden" name="album" value="{{ $t['album'] }}"><input type="hidden" name="image_url" value="{{ $t['image'] }}"><input type="hidden" name="audio_url" value="{{ $t['audio'] }}"><input type="hidden" name="source_url" value="{{ $t['share_url'] }}"><input type="hidden" name="license_url" value="{{ $t['license_url'] }}"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-bookmark-plus"></i> Simpan ke Playlist RuangRasa</button></form>
                     @else
@@ -194,7 +194,7 @@
         <div class="rr-panel h-100">
             <h2 class="rr-h h5">Preferensi musik (Jamendo)</h2>
             <p class="small text-muted">Genre dan pilihan instrumental berlaku untuk sumber Jamendo.</p>
-            <form method="POST" action="{{ route('music.preferences') }}">
+            <form method="POST" action="{{ route('music.preferences') }}" data-preserve-player-navigation>
                 @csrf
                 @method('PUT')
                 @php $selectedGenres = old('genres', $preference?->genres ?? []); @endphp

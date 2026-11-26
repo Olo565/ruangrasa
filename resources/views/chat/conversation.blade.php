@@ -17,13 +17,13 @@
             <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg"></i> Cerita baru</button>
         </form>
         @if ($temporary)
-            <form method="POST" action="{{ route('chat.temporary.reset') }}" data-confirm="Hapus percakapan sementara ini?">
+            <form method="POST" action="{{ route('chat.temporary.reset') }}" data-confirm="Hapus percakapan sementara ini?" data-preserve-player-navigation>
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-trash"></i> Hapus</button>
             </form>
         @else
-            <form method="POST" action="{{ route('chat.destroy', $session->id) }}" data-confirm="Hapus percakapan ini beserta seluruh pesannya?">
+            <form method="POST" action="{{ route('chat.destroy', $session->id) }}" data-confirm="Hapus percakapan ini beserta seluruh pesannya?" data-preserve-player-navigation>
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-trash"></i> Hapus</button>

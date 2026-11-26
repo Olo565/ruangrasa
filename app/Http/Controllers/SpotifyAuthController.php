@@ -14,7 +14,26 @@ class SpotifyAuthController extends Controller
 
     private function redirectUri(): string
     {
-        return (string) (config('services.spotify.redirect_uri') ?: route('music.spotify.callback'));
+        $configured = trim((string) config('services.spotify.redirect_uri'));
+        $parts = $configured !== '' ? parse_url($configured) : false;
+        $route = route('music.spotify.callback');
+
+        if ($configured !== ''
+            && filter_var($configured, FILTER_VALIDATE_URL) !== false
+            && is_array($parts)
+            && in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            && filled($parts['host'] ?? null)
+            && ($parts['path'] ?? null) === parse_url($route, PHP_URL_PATH)
+            && ! isset($parts['query'])
+            && ! isset($parts['fragment'])) {
+            return $configured;
+        }
+
+        if ($configured !== '') {
+            Log::warning('Spotify OAuth redirect URI is invalid; using the application callback route.');
+        }
+
+        return $route;
     }
 
     public function connect(Request $request)
@@ -96,7 +115,9 @@ class SpotifyAuthController extends Controller
             return response()->json(['error' => 'spotify_not_connected'], 401)->header('Cache-Control', 'no-store');
         }
 
-        if ($connection->expires_at->isPast()) {
+        $needsRefresh = $request->boolean('refresh') || now()->addSeconds(30)->greaterThanOrEqualTo($connection->expires_at);
+
+        if ($needsRefresh) {
             try {
                 $response = Http::asForm()->acceptJson()->connectTimeout(6)
                     ->timeout((int) config('services.spotify.timeout', 10))
@@ -114,9 +135,14 @@ class SpotifyAuthController extends Controller
             $data = $response->json();
             if (! $response->successful() || ! is_array($data) || ! is_string($data['access_token'] ?? null)) {
                 Log::warning('Spotify token refresh rejected.', ['http_status' => $response->status()]);
-                $connection->delete();
 
-                return response()->json(['error' => 'spotify_reconnect_required'], 401)->header('Cache-Control', 'no-store');
+                if (in_array($response->status(), [400, 401], true)) {
+                    $connection->delete();
+
+                    return response()->json(['error' => 'spotify_reconnect_required'], 401)->header('Cache-Control', 'no-store');
+                }
+
+                return response()->json(['error' => 'spotify_temporarily_unavailable'], 503)->header('Cache-Control', 'no-store');
             }
 
             $connection->access_token = $data['access_token'];
@@ -127,7 +153,10 @@ class SpotifyAuthController extends Controller
             $connection->save();
         }
 
-        return response()->json(['access_token' => $connection->access_token])
+        return response()->json([
+            'access_token' => $connection->access_token,
+            'expires_in' => max(0, (int) now()->diffInSeconds($connection->expires_at, false)),
+        ])
             ->header('Cache-Control', 'no-store, private')
             ->header('Pragma', 'no-cache');
     }

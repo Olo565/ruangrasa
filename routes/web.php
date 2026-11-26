@@ -132,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/musik/spotify/kembali', [SpotifyAuthController::class, 'callback'])->name('music.spotify.callback');
     Route::get('/musik/spotify/token', [SpotifyAuthController::class, 'token'])->middleware('throttle:music')->name('music.spotify.token');
     Route::delete('/musik/spotify', [SpotifyAuthController::class, 'disconnect'])->name('music.spotify.disconnect');
+    Route::get('/musik/jamendo/track/{trackId}', [MusicController::class, 'jamendoTrack'])->where('trackId', '[A-Za-z0-9_-]+')->middleware('throttle:music')->name('music.jamendo.track');
     Route::get('/musik', [MusicController::class, 'index'])->middleware('throttle:music')->name('music.index');
     Route::put('/musik/preferensi', [MusicController::class, 'updatePreferences'])->name('music.preferences');
     Route::post('/musik/playlist', [MusicController::class, 'saveTrack'])->middleware('throttle:music')->name('music.playlist.store');

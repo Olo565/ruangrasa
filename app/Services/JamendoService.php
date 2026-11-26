@@ -39,11 +39,8 @@ class JamendoService
             'format' => 'json',
             'limit' => max(1, min(50, $limit)),
             'fuzzytags' => implode(' ', $tags),   // OR antar-tag; yang cocok banyak tag diurutkan lebih dulu
-            'include' => 'musicinfo',
             'imagesize' => 200,
             'audioformat' => 'mp31',
-            'type' => 'single albumtrack',
-            'order' => 'popularity_month_desc',
             'boost' => 'popularity_month',
             'groupby' => 'artist_id',
         ];
@@ -73,11 +70,8 @@ class JamendoService
             'format' => 'json',
             'limit' => max(1, min(50, $limit)),
             'namesearch' => $query,
-            'include' => 'musicinfo',
             'imagesize' => 200,
             'audioformat' => 'mp31',
-            'type' => 'single albumtrack',
-            'order' => 'popularity_month_desc',
             'boost' => 'popularity_month',
             'groupby' => 'artist_id',
         ];
@@ -87,6 +81,38 @@ class JamendoService
         }
 
         return $this->fetch($params);
+    }
+
+    /**
+     * Ambil metadata dan URL audio terbaru untuk satu ID lagu Jamendo agar tidak memakai URL kedaluwarsa.
+     *
+     * @return array<string, mixed>|null
+     *
+     * @throws MusicNotConfiguredException
+     * @throws MusicServiceException
+     */
+    public function findTrack(string $trackId): ?array
+    {
+        if (! $this->isConfigured()) {
+            throw new MusicNotConfiguredException('JAMENDO_CLIENT_ID belum diisi.');
+        }
+
+        $tracks = $this->request([
+            'format' => 'json',
+            'id' => $trackId,
+            'imagesize' => 200,
+            'audioformat' => 'mp31',
+        ]);
+
+        if ($tracks === []) {
+            $tracks = $this->request([
+                'format' => 'json',
+                'id' => $trackId,
+                'audioformat' => 'mp31',
+            ]);
+        }
+
+        return $tracks[0] ?? null;
     }
 
     private function fetch(array $params): array
@@ -102,6 +128,13 @@ class JamendoService
         }
 
         $tracks = $this->request($params);
+
+        // Jamendo API terkadang mengembalikan hasil kosong bila kombinasi boost/groupby terlalu sempit.
+        if ($tracks === [] && (isset($params['boost']) || isset($params['groupby']))) {
+            $fallbackParams = $params;
+            unset($fallbackParams['boost'], $fallbackParams['groupby']);
+            $tracks = $this->request($fallbackParams);
+        }
 
         $ttl = (int) config('services.jamendo.cache_seconds', 600);
         if ($ttl > 0 && $tracks !== []) {

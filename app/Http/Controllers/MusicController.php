@@ -29,7 +29,7 @@ class MusicController extends Controller
 
         $mood = isset($validated['mood']) ? Mood::from($validated['mood']) : null;
         $language = $validated['bahasa'] ?? 'semua';
-        $source = $validated['sumber'] ?? ($this->spotify->isConfigured() ? 'spotify' : 'jamendo');
+        $source = $validated['sumber'] ?? ($this->spotify->isConfigured() || ! $this->jamendo->isConfigured() ? 'spotify' : 'jamendo');
         $query = trim((string) ($validated['q'] ?? ''));
         $refreshSeed = (int) ($validated['acak'] ?? 0);
         $offset = $refreshSeed > 0 ? (($refreshSeed % 6) * 15) : 0;
@@ -93,8 +93,34 @@ class MusicController extends Controller
                 ->mapWithKeys(fn (SavedMusicTrack $track) => [$track->provider.'|'.$track->track_id => true])
                 ->all(),
             'spotifyConnected' => $request->user()->spotifyConnection()->exists(),
+            'jamendoConfigured' => $this->jamendo->isConfigured(),
             'latestMood' => $request->user()->moodEntries()->newestFirst()->first()?->mood,
         ]);
+    }
+
+    public function jamendoTrack(string $trackId)
+    {
+        if (preg_match('/^[A-Za-z0-9_-]{1,64}$/', $trackId) !== 1) {
+            return response()->json(['error' => 'ID lagu tidak valid.'], 422);
+        }
+
+        if (! $this->jamendo->isConfigured()) {
+            return response()->json(['error' => 'Layanan Jamendo belum dikonfigurasi.'], 503);
+        }
+
+        try {
+            $track = $this->jamendo->findTrack($trackId);
+        } catch (MusicServiceException $e) {
+            return response()->json(['error' => $e->getMessage()], 503);
+        }
+
+        if (! $track) {
+            return response()->json(['error' => 'Lagu Jamendo tidak ditemukan atau sudah tidak tersedia.'], 404);
+        }
+
+        return response()->json(['track' => $track])
+            ->header('Cache-Control', 'no-store, private')
+            ->header('Pragma', 'no-cache');
     }
 
     public function saveTrack(Request $request)
