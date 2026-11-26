@@ -123,8 +123,10 @@ a { text-underline-offset: 3px; }
 .rr-player-progress { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem; align-items: center; gap: .45rem; color: var(--rr-muted); font-size: .68rem; font-variant-numeric: tabular-nums; }
 .rr-player-progress span:last-child { text-align: right; }
 .rr-player-progress input, .rr-player-volume input { width: 100%; height: 4px; accent-color: var(--rr-sage); cursor: pointer; }
-.rr-player-actions { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.25rem; min-height: 42px; }
-#spotify-player[data-provider="spotify"] .rr-player-actions { justify-content: space-between; padding-right: 7rem; }
+.rr-player-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; }
+#spotify-player[data-provider="spotify"] .rr-player-actions { justify-content: center; gap: .5rem; padding-right: 0; }
+#spotify-player[data-provider="spotify"] #music-player-next { order: 3; }
+#spotify-player[data-provider="spotify"] #music-player-equalizer { order: 4; }
 .rr-player-play, .rr-player-previous, .rr-player-next { display: grid; place-items: center; padding: 0; color: var(--rr-forest); background: transparent; border: 0; }
 .rr-player-play { width: 34px; height: 34px; background: var(--rr-sage-soft); border: 1px solid var(--rr-line); border-radius: 50%; font-size: 1.25rem; }
 .rr-player-play:hover { transform: scale(1.05); }
@@ -140,7 +142,9 @@ a { text-underline-offset: 3px; }
 .rr-player-equalizer.is-playing i:nth-child(5) { animation-delay: -.3s; }
 @keyframes rr-equalizer { from { transform: scaleY(.55); } to { transform: scaleY(2.8); } }
 .rr-player-volume { position: absolute; right: 0; display: flex; align-items: center; gap: .4rem; width: 100px; color: var(--rr-muted); font-size: .9rem; }
-.rr-player-open { position: absolute; right: 0; display: inline-flex; align-items: center; gap: .35rem; color: var(--rr-forest); font-size: .78rem; font-weight: 600; text-decoration: none; }
+#spotify-player[data-provider="spotify"] .rr-player-open { position: static; order: 5; flex: 0 1 100%; justify-content: center; }
+.rr-player-open { display: inline-flex; align-items: center; gap: .35rem; color: var(--rr-forest); font-size: .78rem; font-weight: 600; line-height: 1.35; text-decoration: none; white-space: nowrap; }
+.rr-player-open i { flex: 0 0 auto; font-size: .8rem; }
 .rr-player-open:hover { color: var(--rr-sage); }
 .rr-player #music-player-status { grid-column: 1 / -1; }
 .rr-player #music-player-status:empty { display: none; }
@@ -415,7 +419,8 @@ a { text-underline-offset: 3px; }
 .chat-quick-chip:hover { background: var(--rr-sage-soft); color: var(--rr-forest); border-color: var(--rr-sage); transform: translateY(-1px); }
 
 /* Musik */
-.track { display: grid; grid-template-columns: 72px 1fr; gap: .9rem; align-items: start; padding: .9rem; border-radius: 16px; border-bottom: 1px solid var(--rr-line); transition: background-color .25s ease, transform .25s ease; }
+.track { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: .9rem; align-items: start; padding: .9rem; border-radius: 16px; border-bottom: 1px solid var(--rr-line); transition: background-color .25s ease, transform .25s ease; }
+.track > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .track:hover { background-color: rgba(230, 236, 224, .35); transform: translateX(3px); }
 .track:last-child { border-bottom: 0; }
 .track-cover { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; background: var(--rr-sage-soft); transition: transform .25s ease; }
@@ -423,10 +428,13 @@ a { text-underline-offset: 3px; }
 .track audio { width: 100%; margin-top: .5rem; height: 38px; }
 
 /* Password Toggle & Strength Meter */
-.rr-password-wrapper { position: relative; }
-.rr-password-wrapper .form-control { padding-right: 2.75rem; }
-.rr-password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--rr-muted); cursor: pointer; padding: 6px; font-size: 1.15rem; line-height: 1; border-radius: 50%; transition: color .2s ease, transform .2s ease; }
+.rr-password-wrapper { position: relative; width: 100%; min-width: 0; }
+.rr-password-wrapper .form-control { padding-right: 3rem; }
+.rr-password-wrapper input[type="password"]::-ms-reveal,
+.rr-password-wrapper input[type="password"]::-ms-clear { display: none; }
+.rr-password-toggle { position: absolute; right: .45rem; top: 50%; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; transform: translateY(-50%); background: transparent; border: 0; color: var(--rr-muted); cursor: pointer; font-size: 1.05rem; line-height: 1; border-radius: 50%; transition: color .2s ease, transform .2s ease; }
 .rr-password-toggle:hover { color: var(--rr-forest); transform: translateY(-50%) scale(1.1); }
+.rr-password-toggle:focus-visible { outline: 2px solid var(--rr-sage); outline-offset: 1px; }
 .rr-password-meter { height: 4px; border-radius: 999px; background: var(--rr-line); margin-top: .4rem; overflow: hidden; }
 .rr-password-meter-fill { height: 100%; width: 0; border-radius: 999px; transition: width .3s ease, background-color .3s ease; }
 

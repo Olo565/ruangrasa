@@ -1026,15 +1026,18 @@
     const okBtn = document.getElementById('rr-confirm-ok');
     const cancelBtn = document.getElementById('rr-confirm-cancel');
     let pendingForm = null;
+    let pendingSubmitter = null;
 
     function closeModal() {
       modal.classList.remove('is-open');
       setTimeout(function () { modal.hidden = true; }, 260);
       pendingForm = null;
+      pendingSubmitter = null;
     }
 
-    function openModal(form, rawMessage) {
+    function openModal(form, rawMessage, submitter) {
       pendingForm = form;
+      pendingSubmitter = submitter;
       let title = 'Konfirmasi Hapus';
       let desc = rawMessage || 'Apakah kamu yakin ingin menghapus data ini?';
 
@@ -1072,10 +1075,11 @@
       okBtn.addEventListener('click', function () {
         if (pendingForm) {
           const formToSubmit = pendingForm;
+          const submitter = pendingSubmitter;
           closeModal();
           formToSubmit._rr_confirmed = true;
           if (typeof formToSubmit.requestSubmit === 'function') {
-            formToSubmit.requestSubmit();
+            formToSubmit.requestSubmit(submitter || undefined);
           } else {
             formToSubmit.submit();
           }
@@ -1102,7 +1106,7 @@
       if (msg && !form._rr_confirmed) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        openModal(form, msg);
+        openModal(form, msg, e.submitter || null);
       }
     }, true);
   }
@@ -2012,14 +2016,17 @@
       btn.type = 'button';
       btn.className = 'rr-password-toggle';
       btn.setAttribute('aria-label', 'Lihat atau sembunyikan password');
-      btn.tabIndex = -1;
-      btn.innerHTML = '<i class="bi bi-eye"></i>';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
 
       btn.addEventListener('click', function () {
         const isPassword = input.type === 'password';
         input.type = isPassword ? 'text' : 'password';
-        btn.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        btn.innerHTML = isPassword
+          ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>'
+          : '<i class="bi bi-eye" aria-hidden="true"></i>';
         btn.setAttribute('aria-label', isPassword ? 'Sembunyikan password' : 'Lihat password');
+        btn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
       });
 
       wrapper.appendChild(btn);

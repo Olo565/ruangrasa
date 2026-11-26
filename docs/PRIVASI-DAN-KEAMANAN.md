@@ -14,7 +14,7 @@
 | API key | Hanya di `.env`; dikirim lewat header; tidak masuk log; `.env` ada di `.gitignore` dan tidak ada di arsip |
 | Enkripsi at-rest | Jurnal, catatan perasaan, judul/isi percakapan terenkripsi dengan `APP_KEY`; sesi dienkripsi |
 | Minimisasi data ke AI | Teks pesan dan konteks chat sesuai batas konfigurasi; nama/email/ID akun tidak ditambahkan otomatis; persetujuan eksplisit sebelum pemakaian. Teks pribadi yang ditulis pengguna tetap dapat terkirim. |
-| Penghapusan | Hapus satu catatan, per kategori, semua data, atau akun (butuh password); FK cascade |
+| Penghapusan | Hapus satu catatan, per kategori, semua data, atau akun; akun email/password memerlukan password RuangRasa, akun Google memerlukan autentikasi ulang dengan Google yang terhubung; FK cascade |
 | Playlist musik | Lagu favorit menyimpan metadata dan tautan resmi Spotify/Jamendo di akun pengguna; file musik tidak disalin. Playlist masuk ke ekspor data dan ikut terhapus saat menghapus playlist, semua data, atau akun. |
 | Portabilitas | Unduh seluruh data (JSON) di Pengaturan |
 | Header | CSP, `X-Content-Type-Options`, `X-Frame-Options: DENY`, HSTS di production, `Referrer-Policy`, `Permissions-Policy`; halaman login `Cache-Control: no-store` |

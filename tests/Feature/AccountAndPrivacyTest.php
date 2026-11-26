@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AccountAndPrivacyTest extends TestCase
@@ -34,6 +35,25 @@ class AccountAndPrivacyTest extends TestCase
         $session = ChatSession::factory()->create(['user_id' => $user->id]);
         $session->messages()->create(['role' => 'user', 'content' => 'halo']);
         $user->musicPreference()->create(['genres' => ['piano'], 'instrumental_only' => false]);
+    }
+
+    private function beginGoogleAccountDeletion(User $user): string
+    {
+        config([
+            'services.google.client_id' => 'dummy-client-id',
+            'services.google.client_secret' => 'dummy-client-secret',
+            'services.google.redirect' => 'http://localhost/masuk/google/kembali',
+        ]);
+
+        $this->actingAs($user)->delete('/pengaturan/akun')
+            ->assertRedirect(route('google.account-delete.redirect'));
+
+        $response = $this->get(route('google.account-delete.redirect'));
+        $response->assertRedirect();
+        $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?', $response->headers->get('Location'));
+        $this->assertSame('delete-account', session('google_oauth_intent'));
+
+        return (string) session('google_oauth_state');
     }
 
     public function test_account_deletion_requires_the_correct_password(): void
@@ -63,6 +83,124 @@ class AccountAndPrivacyTest extends TestCase
         $this->assertDatabaseCount('chat_messages', 1); // hanya milik pengguna lain
         $this->assertDatabaseHas('users', ['id' => $other->id]);
         $this->assertDatabaseCount('journal_entries', 2);
+    }
+
+    public function test_google_account_deletion_requires_reauthentication_and_deletes_all_related_data(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        $other = User::factory()->create();
+        $this->fillData($googleUser);
+        $this->fillData($other);
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'google-token']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'sub' => 'google-sub-linked',
+                'email' => $googleUser->email,
+                'email_verified' => true,
+            ]),
+        ]);
+
+        $state = $this->beginGoogleAccountDeletion($googleUser);
+        $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
+
+        $this->get(route('google.callback', ['state' => $state, 'code' => 'reauth-code']))
+            ->assertRedirect('/')
+            ->assertSessionHas('status', 'Akun dan seluruh datamu sudah dihapus.');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['id' => $googleUser->id]);
+        foreach (['mood_entries', 'journal_entries', 'chat_sessions', 'music_preferences', 'user_settings'] as $table) {
+            $this->assertDatabaseMissing($table, ['user_id' => $googleUser->id]);
+        }
+        $this->assertDatabaseHas('users', ['id' => $other->id]);
+        $this->assertDatabaseCount('journal_entries', 2);
+    }
+
+    public function test_google_reauthentication_can_be_chosen_even_when_a_password_is_entered(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        config([
+            'services.google.client_id' => 'dummy-client-id',
+            'services.google.client_secret' => 'dummy-client-secret',
+            'services.google.redirect' => 'http://localhost/masuk/google/kembali',
+        ]);
+
+        $this->actingAs($googleUser)->delete('/pengaturan/akun', [
+            'password' => UserFactory::TEST_PASSWORD,
+            'confirm_with_google' => '1',
+        ])->assertRedirect(route('google.account-delete.redirect'));
+
+        $response = $this->get(route('google.account-delete.redirect'))->assertRedirect();
+
+        $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?', $response->headers->get('Location'));
+        $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
+    }
+
+    public function test_google_account_deletion_is_cancelled_when_reauthentication_is_cancelled(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        $state = $this->beginGoogleAccountDeletion($googleUser);
+        Http::fake();
+
+        $this->get(route('google.callback', ['state' => $state, 'error' => 'access_denied']))
+            ->assertRedirect('/pengaturan')
+            ->assertSessionHasErrors('google');
+
+        $this->assertAuthenticatedAs($googleUser);
+        $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
+        Http::assertNothingSent();
+    }
+
+    public function test_google_account_deletion_fails_if_google_identity_does_not_match(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'google-token']),
+            'openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'sub' => 'different-google-sub',
+                'email' => $googleUser->email,
+                'email_verified' => true,
+            ]),
+        ]);
+
+        $state = $this->beginGoogleAccountDeletion($googleUser);
+
+        $this->get(route('google.callback', ['state' => $state, 'code' => 'reauth-code']))
+            ->assertRedirect('/pengaturan')
+            ->assertSessionHasErrors('google');
+
+        $this->assertAuthenticatedAs($googleUser);
+        $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
+    }
+
+    public function test_google_account_deletion_fails_when_google_reauthentication_fails(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['error' => 'invalid_grant'], 400),
+        ]);
+
+        $state = $this->beginGoogleAccountDeletion($googleUser);
+
+        $this->get(route('google.callback', ['state' => $state, 'code' => 'invalid-code']))
+            ->assertRedirect('/pengaturan')
+            ->assertSessionHasErrors('google');
+
+        $this->assertAuthenticatedAs($googleUser);
+        $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
+    }
+
+    public function test_google_linked_email_account_can_still_delete_with_its_ruangrasa_password(): void
+    {
+        $linkedUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+
+        $this->actingAs($linkedUser)->delete('/pengaturan/akun', [
+            'password' => UserFactory::TEST_PASSWORD,
+            'confirm_with_password' => '1',
+        ])->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['id' => $linkedUser->id]);
     }
 
     public function test_user_can_delete_one_category_of_data_at_a_time(): void
@@ -148,5 +286,17 @@ class AccountAndPrivacyTest extends TestCase
     public function test_settings_page_renders(): void
     {
         $this->get('/pengaturan')->assertOk()->assertSee('Hapus akun');
+    }
+
+    public function test_google_account_settings_offer_google_reauthentication_instead_of_password_confirmation(): void
+    {
+        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+
+        $this->actingAs($googleUser)->get('/pengaturan')
+            ->assertOk()
+            ->assertSee('Verifikasi dengan Google dan hapus akun')
+            ->assertSee('akun Google yang terhubung')
+            ->assertSee('Password RuangRasa (opsional)')
+            ->assertDontSee('Masukkan password untuk konfirmasi');
     }
 }
