@@ -239,12 +239,17 @@ class SpotifyTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_spotify_becomes_the_default_source_only_when_configured(): void
+    public function test_spotify_is_the_default_when_both_music_services_are_configured(): void
     {
-        $this->get('/musik')->assertOk()->assertSee('Layanan musik belum dikonfigurasi');
-
         $this->configured();
-        Http::fake();
-        $this->get('/musik')->assertOk()->assertSee('Cari judul lagu atau artis');
+        config(['services.jamendo.client_id' => 'jamendo-id']);
+        $this->fakeSpotify([]);
+
+        $this->get('/musik?mood=tenang')
+            ->assertOk()
+            ->assertSee('Spotify')
+            ->assertSee('Tidak ada lagu yang cocok');
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.spotify.com/v1/search'));
     }
 }

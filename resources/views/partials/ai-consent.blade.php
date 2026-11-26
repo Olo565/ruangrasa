@@ -6,7 +6,7 @@
         <li>Pengelolaan dan retensi isi pesan mengikuti kebijakan penyedia serta jenis akun yang dipakai pengelola RuangRasa. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Info data Gemini</a> dan <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Info data Groq</a>.</li>
         <li>Kamu bisa mencabut persetujuan kapan saja di Pengaturan.</li>
     </ul>
-    <form method="POST" action="{{ route('chat.consent') }}" class="d-flex flex-wrap align-items-center gap-3">
+    <form method="POST" action="{{ route('chat.consent') }}" class="d-flex flex-wrap align-items-center gap-3" data-preserve-player-navigation>
         @csrf
         <button type="submit" class="btn btn-primary">Saya mengerti dan setuju</button>
         <a href="{{ route('privacy') }}">Baca kebijakan privasi</a>

@@ -60,7 +60,7 @@ class MusicTest extends TestCase
         config(['services.jamendo.client_id' => '']);
         Http::fake();
 
-        $this->get('/musik?mood=tenang')->assertOk()->assertSee('Layanan musik belum dikonfigurasi')->assertDontSee('Lagu Uji');
+        $this->get('/musik?sumber=jamendo&mood=tenang')->assertOk()->assertSee('Layanan musik belum dikonfigurasi')->assertDontSee('Lagu Uji');
 
         Http::assertNothingSent();
     }
@@ -70,7 +70,7 @@ class MusicTest extends TestCase
         $this->configured();
         $this->fakeJamendo([$this->track()]);
 
-        $this->get('/musik?mood=sedih')
+        $this->get('/musik?sumber=jamendo&mood=sedih')
             ->assertOk()
             ->assertSee('Lagu Uji Satu')
             ->assertSee('Artis Uji')
@@ -94,7 +94,7 @@ class MusicTest extends TestCase
             $this->track(['id' => '5', 'name' => '', 'audio' => 'https://prod-1.storage.jamendo.com/?trackid=5']),
         ]);
 
-        $this->get('/musik?mood=lelah')->assertOk()
+        $this->get('/musik?sumber=jamendo&mood=lelah')->assertOk()
             ->assertSee('Lagu Uji Satu')
             ->assertDontSee('Tanpa Audio')
             ->assertDontSee('Audio Berbahaya')
@@ -106,7 +106,7 @@ class MusicTest extends TestCase
         $this->configured();
         $this->fakeJamendo([]);
 
-        $this->get('/musik?mood=marah')->assertOk()->assertSee('Tidak ada lagu yang cocok');
+        $this->get('/musik?sumber=jamendo&mood=marah')->assertOk()->assertSee('Tidak ada lagu yang cocok');
     }
 
     public function test_api_failures_are_reported_to_the_user(): void
@@ -130,7 +130,7 @@ class MusicTest extends TestCase
             $current = $make();
             Cache::flush();
 
-            $this->get('/musik?mood=cemas')->assertOk()->assertSee('Lagu belum bisa dimuat')->assertSee($expected);
+            $this->get('/musik?sumber=jamendo&mood=cemas')->assertOk()->assertSee('Lagu belum bisa dimuat')->assertSee($expected);
         }
     }
 
@@ -141,7 +141,7 @@ class MusicTest extends TestCase
             throw new ConnectionException('putus');
         });
 
-        $this->get('/musik?mood=cemas')->assertOk()->assertSee('Tidak dapat terhubung ke layanan musik');
+        $this->get('/musik?sumber=jamendo&mood=cemas')->assertOk()->assertSee('Tidak dapat terhubung ke layanan musik');
     }
 
     public function test_invalid_mood_is_rejected(): void
@@ -159,8 +159,8 @@ class MusicTest extends TestCase
         $this->configured();
         $this->fakeJamendo([$this->track()]);
 
-        $this->get('/musik?mood=tenang')->assertOk();
-        $this->get('/musik?mood=tenang')->assertOk()->assertSee('Lagu Uji Satu');
+        $this->get('/musik?sumber=jamendo&mood=tenang')->assertOk();
+        $this->get('/musik?sumber=jamendo&mood=tenang')->assertOk()->assertSee('Lagu Uji Satu');
 
         Http::assertSentCount(1);
     }
@@ -178,9 +178,65 @@ class MusicTest extends TestCase
         $this->assertSame(['jazz'], $preference->genres);
         $this->assertTrue($preference->instrumental_only);
 
-        $this->get('/musik?mood=tenang')->assertOk();
+        $this->get('/musik?sumber=jamendo&mood=tenang')->assertOk();
 
         Http::assertSent(fn (Request $request) => str_contains($request->url(), 'vocalinstrumental=instrumental')
             && str_contains($request->url(), 'jazz'));
+    }
+
+    public function test_jamendo_becomes_default_when_only_jamendo_is_configured(): void
+    {
+        config(['services.spotify.client_id' => '', 'services.spotify.client_secret' => '']);
+        $this->configured();
+        $this->fakeJamendo([$this->track()]);
+
+        $this->get('/musik?mood=tenang')
+            ->assertOk()
+            ->assertSee('Lagu Uji Satu');
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.jamendo.com/v3.0/tracks/'));
+    }
+
+    public function test_jamendo_track_endpoint_returns_fresh_audio_url(): void
+    {
+        $this->configured();
+        $this->fakeJamendo([$this->track(['id' => '2034080', 'audio' => 'https://prod-1.storage.jamendo.com/?trackid=2034080&format=mp31&from=fresh-token'])]);
+
+        $this->getJson('/musik/jamendo/track/2034080')
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('track.id', '2034080')
+            ->assertJsonPath('track.audio', 'https://prod-1.storage.jamendo.com/?trackid=2034080&format=mp31&from=fresh-token');
+    }
+
+    public function test_jamendo_track_endpoint_handles_missing_track(): void
+    {
+        $this->configured();
+        $this->fakeJamendo([]);
+
+        $this->getJson('/musik/jamendo/track/9999999')
+            ->assertStatus(404)
+            ->assertJsonStructure(['error']);
+    }
+
+    public function test_jamendo_search_falls_back_when_boosted_query_returns_empty(): void
+    {
+        $this->configured();
+        $calls = 0;
+        Http::fake(function (Request $request) use (&$calls) {
+            $calls++;
+            $results = $calls === 1 ? [] : [$this->track()];
+
+            return Http::response([
+                'headers' => ['status' => 'success', 'code' => 0, 'error_message' => '', 'warnings' => '', 'results_count' => count($results)],
+                'results' => $results,
+            ], 200);
+        });
+
+        $this->get('/musik?sumber=jamendo&mood=tenang')
+            ->assertOk()
+            ->assertSee('Lagu Uji Satu');
+
+        $this->assertSame(2, $calls);
     }
 }

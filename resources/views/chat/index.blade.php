@@ -39,7 +39,7 @@
                         <strong>{{ \Illuminate\Support\Str::limit($s->displayTitle(), 48) }}</strong>
                         <span class="d-block small text-muted">{{ optional($s->last_message_at)->translatedFormat('d M Y, H:i') }}</span>
                     </a>
-                    <form method="POST" action="{{ route('chat.destroy', $s->id) }}" data-confirm="Hapus percakapan ini beserta seluruh pesannya?">
+                    <form method="POST" action="{{ route('chat.destroy', $s->id) }}" data-confirm="Hapus percakapan ini beserta seluruh pesannya?" data-preserve-player-navigation>
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-danger-soft btn-sm" type="submit" aria-label="Hapus percakapan"><i class="bi bi-trash"></i></button>
