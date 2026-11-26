@@ -453,7 +453,7 @@
         spotifySdkPlaying = true;
         spotifySdkWasPlaying = true;
         spotifyPendingTrack = null;
-        setMusicPlayerStatus('Memutar penuh via Spotify Premium');
+        setMusicPlayerStatus('Memutar penuh via Spotify');
         setPlayPauseButtonState(true);
         savePlayerState(true);
         return;
@@ -485,7 +485,7 @@
         if (playPause) { playPause.hidden = true; }
         if (volume) { volume.hidden = true; }
         renderSpotifyFallback(track);
-        setMusicPlayerStatus('Akun Spotify harus Premium untuk pemutaran penuh. Memutar Spotify Embed (mungkin hanya preview 30 detik).');
+        setMusicPlayerStatus('Pemutaran di sini tidak tersedia untuk akun ini. Buka Spotify atau pilih Jamendo.');
         return;
       }
 
@@ -556,7 +556,7 @@
           if (playPause) { playPause.hidden = true; }
           if (volume) { volume.hidden = true; }
           renderSpotifyFallback(track);
-          setMusicPlayerStatus('Browser/perangkat ini tidak mendukung Web Playback SDK (DRM). Memutar Spotify Embed (mungkin preview); gunakan Buka Spotify atau Jamendo.');
+          setMusicPlayerStatus('Pemutar belum tersedia di browser ini. Buka Spotify atau pilih Jamendo.');
         }
       });
       spotifySdkPlayer.addListener('autoplay_failed', function () {
@@ -604,7 +604,7 @@
           if (volume) { volume.hidden = true; }
           renderSpotifyFallback(spotifyCurrentTrack);
         }
-        setMusicPlayerStatus('Web Playback SDK memerlukan akun Spotify Premium. Gunakan Buka Spotify atau Jamendo.');
+        setMusicPlayerStatus('Pemutaran di sini tidak tersedia untuk akun ini. Buka Spotify atau pilih Jamendo.');
       });
       spotifySdkPlayer.addListener('playback_error', function () {
         spotifySdkPlaying = false;
@@ -625,7 +625,7 @@
     script.async = true;
     script.onerror = function () {
       spotifySdkLoading = false;
-      setMusicPlayerStatus('Web Playback SDK gagal dimuat. Coba lagi atau gunakan Buka Spotify.');
+      setMusicPlayerStatus('Pemutar tidak dapat dimuat. Coba lagi atau buka Spotify.');
     };
     document.body.appendChild(script);
   }
@@ -846,7 +846,7 @@
           playSpotifySdkTrack(track);
         }
       } else {
-        setMusicPlayerStatus('Menyiapkan pemutar Spotify Premium…');
+        setMusicPlayerStatus('Menyiapkan pemutar Spotify…');
         ensureSpotifySdk();
       }
     } else {
@@ -854,11 +854,11 @@
       if (volume) { volume.hidden = true; }
       renderSpotifyFallback(track);
       if (spotifySdkUnsupported) {
-        setMusicPlayerStatus('Browser/perangkat ini tidak mendukung Web Playback SDK. Memutar Spotify Embed (mungkin preview 30 detik); gunakan Buka Spotify atau Jamendo.');
+        setMusicPlayerStatus('Pemutar belum tersedia di browser ini. Buka Spotify atau pilih Jamendo.');
       } else if (spotifySdkPremiumRequired) {
-        setMusicPlayerStatus('Akun Spotify harus Premium untuk pemutaran penuh. Memutar Spotify Embed (mungkin preview 30 detik).');
+        setMusicPlayerStatus('Pemutaran di sini tidak tersedia untuk akun ini. Buka Spotify atau pilih Jamendo.');
       } else {
-        setMusicPlayerStatus('Spotify Embed dimuat (mungkin hanya preview 30 detik tanpa sesi Spotify). Hubungkan Spotify Premium untuk lagu penuh.');
+        setMusicPlayerStatus('Musik siap diputar. Jika tidak terdengar, buka Spotify atau pilih Jamendo.');
       }
     }
 

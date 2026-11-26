@@ -8,7 +8,7 @@
     );
 @endphp
 <h1 class="rr-h h2 mb-1">Musik pendamping</h1>
-<p class="text-muted mb-3">Spotify tetap menjadi sumber utama. API Spotify di RuangRasa hanya dipakai untuk mencari lagu; pemutaran tetap mengikuti aturan player Spotify. Embed tanpa sesi Spotify yang aktif mungkin hanya memutar preview. Untuk pemutaran penuh di RuangRasa, hubungkan akun Spotify Premium. Jamendo tersedia sebagai alternatif tanpa menautkan akun.</p>
+<p class="text-muted mb-3">Pilih musik yang cocok dengan suasana hatimu dan jadikan teman untuk menjalani hari.</p>
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <span class="small fw-semibold">Sumber:</span>
@@ -24,10 +24,8 @@
         @if ($spotifyConnected)
             <span class="small text-success"><i class="bi bi-check-circle-fill"></i> Akun Spotify terhubung</span>
             <form method="POST" action="{{ route('music.spotify.disconnect') }}" class="d-inline" data-confirm="Putuskan koneksi Spotify dari RuangRasa?"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="DELETE"><button type="submit" class="btn btn-sm btn-soft">Putuskan koneksi</button></form>
-            <span class="small text-muted">Pemutaran penuh memakai Web Playback SDK (wajib akun Spotify Premium, dukungan DRM browser desktop, dan ketersediaan lagu di wilayah akun).</span>
         @else
-            <a class="btn btn-sm btn-soft" href="{{ route('music.spotify.connect') }}"><i class="bi bi-spotify"></i> Hubungkan Spotify Premium</a>
-            <span class="small text-muted">Tanpa koneksi akun masing-masing pengguna, Spotify Embed hanya memutar preview (±30 detik) jika browser belum masuk ke sesi Spotify.</span>
+            <a class="btn btn-sm btn-soft" href="{{ route('music.spotify.connect') }}"><i class="bi bi-spotify"></i> Hubungkan Spotify</a>
         @endif
     </div>
 @endif
@@ -152,7 +150,6 @@
                 </div>
             </div>
         @endforeach
-        <p class="small text-muted mt-3 mb-0">Akun Spotify Premium yang terhubung memakai Web Playback SDK resmi. Tanpa koneksi, pemutaran memakai Spotify Embed dan mungkin berupa preview, bergantung pada sesi Spotify, browser, dan wilayah. Gunakan Buka Spotify jika pemutaran penuh tidak tersedia. <a href="https://developer.spotify.com/documentation/embeds/tutorials/troubleshooting" target="_blank" rel="noopener noreferrer">Panduan pemecahan masalah Spotify Embed</a>. Playlist hanya menyimpan informasi lagu dan tautan resminya, bukan file musik.</p>
     </div>
 @endif
 

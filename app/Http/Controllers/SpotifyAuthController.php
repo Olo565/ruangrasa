@@ -105,7 +105,7 @@ class SpotifyAuthController extends Controller
             'expires_at' => now()->addSeconds(max(60, (int) ($data['expires_in'] ?? 3600) - 30)),
         ]);
 
-        return redirect()->route('music.index')->with('status', 'Spotify berhasil dihubungkan. Pemutar penuh siap digunakan jika akun Premium dan lagu mendukungnya.');
+        return redirect()->route('music.index')->with('status', 'Spotify berhasil dihubungkan. Pilih lagu untuk mulai mendengarkan.');
     }
 
     public function token(Request $request)
