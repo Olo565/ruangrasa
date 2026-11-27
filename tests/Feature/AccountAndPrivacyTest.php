@@ -91,7 +91,9 @@ class AccountAndPrivacyTest extends TestCase
             'public_key' => 'synthetic-public-key',
             'auth_token' => 'synthetic-auth-token',
         ]);
-        $this->delete('/pengaturan/akun', ['password' => UserFactory::TEST_PASSWORD])->assertRedirect('/');
+        $this->delete('/pengaturan/akun', ['password' => UserFactory::TEST_PASSWORD])
+            ->assertRedirect('/')
+            ->assertSessionHas('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['id' => $this->user->id]);
@@ -123,7 +125,7 @@ class AccountAndPrivacyTest extends TestCase
 
         $this->get(route('google.callback', ['state' => $state, 'code' => 'reauth-code']))
             ->assertRedirect('/')
-            ->assertSessionHas('status', 'Akun dan seluruh datamu sudah dihapus.');
+            ->assertSessionHas('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['id' => $googleUser->id]);
@@ -317,5 +319,17 @@ class AccountAndPrivacyTest extends TestCase
             ->assertSee('Password RuangRasa (opsional)')
             ->assertSee('data-native-navigation', false)
             ->assertDontSee('Masukkan password untuk konfirmasi');
+    }
+
+    public function test_failed_account_deletion_displays_a_visible_error(): void
+    {
+        $this->from('/pengaturan')
+            ->delete('/pengaturan/akun', ['password' => 'salah-banget'])
+            ->assertRedirect('/pengaturan')
+            ->assertSessionHasErrors(['password'], null, 'deleteAccount');
+
+        $response = $this->get('/pengaturan')->assertOk();
+        $response->assertSee('Penghapusan belum dilakukan.', false)
+            ->assertSee('role="alert"', false);
     }
 }

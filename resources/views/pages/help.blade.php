@@ -43,8 +43,8 @@
         <p class="mt-2 mb-0">Pencarian dan pemutaran musik di RuangRasa tersedia melalui Spotify dan Jamendo. YouTube belum menjadi sumber atau pemutar terintegrasi; tombol Cari di YouTube hanya membuka hasil pencarian YouTube di tab baru.</p></details>
     <details class="rr-faq"><summary>Mengapa beberapa lagu tidak tersedia?</summary>
         <p class="mt-2 mb-0">Ketersediaan bergantung pada katalog sumber musik, wilayah, hak pemutaran, lisensi lagu, dan ketentuan akun Spotify. Lagu juga dapat berubah atau dihapus oleh penyedianya. Setiap lagu Jamendo memiliki ketentuan lisensi masing-masing; periksa tautan lisensi yang tersedia pada lagu tersebut.</p></details>
-    <details class="rr-faq"><summary>Bagaimana cara menghapus catatan atau akun?</summary>
-        <p class="mt-2 mb-0">Hapus satu catatan lewat menu Riwayat. Untuk menghapus semua percakapan, jurnal, atau seluruh akun, buka Pengaturan. Penghapusan bersifat permanen.</p></details>
+    <details class="rr-faq"><summary>Bagaimana cara menghapus akun, dan apa yang terjadi setelahnya?</summary>
+        <p class="mt-2 mb-0">Hapus satu catatan lewat menu Riwayat, atau hapus semua percakapan dan jurnal lewat Pengaturan. Untuk menghapus akun, buka Pengaturan lalu pilih cara konfirmasi. Jika akunmu memiliki password RuangRasa, masukkan password itu lalu pilih "Hapus dengan password RuangRasa". Jika akunmu terhubung dengan Google, pilih "Verifikasi dengan Google"; kamu akan diarahkan ke Google untuk memastikan akun yang terhubung. Jika akun Google-mu tidak memiliki password RuangRasa, gunakan pilihan Google. Setelah berhasil, akun dan semua datanya dihapus permanen, kamu keluar, lalu kembali ke halaman awal—bukan dashboard karena akun sudah tidak ada. Jika password salah, akun Google tidak cocok, atau proses Google dibatalkan atau gagal, akun tidak dihapus dan pesan kesalahan muncul di Pengaturan.</p></details>
     <details class="rr-faq"><summary>Saya lupa password.</summary>
         <p class="mt-2 mb-0">Pilih "Lupa password?" di halaman Masuk, lalu cek email untuk tautan membuat password baru. Fitur ini bergantung pada pengaturan email oleh pengelola aplikasi.</p></details>
 </div>
