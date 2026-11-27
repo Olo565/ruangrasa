@@ -32,7 +32,7 @@ class PageTest extends TestCase
             'Kenapa Teman Curhat tidak membalas?',
             'Apa bedanya check-in dan jurnal?',
             'Bagaimana musiknya dipilih?',
-            'Bagaimana cara menghapus catatan atau akun?',
+            'Bagaimana cara menghapus akun, dan apa yang terjadi setelahnya?',
             'Saya lupa password.',
             'Apakah saya harus memiliki Spotify Premium untuk mendengarkan musik?',
             'Mengapa beberapa lagu hanya dapat diputar sebagai preview?',
@@ -41,6 +41,10 @@ class PageTest extends TestCase
             'Mengapa beberapa lagu tidak tersedia?',
             'pemutaran penuh untuk akun Free tidak dijamin',
             'YouTube belum menjadi sumber atau pemutar terintegrasi',
+            'Hapus satu catatan lewat menu Riwayat',
+            'Verifikasi dengan Google',
+            'kembali ke halaman awal',
+            'pesan kesalahan muncul di Pengaturan',
         ] as $text) {
             $response->assertSee($text);
         }

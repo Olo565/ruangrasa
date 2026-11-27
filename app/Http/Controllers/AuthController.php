@@ -164,7 +164,7 @@ class AuthController extends Controller
 
             $accountDeletion->delete($request, $user);
 
-            return redirect()->route('home')->with('status', 'Akun dan seluruh datamu sudah dihapus.');
+            return redirect()->route('home')->with('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
         }
 
         $email = Str::lower(trim((string) $profile['email']));
