@@ -16,7 +16,9 @@ class PageTest extends TestCase
         $this->get('/bantuan')->assertOk()->assertSee('112')->assertSee('119');
         $this->get('/privasi')->assertOk()->assertSee('Kebijakan Privasi');
         $this->get('/masuk')->assertOk();
-        $this->get('/daftar')->assertOk();
+        $this->get('/daftar')
+            ->assertOk()
+            ->assertSee('css/app.css?v='.md5_file(public_path('css/app.css')), false);
     }
 
     public function test_help_page_preserves_existing_faq_and_explains_music_limits(): void

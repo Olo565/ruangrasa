@@ -432,10 +432,16 @@ a { text-underline-offset: 3px; }
 .rr-password-wrapper .form-control { padding-right: 3rem; }
 .rr-password-wrapper input[type="password"]::-ms-reveal,
 .rr-password-wrapper input[type="password"]::-ms-clear { display: none; }
+.rr-password-wrapper input[type="password"]::-webkit-password-reveal-button { display: none !important; }
+.rr-password-wrapper input[type="password"]::-webkit-credentials-auto-fill-button { visibility: hidden; pointer-events: none; }
+.rr-password-wrapper .form-control.is-invalid,
+.was-validated .rr-password-wrapper .form-control:invalid,
+.rr-password-wrapper .form-control.is-valid,
+.was-validated .rr-password-wrapper .form-control:valid { background-position: right 2.75rem center; }
 .rr-password-toggle { position: absolute; right: .45rem; top: 50%; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; transform: translateY(-50%); background: transparent; border: 0; color: var(--rr-muted); cursor: pointer; font-size: 1.05rem; line-height: 1; border-radius: 50%; transition: color .2s ease, transform .2s ease; }
 .rr-password-toggle:hover { color: var(--rr-forest); transform: translateY(-50%) scale(1.1); }
 .rr-password-toggle:focus-visible { outline: 2px solid var(--rr-sage); outline-offset: 1px; }
-.rr-password-meter { height: 4px; border-radius: 999px; background: var(--rr-line); margin-top: .4rem; overflow: hidden; }
+.rr-password-meter { height: 4px; border-radius: 999px; background: var(--rr-line); margin-top: .7rem; overflow: hidden; }
 .rr-password-meter-fill { height: 100%; width: 0; border-radius: 999px; transition: width .3s ease, background-color .3s ease; }
 
 /* Number Counter & Live Mood Tint */
