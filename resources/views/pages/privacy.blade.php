@@ -4,8 +4,6 @@
 @section('content')
 <div class="rr-prose">
     <h1 class="rr-h h2 mb-3">Kebijakan Privasi</h1>
-    <p class="text-muted">Ditulis dengan bahasa sederhana. RuangRasa dijalankan oleh pengelola instalasi ini (disebut "pengelola").</p>
-
     <h2>Data yang disimpan</h2>
     <p>Nama panggilan, email, dan password (disimpan dalam bentuk hash). Catatan perasaan, jurnal, dan riwayat percakapan yang kamu pilih untuk disimpan. Isi jurnal, catatan perasaan, dan pesan percakapan dienkripsi sebelum masuk database.</p>
     <p><strong>Batas enkripsi:</strong> kunci enkripsi dipegang oleh pengelola server. Enkripsi melindungi dari pembacaan langsung isi database, tetapi bukan dari pengelola yang mengendalikan server dan kuncinya.</p>
