@@ -144,7 +144,7 @@
             </div>
         </div>
 
-        <form id="hapus-akun" method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel rr-settings-card rr-settings-danger" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan.">
+        <form id="hapus-akun" method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel rr-settings-card rr-settings-danger" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan." data-native-navigation>
             @csrf
             @method('DELETE')
             <h2 class="rr-h h5">Hapus akun</h2>
