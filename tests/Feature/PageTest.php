@@ -19,6 +19,53 @@ class PageTest extends TestCase
         $this->get('/daftar')->assertOk();
     }
 
+    public function test_help_page_preserves_existing_faq_and_explains_music_limits(): void
+    {
+        $response = $this->get('/bantuan')->assertOk();
+
+        foreach ([
+            '112',
+            '119',
+            'Laporkan masalah atau sampaikan pengaduan',
+            'Bagaimana cara memakai Teman Curhat?',
+            'Apakah Teman Curhat itu psikolog?',
+            'Kenapa Teman Curhat tidak membalas?',
+            'Apa bedanya check-in dan jurnal?',
+            'Bagaimana musiknya dipilih?',
+            'Bagaimana cara menghapus catatan atau akun?',
+            'Saya lupa password.',
+            'Apakah saya harus memiliki Spotify Premium untuk mendengarkan musik?',
+            'Mengapa beberapa lagu hanya dapat diputar sebagai preview?',
+            'Apakah saya harus menghubungkan akun Spotify?',
+            'Apakah musik di RuangRasa berasal dari Spotify, Jamendo, dan YouTube?',
+            'Mengapa beberapa lagu tidak tersedia?',
+            'pemutaran penuh Spotify untuk akun Free tidak dijamin',
+            'YouTube belum menjadi sumber atau pemutar terintegrasi',
+        ] as $text) {
+            $response->assertSee($text);
+        }
+    }
+
+    public function test_privacy_page_describes_music_data_and_token_handling(): void
+    {
+        $response = $this->get('/privasi')->assertOk();
+
+        foreach ([
+            'user-read-email',
+            'user-read-private',
+            'user-read-playback-state',
+            'user-modify-playback-state',
+            'APP_KEY',
+            'tidak mengambil atau menyimpan alamat email maupun data profil Spotify',
+            'tidak mencabut izin aplikasi dari pengaturan akun Spotify',
+            'preferensi genre dan instrumental Jamendo',
+            'setiap lagu memiliki ketentuan lisensinya sendiri',
+            'bukan integrasi pemutar',
+        ] as $text) {
+            $response->assertSee($text);
+        }
+    }
+
     public function test_landing_page_has_no_fake_statistics(): void
     {
         $this->get('/')->assertDontSee('pengguna aktif')->assertDontSee('testimoni');
