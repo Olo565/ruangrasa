@@ -2420,6 +2420,7 @@
 
     try {
       const target = new URL(link.href, window.location.href);
+      if (!['http:', 'https:'].includes(target.protocol)) { return false; }
       // Abaikan tautan ke domain pihak ketiga (Spotify, Jamendo, Google, Lisensi CC)
       if (/spotify\.com|jamendo\.com|google\.com|googleapis\.com|creativecommons\.org/i.test(target.hostname)) {
         return false;
