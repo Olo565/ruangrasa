@@ -4,7 +4,7 @@
 @section('content')
 <section class="rr-hero position-relative">
     <div class="row align-items-center g-5 position-relative">
-        <div class="col-lg-7 rr-reveal">
+        <div class="col-lg-6 rr-reveal">
             <span class="rr-badge d-inline-flex align-items-center gap-2 mb-3">
                 <span class="rr-pulse-dot" aria-hidden="true"></span> Ruang Tenang untuk Hatimu
             </span>
@@ -33,43 +33,57 @@
             </div>
         </div>
 
-        <div class="col-lg-5 rr-reveal">
-            <section class="rr-mood-picker" id="mood-picker" aria-labelledby="mood-picker-title">
-                <div class="rr-mood-picker-head">
-                    <div>
-                        <span class="rr-eyebrow">Mulai dari sini</span>
-                        <h2 id="mood-picker-title" class="rr-h h4 mb-1">Apa yang terasa hari ini?</h2>
-                        <p class="small text-muted mb-0">Pilih satu. Perasaan boleh berubah.</p>
-                    </div>
-                    <img class="rr-reflection-art" src="{{ asset('images/ruangrasa-reflection.svg') }}" alt="" aria-hidden="true" width="144" height="96">
-                </div>
-                <div class="rr-mood-choices" role="group" aria-label="Pilih perasaan">
-                    @foreach (\App\Enums\Mood::chartOrder() as $mood)
-                        <button type="button"
-                                class="rr-mood-choice"
-                                style="--m: {{ $mood->color() }}"
-                                data-mood="{{ $mood->value }}"
-                                data-label="{{ $mood->label() }}"
-                                data-icon="{{ $mood->icon() }}"
-                                data-hint="{{ $mood->hint() }}"
-                                aria-pressed="false">
-                            <i class="bi {{ $mood->icon() }}" aria-hidden="true"></i><span>{{ $mood->label() }}</span>
-                        </button>
-                    @endforeach
-                </div>
-                <div class="rr-mood-response" aria-live="polite">
-                    <p class="mb-2" id="mood-picker-default">Tidak perlu mencari kata yang sempurna. Pilih yang terasa paling dekat.</p>
-                    <div id="mood-picker-selected" hidden>
-                        <div class="rr-mood-response-title"><i id="mood-picker-icon" class="bi" aria-hidden="true"></i><strong id="mood-picker-label"></strong></div>
-                        <p class="small text-muted mb-3" id="mood-picker-hint"></p>
-                        @auth
-                            <a href="{{ route('mood.index') }}" class="btn btn-primary btn-sm">Catat perasaan</a>
-                        @else
-                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Mulai mencatat</a>
-                        @endauth
-                    </div>
-                </div>
-            </section>
+        <div class="col-lg-6 rr-reveal">
+            <figure class="rr-hero-photo">
+                <img src="{{ asset('images/ruangrasa-journaling-hands.jpg') }}"
+                     alt="Tangan seseorang menulis di buku catatan dengan pensil."
+                     width="1800"
+                     height="1200"
+                     fetchpriority="high">
+                <figcaption class="rr-photo-caption">
+                    Foto ilustratif, bukan pengguna atau dukungan terhadap RuangRasa.
+                    Foto oleh <a href="https://www.pexels.com/photo/person-in-gray-long-sleeves-writing-on-a-notebook-6962951/" target="_blank" rel="noopener noreferrer">Cup of Couple / Pexels</a>;
+                    <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">lisensi Pexels</a>.
+                </figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section class="rr-mood-section rr-reveal" aria-labelledby="mood-picker-title">
+    <div class="rr-mood-picker" id="mood-picker" aria-labelledby="mood-picker-title">
+        <div class="rr-mood-picker-head">
+            <div>
+                <span class="rr-eyebrow">Mulai dari sini</span>
+                <h2 id="mood-picker-title" class="rr-h h4 mb-1">Apa yang terasa hari ini?</h2>
+                <p class="small text-muted mb-0">Pilih satu. Perasaan boleh berubah.</p>
+            </div>
+        </div>
+        <div class="rr-mood-choices" role="group" aria-label="Pilih perasaan">
+            @foreach (\App\Enums\Mood::chartOrder() as $mood)
+                <button type="button"
+                        class="rr-mood-choice"
+                        style="--m: {{ $mood->color() }}"
+                        data-mood="{{ $mood->value }}"
+                        data-label="{{ $mood->label() }}"
+                        data-icon="{{ $mood->icon() }}"
+                        data-hint="{{ $mood->hint() }}"
+                        aria-pressed="false">
+                    <i class="bi {{ $mood->icon() }}" aria-hidden="true"></i><span>{{ $mood->label() }}</span>
+                </button>
+            @endforeach
+        </div>
+        <div class="rr-mood-response" aria-live="polite">
+            <p class="mb-2" id="mood-picker-default">Tidak perlu mencari kata yang sempurna. Pilih yang terasa paling dekat.</p>
+            <div id="mood-picker-selected" hidden>
+                <div class="rr-mood-response-title"><i id="mood-picker-icon" class="bi" aria-hidden="true"></i><strong id="mood-picker-label"></strong></div>
+                <p class="small text-muted mb-3" id="mood-picker-hint"></p>
+                @auth
+                    <a href="{{ route('mood.index') }}" class="btn btn-primary btn-sm">Catat perasaan</a>
+                @else
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Mulai mencatat</a>
+                @endauth
+            </div>
         </div>
     </div>
 </section>
