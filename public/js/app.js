@@ -2514,6 +2514,7 @@
   document.addEventListener('submit', async function (e) {
     const form = e.target;
     if (e.defaultPrevented || !form || form.method.toLowerCase() === 'get' || form.target === '_blank') { return; }
+    if (form.hasAttribute('data-native-navigation')) { return; }
     // Chat interaktif ditangani oleh script chat mandiri
     if (form.id === 'chat-form') { return; }
 

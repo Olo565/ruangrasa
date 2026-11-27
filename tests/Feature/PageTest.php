@@ -39,7 +39,7 @@ class PageTest extends TestCase
             'Apakah saya harus menghubungkan akun Spotify?',
             'Apakah musik di RuangRasa berasal dari Spotify, Jamendo, dan YouTube?',
             'Mengapa beberapa lagu tidak tersedia?',
-            'pemutaran penuh Spotify untuk akun Free tidak dijamin',
+            'pemutaran penuh untuk akun Free tidak dijamin',
             'YouTube belum menjadi sumber atau pemutar terintegrasi',
         ] as $text) {
             $response->assertSee($text);
@@ -51,18 +51,25 @@ class PageTest extends TestCase
         $response = $this->get('/privasi')->assertOk();
 
         foreach ([
-            'user-read-email',
-            'user-read-private',
-            'user-read-playback-state',
-            'user-modify-playback-state',
-            'APP_KEY',
-            'tidak mengambil atau menyimpan alamat email maupun data profil Spotify',
-            'tidak mencabut izin aplikasi dari pengaturan akun Spotify',
-            'preferensi genre dan instrumental Jamendo',
-            'setiap lagu memiliki ketentuan lisensinya sendiri',
-            'bukan integrasi pemutar',
+            'layanan dari luar',
+            'alamat email dan isi email',
+            'Google Gemini atau Groq',
+            'pesan dapat diteruskan ke layanan cadangan',
+            'preferensi genre atau instrumental',
+            'Setiap lagu memiliki lisensi sendiri',
+            'Kamu bisa mencari lagu tanpa menghubungkan akun Spotify',
+            'Spotify juga meminta izin terkait email dan informasi dasar akun',
+            'RuangRasa tidak mengambil atau menyimpan email maupun informasi profil Spotify',
+            'dua kode sementara dari Spotify',
+            'Kode tersebut dienkripsi menggunakan kunci rahasia aplikasi',
+            'tidak mencabut izin RuangRasa dari akun Spotify-mu',
+            'bukan pemutar',
         ] as $text) {
             $response->assertSee($text);
+        }
+
+        foreach (['user-read-email', 'APP_KEY', 'OAuth scope', 'Web Playback SDK', 'Spotify Embed'] as $term) {
+            $response->assertDontSee($term);
         }
     }
 

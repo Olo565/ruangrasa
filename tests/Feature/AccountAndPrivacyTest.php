@@ -315,6 +315,7 @@ class AccountAndPrivacyTest extends TestCase
             ->assertSee('Verifikasi dengan Google dan hapus akun')
             ->assertSee('akun Google yang terhubung')
             ->assertSee('Password RuangRasa (opsional)')
+            ->assertSee('data-native-navigation', false)
             ->assertDontSee('Masukkan password untuk konfirmasi');
     }
 }
