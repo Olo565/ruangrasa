@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class PushSubscriptionTest extends TestCase
@@ -47,5 +48,42 @@ class PushSubscriptionTest extends TestCase
         $stored = PushSubscription::where('endpoint_hash', hash('sha256', $endpoint))->firstOrFail();
         $this->assertSame($owner->id, $stored->user_id);
         $this->assertSame('old-public-key', $stored->public_key);
+    }
+
+    public function test_device_timezone_is_validated_and_saved_for_the_user(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/pengaturan/zona-waktu', ['timezone' => 'Asia/Tokyo'])
+            ->assertOk();
+
+        $this->assertSame('Asia/Tokyo', $user->setting()->fresh()->timezone);
+
+        $this->actingAs($user)
+            ->putJson('/pengaturan/zona-waktu', ['timezone' => 'not/a-timezone'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('timezone');
+    }
+
+    public function test_scheduler_endpoint_requires_the_configured_bearer_token(): void
+    {
+        config(['services.scheduler.token' => str_repeat('s', 64)]);
+
+        $this->postJson('/internal/scheduler/run')->assertForbidden();
+    }
+
+    public function test_scheduler_endpoint_runs_the_laravel_scheduler_with_a_valid_token(): void
+    {
+        $token = str_repeat('s', 64);
+        config(['services.scheduler.token' => $token]);
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with('schedule:run', ['--no-interaction' => true])
+            ->andReturn(0);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/internal/scheduler/run')
+            ->assertOk();
     }
 }

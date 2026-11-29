@@ -29,7 +29,7 @@
             @csrf
             @method('PUT')
             <h2 class="rr-h h5">Pengingat harian ke HP</h2>
-            <p class="small text-muted">Pilih hal yang ingin diingatkan. Pengingat dikirim sekitar pukul 19.00 waktu server hanya jika belum dilakukan hari itu.</p>
+            <p class="small text-muted">Waktu pengingat menyesuaikan kebiasaanmu selama 30 hari terakhir, antara pukul 09.00–20.00 waktu perangkat. Jika belum ada riwayat, pengingat dimulai pukul 18.00. Hanya aktivitas yang belum dilakukan yang akan diingatkan.</p>
             <div class="form-check form-switch mb-2">
                 <input class="form-check-input" type="checkbox" role="switch" id="push_mood_reminders" name="push_mood_reminders" value="1" @checked($setting->push_mood_reminders)>
                 <label class="form-check-label" for="push_mood_reminders">Check-in perasaan</label>
@@ -45,7 +45,7 @@
             <button type="submit" class="btn btn-primary btn-sm">Simpan pilihan pengingat</button>
             <hr class="rr-divider">
             @if ($pushConfigured)
-                <div id="push-device-controls" data-public-key="{{ $pushPublicKey }}" data-store-url="{{ route('settings.push.store') }}" data-delete-url="{{ route('settings.push.destroy') }}">
+                <div id="push-device-controls" data-public-key="{{ $pushPublicKey }}" data-store-url="{{ route('settings.push.store') }}" data-delete-url="{{ route('settings.push.destroy') }}" data-timezone-url="{{ route('settings.timezone') }}">
                     <p class="small text-muted">Aktifkan notifikasi di perangkat ini. Ulangi di setiap perangkat yang ingin menerima pengingat. Di iPhone/iPad, tambahkan RuangRasa ke Layar Utama terlebih dulu (iOS/iPadOS 16.4+).</p>
                     <button type="button" class="btn btn-soft btn-sm" id="push-enable">Aktifkan notifikasi perangkat ini</button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="push-disable">Nonaktifkan di perangkat ini</button>

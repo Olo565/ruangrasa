@@ -15,6 +15,13 @@
     return Uint8Array.from(raw, function (character) { return character.charCodeAt(0); });
   }
 
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone) {
+    send(controls.dataset.timezoneUrl, 'PUT', { timezone }).catch(function () {
+      say('Zona waktu perangkat belum tersinkron. Pengingat akan memakai zona waktu situs untuk sementara.');
+    });
+  }
+
   async function send(url, method, body) {
     const response = await fetch(url, {
       method: method,
