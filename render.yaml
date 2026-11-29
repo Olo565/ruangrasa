@@ -16,6 +16,8 @@ services:
         sync: false
       - key: APP_TIMEZONE
         value: Asia/Jakarta
+      - key: SCHEDULER_TOKEN
+        sync: false
       - key: SESSION_ENCRYPT
         value: "true"
       - key: SESSION_SECURE_COOKIE

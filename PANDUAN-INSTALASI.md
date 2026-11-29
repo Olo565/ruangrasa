@@ -55,8 +55,14 @@ Jika MySQL-mu memang tanpa password, biarkan `DB_PASSWORD=` kosong. Jika port My
 Notifikasi push perlu situs HTTPS yang bisa diakses dari ponsel (localhost hanya untuk uji di perangkat yang sama). Setelah deploy:
 1. VAPID keys diturunkan secara stabil dari `APP_KEY`, jadi tidak perlu memasukkan secret baru ke panel hosting. Jaga `APP_KEY` agar tidak berubah setelah perangkat berlangganan. Jika ingin memakai pasangan sendiri, jalankan `php artisan ruangrasa:generate-vapid-keys` satu kali dan simpan kedua key ke `.env` server.
 2. Jalankan `php artisan migrate --force` setelah deploy dan `php artisan config:cache`.
-3. Pastikan scheduler Laravel berjalan setiap menit (`php artisan schedule:run` lewat cron/task scheduler). Pengingat akan diperiksa setiap hari pukul 19.00 sesuai `APP_TIMEZONE`.
-4. Pengguna membuka Pengaturan, memilih pengingat, lalu mengaktifkan notifikasi pada setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi.
+3. Buat token scheduler acak (minimal 32 byte) di terminal tepercaya:
+   ```
+   > php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+   ```
+   Simpan nilai yang sama sebagai `SCHEDULER_TOKEN` di environment hosting dan sebagai header `Authorization: Bearer <token>` di cron-job.org. Jangan masukkan token ke Git atau bagikan di tangkapan layar. Jika memakai blueprint Render, `render.yaml` meminta nilai ini sebagai secret; masukkan di Dashboard Render > Environment.
+4. Di [cron-job.org](https://cron-job.org/), buat job gratis dengan URL `https://alamat-situsmu/internal/scheduler/run`, metode `POST`, jadwal setiap menit, serta header `Authorization: Bearer <token>` dan `Accept: application/json`. Simpan job, lalu gunakan tombol test dan pastikan respons berhasil. Endpoint ini hanya menerima token rahasia; jangan menghapus header autentikasinya.
+5. Scheduler memeriksa pengguna setiap menit. Untuk tiap fitur, waktu pengingat dipelajari dari median jam aktivitas 30 hari terakhir; pengingat hanya dikirim jika fitur belum dilakukan pada tanggal lokal tersebut. Pengiriman dibatasi pukul 09.00–20.00 waktu pengguna. Jika belum ada riwayat aktivitas, waktu awalnya pukul 18.00. Zona waktu disinkronkan dari perangkat saat pengguna membuka halaman Pengaturan. Setiap kategori dikirim terpisah dan dicatat agar tidak berulang pada hari yang sama.
+6. Pengguna memilih pengingat Check-in Perasaan, Curhat, dan Menulis Jurnal, lalu mengaktifkan notifikasi di setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi. cron-job.org adalah layanan eksternal gratis; seperti layanan penjadwal lain, waktu eksekusi dapat sedikit terlambat dan tidak dijamin tepat pada detik tertentu.
 
 ## 9. Memasang dependensi Composer
 ```

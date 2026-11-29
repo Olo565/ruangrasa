@@ -39,6 +39,17 @@ class SettingsController extends Controller
         return redirect()->route('settings')->with('status', 'Preferensi pengingat disimpan.');
     }
 
+    public function updateTimezone(Request $request)
+    {
+        $data = $request->validate([
+            'timezone' => ['required', 'string', 'max:64', 'timezone'],
+        ]);
+
+        $request->user()->setting()->update(['timezone' => $data['timezone']]);
+
+        return response()->json(['message' => 'Zona waktu perangkat tersimpan.']);
+    }
+
     public function updatePrivacy(Request $request)
     {
         $consent = $request->boolean('ai_consent');

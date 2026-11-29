@@ -6,7 +6,7 @@ self.addEventListener('push', function (event) {
     icon: data.icon || '/favicon.svg',
     badge: data.icon || '/favicon.svg',
     data: { url: data.url || '/dashboard' },
-    tag: 'ruangrasa-daily-reminder',
+    tag: data.tag || 'ruangrasa-daily-reminder',
     renotify: false
   }));
 });

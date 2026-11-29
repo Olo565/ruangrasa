@@ -13,10 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withSchedule(function (\Illuminate\Console\Scheduling\Schedule $schedule): void {
-        $schedule->command('ruangrasa:send-reminders')->dailyAt('19:00')->withoutOverlapping();
+        $schedule->command('ruangrasa:send-reminders')->everyMinute()->withoutOverlapping(10);
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
+        $middleware->validateCsrfTokens(except: ['internal/scheduler/run']);
         // Store a password fingerprint in authenticated sessions so a password
         // change can invalidate sessions on other devices.
         $middleware->authenticateSessions();

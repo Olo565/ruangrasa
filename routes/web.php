@@ -18,6 +18,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Http;
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
+Route::post('/internal/scheduler/run', SchedulerController::class)->middleware('throttle:5,1')->name('scheduler.run');
 
 if (app()->environment('local', 'testing')) {
     Route::get('/tes-route-ruangrasa', function () {
@@ -146,6 +148,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings');
     Route::patch('/pengaturan/privasi', [SettingsController::class, 'updatePrivacy'])->name('settings.privacy');
     Route::put('/pengaturan/pengingat', [SettingsController::class, 'updateNotificationPreferences'])->name('settings.reminders');
+    Route::put('/pengaturan/zona-waktu', [SettingsController::class, 'updateTimezone'])->name('settings.timezone');
     Route::post('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'store'])->name('settings.push.store');
     Route::delete('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'destroy'])->name('settings.push.destroy');
     Route::patch('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('settings.profile');
