@@ -1110,7 +1110,7 @@ a:hover, .rr-text-link:hover { color: #344f39; }
 .rr-settings-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .rr-settings-nav a { padding: 8px 12px; color: #53645a; background: #fff; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; text-decoration: none; transition: background-color 150ms ease, border-color 150ms ease; }
 .rr-settings-nav a:hover { color: #344f39; background: #edf2eb; border-color: #bdcdb9; }
-.rr-settings-card { padding: 24px; scroll-margin-top: 90px; }
+.rr-settings-card { padding: 24px; }
 .rr-settings-card > h2, .rr-settings-card > h3 { display: flex; align-items: center; gap: 9px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
 .rr-settings-card .form-check { padding: 12px 14px 12px 2.5em; background: #f7f9f6; border: 1px solid #edf0eb; border-radius: 10px; }
 .rr-settings-card .form-check-input { margin-left: -1.8em; }

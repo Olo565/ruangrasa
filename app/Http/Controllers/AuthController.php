@@ -229,7 +229,7 @@ class AuthController extends Controller
             ]);
         }
 
-        return redirect()->route('verification.notice')->with('status', 'Akun berhasil dibuat. Periksa emailmu dan klik tautan verifikasi sebelum menggunakan RuangRasa.');
+        return redirect()->route('verification.notice')->with('status', 'Selamat datang. Semoga kamu menemukan banyak hal baik di sini. Periksa emailmu dan ikuti tautan verifikasi sebelum memulai.');
     }
 
     public function logout(Request $request)

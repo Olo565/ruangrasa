@@ -3,8 +3,8 @@
 @section('content')
 <div class="row justify-content-center py-4">
     <div class="col-md-7 col-lg-5">
-        <h1 class="rr-h h2 mb-1">Selamat datang kembali</h1>
-        <p class="text-muted mb-4">Masuk untuk melanjutkan ceritamu.</p>
+        <h1 class="rr-h h2 mb-1">Senang melihatmu kembali.</h1>
+        <p class="text-muted mb-4">Ruang kecil ini selalu punya tempat untukmu.</p>
         @error('google')
             <div class="rr-alert rr-alert-err" role="alert">{{ $message }}</div>
         @enderror
@@ -20,7 +20,7 @@
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
+                <label for="password" class="form-label">Kata sandi</label>
                 <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="current-password" required>
                 @error('password')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -31,7 +31,7 @@
                 <label class="form-check-label" for="remember">Ingat saya di perangkat ini</label>
             </div>
             <button type="submit" class="btn btn-primary w-100">Masuk</button>
-            <div class="text-end mt-2"><a href="{{ route('password.request') }}">Lupa password?</a></div>
+            <div class="text-end mt-2"><a href="{{ route('password.request') }}">Lupa kata sandi?</a></div>
         </form>
         <p class="text-center mt-3">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
     </div>

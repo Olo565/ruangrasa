@@ -106,7 +106,7 @@ class MusicTest extends TestCase
         $this->configured();
         $this->fakeJamendo([]);
 
-        $this->get('/musik?sumber=jamendo&mood=marah')->assertOk()->assertSee('Tidak ada lagu yang cocok');
+        $this->get('/musik?sumber=jamendo&mood=marah')->assertOk()->assertSee('Setiap perjalanan punya iramanya sendiri');
     }
 
     public function test_api_failures_are_reported_to_the_user(): void

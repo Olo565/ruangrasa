@@ -33,7 +33,7 @@ class PushSubscriptionController extends Controller
         $endpointHash = hash('sha256', $data['endpoint']);
         $subscription = \App\Models\PushSubscription::query()->where('endpoint_hash', $endpointHash)->first();
         if ($subscription && (int) $subscription->user_id !== (int) $request->user()->id) {
-            return response()->json(['message' => 'Perangkat ini sudah terhubung ke akun lain.'], 409);
+            return response()->json(['message' => 'Perangkat ini sudah menyatu dengan akun lain.'], 409);
         }
 
         $request->user()->pushSubscriptions()->updateOrCreate(
@@ -47,7 +47,7 @@ class PushSubscriptionController extends Controller
             ],
         );
 
-        return response()->json(['message' => 'Notifikasi berhasil diaktifkan di perangkat ini.']);
+        return response()->json(['message' => 'Pengingat telah diaktifkan untuk perangkat ini.']);
     }
 
     public function destroy(Request $request): JsonResponse
@@ -55,6 +55,6 @@ class PushSubscriptionController extends Controller
         $data = $request->validate(['endpoint' => ['required', 'url', 'max:2048']]);
         $request->user()->pushSubscriptions()->where('endpoint', $data['endpoint'])->delete();
 
-        return response()->json(['message' => 'Notifikasi dinonaktifkan di perangkat ini.']);
+        return response()->json(['message' => 'Pengingat telah dinonaktifkan untuk perangkat ini.']);
     }
 }

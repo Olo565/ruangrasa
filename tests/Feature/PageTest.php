@@ -12,7 +12,7 @@ class PageTest extends TestCase
 
     public function test_public_pages_are_available_to_guests(): void
     {
-        $this->get('/')->assertOk()->assertSee('Dengarkan dirimu, satu hari demi satu hari.');
+        $this->get('/')->assertOk()->assertSee('Di sini, kamu boleh menjadi dirimu sendiri.');
         $this->get('/bantuan')->assertOk()->assertSee('112')->assertSee('119');
         $this->get('/privasi')->assertOk()->assertSee('Kebijakan Privasi');
         $this->get('/masuk')->assertOk();

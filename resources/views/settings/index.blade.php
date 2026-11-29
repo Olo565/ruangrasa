@@ -75,16 +75,16 @@
         <form id="keamanan" method="POST" action="{{ route('settings.password') }}" class="rr-panel rr-settings-card">
             @csrf
             @method('PUT')
-            <h2 class="rr-h h5">Ganti password</h2>
+            <h2 class="rr-h h5">Perbarui kata sandi</h2>
             <div class="mb-3">
-                <label for="current_password" class="form-label">Password saat ini</label>
+                <label for="current_password" class="form-label">Kata sandi saat ini</label>
                 <input id="current_password" type="password" name="current_password" autocomplete="current-password" class="form-control @error('current_password', 'updatePassword') is-invalid @enderror" required>
                 @error('current_password', 'updatePassword')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="new_password" class="form-label">Password baru</label>
+                <label for="new_password" class="form-label">Kata sandi baru</label>
                 <input id="new_password" type="password" name="password" minlength="12" autocomplete="new-password" class="form-control @error('password', 'updatePassword') is-invalid @enderror" required>
                 <div class="form-text">Minimal 12 karakter, mengandung huruf dan angka.</div>
                 @error('password', 'updatePassword')
@@ -92,10 +92,10 @@
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="new_password_confirmation" class="form-label">Ulangi password baru</label>
+                <label for="new_password_confirmation" class="form-label">Ulangi kata sandi baru</label>
                 <input id="new_password_confirmation" type="password" name="password_confirmation" minlength="12" autocomplete="new-password" class="form-control" required>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Ganti password</button>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan kata sandi baru</button>
         </form>
     </div>
 
@@ -135,7 +135,7 @@
             <p class="small text-muted">Penghapusan bersifat permanen.</p>
             <div class="d-flex flex-wrap gap-2">
                 @foreach (['curhat' => 'Semua percakapan', 'jurnal' => 'Semua jurnal', 'perasaan' => 'Semua catatan perasaan', 'playlist' => 'Semua lagu playlist', 'semua' => 'Semua data pribadi'] as $type => $label)
-                    <form method="POST" action="{{ route('settings.data.destroy', $type) }}" data-confirm="Hapus {{ strtolower($label) }} secara permanen? Ini tidak bisa dibatalkan.">
+                    <form method="POST" action="{{ route('settings.data.destroy', $type) }}" data-confirm="Apakah kamu yakin ingin melepaskan {{ strtolower($label) }}? Tindakan ini tidak bisa dibatalkan.">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger-soft btn-sm">{{ $label }}</button>
@@ -156,18 +156,18 @@
                 <div class="rr-alert rr-alert-err mb-3" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Penghapusan belum dilakukan. {{ $message }}</span></div>
             @enderror
             @if ($user->google_id)
-                <p class="small text-muted">Pilih password RuangRasa jika akun ini juga menggunakannya, atau autentikasi ulang dengan akun Google yang terhubung. Kami tidak meminta password Google.</p>
+                <p class="small text-muted">Pilih kata sandi RuangRasa jika akun ini juga menggunakannya, atau autentikasi ulang dengan akun Google yang terhubung. Kami tidak meminta kata sandi Google.</p>
                 <div class="mb-3">
-                    <label for="delete_password" class="form-label">Password RuangRasa (opsional)</label>
+                    <label for="delete_password" class="form-label">Kata sandi RuangRasa (opsional)</label>
                     <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror">
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" name="confirm_with_password" value="1" class="btn btn-danger-soft btn-sm">Hapus dengan password RuangRasa</button>
+                    <button type="submit" name="confirm_with_password" value="1" class="btn btn-danger-soft btn-sm">Hapus dengan kata sandi RuangRasa</button>
                     <button type="submit" name="confirm_with_google" value="1" class="btn btn-danger-soft btn-sm">Verifikasi dengan Google dan hapus akun</button>
                 </div>
             @else
                 <div class="mb-3">
-                    <label for="delete_password" class="form-label">Masukkan password untuk konfirmasi</label>
+                    <label for="delete_password" class="form-label">Masukkan kata sandi untuk konfirmasi</label>
                     <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
                 </div>
                 <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>

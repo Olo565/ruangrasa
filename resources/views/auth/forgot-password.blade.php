@@ -1,10 +1,10 @@
 @extends('layouts.guest')
-@section('title', 'Lupa password')
+@section('title', 'Lupa kata sandi')
 @section('content')
 <div class="row justify-content-center py-4">
     <div class="col-md-7 col-lg-5">
-        <h1 class="rr-h h2 mb-1">Lupa password?</h1>
-        <p class="text-muted mb-4">Masukkan email akunmu. Kami akan mengirim tautan untuk membuat password baru.</p>
+        <h1 class="rr-h h2 mb-1">Kata sandimu lupa? Tidak apa-apa.</h1>
+        <p class="text-muted mb-4">Masukkan email akunmu. Kami akan mengirim jalan untuk membuat kata sandi baru.</p>
         <form method="POST" action="{{ route('password.email') }}" class="rr-panel">
             @csrf
             <div class="mb-3">

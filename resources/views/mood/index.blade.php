@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Check-in')
 @section('content')
-<h1 class="rr-h h2 mb-1">Check-in perasaan</h1>
-<p class="text-muted mb-4">Tidak ada jawaban benar atau salah. Pilih yang paling dekat.</p>
+<h1 class="rr-h h2 mb-1">Apa kabar hatimu hari ini?</h1>
+<p class="text-muted mb-4">Cobalah berhenti sejenak. Dengarkan dirimu sendiri, sebab setiap perasaan punya cerita yang ingin didengar.</p>
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="rr-panel">
@@ -15,7 +15,7 @@
             @forelse ($entries as $e)
                 @include('partials.mood-entry-row', ['e' => $e])
             @empty
-                <p class="text-muted mb-0">Belum ada catatan. Check-in pertamamu akan muncul di sini.</p>
+                <p class="text-muted mb-0">Belum ada rasa yang tercatat. Ketika kamu siap, catatan pertamamu akan menempati ruang ini.</p>
             @endforelse
             <div class="mt-3">{{ $entries->links() }}</div>
         </div>

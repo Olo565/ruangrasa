@@ -11,7 +11,7 @@
     @endif
 
     <fieldset class="mb-3">
-        <legend class="form-label fs-6">Saat ini kamu merasa...</legend>
+        <legend class="form-label fs-6">Saat ini, hatimu membawa rasa...</legend>
         <div class="mood-grid">
             @foreach (\App\Enums\Mood::cases() as $mood)
                 <label class="mood-chip" style="--m: {{ $mood->color() }}; --ms: {{ $mood->soft() }}">
@@ -23,6 +23,7 @@
         @error('mood')
             <div class="text-danger small mt-1">{{ $message }}</div>
         @enderror
+        <p class="small text-muted mt-2 mb-0" id="mood-companion-{{ $uid }}"></p>
     </fieldset>
 
     <div class="mb-3">
@@ -59,3 +60,26 @@
 
     <button type="submit" class="btn btn-primary">{{ $submit ?? 'Simpan check-in' }}</button>
 </form>
+
+<script>
+(() => {
+    const companion = {
+        bahagia: 'Semoga rasa bahagia ini menemukan banyak alasan untuk kembali.',
+        sedih: 'Tak apa jika hari ini air mata lebih mudah jatuh.',
+        marah: 'Kamu boleh merasa marah. Beri dirimu ruang untuk memahami apa yang terjadi.',
+        cemas: 'Satu langkah kecil sudah cukup untuk saat ini.',
+        lelah: 'Beristirahat bukan berarti menyerah.',
+        tenang: 'Nikmati jeda ini. Kamu pantas merasakan ketenangan.'
+    };
+    const form = document.currentScript?.previousElementSibling;
+    const text = document.getElementById('mood-companion-{{ $uid }}');
+    if (!form || !text) return;
+    form.querySelectorAll('input[name="mood"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+            text.textContent = companion[radio.value] || '';
+        });
+    });
+    const selected = form.querySelector('input[name="mood"]:checked');
+    if (selected) text.textContent = companion[selected.value] || '';
+})();
+</script>

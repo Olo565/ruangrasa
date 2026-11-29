@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'reset@example.com']);
         Notification::fake();
-        $genericStatus = 'Jika email tersebut terdaftar, tautan untuk mengatur ulang password akan dikirim.';
+        $genericStatus = 'Jika email tersebut terdaftar, jalan untuk mengatur ulang kata sandi akan dikirim ke sana.';
 
         $this->from('/lupa-password')->post('/lupa-password', ['email' => $user->email])
             ->assertRedirect('/lupa-password')
@@ -45,7 +45,7 @@ class AuthenticationTest extends TestCase
             'password' => $newPassword,
             'password_confirmation' => $newPassword,
         ])->assertRedirect('/masuk')
-            ->assertSessionHas('status', 'Password berhasil diperbarui. Silakan masuk dengan password barumu.');
+            ->assertSessionHas('status', 'Kata sandimu telah diperbarui. Kamu bisa melanjutkan perjalananmu kembali.');
 
         $this->assertTrue(Hash::check($newPassword, $user->fresh()->password));
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
@@ -172,9 +172,9 @@ class AuthenticationTest extends TestCase
         User::factory()->create(['email' => 'c@example.com']);
 
         $this->from('/masuk')->post('/masuk', ['email' => 'c@example.com', 'password' => 'salah-total'])
-            ->assertSessionHasErrors(['email' => 'Email atau password tidak cocok.']);
+            ->assertSessionHasErrors(['email' => 'Sepertinya alamat email atau kata sandi belum sesuai. Coba periksa kembali, ya.']);
         $this->post('/masuk', ['email' => 'tidak-ada@example.com', 'password' => 'apa-saja-123'])
-            ->assertSessionHasErrors(['email' => 'Email atau password tidak cocok.']);
+            ->assertSessionHasErrors(['email' => 'Sepertinya alamat email atau kata sandi belum sesuai. Coba periksa kembali, ya.']);
 
         $this->assertGuest();
     }

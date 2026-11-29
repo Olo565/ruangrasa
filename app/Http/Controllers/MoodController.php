@@ -26,7 +26,7 @@ class MoodController extends Controller
             'entry_date' => $data['entry_date'] ?? now()->toDateString(),
         ]);
 
-        return redirect()->back()->with('status', 'Check-in tersimpan. Terima kasih sudah meluangkan waktu untuk dirimu.');
+        return redirect()->back()->with('status', 'Rasa yang kamu catat telah tersimpan. Terima kasih sudah meluangkan waktu untuk dirimu.');
     }
 
     public function edit(Request $request, int $id)

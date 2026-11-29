@@ -44,7 +44,10 @@
 </details>
 
 <div class="chat-box" id="chat-box" aria-live="polite">
-    <p class="chat-empty {{ count($messages) > 0 ? 'd-none' : '' }}" id="chat-empty">Tulis apa saja yang sedang kamu rasakan. Tidak perlu rapi atau berurutan.</p>
+    @if (count($messages) === 0)
+        <div class="chat-msg assistant"><div class="chat-bubble">Hai, aku di sini. Apa ada sesuatu yang ingin kamu ceritakan hari ini?</div></div>
+    @endif
+    <p class="chat-empty d-none" id="chat-empty"></p>
     @foreach ($messages as $m)
         <div class="chat-msg {{ $m['role'] === 'user' ? 'user' : 'assistant' }}"><div class="chat-bubble">{{ $m['content'] }}</div></div>
     @endforeach
@@ -67,8 +70,8 @@
 @if ($aiReady && $setting->ai_consent)
     <form id="chat-form" method="POST" action="{{ $sendUrl }}" class="chat-form">
         @csrf
-        <textarea name="message" rows="2" maxlength="{{ config('ruangrasa.chat.max_message_length') }}" class="form-control" placeholder="Tulis ceritamu di sini..." aria-label="Pesan untuk Teman Curhat" required>{{ old('message') }}</textarea>
-        <button type="submit" class="btn btn-primary" aria-label="Kirim pesan"><i class="bi bi-send"></i></button>
+        <textarea name="message" rows="2" maxlength="{{ config('ruangrasa.chat.max_message_length') }}" class="form-control" placeholder="Tuliskan apa yang sedang memenuhi pikiranmu..." aria-label="Pesan untuk Teman Curhat" required>{{ old('message') }}</textarea>
+        <button type="submit" class="btn btn-primary" aria-label="Kirim cerita"><i class="bi bi-send me-1"></i><span>Kirim cerita</span></button>
     </form>
     <div class="d-flex flex-wrap justify-content-between gap-2 small text-muted mt-2">
         <span id="chat-count">0/{{ config('ruangrasa.chat.max_message_length') }}</span>

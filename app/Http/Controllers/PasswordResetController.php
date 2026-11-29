@@ -28,12 +28,12 @@ class PasswordResetController extends Controller
             Log::warning('Password reset email delivery failed.', ['exception' => $exception::class]);
 
             return back()->withErrors([
-                'email' => 'Email reset belum berhasil dikirim. Coba lagi beberapa saat lagi.',
+                'email' => 'Tautan pemulihan belum berhasil dikirim. Coba sekali lagi sebentar, ya.',
             ]);
         }
 
         // Gunakan respons yang sama agar keberadaan alamat email tidak bocor.
-        return back()->with('status', 'Jika email tersebut terdaftar, tautan untuk mengatur ulang password akan dikirim.');
+        return back()->with('status', 'Jika email tersebut terdaftar, jalan untuk mengatur ulang kata sandi akan dikirim ke sana.');
     }
 
     public function resetForm(string $token)
@@ -57,7 +57,7 @@ class PasswordResetController extends Controller
         });
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', 'Password berhasil diperbarui. Silakan masuk dengan password barumu.');
+            return redirect()->route('login')->with('status', 'Kata sandimu telah diperbarui. Kamu bisa melanjutkan perjalananmu kembali.');
         }
 
         return back()->withErrors(['email' => 'Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru untuk melanjutkan.']);

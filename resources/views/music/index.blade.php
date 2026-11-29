@@ -7,8 +7,8 @@
         fn ($value) => filled($value)
     );
 @endphp
-<h1 class="rr-h h2 mb-1">Musik pendamping</h1>
-<p class="text-muted mb-3">Pilih musik yang cocok dengan suasana hatimu dan jadikan teman untuk menjalani hari.</p>
+<h1 class="rr-h h2 mb-1">Biarkan musik menemanimu.</h1>
+<p class="text-muted mb-3">Kadang, ada perasaan yang tak mampu dijelaskan oleh kata-kata, tetapi dapat ditemukan dalam sebuah lagu.</p>
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <span class="small fw-semibold">Sumber:</span>
@@ -65,7 +65,7 @@
 <section class="rr-panel mb-4" aria-labelledby="saved-playlist-heading">
     <h2 id="saved-playlist-heading" class="rr-h h5"><i class="bi bi-music-note-list me-1"></i>Playlist-ku di RuangRasa</h2>
     @if ($savedTracks->isEmpty())
-        <p class="small text-muted mb-0">Simpan lagu yang kamu suka dari hasil pencarian. Lagu-lagumu akan muncul di sini.</p>
+        <p class="small text-muted mb-0">Setiap perjalanan punya iramanya sendiri. Mari temukan lagu yang ingin menemanimu hari ini.</p>
     @else
         @foreach ($savedTracks as $saved)
             <div class="track">
@@ -108,7 +108,7 @@
 @elseif ($status === 'error')
     <div class="rr-alert rr-alert-err" role="alert"><i class="bi bi-exclamation-triangle"></i><div><strong>Lagu belum bisa dimuat.</strong><br>{{ $error }}@if ($source === 'spotify' && ($jamendoConfigured ?? false))<div class="mt-2"><a class="btn btn-soft btn-sm" href="{{ route('music.index', $params(['sumber' => 'jamendo', 'bahasa' => null])) }}">Coba sumber Jamendo</a></div>@endif</div></div>
 @elseif ($status === 'empty')
-    <div class="rr-alert rr-alert-warn" role="status"><i class="bi bi-search"></i><div>Tidak ada lagu yang cocok untuk pencarian ini. Coba suasana atau kata kunci lain{{ $source === 'jamendo' ? ', kurangi filter genre, atau matikan "hanya instrumental" di preferensi' : '' }}.</div></div>
+    <div class="rr-alert rr-alert-warn" role="status"><i class="bi bi-search"></i><div>Setiap perjalanan punya iramanya sendiri. Belum ada lagu yang cocok untuk pencarian ini. Coba suasana atau kata kunci lain{{ $source === 'jamendo' ? ', kurangi filter genre, atau matikan "hanya instrumental" di preferensi' : '' }}.</div></div>
 @endif
 
 @if ($status === 'ok' && $source === 'spotify')

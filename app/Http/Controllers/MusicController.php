@@ -157,14 +157,14 @@ class MusicController extends Controller
             collect($data)->except(['_token'])->all(),
         );
 
-        return back()->with('status', 'Lagu disimpan ke Playlist RuangRasa-mu.');
+        return back()->with('status', 'Lagu ini telah disimpan sebagai teman perjalananmu.');
     }
 
     public function removeTrack(Request $request, int $track)
     {
         $request->user()->savedMusicTracks()->findOrFail($track)->delete();
 
-        return back()->with('status', 'Lagu dihapus dari playlist.');
+        return back()->with('status', 'Lagu telah dilepaskan dari playlistmu.');
     }
 
     public function updatePreferences(Request $request)
@@ -180,7 +180,7 @@ class MusicController extends Controller
             'instrumental_only' => $request->boolean('instrumental_only'),
         ]);
 
-        return redirect()->back()->with('status', 'Preferensi musik disimpan.');
+        return redirect()->back()->with('status', 'Preferensi musikmu telah tersimpan.');
     }
 
     private function hasAllowedHost(string $url, array $allowed): bool

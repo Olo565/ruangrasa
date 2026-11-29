@@ -1047,16 +1047,16 @@
         desc = 'Lagu ini akan dikeluarkan dari playlist pribadimu. Kamu masih bisa menambahkannya kembali nanti.';
       } else if (lower.includes('percakapan') || lower.includes('curhat') || lower.includes('pesan')) {
         title = 'Hapus Percakapan Curhat?';
-        desc = 'Riwayat percakapan ini beserta seluruh ceritamu di dalamnya akan dihapus secara permanen.';
+        desc = 'Apakah kamu yakin ingin melepaskan percakapan ini beserta seluruh cerita di dalamnya?';
       } else if (lower.includes('jurnal')) {
         title = 'Hapus Catatan Jurnal?';
-        desc = 'Catatan jurnal ini akan dihapus secara permanen. RuangRasa menjaga penuh privasimu.';
+        desc = 'Apakah kamu yakin ingin melepaskan catatan jurnal ini?';
       } else if (lower.includes('perasaan')) {
         title = 'Hapus Catatan Perasaan?';
-        desc = 'Catatan check-in perasaan ini akan dihapus dari riwayat grafik perasaanmu.';
+        desc = 'Apakah kamu yakin ingin melepaskan catatan perasaan ini dari perjalananmu?';
       } else if (lower.includes('akun')) {
         title = 'Hapus Akun Permanen?';
-        desc = 'Seluruh data perasaan, jurnal, curhat, dan playlist akan dihapus selamanya. Ini tidak bisa dibatalkan.';
+        desc = 'Apakah kamu yakin ingin melepaskan akun beserta seluruh cerita dan data di dalamnya? Tindakan ini tidak bisa dibatalkan.';
       }
 
       if (titleEl) { titleEl.textContent = title; }
@@ -2015,7 +2015,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'rr-password-toggle';
-      btn.setAttribute('aria-label', 'Lihat atau sembunyikan password');
+      btn.setAttribute('aria-label', 'Lihat atau sembunyikan kata sandi');
       btn.setAttribute('aria-pressed', 'false');
       btn.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
 
@@ -2025,7 +2025,7 @@
         btn.innerHTML = isPassword
           ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>'
           : '<i class="bi bi-eye" aria-hidden="true"></i>';
-        btn.setAttribute('aria-label', isPassword ? 'Sembunyikan password' : 'Lihat password');
+        btn.setAttribute('aria-label', isPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
         btn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
       });
 
@@ -2288,26 +2288,26 @@
 
     if (!hasChat && !hasMood) {
       if (badgeEl) { badgeEl.textContent = 'Menyapa Hatimu'; }
-      if (titleEl) { titleEl.textContent = 'Hari ini belum curhat dong...'; }
-      if (textEl) { textEl.textContent = 'Hai ' + userName + ', ada cerita atau beban yang mengganjal hari ini? Curhat dong, aku selalu siap mendengarkanmu.'; }
+      if (titleEl) { titleEl.textContent = 'Ada ruang untuk cerita hari ini'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', jika ada sesuatu yang ingin dilepaskan, aku akan menemanimu mendengarkannya.'; }
       if (btnEl) {
         btnEl.href = curhatUrl;
-        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Curhat Sekarang';
+        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Mulai bercerita';
       }
       if (iconEl) { iconEl.className = 'bi bi-chat-heart-fill'; }
     } else if (!hasChat) {
       if (badgeEl) { badgeEl.textContent = 'Teman Curhat'; }
-      if (titleEl) { titleEl.textContent = 'Hari ini belum curhat dong...'; }
-      if (textEl) { textEl.textContent = 'Hai ' + userName + ', luangkan beberapa menit untuk melegakan pikiranmu.'; }
+      if (titleEl) { titleEl.textContent = 'Bagaimana kabar hatimu hari ini?'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', jika ada yang ingin dilepaskan, kamu bisa memulainya perlahan di sini.'; }
       if (btnEl) {
         btnEl.href = curhatUrl;
-        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Curhat Dong';
+        btnEl.innerHTML = '<i class="bi bi-chat-heart-fill me-1"></i>Mulai bercerita';
       }
       if (iconEl) { iconEl.className = 'bi bi-chat-dots-fill'; }
     } else {
       if (badgeEl) { badgeEl.textContent = 'Perjalanan Perasaan'; }
-      if (titleEl) { titleEl.textContent = 'Hari ini belum check-in perasaan'; }
-      if (textEl) { textEl.textContent = 'Hai ' + userName + ', bagaimana cuaca hatimu hari ini? Tandai perasaanmu sejenak.'; }
+      if (titleEl) { titleEl.textContent = 'Apa kabar hatimu hari ini?'; }
+      if (textEl) { textEl.textContent = 'Hai ' + userName + ', berhenti sejenak boleh. Dengarkan rasa yang sedang singgah hari ini.'; }
       if (btnEl) {
         btnEl.href = moodUrl;
         btnEl.innerHTML = '<i class="bi bi-heart-pulse-fill me-1"></i>Check-in Perasaan';
@@ -2597,6 +2597,24 @@
   });
 
   document.addEventListener('click', function (e) {
+    const settingsLink = e.target.closest ? e.target.closest('.rr-settings-nav a[href^="#"]') : null;
+    if (settingsLink) {
+      const target = document.getElementById(settingsLink.hash.slice(1));
+      if (!target) { return; }
+
+      e.preventDefault();
+      const stickyHeader = document.querySelector('.rr-top');
+      const headerOffset = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset - 12;
+      const nextUrl = window.location.pathname + window.location.search + settingsLink.hash;
+      history.replaceState(history.state, '', nextUrl);
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+      return;
+    }
+
     const link = e.target.closest ? e.target.closest('a[href]') : null;
     if (!isInternalNavigableLink(link)) { return; }
     const targetUrl = toInternalUrl(link.href);
