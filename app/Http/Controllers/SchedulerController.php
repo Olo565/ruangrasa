@@ -16,7 +16,11 @@ class SchedulerController extends Controller
         }
 
         if (! hash_equals($token, (string) $request->bearerToken())) {
-            return response()->json(['message' => 'Token pemicu scheduler tidak valid.'], 403);
+            return response()->json(
+                ['message' => 'Token pemicu scheduler tidak valid.'],
+                401,
+                ['WWW-Authenticate' => 'Bearer realm="RuangRasa scheduler"'],
+            );
         }
 
         if (Artisan::call('schedule:run', ['--no-interaction' => true]) !== 0) {
