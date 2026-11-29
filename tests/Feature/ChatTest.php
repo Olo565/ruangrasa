@@ -211,7 +211,7 @@ class ChatTest extends TestCase
         $this->postJson("/curhat/{$session->id}/pesan", ['message' => 'Halo'])
             ->assertOk()
             // Pesan retry balikannya tidak spesifik, jadi sistem menampilkan balasan empati darurat.
-            ->assertJson(['reply' => 'Aku mendengarkanmu. Ceritakan saja apa pun yang sedang kamu rasakan atau dialami, nggak ada yang terlalu kecil untuk dibicarakan di sini.']);
+            ->assertJson(['reply' => 'Aku di sini. Kalau ada yang ingin dilepaskan, mulai saja dari bagian yang paling dekat dengan hatimu. Tidak ada cerita yang terlalu kecil untuk didengar.']);
 
         $this->assertSame(2, $requests);
         $this->assertSame(2, $session->messages()->count());
@@ -369,7 +369,7 @@ class ChatTest extends TestCase
             ->assertOk()
             ->assertJsonPath('risk_level', 'ideation')
             ->assertJsonPath('crisis', true)
-            ->assertJsonPath('reply', fn (string $reply) => str_contains($reply, 'apakah kamu merasa mungkin menyakiti diri'));
+            ->assertJsonPath('reply', fn (string $reply) => str_contains(mb_strtolower($reply), 'apakah kamu merasa mungkin menyakiti diri'));
 
         Http::assertNothingSent();
         $this->assertSame(0, $session->messages()->count());

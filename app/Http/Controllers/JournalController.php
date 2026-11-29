@@ -46,7 +46,7 @@ class JournalController extends Controller
             'entry_date' => $data['entry_date'] ?? now()->toDateString(),
         ]);
 
-        return redirect()->route('journal.show', $entry->id)->with('status', 'Jurnal tersimpan.');
+        return redirect()->route('journal.show', $entry->id)->with('status', 'Ceritamu telah tersimpan dengan baik.');
     }
 
     public function show(Request $request, int $id)
@@ -71,14 +71,14 @@ class JournalController extends Controller
             'entry_date' => $data['entry_date'] ?? $entry->entry_date->toDateString(),
         ]);
 
-        return redirect()->route('journal.show', $entry->id)->with('status', 'Jurnal diperbarui.');
+        return redirect()->route('journal.show', $entry->id)->with('status', 'Perubahanmu telah tersimpan.');
     }
 
     public function destroy(Request $request, int $id)
     {
         $request->user()->journalEntries()->findOrFail($id)->delete();
 
-        return redirect()->route('journal.index')->with('status', 'Jurnal dihapus.');
+        return redirect()->route('journal.index')->with('status', 'Cerita ini telah dilepaskan dari jurnalmu.');
     }
 
     private function rules(): array

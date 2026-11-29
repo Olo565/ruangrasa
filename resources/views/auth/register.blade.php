@@ -3,8 +3,8 @@
 @section('content')
 <div class="row justify-content-center py-4">
     <div class="col-md-7 col-lg-5">
-        <h1 class="rr-h h2 mb-1">Buat ruangmu</h1>
-        <p class="text-muted mb-4">Gratis. Catatanmu hanya bisa dilihat olehmu.</p>
+        <h1 class="rr-h h2 mb-1">Mari mulai perjalanan mengenal dirimu.</h1>
+        <p class="text-muted mb-4">Setiap cerita memiliki awal. Hari ini, kamu bisa memulainya di sini.</p>
         @error('google')
             <div class="rr-alert rr-alert-err" role="alert">{{ $message }}</div>
         @enderror
@@ -29,7 +29,7 @@
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
+                <label for="password" class="form-label">Kata sandi</label>
                 <input id="password" type="password" name="password" minlength="12" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required>
                 <div class="form-text">Minimal 12 karakter, mengandung huruf dan angka.</div>
                 @error('password')
@@ -37,7 +37,7 @@
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="password_confirmation" class="form-label">Ulangi password</label>
+                <label for="password_confirmation" class="form-label">Ulangi kata sandi</label>
                 <input id="password_confirmation" type="password" name="password_confirmation" minlength="12" class="form-control" autocomplete="new-password" required>
             </div>
             <p class="small text-muted">Dengan mendaftar, kamu menyetujui <a href="{{ route('privacy') }}">Kebijakan Privasi</a>. RuangRasa bukan pengganti tenaga kesehatan mental.</p>

@@ -8,8 +8,8 @@
             <span class="rr-badge d-inline-flex align-items-center gap-2 mb-3">
                 <span class="rr-pulse-dot" aria-hidden="true"></span> Ruang Tenang untuk Hatimu
             </span>
-            <h1 class="rr-h mb-3">Dengarkan dirimu, satu hari demi satu hari.</h1>
-            <p class="rr-lead mb-4">RuangRasa adalah ruang yang tenang untuk bercerita, mencatat perasaan, dan melihat bagaimana harimu berubah dari waktu ke waktu. Tanpa penilaian, tanpa terburu-buru.</p>
+            <h1 class="rr-h mb-3">Di sini, kamu boleh menjadi dirimu sendiri.</h1>
+            <p class="rr-lead mb-4">Tak perlu terburu-buru. Ada ruang untuk setiap rasa yang sedang kamu simpan.</p>
             <div class="d-flex flex-wrap gap-2 mb-4">
                 @auth
                     <a class="btn btn-primary btn-lg" href="{{ route('dashboard') }}">

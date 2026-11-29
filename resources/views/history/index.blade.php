@@ -48,7 +48,7 @@
             </div>
         @endif
     @empty
-        <p class="text-muted mb-0">Belum ada catatan di sini.</p>
+        <p class="text-muted mb-0">Belum ada cerita di sini. Mungkin ini saat yang tepat untuk memulai.</p>
     @endforelse
     <div class="mt-3">{{ $items->links() }}</div>
 </div>

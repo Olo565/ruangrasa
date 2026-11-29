@@ -112,7 +112,7 @@
             <i class="bi bi-trash3-fill"></i>
         </div>
         <h3 id="rr-confirm-title" class="rr-confirm-title">Konfirmasi Hapus</h3>
-        <p id="rr-confirm-message" class="rr-confirm-desc">Apakah kamu yakin ingin menghapus data ini?</p>
+        <p id="rr-confirm-message" class="rr-confirm-desc">Apakah kamu yakin ingin melepaskan cerita ini?</p>
         <div class="rr-confirm-actions">
             <button type="button" id="rr-confirm-cancel" class="btn btn-outline-secondary btn-sm">Batal</button>
             <button type="button" id="rr-confirm-ok" class="btn btn-danger btn-sm">Ya, Hapus</button>
@@ -160,11 +160,11 @@
         </div>
         <div class="rr-reminder-content">
             <span class="rr-reminder-badge" id="rr-reminder-badge">RuangRasa Menyapa</span>
-            <strong class="rr-reminder-title" id="rr-reminder-title">Hari ini belum curhat dong...</strong>
-            <p class="rr-reminder-text" id="rr-reminder-text">Luangkan waktu sejenak untuk melegakan perasaanmu hari ini.</p>
+            <strong class="rr-reminder-title" id="rr-reminder-title">Ada ruang untuk cerita hari ini</strong>
+            <p class="rr-reminder-text" id="rr-reminder-text">Jika ada sesuatu yang ingin dilepaskan, aku akan menemanimu mendengarkannya.</p>
             <div class="rr-reminder-actions">
                 <a href="{{ route('chat.index') }}" class="btn btn-primary btn-sm rr-reminder-btn" id="rr-reminder-btn">
-                    <i class="bi bi-chat-heart-fill me-1"></i>Curhat Sekarang
+                    <i class="bi bi-chat-heart-fill me-1"></i>Mulai bercerita
                 </a>
                 <button type="button" class="btn btn-link btn-sm text-muted rr-reminder-snooze" id="rr-reminder-snooze">
                     Nanti dulu

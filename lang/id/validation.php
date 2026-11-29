@@ -12,7 +12,7 @@ return [
     ],
     'boolean' => ':attribute harus berupa ya atau tidak.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
-    'current_password' => 'Password saat ini salah.',
+    'current_password' => 'Kata sandi saat ini belum sesuai.',
     'date' => ':attribute bukan tanggal yang valid.',
     'different' => ':attribute harus berbeda dari :other.',
     'email' => ':attribute harus berupa alamat email yang valid.',
@@ -41,15 +41,28 @@ return [
         'mixed' => ':attribute harus mengandung huruf besar dan kecil.',
         'numbers' => ':attribute harus mengandung minimal satu angka.',
         'symbols' => ':attribute harus mengandung minimal satu simbol.',
-        'uncompromised' => ':attribute pernah bocor di internet. Pilih password lain.',
+        'uncompromised' => ':attribute pernah bocor di internet. Pilih kata sandi lain.',
     ],
-    'custom' => [],
+    'custom' => [
+        'email' => [
+            'required' => 'Sepertinya alamat emailmu belum diisi.',
+        ],
+        'password' => [
+            'required' => 'Masukkan kata sandi untuk melanjutkan.',
+        ],
+        'body' => [
+            'required' => 'Belum ada kalimat yang ditulis. Mulailah dari satu pikiran kecil, jika kamu bersedia.',
+        ],
+        'message' => [
+            'required' => 'Tulis satu hal dulu, apa pun yang sedang memenuhi pikiranmu.',
+        ],
+    ],
     'attributes' => [
         'name' => 'Nama',
         'email' => 'Email',
-        'password' => 'Password',
-        'password_confirmation' => 'Konfirmasi password',
-        'current_password' => 'Password saat ini',
+        'password' => 'Kata sandi',
+        'password_confirmation' => 'Konfirmasi kata sandi',
+        'current_password' => 'Kata sandi saat ini',
         'mood' => 'Perasaan',
         'intensity' => 'Intensitas',
         'note' => 'Catatan',

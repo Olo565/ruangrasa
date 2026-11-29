@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Teman Curhat')
 @section('content')
-<h1 class="rr-h h2 mb-1">Teman Curhat</h1>
-<p class="text-muted mb-4">Ceritakan apa pun yang sedang kamu rasakan. Aku mendengarkan dulu.</p>
+<h1 class="rr-h h2 mb-1">Tak apa, ceritakan saja.</h1>
+<p class="text-muted mb-4">Tak semua hal mudah diucapkan. Mulailah dari mana pun kamu mau. Aku akan menemanimu mendengarkan.</p>
 
 <details class="rr-crisis-help mb-3">
     <summary class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>Butuh bantuan segera?</summary>
@@ -46,7 +46,7 @@
                     </form>
                 </div>
             @empty
-                <p class="text-muted mb-0">Belum ada cerita tersimpan.</p>
+                <p class="text-muted mb-0">Belum ada cerita yang tersimpan. Ruang ini menunggu sepenggal kisah darimu.</p>
             @endforelse
         </div>
     </div>

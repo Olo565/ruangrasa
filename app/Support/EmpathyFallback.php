@@ -71,7 +71,7 @@ final class EmpathyFallback
             return CrisisDetector::immediateResponse($userMessage);
         }
         if ($riskLevel === CrisisDetector::IDEATION) {
-            return 'Terima kasih sudah mau menceritakan ini. Aku tidak akan menghakimimu. Aku ingin memastikan kamu aman: apakah kamu merasa mungkin menyakiti diri atau bertindak dalam waktu dekat? Kalau bisa, hubungi seseorang yang kamu percaya agar menemanimu sekarang.';
+            return 'Aku mendengarmu, dan aku ingin memastikan kamu aman saat ini. Apakah kamu merasa mungkin menyakiti diri atau bertindak dalam waktu dekat? Kalau ada orang yang bisa kamu percaya untuk menemani, izinkan aku mengingatkanmu untuk menghubunginya sekarang.';
         }
         if ($riskLevel === CrisisDetector::UNCLEAR) {
             return 'Aku mendengar betapa berat dan melelahkannya beban yang sedang kamu rasakan saat ini. Aku ingin memastikan keselamatanmu: apakah kamu sedang berpikir untuk menyakiti diri atau mengakhiri hidup?';
@@ -79,19 +79,19 @@ final class EmpathyFallback
 
         $trimmed = mb_strtolower(trim($userMessage));
         if (mb_strpos($trimmed, 'capek') !== false || mb_strpos($trimmed, 'lelah') !== false) {
-            return 'Aku mendengarkanmu. Rasa lelah itu nyata, dan kamu tidak perlu memaksakan diri terlihat kuat hari ini. Kalau kamu berkenan, apa yang paling membuat harimu terasa berat?';
+            return 'Aku mendengar betapa lelahnya hari ini terasa. Kamu tidak perlu memaksakan diri untuk terlihat kuat. Kalau berkenan, bagian mana yang paling terasa berat untuk ditanggung?';
         }
 
         if (mb_strpos($trimmed, 'cemas') !== false || mb_strpos($trimmed, 'khawatir') !== false) {
-            return 'Rasa cemas bisa melelahkan, apalagi saat pikiran terasa terus bergerak. Apa satu hal yang paling kamu khawatirkan saat ini?';
+            return 'Saat pikiran terus berputar, rasa cemas memang bisa menghabiskan banyak tenaga. Apa satu kekhawatiran yang paling mendesak untuk disebutkan sekarang?';
         }
 
         if (mb_strpos($trimmed, 'marah') !== false || mb_strpos($trimmed, 'kesal') !== false) {
-            return 'Aku mendengarkanmu. Rasa kesal itu valid dan penting untuk kamu ucapkan. Beri dirimu ruang untuk merasakannya, dan ceritakan apa yang membuatmu kesal.';
+            return 'Aku mendengarkanmu. Rasa kesal boleh hadir, dan kamu tidak perlu menyembunyikannya. Apa yang paling membuat hatimu merasa dilanggar?';
         }
 
         if (mb_strpos($trimmed, 'sedih') !== false || mb_strpos($trimmed, 'galau') !== false) {
-            return 'Aku di sini, mendengarkanmu. Kamu tidak perlu menyembunyikan rasa sedihmu. Kalau kamu berkenan, ceritakan apa yang membuat harimu terasa berat.';
+            return 'Aku di sini, mendengarkanmu. Tak perlu membuat rasa sedihmu terdengar rapi dulu. Apa yang sedang membuat harimu terasa berat?';
         }
 
         if (mb_strpos($trimmed, 'bahagia') !== false || mb_strpos($trimmed, 'senang') !== false) {
@@ -99,6 +99,6 @@ final class EmpathyFallback
         }
 
         // Respons pernyataan umum / tidak jelas.
-        return 'Aku mendengarkanmu. Ceritakan saja apa pun yang sedang kamu rasakan atau dialami, nggak ada yang terlalu kecil untuk dibicarakan di sini.';
+        return 'Aku di sini. Kalau ada yang ingin dilepaskan, mulai saja dari bagian yang paling dekat dengan hatimu. Tidak ada cerita yang terlalu kecil untuk didengar.';
     }
 }

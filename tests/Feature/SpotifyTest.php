@@ -165,7 +165,7 @@ class SpotifyTest extends TestCase
         $this->configured();
         $this->fakeSpotify([]);
 
-        $this->get('/musik?sumber=spotify&q=zzzz')->assertOk()->assertSee('Tidak ada lagu yang cocok');
+        $this->get('/musik?sumber=spotify&q=zzzz')->assertOk()->assertSee('Setiap perjalanan punya iramanya sendiri');
     }
 
     public function test_api_failures_are_reported_to_the_user(): void
@@ -252,7 +252,7 @@ class SpotifyTest extends TestCase
         $this->get('/musik?mood=tenang')
             ->assertOk()
             ->assertSee('Spotify')
-            ->assertSee('Tidak ada lagu yang cocok');
+            ->assertSee('Setiap perjalanan punya iramanya sendiri');
 
         Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.spotify.com/v1/search'));
     }

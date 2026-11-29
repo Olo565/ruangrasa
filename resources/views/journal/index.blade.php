@@ -3,8 +3,8 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-        <h1 class="rr-h h2 mb-1">Jurnal harian</h1>
-        <p class="text-muted mb-0">Tulisan pribadimu. Hanya kamu yang bisa membacanya.</p>
+        <h1 class="rr-h h2 mb-1">Ruang kecil untuk menyimpan cerita.</h1>
+        <p class="text-muted mb-0">Biarkan pikiranmu menemukan tempat untuk beristirahat. Tulis apa pun yang ingin kamu kenang, lepaskan, atau pahami.</p>
     </div>
     <a class="btn btn-primary" href="{{ route('journal.create') }}"><i class="bi bi-plus-lg"></i> Tulis jurnal</a>
 </div>
@@ -31,7 +31,7 @@
             <p class="mb-0 mt-1">{{ $j->excerpt() }}</p>
         </div>
     @empty
-        <p class="text-muted mb-0">Belum ada jurnal{{ $activeMood ? ' dengan perasaan ini' : '' }}. Satu kalimat pun sudah cukup untuk memulai.</p>
+        <p class="text-muted mb-0">Belum ada cerita di sini{{ $activeMood ? ' untuk perasaan ini' : '' }}. Mungkin ini saat yang tepat untuk menulis satu kalimat kecil.</p>
     @endforelse
     <div class="mt-3">{{ $entries->links() }}</div>
 </div>

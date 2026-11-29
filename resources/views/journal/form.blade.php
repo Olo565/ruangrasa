@@ -4,7 +4,7 @@
 @php $editing = $entry->exists; @endphp
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <h1 class="rr-h h2 mb-3">{{ $editing ? 'Ubah jurnal' : 'Tulis jurnal' }}</h1>
+        <h1 class="rr-h h2 mb-3">{{ $editing ? 'Mengubah cerita yang tertulis' : 'Ruang kecil untuk menyimpan cerita.' }}</h1>
         <form method="POST" action="{{ $editing ? route('journal.update', $entry->id) : route('journal.store') }}" class="rr-panel">
             @csrf
             @if ($editing)
@@ -19,7 +19,7 @@
             </div>
             <div class="mb-3">
                 <label for="body" class="form-label">Isi jurnal</label>
-                <textarea id="body" name="body" rows="10" maxlength="{{ config('ruangrasa.journal.max_length') }}" class="form-control @error('body') is-invalid @enderror" placeholder="Apa yang terjadi hari ini? Apa yang kamu rasakan?" required>{{ old('body', $entry->body) }}</textarea>
+                <textarea id="body" name="body" rows="10" maxlength="{{ config('ruangrasa.journal.max_length') }}" class="form-control @error('body') is-invalid @enderror" placeholder="Jika hatimu bisa menulis hari ini, apa yang ingin ia ceritakan?" required>{{ old('body', $entry->body) }}</textarea>
                 <div class="form-text">Maksimal {{ number_format(config('ruangrasa.journal.max_length'), 0, ',', '.') }} karakter.</div>
                 @error('body')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -47,7 +47,7 @@
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">{{ $editing ? 'Simpan perubahan' : 'Simpan jurnal' }}</button>
+                <button type="submit" class="btn btn-primary">{{ $editing ? 'Simpan perubahan' : 'Simpan cerita' }}</button>
                 <a class="btn btn-soft" href="{{ $editing ? route('journal.show', $entry->id) : route('journal.index') }}">Batal</a>
             </div>
         </form>

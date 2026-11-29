@@ -76,14 +76,14 @@ class ChatController extends Controller
     {
         $request->session()->forget('temp_chat');
 
-        return redirect()->route('chat.index')->with('status', 'Percakapan sementara dihapus.');
+        return redirect()->route('chat.index')->with('status', 'Percakapan sementara telah dilepaskan.');
     }
 
     public function destroy(Request $request, int $id)
     {
         $request->user()->chatSessions()->findOrFail($id)->delete();
 
-        return redirect()->route('chat.index')->with('status', 'Percakapan dihapus.');
+        return redirect()->route('chat.index')->with('status', 'Percakapan ini telah dilepaskan.');
     }
 
     public function consent(Request $request)

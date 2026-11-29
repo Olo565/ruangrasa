@@ -83,6 +83,7 @@ class DashboardController extends Controller
         ];
         $messagesByMood = [
             'sedih' => [
+                'Untuk hatimu yang sedang lelah. Tidak apa-apa jika hari ini terasa berat. Kamu tidak harus menyelesaikan semuanya hari ini. Tarik napas perlahan dan beri dirimu sedikit waktu.',
                 'Kalau hari ini terasa berat, kamu tidak perlu berpura-pura baik-baik saja.',
                 'Sedih boleh hadir. Beri dirimu ruang tanpa harus buru-buru mengusirnya.',
                 'Kamu boleh mencari seseorang yang aman untuk menemanimu melewati hari ini.',
@@ -119,6 +120,7 @@ class DashboardController extends Controller
                 'Perlakukan dirimu dengan sabar saat menerima sesuatu yang tidak berjalan sesuai rencana.',
             ],
             'cemas' => [
+                'Untuk pikiran yang sedang ramai. Pelan-pelan, ya. Kamu tidak harus mengetahui semua jawaban sekarang.',
                 'Saat pikiran terasa ramai, coba kembali ke satu hal yang bisa kamu lihat atau sentuh sekarang.',
                 'Kamu tidak harus menyelesaikan semua kemungkinan sekaligus. Ambil satu langkah yang ada di depan.',
                 'Coba hembuskan napas perlahan dan beri tubuhmu waktu untuk merasa lebih tenang.',
@@ -155,6 +157,7 @@ class DashboardController extends Controller
                 'Semoga ada ruang kecil untuk merawat rasa nyaman ini sepanjang hari.',
             ],
             'bahagia' => [
+                'Untuk hari yang terasa lebih cerah. Semoga kebahagiaan kecil hari ini menjadi alasan untuk terus tersenyum.',
                 'Kamu boleh menikmati hal baik yang sedang kamu rasakan tanpa merasa harus mengecilkannya.',
                 'Jika ingin, catat apa yang membuat hari ini terasa lebih ringan.',
                 'Kebahagiaan kecil tetap pantas dirayakan dengan caramu sendiri.',
