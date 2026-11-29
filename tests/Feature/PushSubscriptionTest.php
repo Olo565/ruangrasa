@@ -66,11 +66,24 @@ class PushSubscriptionTest extends TestCase
             ->assertJsonValidationErrors('timezone');
     }
 
-    public function test_scheduler_endpoint_requires_the_configured_bearer_token(): void
+    public function test_scheduler_endpoint_returns_service_unavailable_when_token_is_not_configured(): void
+    {
+        config(['services.scheduler.token' => '']);
+
+        $this->postJson('/internal/scheduler/run')->assertServiceUnavailable();
+    }
+
+    public function test_scheduler_endpoint_rejects_missing_or_invalid_bearer_tokens_as_unauthorized(): void
     {
         config(['services.scheduler.token' => str_repeat('s', 64)]);
 
-        $this->postJson('/internal/scheduler/run')->assertForbidden();
+        $this->postJson('/internal/scheduler/run')
+            ->assertUnauthorized()
+            ->assertHeader('WWW-Authenticate', 'Bearer realm="RuangRasa scheduler"');
+
+        $this->withHeader('Authorization', 'Bearer invalid-token')
+            ->postJson('/internal/scheduler/run')
+            ->assertUnauthorized();
     }
 
     public function test_scheduler_endpoint_runs_the_laravel_scheduler_with_a_valid_token(): void
@@ -85,5 +98,19 @@ class PushSubscriptionTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/internal/scheduler/run')
             ->assertOk();
+    }
+
+    public function test_scheduler_endpoint_returns_server_error_when_scheduler_fails(): void
+    {
+        $token = str_repeat('s', 64);
+        config(['services.scheduler.token' => $token]);
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with('schedule:run', ['--no-interaction' => true])
+            ->andReturn(1);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/internal/scheduler/run')
+            ->assertServerError();
     }
 }
