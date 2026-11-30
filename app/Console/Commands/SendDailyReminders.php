@@ -48,7 +48,6 @@ class SendDailyReminders extends Command
                         $reminders[] = [
                             'type' => 'mood',
                             'url' => '/perasaan',
-                            'body' => 'Hari ini belum ada check-in perasaan. Jika berkenan, sempatkan mendengar isi hatimu.',
                         ];
                     }
                     if ($settings->push_chat_reminders && ! $user->chatSessions()
@@ -59,19 +58,22 @@ class SendDailyReminders extends Command
                         $reminders[] = [
                             'type' => 'chat',
                             'url' => '/curhat',
-                            'body' => 'Jika ada yang ingin kamu ceritakan, ruang Curhat selalu terbuka untukmu.',
                         ];
                     }
                     if ($settings->push_journal_reminders && ! $user->journalEntries()->whereDate('entry_date', $localDate)->exists()) {
                         $reminders[] = [
                             'type' => 'journal',
                             'url' => '/jurnal',
-                            'body' => 'Masih ada ruang di jurnalmu untuk cerita hari ini, jika kamu ingin menuliskannya.',
                         ];
                     }
 
-                    foreach ($reminders as $reminder) {
-                        $sendAt = $this->preferredSendTime($user, $reminder['type'], $localNow);
+                    foreach ($reminders as $reminderIndex => $reminder) {
+                        $sendAt = $this->preferredSendTime($user, $reminder['type'], $localNow)
+                            ->addMinutes($reminderIndex * 10);
+                        $sendAt = $sendAt->setTime(
+                            min(20, $sendAt->hour),
+                            $sendAt->hour >= 20 ? 0 : $sendAt->minute,
+                        );
                         if ($localNow->lessThan($sendAt)) {
                             continue;
                         }
@@ -80,11 +82,13 @@ class SendDailyReminders extends Command
                             continue;
                         }
 
+                        $message = $this->notificationContent($reminder['type'], $localDate);
                         $delivery = $push->send($userSubscriptions->all(), [
-                            'title' => 'RuangRasa menyapa',
-                            'body' => $reminder['body'],
+                            'title' => $message['title'],
+                            'body' => $message['body'],
                             'url' => $reminder['url'],
-                            'icon' => '/favicon.svg',
+                            'icon' => '/images/logo.svg',
+                            'badge' => '/favicon.svg',
                             'tag' => 'ruangrasa-'.$reminder['type'].'-'.$localDate,
                         ]);
 
@@ -117,6 +121,36 @@ class SendDailyReminders extends Command
 
         $this->info("Notifikasi terkirim: {$sent}");
         return self::SUCCESS;
+    }
+
+    private function notificationContent(string $type, string $localDate): array
+    {
+        $variant = hexdec(substr(hash('sha256', $localDate), 0, 2)) % 2;
+
+        return match ($type) {
+            'mood' => [
+                'title' => 'Waktunya untuk dirimu 🌿',
+                'body' => $variant === 0
+                    ? 'Bagaimana perasaanmu hari ini? Luangkan sedikit waktu untuk mengenali dan memahami dirimu.'
+                    : 'Ada ruang sebentar untuk mendengar isi hatimu hari ini.',
+            ],
+            'chat' => [
+                'title' => 'RuangRasa siap mendengarkan 💚',
+                'body' => $variant === 0
+                    ? 'Jangan pendam semuanya sendiri. Jika ada yang ingin kamu ceritakan, kami siap mendengarkan.'
+                    : 'Cerita apa pun yang menunggu di hatimu boleh didengarkan di RuangRasa.',
+            ],
+            'journal' => [
+                'title' => 'Simpan cerita hari ini ✨',
+                'body' => $variant === 0
+                    ? 'Setiap hari punya cerita. Luangkan sedikit waktu untuk menuliskan apa yang kamu rasakan.'
+                    : 'Ada satu cerita hari ini yang layak kamu simpan untuk diri sendiri.',
+            ],
+            default => [
+                'title' => 'RuangRasa menyapa',
+                'body' => 'Luangkan sedikit waktu untuk diri sendiri.',
+            ],
+        };
     }
 
     private function preferredSendTime(User $user, string $type, CarbonImmutable $localNow): CarbonImmutable

@@ -52,9 +52,25 @@ class PushSubscriptionController extends Controller
 
     public function destroy(Request $request): JsonResponse
     {
-        $data = $request->validate(['endpoint' => ['required', 'url', 'max:2048']]);
-        $request->user()->pushSubscriptions()->where('endpoint', $data['endpoint'])->delete();
+        $data = $request->validate(['endpoint' => ['nullable', 'url', 'max:2048']]);
+        $query = $request->user()->pushSubscriptions();
+
+        if (! empty($data['endpoint'])) {
+            $query->where('endpoint', $data['endpoint']);
+        }
+
+        $query->delete();
 
         return response()->json(['message' => 'Pengingat telah dinonaktifkan untuk perangkat ini.']);
+    }
+
+    public function status(Request $request): JsonResponse
+    {
+        $subscriptionCount = $request->user()->pushSubscriptions()->count();
+
+        return response()->json([
+            'active' => $subscriptionCount > 0,
+            'device_count' => $subscriptionCount,
+        ]);
     }
 }
