@@ -19,6 +19,7 @@ class SettingsController extends Controller
             'setting' => $user->setting(),
             'pushPublicKey' => $push->publicKey(),
             'pushConfigured' => $push->configured(),
+            'pushSubscriptionCount' => $user->pushSubscriptions()->count(),
             'counts' => [
                 'perasaan' => $user->moodEntries()->count(),
                 'jurnal' => $user->journalEntries()->count(),
@@ -35,6 +36,17 @@ class SettingsController extends Controller
             'push_chat_reminders' => $request->boolean('push_chat_reminders'),
             'push_journal_reminders' => $request->boolean('push_journal_reminders'),
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pilihan pengingat disimpan.',
+                'preferences' => [
+                    'push_mood_reminders' => $request->boolean('push_mood_reminders'),
+                    'push_chat_reminders' => $request->boolean('push_chat_reminders'),
+                    'push_journal_reminders' => $request->boolean('push_journal_reminders'),
+                ],
+            ]);
+        }
 
         return redirect()->route('settings')->with('status', 'Preferensi pengingat disimpan.');
     }

@@ -151,6 +151,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/pengaturan/zona-waktu', [SettingsController::class, 'updateTimezone'])->name('settings.timezone');
     Route::post('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'store'])->name('settings.push.store');
     Route::delete('/pengaturan/notifikasi/perangkat', [PushSubscriptionController::class, 'destroy'])->name('settings.push.destroy');
+    Route::get('/pengaturan/notifikasi/status', [PushSubscriptionController::class, 'status'])->name('settings.push.status');
     Route::patch('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
     Route::get('/pengaturan/ekspor', [SettingsController::class, 'export'])->name('settings.export');

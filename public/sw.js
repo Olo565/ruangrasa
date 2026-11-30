@@ -1,14 +1,24 @@
 self.addEventListener('push', function (event) {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  event.waitUntil(self.registration.showNotification(data.title || 'RuangRasa', {
+  const url = data.url || '/dashboard';
+  const options = {
     body: data.body || 'RuangRasa punya pengingat untukmu.',
     icon: data.icon || '/favicon.svg',
     badge: data.icon || '/favicon.svg',
-    data: { url: data.url || '/dashboard' },
+    data: { url: url },
     tag: data.tag || 'ruangrasa-daily-reminder',
-    renotify: false
-  }));
+    renotify: false,
+    timestamp: Date.now(),
+    vibrate: [80, 40, 80],
+    requireInteraction: false
+  };
+  if (typeof Notification !== 'undefined' && 'action' in Notification.prototype) {
+    options.actions = [
+      { action: 'open', title: 'Buka RuangRasa', icon: '/favicon.svg' }
+    ];
+  }
+  event.waitUntil(self.registration.showNotification(data.title || 'RuangRasa', options));
 });
 
 self.addEventListener('notificationclick', function (event) {

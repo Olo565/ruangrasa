@@ -25,37 +25,34 @@
             <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
         </form>
 
-        <form id="pengingat" method="POST" action="{{ route('settings.reminders') }}" class="rr-panel rr-settings-card mb-4">
-            @csrf
-            @method('PUT')
-            <h2 class="rr-h h5">Pengingat harian ke HP</h2>
-            <p class="small text-muted">Waktu pengingat menyesuaikan kebiasaanmu selama 30 hari terakhir, antara pukul 09.00–20.00 waktu perangkat. Jika belum ada riwayat, pengingat dimulai pukul 18.00. Hanya aktivitas yang belum dilakukan yang akan diingatkan.</p>
+        <section id="pengingat" class="rr-panel rr-settings-card mb-4">
+            <h2 class="rr-h h5">Pengingat Harian</h2>
+            <p class="small text-muted">Aktifkan sekali untuk menerima pengingat otomatis ke perangkat ini. Pilihan tersimpan sendiri dan waktunya menyesuaikan kebiasaanmu selama 30 hari terakhir.</p>
             <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch" id="push_mood_reminders" name="push_mood_reminders" value="1" @checked($setting->push_mood_reminders)>
+                <input class="form-check-input" type="checkbox" role="switch" id="push_mood_reminders" name="push_mood_reminders" value="1" data-auto-reminder @checked($setting->push_mood_reminders)>
                 <label class="form-check-label" for="push_mood_reminders">Check-in perasaan</label>
             </div>
             <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch" id="push_chat_reminders" name="push_chat_reminders" value="1" @checked($setting->push_chat_reminders)>
+                <input class="form-check-input" type="checkbox" role="switch" id="push_chat_reminders" name="push_chat_reminders" value="1" data-auto-reminder @checked($setting->push_chat_reminders)>
                 <label class="form-check-label" for="push_chat_reminders">Curhat</label>
             </div>
             <div class="form-check form-switch mb-3">
-                <input class="form-check-input" type="checkbox" role="switch" id="push_journal_reminders" name="push_journal_reminders" value="1" @checked($setting->push_journal_reminders)>
+                <input class="form-check-input" type="checkbox" role="switch" id="push_journal_reminders" name="push_journal_reminders" value="1" data-auto-reminder @checked($setting->push_journal_reminders)>
                 <label class="form-check-label" for="push_journal_reminders">Menulis jurnal</label>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Simpan pilihan pengingat</button>
             <hr class="rr-divider">
             @if ($pushConfigured)
-                <div id="push-device-controls" data-public-key="{{ $pushPublicKey }}" data-store-url="{{ route('settings.push.store') }}" data-delete-url="{{ route('settings.push.destroy') }}" data-timezone-url="{{ route('settings.timezone') }}">
-                    <p class="small text-muted">Aktifkan notifikasi di perangkat ini. Ulangi di setiap perangkat yang ingin menerima pengingat. Di iPhone/iPad, tambahkan RuangRasa ke Layar Utama terlebih dulu (iOS/iPadOS 16.4+).</p>
-                    <button type="button" class="btn btn-soft btn-sm" id="push-enable">Aktifkan notifikasi perangkat ini</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="push-disable">Nonaktifkan di perangkat ini</button>
-                    <p id="push-status" class="small mt-2 mb-0" aria-live="polite"></p>
+                <div id="push-device-controls" data-public-key="{{ $pushPublicKey }}" data-store-url="{{ route('settings.push.store') }}" data-delete-url="{{ route('settings.push.destroy') }}" data-timezone-url="{{ route('settings.timezone') }}" data-reminders-url="{{ route('settings.reminders') }}" data-status-url="{{ route('settings.push.status') }}">
+                    <p class="small text-muted">Di iPhone/iPad, tambahkan RuangRasa ke Layar Utama terlebih dulu (iOS/iPadOS 16.4+).</p>
+                    <button type="button" class="btn btn-primary btn-sm" id="push-enable">Aktifkan Pengingat</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="push-disable" @if($pushSubscriptionCount === 0) hidden @endif>Nonaktifkan notifikasi di perangkat ini</button>
+                    <p id="push-status" class="small mt-2 mb-0" aria-live="polite">{{ $pushSubscriptionCount > 0 ? 'Notifikasi aktif. RuangRasa akan mengingatkanmu secara otomatis.' : 'Aktifkan notifikasi agar kamu tidak melewatkan waktu untuk dirimu sendiri.' }}</p>
                 </div>
                 <script src="{{ asset('js/push-notifications.js') }}?v={{ filemtime(public_path('js/push-notifications.js')) }}" defer></script>
             @else
                 <p class="small text-muted mb-0">Notifikasi perangkat belum disiapkan oleh pengelola situs (VAPID keys belum dikonfigurasi).</p>
             @endif
-        </form>
+        </section>
 
         <form id="profil" method="POST" action="{{ route('settings.profile') }}" class="rr-panel rr-settings-card mb-4">
             @csrf

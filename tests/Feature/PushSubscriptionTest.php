@@ -12,6 +12,52 @@ class PushSubscriptionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_reminder_preferences_are_saved_automatically_via_json(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/pengaturan/pengingat', [
+                'push_mood_reminders' => 1,
+                'push_chat_reminders' => 0,
+                'push_journal_reminders' => 1,
+            ])
+            ->assertOk()
+            ->assertJsonPath('preferences.push_chat_reminders', false);
+
+        $this->assertDatabaseHas('user_settings', [
+            'user_id' => $user->id,
+            'push_mood_reminders' => 1,
+            'push_chat_reminders' => 0,
+            'push_journal_reminders' => 1,
+        ]);
+    }
+
+    public function test_push_status_reports_and_removes_the_current_devices_subscription(): void
+    {
+        $user = User::factory()->create();
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/status-device';
+        $user->pushSubscriptions()->create([
+            'endpoint' => $endpoint,
+            'endpoint_hash' => hash('sha256', $endpoint),
+            'public_key' => 'test-public-key',
+            'auth_token' => 'test-auth-key',
+            'content_encoding' => 'aes128gcm',
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/pengaturan/notifikasi/status')
+            ->assertOk()
+            ->assertJsonPath('active', true)
+            ->assertJsonPath('device_count', 1);
+
+        $this->actingAs($user)
+            ->deleteJson('/pengaturan/notifikasi/perangkat', ['endpoint' => $endpoint])
+            ->assertOk();
+
+        $this->assertDatabaseCount('push_subscriptions', 0);
+    }
+
     public function test_subscription_rejects_arbitrary_https_hosts(): void
     {
         $this->actingAs(User::factory()->create())
