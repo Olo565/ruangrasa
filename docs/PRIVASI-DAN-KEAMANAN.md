@@ -12,7 +12,7 @@
 | Otorisasi | Query selalu lewat relasi pengguna → data orang lain 404. Dites di `DataIsolationTest` |
 | Rate limiting | Login, registrasi, chat, musik (lihat `ARSITEKTUR.md`) |
 | API key | Hanya di `.env`; dikirim lewat header; tidak masuk log; `.env` ada di `.gitignore` dan tidak ada di arsip |
-| Enkripsi at-rest | Jurnal, catatan perasaan, judul/isi percakapan terenkripsi dengan `APP_KEY`; sesi dienkripsi. Chat hanya dibaca setelah dekripsi berhasil—payload yang gagal didekripsi tidak diperlakukan sebagai teks biasa. |
+| Enkripsi at-rest | Jurnal, catatan perasaan, judul/isi percakapan terenkripsi dengan `APP_KEY`; sesi dienkripsi |
 | Minimisasi data ke AI | Teks pesan dan konteks chat sesuai batas konfigurasi; nama/email/ID akun tidak ditambahkan otomatis; persetujuan eksplisit sebelum pemakaian. Teks pribadi yang ditulis pengguna tetap dapat terkirim. |
 | Penghapusan | Hapus satu catatan, per kategori, semua data, atau akun; akun email/password memerlukan password RuangRasa, akun Google memerlukan autentikasi ulang dengan Google yang terhubung; FK cascade |
 | Playlist musik | Lagu favorit menyimpan metadata dan tautan resmi Spotify/Jamendo di akun pengguna; file musik tidak disalin. Playlist masuk ke ekspor data dan ikut terhapus saat menghapus playlist, semua data, atau akun. |
