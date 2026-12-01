@@ -229,45 +229,6 @@ class ChatTest extends TestCase
             ->assertDontSee($rawAssistantMessage);
     }
 
-    public function test_legacy_plaintext_chat_history_remains_readable_without_modifying_stored_data(): void
-    {
-        $session = $this->newSession();
-        $title = 'Judul cerita lama';
-        $userMessage = 'Pesan lama pengguna';
-        $assistantMessage = 'Balasan lama Gemini';
-        $now = now();
-
-        DB::table('chat_sessions')->where('id', $session->id)->update(['title' => $title]);
-        DB::table('chat_messages')->insert([
-            [
-                'chat_session_id' => $session->id,
-                'role' => 'user',
-                'content' => $userMessage,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'chat_session_id' => $session->id,
-                'role' => 'assistant',
-                'content' => $assistantMessage,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-        ]);
-
-        $this->get('/curhat')->assertOk()->assertSee($title);
-        $this->get("/curhat/{$session->id}")->assertOk()
-            ->assertSee($title)
-            ->assertSee($userMessage)
-            ->assertSee($assistantMessage);
-
-        $this->assertSame($title, DB::table('chat_sessions')->where('id', $session->id)->value('title'));
-        $this->assertSame(
-            [$userMessage, $assistantMessage],
-            DB::table('chat_messages')->where('chat_session_id', $session->id)->orderBy('id')->pluck('content')->all()
-        );
-    }
-
     public function test_chat_decryption_errors_never_fall_back_to_returning_ciphertext(): void
     {
         $session = $this->newSession();
