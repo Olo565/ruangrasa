@@ -2,12 +2,11 @@
 
 namespace App\Models\Concerns;
 
-use Throwable;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 /**
  * Trait untuk mendekripsi atribut model secara aman.
- * Jika APP_KEY berubah atau payload di database rusak/tidak terenkripsi,
- * pembacaan data tidak akan melempar DecryptException yang membuat aplikasi error 500.
+ * Payload Laravel yang gagal didekripsi tidak boleh ditampilkan sebagai teks mentah.
  */
 trait SafeEncryptedAttributes
 {
@@ -19,14 +18,24 @@ trait SafeEncryptedAttributes
 
         try {
             return static::currentEncrypter()->decrypt($value, false);
-        } catch (Throwable $e) {
-            // Jika payload gagal didekripsi (misal tersimpan teks biasa atau kunci aplikasi berubah),
-            // kembalikan string apa adanya jika printable, atau string kosong agar view tidak crash.
-            if (is_string($value)) {
-                return ctype_print($value) || mb_check_encoding($value, 'UTF-8') ? $value : '';
+        } catch (DecryptException $exception) {
+            if (is_string($value) && mb_check_encoding($value, 'UTF-8') && ! $this->isLaravelEncryptedPayload($value)) {
+                return $value;
             }
 
-            return '';
+            throw $exception;
         }
+    }
+
+    private function isLaravelEncryptedPayload(string $value): bool
+    {
+        $decoded = base64_decode($value, true);
+        $payload = $decoded === false ? null : json_decode($decoded, true);
+
+        return is_array($payload)
+            && isset($payload['iv'], $payload['value'], $payload['mac'])
+            && is_string($payload['iv'])
+            && is_string($payload['value'])
+            && is_string($payload['mac']);
     }
 }
