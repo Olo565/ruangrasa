@@ -47,6 +47,7 @@ class PageTest extends TestCase
 
         $this->assertStringContainsString('"@type":"Organization"', str_replace([' ', "\n"], '', $html));
         $this->assertStringContainsString('"@type":"FAQPage"', str_replace([' ', "\n"], '', $html));
+        $this->assertStringNotContainsString('Jurnal Emosi dan Refleksi Diri | RuangRasa', $html);
         $this->get('/masuk')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
