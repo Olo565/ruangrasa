@@ -21,11 +21,15 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
+Route::get('/tentang', [PageController::class, 'about'])->name('about');
+Route::get('/panduan/jurnal-emosi', [PageController::class, 'journalGuide'])->name('guide.journal');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::post('/bantuan/kirim', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');

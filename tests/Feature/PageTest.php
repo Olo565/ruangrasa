@@ -12,13 +12,68 @@ class PageTest extends TestCase
 
     public function test_public_pages_are_available_to_guests(): void
     {
-        $this->get('/')->assertOk()->assertSee('Di sini, kamu boleh menjadi dirimu sendiri.');
+        $this->get('/')->assertOk()->assertSee('Ruang untuk mengenali perasaan dan menulis jurnal.');
         $this->get('/bantuan')->assertOk()->assertSee('112')->assertSee('119');
+        $this->get('/tentang')->assertOk()->assertSee('Tentang RuangRasa');
+        $this->get('/panduan/jurnal-emosi')->assertOk()->assertSee('Panduan Menulis Jurnal Emosi');
         $this->get('/privasi')->assertOk()->assertSee('Kebijakan Privasi');
         $this->get('/masuk')->assertOk();
         $this->get('/daftar')
             ->assertOk()
             ->assertSee('css/app.css?v='.md5_file(public_path('css/app.css')), false);
+    }
+
+    public function test_public_seo_pages_have_canonical_social_and_language_metadata(): void
+    {
+        foreach (['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('<html lang="id-ID">', false)
+                ->assertSee('rel="canonical"', false)
+                ->assertSee('og:image', false)
+                ->assertSee('summary_large_image', false)
+                ->assertSee('application/ld+json', false);
+        }
+
+        $this->get('/masuk')
+            ->assertOk()
+            ->assertSee('noindex,nofollow', false)
+            ->assertDontSee('rel="canonical"', false);
+    }
+
+    public function test_sitemap_lists_only_canonical_public_pages_with_lastmod(): void
+    {
+        $response = $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+
+        foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi', '<lastmod>'] as $entry) {
+            $response->assertSee($entry);
+        }
+
+        $response->assertDontSee('/masuk')->assertDontSee('/dashboard');
+
+        $document = new \DOMDocument();
+        $this->assertTrue($document->loadXML($response->getContent()));
+        $this->assertSame(
+            5,
+            $document->getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9', 'url')->length
+        );
+    }
+
+    public function test_public_page_structured_data_is_valid_json(): void
+    {
+        $html = $this->get('/panduan/jurnal-emosi')->assertOk()->getContent();
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $html, $matches);
+
+        $this->assertCount(2, $matches[1]);
+        $pageData = json_decode($matches[1][0], true);
+        $this->assertSame(JSON_ERROR_NONE, json_last_error());
+        $this->assertArrayHasKey('@graph', $pageData);
+
+        $breadcrumbData = json_decode($matches[1][1], true);
+        $this->assertSame(JSON_ERROR_NONE, json_last_error());
+        $this->assertSame('BreadcrumbList', $breadcrumbData['@type']);
     }
 
     public function test_help_page_preserves_existing_faq_and_explains_music_limits(): void
@@ -47,6 +102,11 @@ class PageTest extends TestCase
             'Verifikasi dengan Google',
             'kembali ke halaman awal',
             'pesan kesalahan muncul di Pengaturan',
+            'Bagaimana cara membuat check-in perasaan?',
+            'Bagaimana cara mulai menulis jurnal?',
+            'Bagaimana cara membuat akun?',
+            'Bagaimana cara memakai latihan napas?',
+            'Apakah catatan saya dapat dihapus?',
         ] as $text) {
             $response->assertSee($text);
         }

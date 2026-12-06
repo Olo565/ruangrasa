@@ -18,4 +18,14 @@ class PageController extends Controller
     {
         return view('pages.privacy');
     }
+
+    public function about()
+    {
+        return view('pages.about');
+    }
+
+    public function journalGuide()
+    {
+        return view('pages.journal-guide');
+    }
 }

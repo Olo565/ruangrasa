@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id-ID">
 <head>
     @include('partials.head')
 </head>
