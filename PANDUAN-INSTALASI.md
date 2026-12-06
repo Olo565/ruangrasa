@@ -90,7 +90,7 @@ Setelah mengubah `.env`:
 ```
 > php artisan config:clear
 ```
-Untuk pengembangan lokal, `MAIL_MAILER=log` menulis isi email ke `storage/logs/laravel.log` dan tidak mengirim email sungguhan. Untuk mencoba verifikasi akun/reset password sungguhan, atur SMTP lokal atau layanan email yang kamu gunakan. Saat hosting, gunakan layanan email produksi dan jangan masukkan kata sandi/API key ke Git.
+Untuk pengembangan lokal, `MAIL_MAILER=log` menulis isi email ke `storage/logs/laravel.log` dan tidak mengirim email sungguhan. Gmail SMTP dapat digunakan untuk volume rendah pada hosting yang mengizinkan koneksi keluar port 587. Aktifkan Verifikasi 2 Langkah Google, buat App Password, lalu atur `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS` di environment hosting. Gunakan App Password, bukan password login Gmail; jangan masukkan kredensial ke Git. Gmail dan hosting dapat membatasi pengiriman, jadi ini bukan solusi untuk email bervolume tinggi.
 Uji koneksi (opsional tapi disarankan):
 ```
 > php artisan ruangrasa:cek-ai
