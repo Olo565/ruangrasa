@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\Transport\ResendApiRejectedException;
 use App\Mail\SupportReportMail;
 use App\Mail\SupportConfirmationMail;
 use Illuminate\Http\RedirectResponse;
@@ -103,9 +104,12 @@ class ContactController extends Controller
                 'exception' => $exception::class,
                 'support_configured' => $supportEmail !== '',
             ]);
+            $diagnosticCode = $exception instanceof ResendApiRejectedException
+                ? 'RR-MAIL-'.$exception->statusCode
+                : 'RR-MAIL-UNAVAILABLE';
 
             return back()->withInput($request->except(['attachment', 'turnstile_token']))->withErrors([
-                'email_delivery' => 'Pesan belum berhasil dikirim. Silakan coba lagi beberapa saat lagi.',
+                'email_delivery' => 'Pesan belum berhasil dikirim. Kode diagnostik: '.$diagnosticCode.'.',
             ]);
         }
 
