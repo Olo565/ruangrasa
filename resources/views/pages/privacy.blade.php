@@ -3,6 +3,7 @@
 @section('meta_description', 'Pelajari data yang disimpan RuangRasa, cara perlindungannya, layanan yang digunakan, dan kendali privasi yang tersedia untukmu.')
 @section('content')
 <div class="rr-prose">
+    @include('partials.public-breadcrumbs')
     <h1 class="rr-h h2 mb-3">Kebijakan Privasi</h1>
     <h2>Data yang disimpan</h2>
     <p>Nama panggilan, email, dan password (disimpan dalam bentuk hash). Catatan perasaan, jurnal, dan riwayat percakapan yang kamu pilih untuk disimpan. Isi jurnal, catatan perasaan, dan pesan percakapan dienkripsi sebelum masuk database.</p>

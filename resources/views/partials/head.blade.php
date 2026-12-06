@@ -4,10 +4,37 @@
 <meta name="theme-color" content="#344638">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 @php
-    $seoPublicPage = request()->routeIs('home', 'help', 'privacy');
+    $seoRouteName = request()->route()?->getName();
+    $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal'];
+    $seoPublicPage = is_string($seoRouteName) && in_array($seoRouteName, $seoPublicRouteNames, true);
     $seoTitle = trim($__env->yieldContent('title', 'RuangRasa')).' | RuangRasa';
     $seoDescription = trim($__env->yieldContent('meta_description', 'RuangRasa adalah ruang digital untuk bercerita, mencatat perasaan harian, menulis jurnal, dan menemukan musik pendamping dengan perhatian pada privasi.'));
-    $seoCanonical = request()->routeIs('help') ? route('help') : (request()->routeIs('privacy') ? route('privacy') : route('home'));
+    $seoWebsiteUrl = rtrim(route('home'), '/').'/';
+    $seoCanonical = $seoPublicPage
+        ? ($seoRouteName === 'home' ? $seoWebsiteUrl : route($seoRouteName))
+        : null;
+    $seoImage = asset('images/ruangrasa-journaling-hands.jpg');
+    $seoStructuredData = $seoPublicPage ? [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                '@id' => $seoWebsiteUrl.'#website',
+                'url' => $seoWebsiteUrl,
+                'name' => 'RuangRasa',
+                'inLanguage' => 'id-ID',
+            ],
+            [
+                '@type' => 'WebPage',
+                '@id' => $seoCanonical.'#webpage',
+                'url' => $seoCanonical,
+                'name' => $seoTitle,
+                'description' => $seoDescription,
+                'inLanguage' => 'id-ID',
+                'isPartOf' => ['@id' => $seoWebsiteUrl.'#website'],
+            ],
+        ],
+    ] : null;
 @endphp
 <title>{{ $seoTitle }}</title>
 <meta name="description" content="{{ $seoDescription }}">
@@ -20,9 +47,14 @@
 <meta property="og:title" content="{{ $seoTitle }}">
 <meta property="og:description" content="{{ $seoDescription }}">
 <meta property="og:url" content="{{ $seoCanonical }}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{{ $seoImage }}">
+<meta property="og:image:alt" content="Ilustrasi seseorang menulis jurnal di RuangRasa">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seoTitle }}">
 <meta name="twitter:description" content="{{ $seoDescription }}">
+<meta name="twitter:image" content="{{ $seoImage }}">
+<meta name="twitter:image:alt" content="Ilustrasi seseorang menulis jurnal di RuangRasa">
+<script type="application/ld+json">@json($seoStructuredData)</script>
 @endif
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">

@@ -3,8 +3,9 @@
 @section('meta_description', 'Temukan panduan menggunakan RuangRasa, Teman Curhat, check-in perasaan, jurnal, dan musik pendamping.')
 @section('content')
 <div class="rr-prose">
+    @include('partials.public-breadcrumbs')
     <h1 class="rr-h h2 mb-3">Bantuan</h1>
-    <p class="text-muted">Panduan singkat memakai RuangRasa.</p>
+    <p class="text-muted">Panduan praktis memakai RuangRasa. Untuk pengenalan fitur, baca <a href="{{ route('about') }}">tentang RuangRasa</a> atau <a href="{{ route('guide.journal') }}">panduan jurnal emosi</a>.</p>
 
     <h2 class="rr-h h4 mt-4">Butuh bantuan sekarang?</h2>
     @include('partials.crisis-card')
@@ -165,5 +166,15 @@
         <p class="mt-2 mb-0">Hapus satu catatan lewat menu Riwayat, atau hapus semua percakapan dan jurnal lewat Pengaturan. Untuk menghapus akun, buka Pengaturan lalu pilih cara konfirmasi. Jika akunmu memiliki password RuangRasa, masukkan password itu lalu pilih "Hapus dengan password RuangRasa". Jika akunmu terhubung dengan Google, pilih "Verifikasi dengan Google"; kamu akan diarahkan ke Google untuk memastikan akun yang terhubung. Jika akun Google-mu tidak memiliki password RuangRasa, gunakan pilihan Google. Setelah berhasil, akun dan semua datanya dihapus permanen, kamu keluar, lalu kembali ke halaman awal—bukan dashboard karena akun sudah tidak ada. Jika password salah, akun Google tidak cocok, atau proses Google dibatalkan atau gagal, akun tidak dihapus dan pesan kesalahan muncul di Pengaturan.</p></details>
     <details class="rr-faq"><summary>Saya lupa password.</summary>
         <p class="mt-2 mb-0">Pilih "Lupa password?" di halaman Masuk, lalu cek email untuk tautan membuat password baru. Fitur ini bergantung pada pengaturan email oleh pengelola aplikasi.</p></details>
+    <details class="rr-faq"><summary>Bagaimana cara membuat check-in perasaan?</summary>
+        <p class="mt-2 mb-0">Masuk ke akun, buka menu Check-in, lalu pilih perasaan yang paling dekat dengan yang kamu rasakan. Kamu dapat menambahkan intensitas dan catatan singkat. Lihat kembali catatanmu melalui Kalender.</p></details>
+    <details class="rr-faq"><summary>Bagaimana cara mulai menulis jurnal?</summary>
+        <p class="mt-2 mb-0">Buka menu Jurnal dan pilih untuk membuat tulisan baru. Kamu boleh mulai dari beberapa kata atau pertanyaan pemantik; tidak ada format atau frekuensi wajib. Lihat juga <a href="{{ route('guide.journal') }}">panduan menulis jurnal emosi</a>.</p></details>
+    <details class="rr-faq"><summary>Bagaimana cara membuat akun?</summary>
+        <p class="mt-2 mb-0">Pilih Daftar, isi informasi yang diminta, lalu ikuti petunjuk verifikasi email jika ditampilkan. Kamu juga dapat memilih masuk atau mendaftar dengan Google jika pilihan itu tersedia.</p></details>
+    <details class="rr-faq"><summary>Bagaimana cara memakai latihan napas?</summary>
+        <p class="mt-2 mb-0">Di halaman awal, pilih Mulai Napas Tenang dan ikuti petunjuk pada layar. Latihan terdiri dari tiga siklus singkat; sesuaikan dengan kenyamananmu dan hentikan kapan saja jika terasa tidak nyaman.</p></details>
+    <details class="rr-faq"><summary>Apakah catatan saya dapat dihapus?</summary>
+        <p class="mt-2 mb-0">Ya. Kamu dapat menghapus catatan satuan melalui Riwayat dan mengelola penghapusan data atau akun melalui Pengaturan. Penghapusan akun bersifat permanen; rincian tersedia di <a href="{{ route('privacy') }}">Kebijakan Privasi</a>.</p></details>
 </div>
 @endsection

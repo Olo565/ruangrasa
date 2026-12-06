@@ -1,6 +1,6 @@
 @extends('layouts.guest')
-@section('title', 'Dengarkan dirimu')
-@section('meta_description', 'RuangRasa adalah ruang tenang untuk bercerita, mencatat perasaan harian, menulis jurnal, dan menemukan musik pendamping tanpa penilaian.')
+@section('title', 'RuangRasa: Jurnal Emosi dan Refleksi Diri')
+@section('meta_description', 'Kenali perasaan lewat check-in emosi, jurnal pribadi, dan ruang curhat AI di RuangRasa. Mulai refleksi diri dengan langkah sederhana dan perhatian pada privasi.')
 @section('content')
 <section class="rr-hero position-relative">
     <div class="row align-items-center g-5 position-relative">
@@ -8,8 +8,8 @@
             <span class="rr-badge d-inline-flex align-items-center gap-2 mb-3">
                 <span class="rr-pulse-dot" aria-hidden="true"></span> Ruang Tenang untuk Hatimu
             </span>
-            <h1 class="rr-h mb-3">Di sini, kamu boleh menjadi dirimu sendiri.</h1>
-            <p class="rr-lead mb-4">Tak perlu terburu-buru. Ada ruang untuk setiap rasa yang sedang kamu simpan.</p>
+            <h1 class="rr-h mb-3">Ruang untuk mengenali perasaan dan menulis jurnal.</h1>
+            <p class="rr-lead mb-4">Tak perlu terburu-buru. Gunakan check-in emosi, jurnal pribadi, atau ruang curhat untuk memulai refleksi dengan caramu sendiri.</p>
             <div class="d-flex flex-wrap gap-2 mb-4">
                 @auth
                     <a class="btn btn-primary btn-lg" href="{{ route('dashboard') }}">
@@ -47,6 +47,15 @@
                 </figcaption>
             </figure>
         </div>
+    </div>
+</section>
+
+<section class="py-4 rr-reveal" aria-labelledby="about-ruangrasa-title">
+    <div class="rr-panel rr-panel-sage p-4 p-lg-5">
+        <span class="rr-eyebrow">Kenali RuangRasa</span>
+        <h2 class="rr-h h3 mb-2" id="about-ruangrasa-title">Refleksi diri tanpa tuntutan harus selalu baik-baik saja.</h2>
+        <p class="mb-3">RuangRasa adalah aplikasi refleksi diri untuk mencatat perasaan, menulis jurnal emosi, dan mencoba latihan napas singkat. Ini bukan layanan kesehatan atau pengganti bantuan profesional.</p>
+        <p class="mb-0"><a href="{{ route('about') }}">Tentang RuangRasa</a> · <a href="{{ route('guide.journal') }}">Panduan menulis jurnal emosi</a> · <a href="{{ route('help') }}">Pusat Bantuan</a></p>
     </div>
 </section>
 
