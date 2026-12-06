@@ -53,6 +53,16 @@ class ResendHttpTransport extends AbstractTransport
             );
         }
 
+        if ($email->getAttachments() !== []) {
+            $payload['attachments'] = [];
+            foreach ($email->getAttachments() as $attachment) {
+                $payload['attachments'][] = [
+                    'filename' => $attachment->getName() ?? 'lampiran',
+                    'content' => base64_encode($attachment->getBody()),
+                ];
+            }
+        }
+
         try {
             $response = Http::withToken($this->apiKey)
                 ->acceptJson()

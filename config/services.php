@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
     // Transactional email over HTTPS (usable on hosts that block SMTP).
     'resend' => [
         'api_key' => env('RESEND_API_KEY'),

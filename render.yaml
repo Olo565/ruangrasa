@@ -42,6 +42,12 @@ services:
         value: RuangRasa
       - key: RESEND_API_KEY
         sync: false
+      - key: RUANGRASA_SUPPORT_EMAIL
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: JAMENDO_CLIENT_ID
