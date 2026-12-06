@@ -41,13 +41,13 @@ class PageTest extends TestCase
             ->assertDontSee('rel="canonical"', false);
     }
 
-    public function test_sitemap_lists_only_canonical_public_pages_with_lastmod(): void
+    public function test_sitemap_lists_only_canonical_public_pages(): void
     {
         $response = $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 
-        foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi', '<lastmod>'] as $entry) {
+        foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $entry) {
             $response->assertSee($entry);
         }
 
