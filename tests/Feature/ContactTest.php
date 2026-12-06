@@ -104,12 +104,13 @@ class ContactTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_resend_rejection_shows_only_safe_diagnostic_code(): void
+    public function test_resend_testing_domain_rejection_shows_safe_diagnostic_code(): void
     {
         Http::fake([
             'api.resend.com/*' => Http::response([
-                'message' => 'Do not expose provider response body',
-            ], 422),
+                'name' => 'validation_error',
+                'message' => 'You can only send testing emails to your own email address (owner@example.com).',
+            ], 403),
         ]);
         config([
             'ruangrasa.support_email' => 'support@example.com',
@@ -123,9 +124,9 @@ class ContactTest extends TestCase
             ->post(route('contact.store'), $this->validPayload())
             ->assertRedirect('/bantuan')
             ->assertSessionHasErrors([
-                'email_delivery' => 'Pesan belum berhasil dikirim. Kode diagnostik: RR-MAIL-422.',
+                'email_delivery' => 'Pesan belum berhasil dikirim. Kode diagnostik: RR-MAIL-403-TEST_DOMAIN.',
             ])
-            ->assertSessionDoesntHaveErrors(['message' => 'Do not expose provider response body']);
+            ->assertSessionDoesntHaveErrors(['message' => 'owner@example.com']);
     }
 
     public function test_allowed_pdf_attachment_is_accepted(): void

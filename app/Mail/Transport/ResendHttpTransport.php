@@ -81,11 +81,45 @@ class ResendHttpTransport extends AbstractTransport
         }
 
         if ($response->failed()) {
+            $reasonCode = $this->getSafeRejectionCode(
+                $response->status(),
+                (string) $response->json('name', ''),
+                (string) $response->json('message', ''),
+            );
             Log::warning('Resend API rejected an email request.', [
                 'http_status' => $response->status(),
+                'reason_code' => $reasonCode,
             ]);
-            throw new ResendApiRejectedException($response->status());
+            throw new ResendApiRejectedException($response->status(), $reasonCode);
         }
+    }
+
+    private function getSafeRejectionCode(int $status, string $name, string $message): string
+    {
+        $name = strtolower($name);
+        $message = strtolower($message);
+
+        if ($name === 'suspended_api_key' || str_contains($message, 'api key is suspended')) {
+            return 'KEY_SUSPENDED';
+        }
+
+        if ($name === 'restricted_api_key' || str_contains($message, 'api key is not active')) {
+            return 'KEY_INACTIVE';
+        }
+
+        if ($name === 'invalid_permission') {
+            return 'PERMISSION';
+        }
+
+        if (str_contains($message, 'testing emails to your own email address')) {
+            return 'TEST_DOMAIN';
+        }
+
+        if (str_contains($message, 'domain is not verified')) {
+            return 'DOMAIN_NOT_VERIFIED';
+        }
+
+        return $status === 403 ? 'FORBIDDEN' : 'REJECTED';
     }
 
     public function __toString(): string

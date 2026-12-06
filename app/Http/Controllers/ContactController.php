@@ -105,7 +105,7 @@ class ContactController extends Controller
                 'support_configured' => $supportEmail !== '',
             ]);
             $diagnosticCode = $exception instanceof ResendApiRejectedException
-                ? 'RR-MAIL-'.$exception->statusCode
+                ? 'RR-MAIL-'.$exception->statusCode.'-'.$exception->reasonCode
                 : 'RR-MAIL-UNAVAILABLE';
 
             return back()->withInput($request->except(['attachment', 'turnstile_token']))->withErrors([
