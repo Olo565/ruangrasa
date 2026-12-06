@@ -13,6 +13,24 @@
     @php
         $seoCurrentLabel = $seoCurrentCrumb[0];
         $seoCurrentRoute = $seoCurrentCrumb[1];
+        $seoBreadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                [
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => 'Beranda',
+                    'item' => $seoHomeUrl,
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'name' => $seoCurrentLabel,
+                    'item' => route($seoCurrentRoute),
+                ],
+            ],
+        ];
     @endphp
     <nav aria-label="Breadcrumb">
         <ol class="breadcrumb small">
@@ -20,22 +38,5 @@
             <li class="breadcrumb-item active" aria-current="page">{{ $seoCurrentLabel }}</li>
         </ol>
     </nav>
-    <script type="application/ld+json">@json([
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            [
-                '@type' => 'ListItem',
-                'position' => 1,
-                'name' => 'Beranda',
-                'item' => $seoHomeUrl,
-            ],
-            [
-                '@type' => 'ListItem',
-                'position' => 2,
-                'name' => $seoCurrentLabel,
-                'item' => route($seoCurrentRoute),
-            ],
-        ],
-    ])</script>
+    <script type="application/ld+json">@json($seoBreadcrumbSchema)</script>
 @endif
