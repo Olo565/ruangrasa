@@ -59,7 +59,10 @@ class ResendMailTransportTest extends TestCase
         }
 
         Log::shouldHaveReceived('warning')
-            ->with('Resend API rejected an email request.', ['http_status' => 401])
+            ->with('Resend API rejected an email request.', [
+                'http_status' => 401,
+                'reason_code' => 'REJECTED',
+            ])
             ->once();
     }
 }
