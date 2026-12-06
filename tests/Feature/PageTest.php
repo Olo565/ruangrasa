@@ -41,11 +41,21 @@ class PageTest extends TestCase
             ->assertDontSee('rel="canonical"', false);
     }
 
+    public function test_public_pages_include_organization_schema(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('"@type":"Organization"', str_replace([' ', "\n"], '', $html));
+        $this->assertStringContainsString('"@type":"FAQPage"', str_replace([' ', "\n"], '', $html));
+        $this->get('/masuk')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     public function test_sitemap_lists_only_canonical_public_pages(): void
     {
         $response = $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertHeaderMissing('X-Robots-Tag');
 
         foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $entry) {
             $response->assertSee($entry);
