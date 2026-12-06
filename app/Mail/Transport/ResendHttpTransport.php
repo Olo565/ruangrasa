@@ -84,7 +84,7 @@ class ResendHttpTransport extends AbstractTransport
             Log::warning('Resend API rejected an email request.', [
                 'http_status' => $response->status(),
             ]);
-            throw new TransportException('The email API rejected the message (HTTP '.$response->status().').');
+            throw new ResendApiRejectedException($response->status());
         }
     }
 

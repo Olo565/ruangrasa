@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -101,6 +102,30 @@ class ContactTest extends TestCase
             ->assertSessionHasErrors('email_delivery');
 
         Mail::assertNothingSent();
+    }
+
+    public function test_resend_rejection_shows_only_safe_diagnostic_code(): void
+    {
+        Http::fake([
+            'api.resend.com/*' => Http::response([
+                'message' => 'Do not expose provider response body',
+            ], 422),
+        ]);
+        config([
+            'ruangrasa.support_email' => 'support@example.com',
+            'services.resend.api_key' => 'test-api-key',
+            'mail.default' => 'resend_http',
+            'mail.from.address' => 'noreply@example.com',
+            'mail.from.name' => 'RuangRasa',
+        ]);
+
+        $this->from('/bantuan')
+            ->post(route('contact.store'), $this->validPayload())
+            ->assertRedirect('/bantuan')
+            ->assertSessionHasErrors([
+                'email_delivery' => 'Pesan belum berhasil dikirim. Kode diagnostik: RR-MAIL-422.',
+            ])
+            ->assertSessionDoesntHaveErrors(['message' => 'Do not expose provider response body']);
     }
 
     public function test_allowed_pdf_attachment_is_accepted(): void
