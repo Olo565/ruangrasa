@@ -13,14 +13,132 @@
         <span class="rr-support-mark"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
         <div class="flex-grow-1">
             <h2 class="rr-h h4" id="report-issue-title">Laporkan masalah atau sampaikan pengaduan</h2>
-            <p class="text-muted">Untuk kendala akun, fitur yang tidak berfungsi, atau masukan tentang layanan, hubungi pengelola RuangRasa.</p>
-            @if (config('ruangrasa.support_email'))
-                <a class="rr-support-email" href="mailto:{{ config('ruangrasa.support_email') }}?subject={{ rawurlencode('Bantuan RuangRasa') }}"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ config('ruangrasa.support_email') }}</a>
-            @else
-                <p class="small text-muted mb-0">Kontak email dukungan belum disediakan pengelola situs. Pengelola dapat mengaturnya melalui variabel <code>RUANGRASA_SUPPORT_EMAIL</code>.</p>
-            @endif
+            <p class="text-muted mb-0">Untuk kendala akun, fitur yang tidak berfungsi, atau masukan tentang layanan, kirim pesan langsung melalui formulir berikut.</p>
         </div>
     </section>
+
+    <section class="rr-panel mt-3" aria-labelledby="contact-form-title">
+        <h3 class="rr-h h5" id="contact-form-title">Formulir kontak</h3>
+        <p class="text-muted small">Pesanmu akan ditinjau oleh pengelola RuangRasa.</p>
+
+        @if ($errors->any())
+            <div class="rr-alert rr-alert-err" role="alert">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <div>
+                    <strong>Pesan belum berhasil dikirim.</strong>
+                    <ul class="mb-0 ps-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('contact.store') }}" enctype="multipart/form-data" id="contact-form">
+            @csrf
+            <div class="d-none" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="contact-name">Nama pengguna</label>
+                    <input class="form-control @error('name') is-invalid @enderror" id="contact-name" name="name" type="text" maxlength="100" required value="{{ old('name', auth()->user()?->name) }}">
+                    @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="contact-email">Alamat email</label>
+                    <input class="form-control @error('email') is-invalid @enderror" id="contact-email" name="email" type="email" maxlength="254" required value="{{ old('email', auth()->user()?->email) }}">
+                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="contact-category">Kategori pesan</label>
+                    <select class="form-select @error('category') is-invalid @enderror" id="contact-category" name="category" required>
+                        <option value="">Pilih kategori</option>
+                        @foreach (\App\Http\Controllers\ContactController::CATEGORIES as $category)
+                            <option value="{{ $category }}" @selected(old('category') === $category)>{{ $category }}</option>
+                        @endforeach
+                    </select>
+                    @error('category')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="contact-subject">Subjek</label>
+                    <input class="form-control @error('subject') is-invalid @enderror" id="contact-subject" name="subject" type="text" minlength="3" maxlength="150" required value="{{ old('subject') }}">
+                    @error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-12">
+                    <div class="small text-muted mb-2" id="category-hint">Pilih kategori untuk melihat petunjuk pengisian.</div>
+                    <label class="form-label" for="contact-message">Isi pesan atau kronologi masalah</label>
+                    <textarea class="form-control @error('message') is-invalid @enderror" id="contact-message" name="message" rows="7" minlength="10" maxlength="5000" required>{{ old('message') }}</textarea>
+                    @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="contact-attachment">Lampiran screenshot (opsional)</label>
+                    <input class="form-control @error('attachment') is-invalid @enderror" id="contact-attachment" name="attachment" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+                    <div class="form-text">JPG, JPEG, PNG, atau PDF. Maksimal 2 MB.</div>
+                    @error('attachment')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+
+            @if (config('services.turnstile.site_key') && config('services.turnstile.secret'))
+                <div class="mt-3">
+                    <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-callback="onTurnstileSuccess"></div>
+                    <input type="hidden" name="turnstile_token" id="turnstile-token">
+                </div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            @endif
+
+            @error('captcha')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+            @error('email_delivery')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+
+            <button class="btn btn-primary mt-3" type="submit" id="contact-submit">
+                <i class="bi bi-send me-1" aria-hidden="true"></i><span>Kirim pesan</span>
+            </button>
+            <span class="small text-muted ms-2">Pesan tidak akan dikirim ke aplikasi emailmu.</span>
+        </form>
+    </section>
+
+    <script>
+        window.onTurnstileSuccess = function (token) {
+            var hidden = document.getElementById('turnstile-token');
+            if (hidden) hidden.value = token;
+        };
+
+        (function () {
+            var hints = {
+                'Laporan Bug atau Gangguan Aplikasi': 'Sebutkan perangkat, browser, langkah reproduksi, dan waktu gangguan. Lampirkan screenshot bila tersedia.',
+                'Masalah Akun dan Login': 'Sertakan nama pengguna atau alamat email akun, langkah yang sudah dicoba, dan pesan error yang tampil.',
+                'Laporan Keamanan Akun': 'Jangan kirim kata sandi atau kode keamanan. Jelaskan akses mencurigakan, waktu kejadian, dan tindakan yang sudah dilakukan.',
+                'Permasalahan Privasi dan Data': 'Sebutkan data atau catatan yang menjadi perhatian beserta tindakan privasi yang diminta.',
+                'Masalah Fitur Curhat (AI)': 'Jelaskan pesan atau respons AI yang bermasalah tanpa menyertakan informasi pribadi sensitif.',
+                'Masalah Musik dan Spotify': 'Sebutkan judul lagu, artis, jenis gangguan, dan apakah koneksi Spotify terlibat.',
+                'Laporan Konten Tidak Pantas': 'Sertakan lokasi konten dan alasan pelaporan. Jangan menempelkan konten pribadi atau sensitif.',
+                'Saran, Kritik, dan Masukan': 'Uraikan saran secara singkat dan jelaskan manfaat atau pengalaman yang ingin diperbaiki.',
+                'Pertanyaan Umum': 'Tulis pertanyaan secara jelas dan sebutkan halaman atau fitur yang berkaitan.',
+                'Pengajuan Kerja Sama': 'Tuliskan organisasi, tujuan kerja sama, cakupan, dan cara pengelola dapat menindaklanjuti.',
+                'Lainnya': 'Jelaskan kebutuhan atau permasalahan secara ringkas dan sertakan detail yang relevan.'
+            };
+            var category = document.getElementById('contact-category');
+            var hint = document.getElementById('category-hint');
+            if (category && hint) {
+                var updateHint = function () { hint.textContent = hints[category.value] || 'Pilih kategori untuk melihat petunjuk pengisian.'; };
+                category.addEventListener('change', updateHint);
+                updateHint();
+            }
+
+            var form = document.getElementById('contact-form');
+            var submit = document.getElementById('contact-submit');
+            if (form && submit) {
+                form.addEventListener('submit', function () {
+                    if (!form.checkValidity()) return;
+                    submit.disabled = true;
+                    submit.querySelector('span').textContent = 'Mengirim...';
+                });
+            }
+        })();
+    </script>
 
     <h2 class="rr-h h4 mt-4">Pertanyaan yang sering muncul</h2>
     <details class="rr-faq"><summary>Bagaimana cara memakai Teman Curhat?</summary>

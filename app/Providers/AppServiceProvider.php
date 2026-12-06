@@ -47,5 +47,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('music', fn (Request $request) => Limit::perMinute(20)
             ->by('music|'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('contact', function (Request $request) {
+            $key = 'contact|'.$request->ip();
+
+            return [
+                Limit::perMinutes(10, 3)->by($key.'|10m'),
+                Limit::perDay(10)->by($key.'|1d'),
+            ];
+        });
     }
 }

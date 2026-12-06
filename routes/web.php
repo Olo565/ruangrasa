@@ -20,11 +20,15 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
+use App\Http\Controllers\ContactController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
+Route::post('/bantuan/kirim', [ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact.store');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
 Route::post('/internal/scheduler/run', SchedulerController::class)->middleware('throttle:5,1')->name('scheduler.run');
 
