@@ -229,6 +229,29 @@
 </section>
 
 <!-- Call to Action -->
+<section class="py-5 rr-reveal" aria-labelledby="faq-ruangrasa-title">
+    <div class="rr-panel rr-panel-sage p-4 p-lg-5">
+        <span class="rr-eyebrow">Pertanyaan umum</span>
+        <h2 class="rr-h h2 mb-3" id="faq-ruangrasa-title">Mengenal RuangRasa</h2>
+        <details class="rr-faq">
+            <summary>Apa itu RuangRasa?</summary>
+            <p class="mt-2 mb-0">RuangRasa adalah aplikasi refleksi diri untuk check-in perasaan, menulis jurnal, bercerita dengan Teman Curhat AI, mendengarkan musik pendamping, dan melakukan latihan napas singkat.</p>
+        </details>
+        <details class="rr-faq">
+            <summary>Apakah RuangRasa gratis?</summary>
+            <p class="mt-2 mb-0">Fitur dasar RuangRasa dapat digunakan tanpa biaya. Ketersediaan layanan pihak ketiga seperti Spotify, Jamendo, atau penyedia AI tetap mengikuti ketentuan masing-masing layanan.</p>
+        </details>
+        <details class="rr-faq">
+            <summary>Apakah jurnal emosi di RuangRasa aman?</summary>
+            <p class="mt-2 mb-0">Catatan yang disimpan berada di akunmu dan dilindungi enkripsi aplikasi. Kamu dapat mengelola penghapusan catatan atau akun dari halaman Pengaturan.</p>
+        </details>
+        <details class="rr-faq">
+            <summary>Apakah Teman Curhat menggantikan psikolog atau tenaga kesehatan?</summary>
+            <p class="mt-2 mb-0">Tidak. Teman Curhat adalah fitur AI untuk refleksi dan tidak mendiagnosis, tidak menggantikan psikolog atau tenaga kesehatan, serta tidak menyediakan layanan darurat.</p>
+        </details>
+    </div>
+</section>
+
 <section class="py-4 pb-5 rr-reveal">
     <div class="rr-panel rr-panel-sage d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-4 p-lg-5">
         <div>

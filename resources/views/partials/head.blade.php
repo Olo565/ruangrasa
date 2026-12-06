@@ -7,33 +7,104 @@
     $seoRouteName = request()->route()?->getName();
     $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal'];
     $seoPublicPage = is_string($seoRouteName) && in_array($seoRouteName, $seoPublicRouteNames, true);
-    $seoTitle = trim($__env->yieldContent('title', 'RuangRasa')).' | RuangRasa';
+    $seoBaseTitle = trim($__env->yieldContent('title', 'RuangRasa'));
+    $seoTitle = str_contains($seoBaseTitle, 'RuangRasa')
+        ? $seoBaseTitle
+        : $seoBaseTitle.' | RuangRasa';
     $seoDescription = trim($__env->yieldContent('meta_description', 'RuangRasa adalah ruang digital untuk bercerita, mencatat perasaan harian, menulis jurnal, dan menemukan musik pendamping dengan perhatian pada privasi.'));
     $seoWebsiteUrl = rtrim(route('home'), '/').'/';
     $seoCanonical = $seoPublicPage
         ? ($seoRouteName === 'home' ? $seoWebsiteUrl : route($seoRouteName))
         : null;
     $seoImage = asset('images/ruangrasa-journaling-hands.jpg');
+    $seoWebPageType = match ($seoRouteName) {
+        'about' => 'AboutPage',
+        'privacy' => 'WebPage',
+        'help' => 'WebPage',
+        'guide.journal' => 'TechArticle',
+        default => 'WebPage',
+    };
+    $seoGraph = [
+        [
+            '@type' => 'Organization',
+            '@id' => $seoWebsiteUrl.'#organization',
+            'name' => 'RuangRasa',
+            'url' => $seoWebsiteUrl,
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('images/logo.svg'),
+            ],
+            'description' => 'Platform digital berbahasa Indonesia untuk check-in emosi, jurnal refleksi, curhat AI, musik pendamping, dan latihan napas.',
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $seoWebsiteUrl.'#website',
+            'url' => $seoWebsiteUrl,
+            'name' => 'RuangRasa',
+            'inLanguage' => 'id-ID',
+            'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
+        ],
+    ];
+    if ($seoCanonical) {
+        $seoPageNode = [
+            '@type' => $seoWebPageType,
+            '@id' => $seoCanonical.'#webpage',
+            'url' => $seoCanonical,
+            'name' => $seoTitle,
+            'headline' => $seoBaseTitle,
+            'description' => $seoDescription,
+            'inLanguage' => 'id-ID',
+            'isPartOf' => ['@id' => $seoWebsiteUrl.'#website'],
+            'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
+        ];
+        if ($seoRouteName === 'guide.journal') {
+            $seoPageNode['mainEntityOfPage'] = $seoCanonical;
+        }
+        $seoGraph[] = $seoPageNode;
+    }
+    if ($seoRouteName === 'home') {
+        $seoGraph[] = [
+            '@type' => 'FAQPage',
+            '@id' => $seoCanonical.'#faq',
+            'mainEntity' => [
+                [
+                    '@type' => 'Question',
+                    'name' => 'Apa itu RuangRasa?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'RuangRasa adalah aplikasi refleksi diri untuk check-in perasaan, menulis jurnal, bercerita dengan Teman Curhat AI, mendengarkan musik pendamping, dan melakukan latihan napas singkat.',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'Apakah RuangRasa gratis?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'Fitur dasar RuangRasa dapat digunakan tanpa biaya. Ketersediaan layanan pihak ketiga seperti Spotify, Jamendo, atau penyedia AI tetap mengikuti ketentuan masing-masing layanan.',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'Apakah jurnal emosi di RuangRasa aman?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'Catatan yang disimpan berada di akunmu dan dilindungi enkripsi aplikasi. Kamu dapat mengelola penghapusan catatan atau akun dari halaman Pengaturan, sesuai pengaturan akun dan data yang tersedia.',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'Apakah Teman Curhat menggantikan psikolog atau tenaga kesehatan?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'Tidak. Teman Curhat adalah fitur AI untuk refleksi dan tidak mendiagnosis, tidak menggantikan psikolog atau tenaga kesehatan, dan tidak menyediakan layanan darurat.',
+                    ],
+                ],
+            ],
+        ];
+    }
     $seoStructuredData = $seoPublicPage ? [
         '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'WebSite',
-                '@id' => $seoWebsiteUrl.'#website',
-                'url' => $seoWebsiteUrl,
-                'name' => 'RuangRasa',
-                'inLanguage' => 'id-ID',
-            ],
-            [
-                '@type' => 'WebPage',
-                '@id' => $seoCanonical.'#webpage',
-                'url' => $seoCanonical,
-                'name' => $seoTitle,
-                'description' => $seoDescription,
-                'inLanguage' => 'id-ID',
-                'isPartOf' => ['@id' => $seoWebsiteUrl.'#website'],
-            ],
-        ],
+        '@graph' => $seoGraph,
     ] : null;
 @endphp
 <title>{{ $seoTitle }}</title>
@@ -49,6 +120,8 @@
 <meta property="og:url" content="{{ $seoCanonical }}">
 <meta property="og:image" content="{{ $seoImage }}">
 <meta property="og:image:alt" content="Ilustrasi seseorang menulis jurnal di RuangRasa">
+<meta property="og:image:width" content="1800">
+<meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seoTitle }}">
 <meta name="twitter:description" content="{{ $seoDescription }}">
@@ -61,3 +134,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ md5_file(public_path('css/app.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/experience.css') }}?v={{ filemtime(public_path('css/experience.css')) }}">
+@if (request()->routeIs('home'))
+<link rel="preload" as="image" href="{{ asset('images/ruangrasa-journaling-hands.jpg') }}" fetchpriority="high">
+@endif

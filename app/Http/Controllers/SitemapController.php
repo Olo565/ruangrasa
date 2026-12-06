@@ -34,6 +34,7 @@ class SitemapController extends Controller
             ."</urlset>";
 
         return response($xml)
-            ->header('Content-Type', 'application/xml; charset=UTF-8');
+            ->header('Content-Type', 'application/xml; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=3600');
     }
 }
