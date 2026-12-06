@@ -3,6 +3,7 @@
 namespace App\Mail\Transport;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
@@ -22,6 +23,9 @@ class ResendHttpTransport extends AbstractTransport
     protected function doSend(SentMessage $message): void
     {
         if ($this->apiKey === '') {
+            Log::error('Resend email delivery is not configured.', [
+                'reason' => 'missing_api_key',
+            ]);
             throw new TransportException('The email API key is not configured.');
         }
 
@@ -70,10 +74,16 @@ class ResendHttpTransport extends AbstractTransport
                 ->timeout(15)
                 ->post('https://api.resend.com/emails', $payload);
         } catch (\Throwable $exception) {
+            Log::warning('Resend API request could not be completed.', [
+                'exception' => $exception::class,
+            ]);
             throw new TransportException('The email API could not be reached.', 0, $exception);
         }
 
         if ($response->failed()) {
+            Log::warning('Resend API rejected an email request.', [
+                'http_status' => $response->status(),
+            ]);
             throw new TransportException('The email API rejected the message (HTTP '.$response->status().').');
         }
     }
