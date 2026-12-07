@@ -40,7 +40,7 @@ class SecurityHeaders
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 
-        $publicRoutes = ['home', 'help', 'privacy', 'about', 'guide.journal', 'sitemap'];
+        $publicRoutes = ['home', 'help', 'privacy', 'about', 'guide.journal', 'reviews.index', 'sitemap'];
         $routeName = $request->route()?->getName();
         if (! is_string($routeName) || ! in_array($routeName, $publicRoutes, true)) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

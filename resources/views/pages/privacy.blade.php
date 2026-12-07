@@ -28,9 +28,14 @@
     <h2>Percakapan sementara</h2>
     <p>Percakapan sementara tidak ditulis ke database. Isinya hanya ada di sesi peramban dan hilang saat kamu menghapusnya, keluar, atau sesi berakhir. Pesannya tetap diproses layanan AI eksternal seperti percakapan biasa.</p>
 
+    <h2>Rating dan ulasan</h2>
+    <p>Jika kamu memilih mengirim ulasan, rating dan teks ulasan disimpan serta ditampilkan kepada pengunjung. Nama akun, alamat email, dan informasi profilmu tidak ditampilkan; ulasan menggunakan nama umum “Teman RuangRasa”. Jangan masukkan informasi pribadi atau isi percakapan, jurnal, maupun catatan perasaan. Ulasan tidak digunakan untuk melatih AI. Pengelola yang ditunjuk dapat membaca laporan, membalas ulasan, atau menyembunyikan konten yang melanggar ketentuan. Kamu dapat mengubah atau menghapus ulasanmu kapan saja.</p>
+    <p>Saat kamu menyukai atau melaporkan ulasan, akunmu ditautkan secara internal untuk mencegah duplikasi dan menyelidiki laporan. Informasi tersebut tidak ditampilkan kepada publik.</p>
+
     <h2>Kendali kamu</h2>
     <ul>
         <li>Lihat dan ubah catatan perasaan serta jurnal kapan saja.</li>
+        <li>Ubah atau hapus rating dan ulasan yang kamu kirim.</li>
         <li>Hapus catatan satuan, semua percakapan, semua jurnal, semua check-in, atau seluruh akun di Pengaturan.</li>
         <li>Unduh salinan seluruh datamu (JSON) di Pengaturan.</li>
         <li>Cabut persetujuan pemrosesan AI kapan saja.</li>

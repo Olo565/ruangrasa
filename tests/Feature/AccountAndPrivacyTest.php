@@ -6,6 +6,7 @@ use App\Models\ChatSession;
 use App\Models\JournalEntry;
 use App\Models\MoodEntry;
 use App\Models\MusicPreference;
+use App\Models\Review;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,6 +92,20 @@ class AccountAndPrivacyTest extends TestCase
             'public_key' => 'synthetic-public-key',
             'auth_token' => 'synthetic-auth-token',
         ]);
+        $ownReview = Review::create([
+            'user_id' => $this->user->id,
+            'rating' => 4,
+            'review' => 'Ulasan pemilik akun.',
+        ]);
+        $otherReview = Review::create([
+            'user_id' => $other->id,
+            'rating' => 3,
+            'review' => 'Ulasan pengguna lain.',
+        ]);
+        $ownReview->likes()->create(['user_id' => $other->id]);
+        $otherReview->likes()->create(['user_id' => $this->user->id]);
+        $otherReview->reports()->create(['reporter_id' => $this->user->id, 'reason' => 'spam']);
+        $otherReview->reply()->create(['admin_id' => $this->user->id, 'reply' => 'Balasan moderator.']);
         $this->delete('/pengaturan/akun', ['password' => UserFactory::TEST_PASSWORD])
             ->assertRedirect('/')
             ->assertSessionHas('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
@@ -100,6 +115,11 @@ class AccountAndPrivacyTest extends TestCase
         foreach (['mood_entries', 'journal_entries', 'chat_sessions', 'music_preferences', 'user_settings', 'saved_music_tracks', 'spotify_connections', 'push_subscriptions'] as $table) {
             $this->assertDatabaseMissing($table, ['user_id' => $this->user->id]);
         }
+        $this->assertDatabaseMissing('reviews', ['user_id' => $this->user->id]);
+        $this->assertDatabaseHas('reviews', ['id' => $otherReview->id]);
+        $this->assertDatabaseMissing('review_likes', ['user_id' => $this->user->id]);
+        $this->assertDatabaseMissing('review_reports', ['reporter_id' => $this->user->id]);
+        $this->assertDatabaseMissing('review_replies', ['admin_id' => $this->user->id]);
         $this->assertDatabaseCount('chat_messages', 1); // hanya milik pengguna lain
         $this->assertDatabaseHas('users', ['id' => $other->id]);
         $this->assertDatabaseCount('journal_entries', 2);
@@ -262,12 +282,15 @@ class AccountAndPrivacyTest extends TestCase
     public function test_user_can_export_their_own_data(): void
     {
         JournalEntry::factory()->create(['user_id' => $this->user->id, 'title' => 'JUDUL-SAYA', 'body' => 'ISI-SAYA']);
+        Review::create(['user_id' => $this->user->id, 'rating' => 4, 'review' => 'Ulasan saya.']);
 
         $response = $this->get('/pengaturan/ekspor')->assertOk();
         $data = json_decode($response->streamedContent(), true);
 
         $this->assertSame('ISI-SAYA', $data['jurnal'][0]['isi']);
         $this->assertSame($this->user->email, $data['akun']['email']);
+        $this->assertSame(4, $data['ulasan']['rating']);
+        $this->assertSame('Ulasan saya.', $data['ulasan']['review']);
         $this->assertArrayNotHasKey('password', $data['akun']);
     }
 

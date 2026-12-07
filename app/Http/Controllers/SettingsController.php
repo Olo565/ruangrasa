@@ -133,6 +133,7 @@ class SettingsController extends Controller
                 'album' => $track->album,
                 'tautan' => $track->source_url,
             ])->all(),
+            'ulasan' => $user->review()->first()?->only(['rating', 'review', 'status', 'created_at', 'updated_at']),
         ];
 
         return response()->streamDownload(function () use ($data) {

@@ -58,7 +58,7 @@ class PageTest extends TestCase
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertHeaderMissing('X-Robots-Tag');
 
-        foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $entry) {
+        foreach (['/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi', '/rating-ulasan'] as $entry) {
             $response->assertSee($entry);
         }
 
@@ -67,7 +67,7 @@ class PageTest extends TestCase
         $document = new \DOMDocument();
         $this->assertTrue($document->loadXML($response->getContent()));
         $this->assertSame(
-            5,
+            6,
             $document->getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9', 'url')->length
         );
     }

@@ -12,6 +12,7 @@ class SitemapController extends Controller
         'privacy',
         'about',
         'guide.journal',
+        'reviews.index',
     ];
 
     public function __invoke(): Response

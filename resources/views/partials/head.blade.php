@@ -5,7 +5,7 @@
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 @php
     $seoRouteName = request()->route()?->getName();
-    $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal'];
+    $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal', 'reviews.index'];
     $seoPublicPage = is_string($seoRouteName) && in_array($seoRouteName, $seoPublicRouteNames, true);
     $seoBaseTitle = trim($__env->yieldContent('title', 'RuangRasa'));
     $seoTitle = str_contains($seoBaseTitle, 'RuangRasa')
@@ -22,6 +22,7 @@
         'privacy' => 'WebPage',
         'help' => 'WebPage',
         'guide.journal' => 'TechArticle',
+        'reviews.index' => 'WebPage',
         default => 'WebPage',
     };
     $seoGraph = [

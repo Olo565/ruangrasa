@@ -65,6 +65,12 @@ Notifikasi push perlu situs HTTPS yang bisa diakses dari ponsel (localhost hanya
 5. Scheduler memeriksa pengguna setiap menit. Untuk tiap fitur, waktu pengingat dipelajari dari median jam aktivitas 30 hari terakhir; pengingat hanya dikirim jika fitur belum dilakukan pada tanggal lokal tersebut. Pengiriman dibatasi pukul 09.00–20.00 waktu pengguna. Jika belum ada riwayat aktivitas, waktu awalnya pukul 18.00. Zona waktu disinkronkan dari perangkat saat pengguna membuka halaman Pengaturan. Setiap kategori dikirim terpisah dan dicatat agar tidak berulang pada hari yang sama.
 6. Pengguna memilih pengingat Check-in Perasaan, Curhat, dan Menulis Jurnal, lalu mengaktifkan notifikasi di setiap perangkat. Browser dan sistem operasi harus mengizinkan notifikasi. cron-job.org adalah layanan eksternal gratis; seperti layanan penjadwal lain, waktu eksekusi dapat sedikit terlambat dan tidak dijamin tepat pada detik tertentu.
 
+## Moderator Rating & Ulasan di DockHosting
+
+Hak moderator memakai allowlist email di konfigurasi server. Untuk mengaktifkannya, buka **Dashboard DockHosting → Environment/Variables**, tambahkan `REVIEW_MODERATOR_EMAILS`, lalu isi dengan email akun RuangRasa milik moderator yang sudah terverifikasi. Jika ada beberapa moderator, pisahkan email dengan koma. Simpan perubahan dan restart atau redeploy service agar konfigurasi terbaru dimuat.
+
+Biarkan nilainya kosong untuk menolak semua akses moderator. Tidak ada akun admin yang dibuat otomatis; jangan mengirim password atau credential kepada siapa pun. Jika aplikasi memakai config cache, jalankan `php artisan config:clear` pada service lalu restart.
+
 ## 9. Memasang dependensi Composer
 ```
 > composer install

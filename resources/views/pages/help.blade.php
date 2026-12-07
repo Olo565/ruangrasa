@@ -7,6 +7,15 @@
     <h1 class="rr-h h2 mb-3">Bantuan</h1>
     <p class="text-muted">Panduan praktis memakai RuangRasa. Untuk pengenalan fitur, baca <a href="{{ route('about') }}">tentang RuangRasa</a> atau <a href="{{ route('guide.journal') }}">panduan jurnal emosi</a>.</p>
 
+    <section class="rr-panel rr-support-panel mt-4" aria-labelledby="reviews-access-title">
+        <span class="rr-support-mark"><i class="bi bi-star" aria-hidden="true"></i></span>
+        <div class="flex-grow-1">
+            <h2 class="rr-h h4" id="reviews-access-title">Rating &amp; Ulasan</h2>
+            <p class="text-muted mb-2">Bagikan masukan tentang pengalamanmu menggunakan RuangRasa atau baca ulasan komunitas.</p>
+            <a class="btn btn-outline-primary btn-sm" href="{{ route('reviews.index') }}">Lihat Rating &amp; Ulasan</a>
+        </div>
+    </section>
+
     <h2 class="rr-h h4 mt-4">Butuh bantuan sekarang?</h2>
     @include('partials.crisis-card')
 

@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -21,6 +23,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        Gate::define('moderate-reviews', fn (User $user): bool => $user->hasVerifiedEmail()
+            && in_array(
+                Str::lower(trim($user->email)),
+                config('ruangrasa.review_moderator_emails', []),
+                true
+            ));
 
         config(['mail.mailers.resend_http' => ['transport' => 'resend_http']]);
         Mail::extend('resend_http', fn (array $config) => new \App\Mail\Transport\ResendHttpTransport(
@@ -56,5 +65,14 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perDay(10)->by($key.'|1d'),
             ];
         });
+
+        RateLimiter::for('review-write', fn (Request $request) => [
+            Limit::perMinute(5)->by('review-write|m|'.($request->user()?->id ?? $request->ip())),
+            Limit::perHour(3)->by('review-write|h|'.($request->user()?->id ?? $request->ip())),
+        ]);
+        RateLimiter::for('review-like', fn (Request $request) => Limit::perMinute(60)
+            ->by('review-like|'.($request->user()?->id ?? $request->ip())));
+        RateLimiter::for('review-report', fn (Request $request) => Limit::perHour(5)
+            ->by('review-report|'.($request->user()?->id ?? $request->ip())));
     }
 }
