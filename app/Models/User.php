@@ -62,6 +62,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(PushSubscription::class);
     }
 
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
+    public function reviewLikes(): HasMany
+    {
+        return $this->hasMany(ReviewLike::class);
+    }
+
+    public function reviewReports(): HasMany
+    {
+        return $this->hasMany(ReviewReport::class, 'reporter_id');
+    }
+
     public function settings(): HasOne
     {
         return $this->hasOne(UserSetting::class);

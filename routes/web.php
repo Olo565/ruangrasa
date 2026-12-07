@@ -22,11 +22,14 @@ use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewModerationController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
 Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/bantuan', [PageController::class, 'help'])->name('help');
+Route::get('/rating-ulasan', [ReviewController::class, 'index'])->name('reviews.index');
 Route::get('/tentang', [PageController::class, 'about'])->name('about');
 Route::get('/panduan/jurnal-emosi', [PageController::class, 'journalGuide'])->name('guide.journal');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
@@ -110,6 +113,21 @@ Route::middleware('auth')->group(function () {
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/profil', ProfileController::class)->name('profile');
+
+    Route::post('/rating-ulasan', [ReviewController::class, 'store'])->middleware('throttle:review-write')->name('reviews.store');
+    Route::delete('/rating-ulasan', [ReviewController::class, 'destroy'])->middleware('throttle:review-write')->name('reviews.destroy');
+    Route::put('/rating-ulasan/{review}/suka', [ReviewController::class, 'like'])->whereNumber('review')->middleware('throttle:review-like')->name('reviews.like');
+    Route::delete('/rating-ulasan/{review}/suka', [ReviewController::class, 'unlike'])->whereNumber('review')->middleware('throttle:review-like')->name('reviews.unlike');
+    Route::post('/rating-ulasan/{review}/laporkan', [ReviewController::class, 'report'])->whereNumber('review')->middleware('throttle:review-report')->name('reviews.report');
+
+    Route::middleware('can:moderate-reviews')->prefix('moderasi/ulasan')->name('reviews.moderation.')->group(function () {
+        Route::get('/', [ReviewModerationController::class, 'index'])->name('index');
+        Route::put('/{review}/balasan', [ReviewModerationController::class, 'saveReply'])->whereNumber('review')->name('reply.save');
+        Route::delete('/{review}/balasan', [ReviewModerationController::class, 'destroyReply'])->whereNumber('review')->name('reply.destroy');
+        Route::patch('/{review}/status', [ReviewModerationController::class, 'setReviewStatus'])->whereNumber('review')->name('review.status');
+        Route::delete('/{review}', [ReviewModerationController::class, 'destroyReview'])->whereNumber('review')->name('review.destroy');
+        Route::patch('/laporan/{report}', [ReviewModerationController::class, 'updateReport'])->whereNumber('report')->name('report.update');
+    });
 
     // Teman Curhat
     Route::get('/curhat', [ChatController::class, 'index'])->name('chat.index');
