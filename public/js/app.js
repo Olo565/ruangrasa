@@ -2333,7 +2333,53 @@
     }, 2200);
   }
 
+  function initializeReportDialogs() {
+    const reports = document.querySelectorAll('.rr-review-report');
+    if (!reports.length) { return; }
+
+    const syncReportLock = function () {
+      document.body.classList.toggle('rr-report-open', Boolean(document.querySelector('.rr-review-report[open]')));
+    };
+
+    reports.forEach(function (report) {
+      const backdrop = report.querySelector('.rr-report-backdrop');
+      const closeButton = report.querySelector('[data-report-close]');
+
+      report.addEventListener('toggle', function () {
+        if (report.open) {
+          reports.forEach(function (other) {
+            if (other !== report) { other.open = false; }
+          });
+        }
+        syncReportLock();
+      });
+
+      if (backdrop) {
+        backdrop.addEventListener('click', function () {
+          report.open = false;
+          report.querySelector('summary')?.focus();
+        });
+      }
+
+      if (closeButton) {
+        closeButton.addEventListener('click', function () {
+          report.open = false;
+          report.querySelector('summary')?.focus();
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') { return; }
+      const openReport = document.querySelector('.rr-review-report[open]');
+      if (!openReport) { return; }
+      openReport.open = false;
+      openReport.querySelector('summary')?.focus();
+    });
+  }
+
   function initializePage() {
+    initializeReveal();
     initializeChat();
     initializeMoodChart();
     initializeLanding();
@@ -2345,8 +2391,30 @@
     initializeStatCounters();
     initializeCustomConfirm();
     initializeGentleReminder();
+    initializeReportDialogs();
     if (isSpotifyConnected()) { ensureSpotifySdk(); }
   }
+
+  function initializeReveal() {
+    const reveals = document.querySelectorAll('.rr-reveal');
+    if (!reveals.length) { return; }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      reveals.forEach(function (element) { element.classList.add('is-visible'); });
+      return;
+    }
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) { return; }
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    reveals.forEach(function (element) { observer.observe(element); });
+  }
+
   initializePage();
   restorePlayerState();
 

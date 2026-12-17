@@ -151,21 +151,28 @@
                         @if ($review->user_id !== auth()->id())
                             <details class="rr-review-report">
                                 <summary><i class="bi bi-flag" aria-hidden="true"></i> Laporkan</summary>
+                                <div class="rr-report-backdrop" aria-hidden="true"></div>
                                 <form method="POST" action="{{ route('reviews.report', $review) }}" class="rr-report-form">
                                     @csrf
-                                    <label class="form-label" for="report-reason-{{ $review->id }}">Alasan</label>
-                                    <select class="form-select form-select-sm" id="report-reason-{{ $review->id }}" name="reason" required>
-                                        <option value="">Pilih alasan</option>
-                                        <option value="spam">Spam</option>
-                                        <option value="harassment">Pelecehan atau penghinaan</option>
-                                        <option value="inappropriate">Konten tidak pantas</option>
-                                        <option value="personal_information">Informasi pribadi</option>
-                                        <option value="irrelevant">Konten tidak relevan</option>
-                                        <option value="other">Alasan lainnya</option>
-                                    </select>
-                                    <label class="form-label mt-2" for="report-description-{{ $review->id }}">Keterangan (opsional)</label>
-                                    <textarea class="form-control form-control-sm" id="report-description-{{ $review->id }}" name="description" rows="2" maxlength="1000"></textarea>
-                                    <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Kirim laporan</button>
+                                    <div class="rr-report-form-header">
+                                        <strong>Laporkan ulasan</strong>
+                                        <button class="rr-report-close" type="button" data-report-close aria-label="Tutup formulir pelaporan"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    </div>
+                                    <div class="rr-report-form-fields">
+                                        <label class="form-label" for="report-reason-{{ $review->id }}">Alasan</label>
+                                        <select class="form-select" id="report-reason-{{ $review->id }}" name="reason" required>
+                                            <option value="">Pilih alasan</option>
+                                            <option value="spam">Spam</option>
+                                            <option value="harassment">Pelecehan atau penghinaan</option>
+                                            <option value="inappropriate">Konten tidak pantas</option>
+                                            <option value="personal_information">Informasi pribadi</option>
+                                            <option value="irrelevant">Konten tidak relevan</option>
+                                            <option value="other">Alasan lainnya</option>
+                                        </select>
+                                        <label class="form-label mt-3" for="report-description-{{ $review->id }}">Keterangan (opsional)</label>
+                                        <textarea class="form-control" id="report-description-{{ $review->id }}" name="description" rows="3" maxlength="1000"></textarea>
+                                        <button class="btn btn-primary rr-report-submit" type="submit">Kirim laporan</button>
+                                    </div>
                                 </form>
                             </details>
                         @endif
