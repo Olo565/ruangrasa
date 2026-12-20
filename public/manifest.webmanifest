@@ -1,14 +1,40 @@
 {
   "id": "/",
-  "name": "RuangRasa",
+  "name": "RuangRasa — Refleksi, Jurnal, Eksplorasi & Mini Games",
   "short_name": "RuangRasa",
-  "lang": "id",
-  "start_url": "/",
+  "description": "Platform refleksi diri, check-in emosi, jurnal pribadi, teman curhat AI, musik pendamping, tes pengenalan diri, dan mini games santai.",
+  "lang": "id-ID",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f8f4",
+  "orientation": "any",
+  "background_color": "#F7F4EC",
   "theme_color": "#344638",
+  "categories": ["health", "lifestyle", "productivity"],
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "/images/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

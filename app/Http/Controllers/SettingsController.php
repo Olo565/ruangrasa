@@ -144,6 +144,36 @@ class SettingsController extends Controller
                 'tautan' => $track->source_url,
             ])->all(),
             'ulasan' => $user->review()->first()?->only(['rating', 'review', 'status', 'created_at', 'updated_at']),
+            'hasil_tes' => $user->selfTestResults()->orderByDesc('completed_at')->get()->map(fn ($r) => [
+                'tes' => $r->test_slug,
+                'skor' => $r->total_score,
+                'skor_maksimal' => $r->max_score,
+                'hasil' => $r->level_label,
+                'waktu' => $r->completed_at?->toIso8601String(),
+            ])->all(),
+            'riwayat_game' => $user->miniGameRecords()->orderByDesc('played_at')->get()->map(fn ($g) => [
+                'game' => $g->game_slug,
+                'kesulitan' => $g->difficulty,
+                'skor' => $g->score,
+                'hasil' => $g->outcome,
+                'durasi_detik' => $g->duration_seconds,
+                'waktu' => $g->played_at?->toIso8601String(),
+            ])->all(),
+            'tantangan_harian' => $user->dailyChallengeCompletions()->with('challenge')->orderByDesc('completed_at')->get()->map(fn ($c) => [
+                'tantangan' => $c->challenge?->title,
+                'tanggal' => $c->challenge_date?->toDateString(),
+                'catatan' => $c->note,
+                'selesai_pada' => $c->completed_at?->toIso8601String(),
+            ])->all(),
+            'refleksi_harian' => $user->reflectionResponses()->orderByDesc('prompt_date')->get()->map(fn ($r) => [
+                'tanggal' => $r->prompt_date?->toDateString(),
+                'pertanyaan' => $r->prompt_text,
+                'id_jurnal' => $r->journal_entry_id,
+            ])->all(),
+            'pencapaian' => $user->userAchievements()->with('achievement')->orderByDesc('unlocked_at')->get()->map(fn ($a) => [
+                'lencana' => $a->achievement?->title,
+                'terbuka_pada' => $a->unlocked_at?->toIso8601String(),
+            ])->all(),
         ];
 
         return response()->streamDownload(function () use ($data) {
@@ -172,6 +202,13 @@ class SettingsController extends Controller
         }
         if ($type === 'semua') {
             $user->musicPreference()->delete();
+            $user->selfTestResults()->delete();
+            $user->miniGameRecords()->delete();
+            $user->miniGameHighScores()->delete();
+            $user->miniGameSessions()->delete();
+            $user->dailyChallengeCompletions()->delete();
+            $user->reflectionResponses()->delete();
+            $user->userAchievements()->delete();
         }
 
         return redirect()->route('settings')->with('status', 'Data yang kamu pilih sudah dihapus.');

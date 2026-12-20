@@ -2,6 +2,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#344638">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RuangRasa">
+<link rel="apple-touch-icon" href="{{ asset('images/icons/icon-192.png') }}">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 @php
     $seoRouteName = request()->route()?->getName();
@@ -136,6 +141,7 @@
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ md5_file(public_path('css/app.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/experience.css') }}?v={{ filemtime(public_path('css/experience.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/exploration.css') }}?v={{ filemtime(public_path('css/exploration.css')) }}">
 @if (request()->routeIs('home'))
 <link rel="preload" as="image" href="{{ asset('images/ruangrasa-journaling-hands.jpg') }}" fetchpriority="high">
 @endif

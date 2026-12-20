@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id-ID">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#344638">
+  <title>Sedang Offline · RuangRasa</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --forest:#344638; --sage:#82977A; --cream:#F7F4EC; --paper:#FFFEFA; --line:#E4E1D7; --muted:#5b6a5f; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:1.5rem; background:var(--cream); color:#26332a; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.6; }
+    .card { width:100%; max-width:460px; background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:2rem 1.75rem; text-align:center; box-shadow:0 14px 36px -18px rgba(52,70,56,.2); }
+    .logo { width:56px; height:56px; margin:0 auto 1rem; display:block; }
+    h1 { margin:0 0 .5rem; font-family:Georgia,serif; font-size:1.5rem; color:var(--forest); }
+    p { margin:0 0 1rem; color:var(--muted); font-size:.95rem; }
+    .note { background:#eef3eb; border-radius:14px; padding:.85rem 1rem; font-size:.86rem; color:var(--forest); text-align:left; margin-bottom:1.25rem; }
+    button { border:0; border-radius:999px; background:var(--forest); color:var(--cream); padding:.65rem 1.4rem; font-weight:600; font-size:.95rem; cursor:pointer; }
+    button:hover { background:#27362b; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="/favicon.svg" alt="RuangRasa">
+    <h1>Koneksi internet terputus</h1>
+    <p>Sepertinya perangkatmu sedang tidak terhubung ke jaringan. RuangRasa menjaga privasimu dengan tidak menyimpan halaman akun, jurnal, atau percakapan pribadi di cache publik.</p>
+    <div class="note">
+      <strong>Catatan:</strong> Fitur yang memerlukan koneksi internet seperti <em>Teman Curhat (AI Gemini)</em>, <em>Spotify</em>, dan sinkronisasi data ke akun akan kembali tersedia begitu koneksi pulih.
+    </div>
+    <button type="button" onclick="window.location.reload()">Coba Muat Ulang</button>
+  </main>
+</body>
+</html>

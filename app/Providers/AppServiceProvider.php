@@ -74,5 +74,8 @@ class AppServiceProvider extends ServiceProvider
             ->by('review-like|'.($request->user()?->id ?? $request->ip())));
         RateLimiter::for('review-report', fn (Request $request) => Limit::perHour(5)
             ->by('review-report|'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('game-submit', fn (Request $request) => Limit::perMinute(30)
+            ->by('game|'.($request->user()?->id ?? $request->ip())));
     }
 }

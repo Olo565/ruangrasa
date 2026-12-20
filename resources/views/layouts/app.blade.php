@@ -8,13 +8,14 @@
     $main = [
         ['dashboard', 'Beranda', 'bi-house', 'dashboard'],
         ['chat.index', 'Curhat', 'bi-chat-heart', 'chat.*'],
-        ['mood.index', 'Check-in', 'bi-heart-pulse', 'mood.*'],
-        ['calendar', 'Kalender', 'bi-calendar3', 'calendar'],
+        ['exploration.index', 'Eksplorasi', 'bi-compass', 'exploration.*'],
         ['journal.index', 'Jurnal', 'bi-journal-text', 'journal.*'],
         ['music.index', 'Musik', 'bi-music-note-beamed', 'music.*'],
+        ['mood.index', 'Check-in', 'bi-heart-pulse', 'mood.*'],
+        ['calendar', 'Kalender', 'bi-calendar3', 'calendar'],
         ['history', 'Riwayat', 'bi-clock-history', 'history'],
     ];
-    $tabs = [$main[0], $main[1], $main[2], $main[4], $main[5]];
+    $tabs = [$main[0], $main[1], $main[2], $main[3], $main[4]];
 @endphp
 <a class="visually-hidden-focusable" href="#konten">Lewati ke konten</a>
 <header class="rr-top">
@@ -32,9 +33,12 @@
             <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="{{ route('profile') }}"><i class="bi bi-person me-2"></i>Profil saya</a></li>
                 <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ route('exploration.index') }}"><i class="bi bi-compass me-2"></i>Eksplorasi</a></li>
+                <li><a class="dropdown-item" href="{{ route('mood.index') }}"><i class="bi bi-heart-pulse me-2"></i>Check-in</a></li>
                 <li><a class="dropdown-item" href="{{ route('calendar') }}"><i class="bi bi-calendar3 me-2"></i>Kalender</a></li>
                 <li><a class="dropdown-item" href="{{ route('history') }}"><i class="bi bi-clock-history me-2"></i>Riwayat</a></li>
                 <li><a class="dropdown-item" href="{{ route('settings') }}"><i class="bi bi-sliders me-2"></i>Pengaturan</a></li>
+                <li id="pwa-install-menu-item" hidden><button class="dropdown-item" type="button" id="pwa-install-btn"><i class="bi bi-download me-2"></i>Pasang Aplikasi</button></li>
                 <li><a class="dropdown-item" href="{{ route('help') }}"><i class="bi bi-question-circle me-2"></i>Bantuan</a></li>
                 <li><a class="dropdown-item" href="{{ route('privacy') }}"><i class="bi bi-shield-lock me-2"></i>Kebijakan privasi</a></li>
                 <li><hr class="dropdown-divider"></li>
@@ -176,5 +180,6 @@
 @endauth
 
 @include('partials.scripts')
+@stack('scripts')
 </body>
 </html>

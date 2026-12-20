@@ -78,6 +78,41 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(ReviewReport::class, 'reporter_id');
     }
 
+    public function selfTestResults(): HasMany
+    {
+        return $this->hasMany(SelfTestResult::class);
+    }
+
+    public function miniGameSessions(): HasMany
+    {
+        return $this->hasMany(MiniGameSession::class);
+    }
+
+    public function miniGameRecords(): HasMany
+    {
+        return $this->hasMany(MiniGameRecord::class);
+    }
+
+    public function miniGameHighScores(): HasMany
+    {
+        return $this->hasMany(MiniGameHighScore::class);
+    }
+
+    public function dailyChallengeCompletions(): HasMany
+    {
+        return $this->hasMany(UserDailyChallenge::class);
+    }
+
+    public function reflectionResponses(): HasMany
+    {
+        return $this->hasMany(ReflectionResponse::class);
+    }
+
+    public function userAchievements(): HasMany
+    {
+        return $this->hasMany(UserAchievement::class);
+    }
+
     public function settings(): HasOne
     {
         return $this->hasOne(UserSetting::class);

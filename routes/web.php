@@ -9,14 +9,17 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExplorationController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\MiniGameController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\MusicController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SelfTestController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
@@ -169,6 +172,41 @@ Route::middleware('auth')->group(function () {
 
     // Riwayat pribadi
     Route::get('/riwayat', [HistoryController::class, 'index'])->name('history');
+
+    // Eksplorasi: Tes, Mini Games, Tantangan Harian, Refleksi, Pencapaian, Perkembangan Diri
+    Route::prefix('eksplorasi')->name('exploration.')->group(function () {
+        Route::get('/', [ExplorationController::class, 'index'])->name('index');
+        Route::post('/tantangan/{challenge}/selesai', [ExplorationController::class, 'completeChallenge'])
+            ->whereNumber('challenge')
+            ->name('challenges.complete');
+        Route::post('/refleksi', [ExplorationController::class, 'storeReflection'])->name('reflections.store');
+
+        // Tes dan Kenali Dirimu
+        Route::get('/tes/{slug}', [SelfTestController::class, 'show'])
+            ->where('slug', '[a-z0-9-]+')
+            ->name('tests.show');
+        Route::post('/tes/{slug}', [SelfTestController::class, 'submit'])
+            ->where('slug', '[a-z0-9-]+')
+            ->name('tests.submit');
+        Route::get('/tes/{slug}/hasil/{resultId}', [SelfTestController::class, 'result'])
+            ->where('slug', '[a-z0-9-]+')
+            ->whereNumber('resultId')
+            ->name('tests.result');
+
+        // 10 Mini Games & Game Center
+        Route::get('/games', [MiniGameController::class, 'index'])->name('games.index');
+        Route::get('/game/{slug}', [MiniGameController::class, 'show'])
+            ->where('slug', '[a-z0-9-]+')
+            ->name('games.show');
+        Route::post('/game/{slug}/mulai', [MiniGameController::class, 'startSession'])
+            ->where('slug', '[a-z0-9-]+')
+            ->middleware('throttle:game-submit')
+            ->name('games.start');
+        Route::post('/game/{slug}/simpan', [MiniGameController::class, 'saveScore'])
+            ->where('slug', '[a-z0-9-]+')
+            ->middleware('throttle:game-submit')
+            ->name('games.save');
+    });
 
     // Pengaturan, privasi, penghapusan
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings');
