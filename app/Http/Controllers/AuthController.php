@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Rules\EmailDomainHasMailRecord;
-use App\Services\AccountDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -96,11 +95,11 @@ class AuthController extends Controller
             'response_type' => 'code',
             'scope' => 'openid email profile',
             'state' => $state,
-            'prompt' => 'select_account',
+            'prompt' => $intent === 'delete-account' ? 'login' : 'select_account',
         ]));
     }
 
-    public function handleGoogleCallback(Request $request, AccountDeletionService $accountDeletion)
+    public function handleGoogleCallback(Request $request)
     {
         $state = (string) $request->session()->pull('google_oauth_state');
         $intent = $request->session()->pull('google_oauth_intent', 'register');
@@ -162,9 +161,15 @@ class AuthController extends Controller
                 return redirect()->route('settings')->withErrors(['google' => 'Akun Google tidak cocok dengan akun RuangRasa ini. Akun tidak dihapus.']);
             }
 
-            $accountDeletion->delete($request, $user);
+            $nonce = Str::random(64);
+            $request->session()->put('google_account_delete_verified', [
+                'nonce' => $nonce,
+                'user_id' => $user->id,
+                'google_id' => (string) $profile['sub'],
+                'expires_at' => now()->addMinutes(10)->timestamp,
+            ]);
 
-            return redirect()->route('home')->with('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
+            return redirect()->route('settings')->with('status', 'Verifikasi Google berhasil. Konfirmasi terakhir sebelum menghapus akun.');
         }
 
         $email = Str::lower(trim((string) $profile['email']));
@@ -180,6 +185,7 @@ class AuthController extends Controller
                     'name' => Str::limit(trim((string) ($profile['name'] ?? '')) ?: Str::before($email, '@'), 100, ''),
                     'email' => $email,
                     'password' => Str::random(48),
+                    'password_set' => false,
                     'google_id' => $googleId,
                 ]);
                 $user->setting();

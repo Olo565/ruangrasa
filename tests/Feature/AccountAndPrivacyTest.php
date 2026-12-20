@@ -46,12 +46,14 @@ class AccountAndPrivacyTest extends TestCase
             'services.google.redirect' => 'http://localhost/masuk/google/kembali',
         ]);
 
-        $this->actingAs($user)->delete('/pengaturan/akun')
+        $this->actingAs($user)->delete('/pengaturan/akun', ['confirm_with_google' => '1'])
             ->assertRedirect(route('google.account-delete.redirect'));
 
         $response = $this->get(route('google.account-delete.redirect'));
         $response->assertRedirect();
         $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?', $response->headers->get('Location'));
+        parse_str((string) parse_url($response->headers->get('Location'), PHP_URL_QUERY), $oauthQuery);
+        $this->assertSame('login', $oauthQuery['prompt'] ?? null);
         $this->assertSame('delete-account', session('google_oauth_intent'));
 
         return (string) session('google_oauth_state');
@@ -144,7 +146,14 @@ class AccountAndPrivacyTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $googleUser->id]);
 
         $this->get(route('google.callback', ['state' => $state, 'code' => 'reauth-code']))
-            ->assertRedirect('/')
+            ->assertRedirect('/pengaturan')
+            ->assertSessionHas('status', 'Verifikasi Google berhasil. Konfirmasi terakhir sebelum menghapus akun.');
+
+        $nonce = session('google_account_delete_verified.nonce');
+        $this->delete('/pengaturan/akun', [
+            'confirm_google_delete' => '1',
+            'google_delete_nonce' => $nonce,
+        ])->assertRedirect('/')
             ->assertSessionHas('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
 
         $this->assertGuest();
@@ -232,7 +241,10 @@ class AccountAndPrivacyTest extends TestCase
 
     public function test_google_linked_email_account_can_still_delete_with_its_ruangrasa_password(): void
     {
-        $linkedUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        $linkedUser = User::factory()->create([
+            'google_id' => 'google-sub-linked',
+            'password_set' => true,
+        ]);
 
         $this->actingAs($linkedUser)->delete('/pengaturan/akun', [
             'password' => UserFactory::TEST_PASSWORD,
@@ -333,15 +345,32 @@ class AccountAndPrivacyTest extends TestCase
 
     public function test_google_account_settings_offer_google_reauthentication_instead_of_password_confirmation(): void
     {
-        $googleUser = User::factory()->create(['google_id' => 'google-sub-linked']);
+        $googleUser = User::factory()->create([
+            'google_id' => 'google-sub-linked',
+            'password_set' => true,
+        ]);
 
         $this->actingAs($googleUser)->get('/pengaturan')
             ->assertOk()
             ->assertSee('Verifikasi dengan Google dan hapus akun')
-            ->assertSee('akun Google yang terhubung')
-            ->assertSee('Kata sandi RuangRasa (opsional)')
+            ->assertSee('terhubung dengan Google dan memiliki kata sandi RuangRasa')
+            ->assertSee('Kata sandi RuangRasa')
             ->assertSee('data-native-navigation', false)
             ->assertDontSee('Masukkan password untuk konfirmasi');
+    }
+
+    public function test_google_only_account_does_not_render_a_ruangrasa_password_field(): void
+    {
+        $googleUser = User::factory()->create([
+            'google_id' => 'google-sub-linked',
+            'password_set' => false,
+        ]);
+
+        $this->actingAs($googleUser)->get('/pengaturan')
+            ->assertOk()
+            ->assertSee('tidak memiliki kata sandi RuangRasa')
+            ->assertSee('Verifikasi dengan Google dan hapus akun')
+            ->assertDontSee('id="delete_password"', false);
     }
 
     public function test_failed_account_deletion_displays_a_visible_error(): void

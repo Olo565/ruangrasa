@@ -141,35 +141,83 @@
             </div>
         </div>
 
-        <form id="hapus-akun" method="POST" action="{{ route('settings.account.destroy') }}" class="rr-panel rr-settings-card rr-settings-danger" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan." data-native-navigation>
-            @csrf
-            @method('DELETE')
+        <section id="hapus-akun" class="rr-panel rr-settings-card rr-settings-danger">
             <h2 class="rr-h h5">Hapus akun</h2>
             <p class="small text-muted">Akun beserta seluruh catatan, jurnal, percakapan, playlist, dan pengaturanmu akan dihapus permanen.</p>
             @error('google')
                 <div class="rr-alert rr-alert-err mb-3" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ $message }}</span></div>
             @enderror
-            @error('password', 'deleteAccount')
-                <div class="rr-alert rr-alert-err mb-3" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Penghapusan belum dilakukan. {{ $message }}</span></div>
-            @enderror
-            @if ($user->google_id)
-                <p class="small text-muted">Pilih kata sandi RuangRasa jika akun ini juga menggunakannya, atau autentikasi ulang dengan akun Google yang terhubung. Kami tidak meminta kata sandi Google.</p>
-                <div class="mb-3">
-                    <label for="delete_password" class="form-label">Kata sandi RuangRasa (opsional)</label>
-                    <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror">
+
+            @if ($googleDeleteVerified)
+                <div class="rr-alert rr-alert-err mb-3" role="alert">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <span>Verifikasi Google berhasil. Tindakan ini permanen dan tidak dapat dibatalkan.</span>
                 </div>
+                <p>Yakin ingin menghapus akun dan seluruh data RuangRasa milikmu?</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" name="confirm_with_password" value="1" class="btn btn-danger-soft btn-sm">Hapus dengan kata sandi RuangRasa</button>
-                    <button type="submit" name="confirm_with_google" value="1" class="btn btn-danger-soft btn-sm">Verifikasi dengan Google dan hapus akun</button>
+                    <form method="POST" action="{{ route('settings.account.google.cancel') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-soft btn-sm">Batal</button>
+                    </form>
+                    <form method="POST" action="{{ route('settings.account.destroy') }}" data-native-navigation>
+                        @csrf
+                        @method('DELETE')
+                        <input type="hidden" name="confirm_google_delete" value="1">
+                        <input type="hidden" name="google_delete_nonce" value="{{ $googleDeleteNonce }}">
+                        <button type="submit" class="btn btn-danger-soft btn-sm" data-delete-confirm>Ya, hapus akun saya</button>
+                    </form>
                 </div>
+            @elseif ($user->google_id)
+                @error('password', 'deleteAccount')
+                    <div class="rr-alert rr-alert-err mb-3" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Penghapusan belum dilakukan. {{ $message }}</span></div>
+                @enderror
+                @if ($user->password_set)
+                    <form method="POST" action="{{ route('settings.account.destroy') }}" data-native-navigation>
+                        @csrf
+                        @method('DELETE')
+                        <p class="small text-muted">Akun ini terhubung dengan Google dan memiliki kata sandi RuangRasa.</p>
+                        <div class="mb-3">
+                            <label for="delete_password" class="form-label">Kata sandi RuangRasa</label>
+                            <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
+                        </div>
+                        <button type="submit" name="confirm_with_password" value="1" class="btn btn-danger-soft btn-sm mb-2">Hapus dengan kata sandi RuangRasa</button>
+                    </form>
+                @else
+                    <p class="small text-muted">Akun ini menggunakan autentikasi Google dan tidak memiliki kata sandi RuangRasa. Kami tidak meminta kata sandi Google.</p>
+                @endif
+                <form method="POST" action="{{ route('settings.account.destroy') }}" data-google-delete-form data-native-navigation>
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" name="confirm_with_google" value="1" class="btn btn-danger-soft btn-sm" data-google-delete-button>
+                        <span data-google-delete-label>Verifikasi dengan Google dan hapus akun</span>
+                    </button>
+                </form>
             @else
-                <div class="mb-3">
-                    <label for="delete_password" class="form-label">Masukkan kata sandi untuk konfirmasi</label>
-                    <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
-                </div>
-                <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>
+                <form method="POST" action="{{ route('settings.account.destroy') }}" data-confirm="Hapus akun dan seluruh datamu secara permanen? Ini tidak bisa dibatalkan." data-native-navigation>
+                    @csrf
+                    @method('DELETE')
+                    @error('password', 'deleteAccount')
+                        <div class="rr-alert rr-alert-err mb-3" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Penghapusan belum dilakukan. {{ $message }}</span></div>
+                    @enderror
+                    <div class="mb-3">
+                        <label for="delete_password" class="form-label">Masukkan kata sandi untuk konfirmasi</label>
+                        <input id="delete_password" type="password" name="password" autocomplete="current-password" class="form-control @error('password', 'deleteAccount') is-invalid @enderror" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger-soft btn-sm">Hapus akun saya</button>
+                </form>
             @endif
-        </form>
+        </section>
+        <script>
+            document.querySelectorAll('[data-google-delete-form]').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    var button = form.querySelector('[data-google-delete-button]');
+                    var label = form.querySelector('[data-google-delete-label]');
+                    if (button.disabled) return;
+                    button.disabled = true;
+                    if (label) label.textContent = 'Mengarahkan ke Google...';
+                });
+            });
+        </script>
     </div>
 </div>
 @endsection

@@ -57,7 +57,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/masuk/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
 });
 
-Route::get('/masuk/google/kembali', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
+Route::get('/masuk/google/kembali', [AuthController::class, 'handleGoogleCallback'])->middleware('throttle:6,1')->name('google.callback');
 
 Route::get('/email/verifikasi/{id}/{hash}', function (Request $request, $id, $hash) {
     $user = User::findOrFail($id);
@@ -183,7 +183,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengaturan/ekspor', [SettingsController::class, 'export'])->name('settings.export');
     Route::delete('/pengaturan/data/{type}', [SettingsController::class, 'destroyData'])->name('settings.data.destroy');
     Route::delete('/pengaturan/akun', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
-    Route::get('/pengaturan/akun/google', [AuthController::class, 'redirectToGoogleForAccountDeletion'])->name('google.account-delete.redirect');
+    Route::post('/pengaturan/akun/google/batal', [SettingsController::class, 'cancelGoogleDeletion'])->name('settings.account.google.cancel');
+    Route::get('/pengaturan/akun/google', [AuthController::class, 'redirectToGoogleForAccountDeletion'])->middleware('throttle:6,1')->name('google.account-delete.redirect');
 
     // ROUTE TES KONEKSI GEMINI (Hanya aktif di local/testing untuk mencegah kebocoran/penyalahgunaan di production)
     if (app()->environment('local', 'testing')) {

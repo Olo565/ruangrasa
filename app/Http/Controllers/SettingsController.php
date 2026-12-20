@@ -13,10 +13,17 @@ class SettingsController extends Controller
     public function index(Request $request, PushNotificationService $push)
     {
         $user = $request->user();
+        $googleVerification = $request->session()->get('google_account_delete_verified');
+        $googleDeleteVerified = is_array($googleVerification)
+            && (int) ($googleVerification['user_id'] ?? 0) === $user->id
+            && (string) ($googleVerification['google_id'] ?? '') === (string) $user->google_id
+            && (int) ($googleVerification['expires_at'] ?? 0) >= now()->timestamp;
 
         return view('settings.index', [
             'user' => $user,
             'setting' => $user->setting(),
+            'googleDeleteVerified' => $googleDeleteVerified,
+            'googleDeleteNonce' => $googleDeleteVerified ? (string) $googleVerification['nonce'] : null,
             'pushPublicKey' => $push->publicKey(),
             'pushConfigured' => $push->configured(),
             'pushSubscriptionCount' => $user->pushSubscriptions()->count(),
@@ -92,7 +99,10 @@ class SettingsController extends Controller
         ]);
 
         Auth::logoutOtherDevices($data['current_password']);
-        $request->user()->update(['password' => $data['password']]);
+        $request->user()->forceFill([
+            'password' => $data['password'],
+            'password_set' => true,
+        ])->save();
 
         return redirect()->route('settings')->with('status', 'Kata sandimu telah diperbarui. Sesi di perangkat lain sudah dilepaskan.');
     }
@@ -171,12 +181,32 @@ class SettingsController extends Controller
     {
         $user = $request->user();
 
-        if ($user->google_id
-            && ($request->boolean('confirm_with_google')
-                || (! $request->boolean('confirm_with_password') && ! $request->filled('password')))) {
+        if ($request->boolean('confirm_with_google') && $user->google_id) {
+            $request->session()->forget('google_account_delete_verified');
             $request->session()->put('google_oauth_delete_user_id', $user->id);
 
             return redirect()->route('google.account-delete.redirect');
+        }
+
+        if ($request->boolean('confirm_google_delete')) {
+            $verified = $request->session()->get('google_account_delete_verified');
+            $nonce = (string) $request->input('google_delete_nonce');
+            $valid = is_array($verified)
+                && (int) ($verified['user_id'] ?? 0) === $user->id
+                && (string) ($verified['google_id'] ?? '') === (string) $user->google_id
+                && (int) ($verified['expires_at'] ?? 0) >= now()->timestamp
+                && $nonce !== ''
+                && hash_equals((string) ($verified['nonce'] ?? ''), $nonce);
+
+            abort_unless($valid, 419);
+            $request->session()->forget('google_account_delete_verified');
+            $accountDeletion->delete($request, $user);
+
+            return redirect()->route('home')->with('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
+        }
+
+        if ($user->google_id && ! $user->password_set && $request->filled('password')) {
+            return redirect()->route('settings')->withErrors(['password' => 'Akun ini tidak memiliki kata sandi RuangRasa. Gunakan verifikasi Google.'], 'deleteAccount');
         }
 
         $request->validateWithBag('deleteAccount', [
@@ -186,5 +216,12 @@ class SettingsController extends Controller
         $accountDeletion->delete($request, $user);
 
         return redirect()->route('home')->with('status', 'Akun dan seluruh datamu berhasil dihapus. Kamu sudah keluar dari RuangRasa.');
+    }
+
+    public function cancelGoogleDeletion(Request $request)
+    {
+        $request->session()->forget('google_account_delete_verified');
+
+        return redirect()->route('settings')->with('status', 'Penghapusan akun dibatalkan.');
     }
 }
