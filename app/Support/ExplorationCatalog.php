@@ -72,6 +72,11 @@ class ExplorationCatalog
             ['slug' => 'refleksi-pertama', 'title' => 'Suara Hati Pertama', 'description' => 'Menjawab dan menyimpan pertanyaan refleksi pertama.', 'category' => 'refleksi', 'icon' => 'bi-chat-quote', 'metric' => 'reflections_completed', 'target_value' => 1, 'sort_order' => 10],
             ['slug' => 'tiga-refleksi', 'title' => 'Terbiasa Bercerita', 'description' => 'Menyelesaikan 3 aktivitas pertanyaan refleksi.', 'category' => 'refleksi', 'icon' => 'bi-feather', 'metric' => 'reflections_completed', 'target_value' => 3, 'sort_order' => 11],
             ['slug' => 'jurnal-konsisten', 'title' => 'Penulis yang Tekun', 'description' => 'Menulis minimal 5 entri di Jurnal Emosi.', 'category' => 'jurnal', 'icon' => 'bi-journal-bookmark', 'metric' => 'journals_written', 'target_value' => 5, 'sort_order' => 12],
+            ['slug' => 'pemecah-puzzle', 'title' => 'Pemecah Puzzle', 'description' => 'Menyelesaikan 5 level pada permainan kategori Puzzle dan Logika.', 'category' => 'game', 'icon' => 'bi-puzzle', 'metric' => 'puzzle_levels_completed', 'target_value' => 5, 'sort_order' => 13],
+            ['slug' => 'ahli-memori', 'title' => 'Ahli Memori', 'description' => 'Menyelesaikan minimal 3 level pada Memory Cards.', 'category' => 'game', 'icon' => 'bi-layers', 'metric' => 'memory_levels_completed', 'target_value' => 3, 'sort_order' => 14],
+            ['slug' => 'penjelajah-level', 'title' => 'Penjelajah Level', 'description' => 'Menyelesaikan total 10 level di berbagai mini games.', 'category' => 'game', 'icon' => 'bi-flag-fill', 'metric' => 'total_levels_completed', 'target_value' => 10, 'sort_order' => 15],
+            ['slug' => 'detektif-andal', 'title' => 'Detektif Andal', 'description' => 'Menyelesaikan 5 kasus pertama di Detektif Emosi.', 'category' => 'game', 'icon' => 'bi-search-heart', 'metric' => 'detective_levels_completed', 'target_value' => 5, 'sort_order' => 16],
+            ['slug' => 'sahabat-empati', 'title' => 'Sahabat Empati', 'description' => 'Menyelesaikan 15 level kasus di Detektif Emosi.', 'category' => 'game', 'icon' => 'bi-heart-fill', 'metric' => 'detective_levels_completed', 'target_value' => 15, 'sort_order' => 17],
         ];
     }
 }

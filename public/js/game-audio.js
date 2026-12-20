@@ -1,0 +1,185 @@
+/* RuangRasa — Procedural Web Audio Engine (Zero External Files, Licensed 100% Original) */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'rr_game_audio_pref_v1';
+
+  const THEMES = {
+    puzzle:      { tempo: 520, wave: 'sine',     notes: [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00, 440.00] },
+    merge:       { tempo: 430, wave: 'triangle', notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 392.00] },
+    sudoku:      { tempo: 680, wave: 'sine',     notes: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 246.94, 293.66] },
+    minesweeper: { tempo: 560, wave: 'triangle', notes: [220.00, 261.63, 246.94, 293.66, 220.00, 329.63, 293.66, 246.94] },
+    memory:      { tempo: 390, wave: 'sine',     notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23, 392.00] },
+    flow:        { tempo: 600, wave: 'sine',     notes: [196.00, 246.94, 293.66, 392.00, 329.63, 293.66, 246.94, 220.00] },
+    unblock:     { tempo: 470, wave: 'triangle', notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94, 261.63] },
+    word:        { tempo: 580, wave: 'sine',     notes: [246.94, 293.66, 369.99, 440.00, 369.99, 329.63, 293.66, 246.94] },
+    colorsort:   { tempo: 490, wave: 'sine',     notes: [349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 523.25, 392.00] },
+    snake:       { tempo: 260, wave: 'square',   notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
+    detective:   { tempo: 640, wave: 'triangle', notes: [220.00, 261.63, 311.13, 329.63, 293.66, 261.63, 246.94, 220.00] },
+  };
+
+  let ctx = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let activeTheme = null;
+  let pref = { muted: false, music_volume: 35, sfx_volume: 65 };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      pref = {
+        muted: Boolean(saved.muted),
+        music_volume: Math.max(0, Math.min(100, Number(saved.music_volume ?? 35))),
+        sfx_volume: Math.max(0, Math.min(100, Number(saved.sfx_volume ?? 65))),
+      };
+    }
+  } catch (_) {}
+
+  function ensureContext() {
+    if (ctx) {
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { return null; }
+    try {
+      ctx = new AudioCtx();
+      return ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function tone(freq, duration, wave, gainPeak, delay) {
+    if (pref.muted || gainPeak <= 0.0005) { return; }
+    const ac = ensureContext();
+    if (!ac) { return; }
+    try {
+      const now = ac.currentTime + (delay || 0);
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = wave || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    } catch (_) {}
+  }
+
+  function stopMusic() {
+    if (bgmTimer) {
+      window.clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+    activeTheme = null;
+  }
+
+  function startMusic(themeName) {
+    stopMusic();
+    const theme = THEMES[themeName] || THEMES.puzzle;
+    activeTheme = themeName || 'puzzle';
+    if (pref.muted || pref.music_volume <= 0) { return; }
+    ensureContext();
+    bgmStep = 0;
+
+    function tick() {
+      if (pref.muted || pref.music_volume <= 0 || document.hidden) { return; }
+      const n = theme.notes[bgmStep % theme.notes.length];
+      const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.025 : 0.055);
+      tone(n, (theme.tempo / 1000) * 0.88, theme.wave, baseVol, 0);
+      if (bgmStep % 4 === 0) {
+        tone(n * 0.5, (theme.tempo / 1000) * 1.9, 'sine', baseVol * 0.7, 0);
+      }
+      bgmStep++;
+    }
+
+    tick();
+    bgmTimer = window.setInterval(tick, theme.tempo);
+  }
+
+  function sfx(name) {
+    if (pref.muted || pref.sfx_volume <= 0) { return; }
+    const v = (pref.sfx_volume / 100) * 0.14;
+    switch (name) {
+      case 'click':
+        tone(520, 0.06, 'sine', v * 0.55, 0);
+        break;
+      case 'start':
+        tone(392, 0.11, 'triangle', v * 0.8, 0);
+        tone(523.25, 0.16, 'triangle', v * 0.9, 0.09);
+        break;
+      case 'move':
+        tone(330, 0.07, 'sine', v * 0.5, 0);
+        break;
+      case 'score':
+        tone(587.33, 0.09, 'triangle', v * 0.7, 0);
+        tone(783.99, 0.13, 'triangle', v * 0.75, 0.07);
+        break;
+      case 'hint':
+      case 'clue':
+        tone(523.25, 0.12, 'sine', v * 0.8, 0);
+        tone(659.25, 0.15, 'sine', v * 0.8, 0.09);
+        tone(783.99, 0.22, 'sine', v * 0.85, 0.18);
+        break;
+      case 'error':
+        tone(220, 0.14, 'sawtooth', v * 0.4, 0);
+        tone(185, 0.18, 'sawtooth', v * 0.35, 0.1);
+        break;
+      case 'levelComplete':
+      case 'win':
+        tone(392.00, 0.13, 'triangle', v * 0.85, 0);
+        tone(493.88, 0.13, 'triangle', v * 0.85, 0.1);
+        tone(587.33, 0.16, 'triangle', v * 0.9, 0.2);
+        tone(783.99, 0.34, 'triangle', v, 0.31);
+        break;
+      case 'levelUnlock':
+        tone(523.25, 0.12, 'sine', v * 0.9, 0);
+        tone(659.25, 0.12, 'sine', v * 0.9, 0.09);
+        tone(1046.5, 0.28, 'sine', v, 0.18);
+        break;
+      case 'lose':
+        tone(293.66, 0.18, 'triangle', v * 0.75, 0);
+        tone(246.94, 0.22, 'triangle', v * 0.7, 0.16);
+        tone(196.00, 0.34, 'sine', v * 0.65, 0.34);
+        break;
+    }
+  }
+
+  function applyPreferences(next) {
+    pref = {
+      muted: Boolean(next.muted),
+      music_volume: Math.max(0, Math.min(100, Number(next.music_volume ?? pref.music_volume))),
+      sfx_volume: Math.max(0, Math.min(100, Number(next.sfx_volume ?? pref.sfx_volume))),
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pref)); } catch (_) {}
+    if (pref.muted || pref.music_volume <= 0) {
+      if (bgmTimer) { window.clearInterval(bgmTimer); bgmTimer = null; }
+    } else if (activeTheme && !bgmTimer) {
+      startMusic(activeTheme);
+    }
+  }
+
+  window.addEventListener('visibilitychange', function () {
+    if (document.hidden && bgmTimer) {
+      window.clearInterval(bgmTimer);
+      bgmTimer = null;
+    } else if (!document.hidden && activeTheme && !pref.muted && pref.music_volume > 0 && !bgmTimer) {
+      startMusic(activeTheme);
+    }
+  });
+
+  window.RRGameAudio = {
+    getPreferences: function () { return Object.assign({}, pref); },
+    applyPreferences,
+    startMusic,
+    stopMusic,
+    sfx,
+    unlock: ensureContext,
+  };
+})();

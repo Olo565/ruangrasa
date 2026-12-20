@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MiniGameSession extends Model
 {
     protected $fillable = [
-        'token', 'game_slug', 'difficulty', 'status', 'started_at', 'finished_at',
+        'token', 'game_slug', 'difficulty', 'level', 'status', 'started_at', 'finished_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'level' => 'integer',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

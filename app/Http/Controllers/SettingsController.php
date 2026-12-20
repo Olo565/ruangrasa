@@ -153,11 +153,20 @@ class SettingsController extends Controller
             ])->all(),
             'riwayat_game' => $user->miniGameRecords()->orderByDesc('played_at')->get()->map(fn ($g) => [
                 'game' => $g->game_slug,
+                'level' => $g->level,
                 'kesulitan' => $g->difficulty,
                 'skor' => $g->score,
                 'hasil' => $g->outcome,
                 'durasi_detik' => $g->duration_seconds,
                 'waktu' => $g->played_at?->toIso8601String(),
+            ])->all(),
+            'progres_game' => $user->miniGameProgress()->get()->map(fn ($p) => [
+                'game' => $p->game_slug,
+                'level_tertinggi_terbuka' => $p->highest_unlocked_level,
+                'level_tertinggi_selesai' => $p->highest_completed_level,
+                'skor_tertinggi' => $p->best_score,
+                'total_main' => $p->total_plays,
+                'total_menang' => $p->total_wins,
             ])->all(),
             'tantangan_harian' => $user->dailyChallengeCompletions()->with('challenge')->orderByDesc('completed_at')->get()->map(fn ($c) => [
                 'tantangan' => $c->challenge?->title,
@@ -206,6 +215,9 @@ class SettingsController extends Controller
             $user->miniGameRecords()->delete();
             $user->miniGameHighScores()->delete();
             $user->miniGameSessions()->delete();
+            $user->miniGameProgress()->delete();
+            $user->miniGameLevelCompletions()->delete();
+            $user->miniGamePreference()->delete();
             $user->dailyChallengeCompletions()->delete();
             $user->reflectionResponses()->delete();
             $user->userAchievements()->delete();

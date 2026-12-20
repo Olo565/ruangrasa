@@ -52,6 +52,7 @@ class ExplorationController extends Controller
             ->orderByDesc('played_at')
             ->limit(6)
             ->get();
+        $gameProgressMap = $user->miniGameProgress()->get()->keyBy('game_slug');
 
         // 3. Tantangan Harian (Asia/Jakarta)
         $todayChallenges = $service->todayChallenges($today);
@@ -99,6 +100,7 @@ class ExplorationController extends Controller
             'testHistory' => $testHistory,
             'games' => $games,
             'highScores' => $highScores,
+            'gameProgressMap' => $gameProgressMap,
             'recentGames' => $recentGames,
             'todayChallenges' => $todayChallenges,
             'todayCompletedIds' => $todayCompletedIds,

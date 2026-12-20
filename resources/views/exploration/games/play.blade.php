@@ -2,19 +2,64 @@
 @section('title', $game['title'].' · Mini Games')
 @section('content')
 @php
-    $bestOverall = $highScores->max('best_score') ?? 0;
+    $maxLevel = (int) ($game['max_level'] ?? 15);
+    $bestOverall = max((int) ($progress->best_score ?? 0), (int) ($highScores->max('best_score') ?? 0));
+    $initialLevel = max(1, min((int) ($progress->last_level ?? 1), (int) ($progress->highest_unlocked_level ?? 1)));
 @endphp
-<div class="rr-game-page"
+<div class="rr-game-page rr-theme-{{ $game['slug'] }}"
      id="rr-game-root"
      data-game-slug="{{ $game['slug'] }}"
+     data-game-title="{{ $game['title'] }}"
+     data-game-icon="{{ $game['icon'] }}"
+     data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
+     data-max-level="{{ $maxLevel }}"
+     data-initial-level="{{ $initialLevel }}"
+     data-highest-unlocked="{{ (int) $progress->highest_unlocked_level }}"
+     data-highest-completed="{{ (int) $progress->highest_completed_level }}"
+     data-best-score="{{ $bestOverall }}"
+     data-completions='@json($levelCompletions)'
      data-start-url="{{ $startUrl }}"
      data-save-url="{{ $saveUrl }}"
+     data-audio-url="{{ $audioPrefUrl }}"
+     data-audio-pref='@json(['muted' => (bool) $audioPref->muted, 'music_volume' => (int) $audioPref->music_volume, 'sfx_volume' => (int) $audioPref->sfx_volume])'
      data-has-pause="{{ $game['has_pause'] ? '1' : '0' }}"
      style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
 
     <div class="rr-game-topbar mb-3">
         <a href="{{ route('exploration.games.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Kembali ke Game Center</a>
-        <span class="rr-exp-game-cat">{{ $game['category_label'] }}</span>
+        <div class="d-flex align-items-center gap-2">
+            <span class="rr-exp-game-cat">{{ $game['category_label'] }}</span>
+            <button type="button" id="game-audio-toggle" class="rr-game-icon-btn" aria-label="Pengaturan audio" title="Pengaturan audio">
+                <i class="bi {{ $audioPref->muted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill' }}" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    {{-- Panel Pengaturan Audio (Musik & SFX) --}}
+    <div id="game-audio-panel" class="rr-game-audio-panel mb-3" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <strong class="small"><i class="bi bi-music-note-beamed me-1"></i>Pengaturan Audio Permainan</strong>
+            <button type="button" id="game-mute-btn" class="btn btn-soft btn-sm">
+                <i class="bi {{ $audioPref->muted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill' }} me-1"></i>
+                <span>{{ $audioPref->muted ? 'Suara Mati' : 'Suara Aktif' }}</span>
+            </button>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="small text-muted d-flex justify-content-between mb-1" for="game-music-vol">
+                    <span>Volume Musik Latar</span>
+                    <span id="game-music-vol-val">{{ (int) $audioPref->music_volume }}%</span>
+                </label>
+                <input type="range" id="game-music-vol" class="form-range" min="0" max="100" value="{{ (int) $audioPref->music_volume }}">
+            </div>
+            <div class="col-sm-6">
+                <label class="small text-muted d-flex justify-content-between mb-1" for="game-sfx-vol">
+                    <span>Volume Efek Suara</span>
+                    <span id="game-sfx-vol-val">{{ (int) $audioPref->sfx_volume }}%</span>
+                </label>
+                <input type="range" id="game-sfx-vol" class="form-range" min="0" max="100" value="{{ (int) $audioPref->sfx_volume }}">
+            </div>
+        </div>
     </div>
 
     <div class="rr-game-layout">
@@ -31,9 +76,9 @@
                     </div>
                 </div>
 
-                {{-- Kontrol tingkat kesulitan & aksi --}}
+                {{-- Kontrol Mode Kesulitan & Tombol Utama --}}
                 <div class="rr-game-toolbar">
-                    <div class="rr-game-diff-group" role="group" aria-label="Pilih tingkat kesulitan">
+                    <div class="rr-game-diff-group" role="group" aria-label="Pilih mode kesulitan">
                         @foreach ($game['difficulties'] as $dKey => $dLabel)
                             <button type="button"
                                     class="rr-game-diff-btn {{ $loop->first ? 'is-active' : '' }}"
@@ -43,6 +88,7 @@
                         @endforeach
                     </div>
                     <div class="rr-game-action-btns">
+                        <button type="button" id="game-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Level</button>
                         <button type="button" id="game-start-btn" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Mulai</button>
                         @if ($game['has_pause'])
                             <button type="button" id="game-pause-btn" class="btn btn-soft btn-sm" disabled><i class="bi bi-pause-fill me-1"></i>Jeda</button>
@@ -51,8 +97,12 @@
                     </div>
                 </div>
 
-                {{-- HUD Skor / Progres / Waktu --}}
-                <div class="rr-game-hud" aria-live="polite">
+                {{-- HUD Skor / Level / Rekor / Waktu --}}
+                <div class="rr-game-hud rr-game-hud-5" aria-live="polite">
+                    <div class="rr-game-hud-item">
+                        <span>Level</span>
+                        <strong id="hud-level">{{ $initialLevel }}/{{ $maxLevel }}</strong>
+                    </div>
                     <div class="rr-game-hud-item">
                         <span>Skor</span>
                         <strong id="hud-score">0</strong>
@@ -62,7 +112,7 @@
                         <strong id="hud-best" data-best-map='@json($highScores->map(fn ($r) => $r->best_score))'>{{ number_format($bestOverall, 0, ',', '.') }}</strong>
                     </div>
                     <div class="rr-game-hud-item">
-                        <span id="hud-extra-label">Langkah</span>
+                        <span id="hud-extra-label">Progres</span>
                         <strong id="hud-extra">0</strong>
                     </div>
                     <div class="rr-game-hud-item">
@@ -71,27 +121,40 @@
                     </div>
                 </div>
 
-                {{-- Bar status / progres --}}
+                {{-- Bar status / kontrol tambahan game --}}
                 <div class="rr-game-status-bar">
-                    <span id="game-status-text" class="small text-muted">Tekan <strong>Mulai</strong> untuk memulai sesi baru.</span>
+                    <span id="game-status-text" class="small text-muted">Pilih level atau tekan <strong>Mulai</strong> untuk bermain.</span>
                     <div id="game-extra-controls" class="d-flex flex-wrap gap-2"></div>
+                </div>
+
+                {{-- Peta Pemilihan Level (Grid Berjenjang) --}}
+                <div id="game-level-map" class="rr-level-map mb-3" hidden>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <strong class="small d-block">Pilih Level ({{ $maxLevel }} Level)</strong>
+                            <span class="small text-muted" id="level-progress-summary">Terbuka hingga Level {{ (int) $progress->highest_unlocked_level }} · Selesai {{ (int) $progress->highest_completed_level }}/{{ $maxLevel }}</span>
+                        </div>
+                        <button type="button" id="game-level-map-close" class="btn btn-soft btn-sm">Tutup</button>
+                    </div>
+                    <div id="game-level-grid" class="rr-level-grid"></div>
                 </div>
 
                 {{-- Area kanvas/board game --}}
                 <div class="rr-game-viewport" id="game-viewport">
                     <div id="game-board" class="rr-game-board"></div>
 
-                    {{-- Overlay sebelum mulai / jeda / hasil akhir --}}
+                    {{-- Overlay sebelum mulai / loading / jeda / hasil akhir --}}
                     <div id="game-overlay" class="rr-game-overlay">
                         <div class="rr-game-overlay-box">
                             <span class="rr-exp-game-icon mx-auto mb-2" id="overlay-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
-                            <h2 class="rr-h h4 mb-1" id="overlay-title">{{ $game['title'] }}</h2>
-                            <p class="small text-muted mb-3" id="overlay-desc">Pilih tingkat kesulitan lalu tekan Mulai untuk bermain.</p>
+                            <h2 class="rr-h h4 mb-1" id="overlay-title">{{ $game['title'] }} · Level {{ $initialLevel }}</h2>
+                            <p class="small text-muted mb-3" id="overlay-desc">Tekan Mulai untuk memulai permainan. Musik & efek suara dapat diatur dari ikon speaker di atas.</p>
                             <div id="overlay-stats" class="rr-game-overlay-stats mb-3" hidden></div>
+                            <div id="overlay-stars" class="rr-overlay-stars mb-2" hidden></div>
                             <p id="overlay-save-status" class="small mb-3" hidden></p>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <button type="button" id="overlay-primary-btn" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Mulai Bermain</button>
-                                <a href="{{ route('exploration.games.index') }}" class="btn btn-soft btn-sm">Game lain</a>
+                                <button type="button" id="overlay-primary-btn" class="btn btn-primary btn-sm" data-mode="start"><i class="bi bi-play-fill me-1"></i>Mulai Level {{ $initialLevel }}</button>
+                                <button type="button" id="overlay-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Pilih Level</button>
                             </div>
                         </div>
                     </div>
@@ -99,8 +162,18 @@
             </section>
         </div>
 
-        {{-- Kolom samping petunjuk & riwayat --}}
+        {{-- Kolom samping progres, petunjuk & riwayat --}}
         <aside class="rr-game-side-col">
+            <section class="rr-panel mb-3">
+                <h2 class="rr-h h6 mb-2">Progres Kamu</h2>
+                <div class="rr-game-prog-mini">
+                    <div><span>Level Terbuka</span><strong id="side-unlocked">{{ (int) $progress->highest_unlocked_level }}/{{ $maxLevel }}</strong></div>
+                    <div><span>Level Selesai</span><strong id="side-completed">{{ (int) $progress->highest_completed_level }}/{{ $maxLevel }}</strong></div>
+                    <div><span>Total Main</span><strong id="side-plays">{{ (int) $progress->total_plays }}</strong></div>
+                    <div><span>Kemenangan</span><strong id="side-wins">{{ (int) $progress->total_wins }}</strong></div>
+                </div>
+            </section>
+
             <section class="rr-panel mb-3">
                 <h2 class="rr-h h5 mb-2">Petunjuk Bermain</h2>
                 <ol class="small ps-3 mb-0 d-flex flex-column gap-2">
@@ -115,14 +188,15 @@
                 <div id="game-history-list">
                     @forelse ($history as $rec)
                         <div class="rr-exp-history-row">
-                            <div>
+                            <div class="min-w-0">
                                 <strong class="small d-block">
                                     {{ number_format($rec->score, 0, ',', '.') }}
+                                    @if ($rec->level)<span class="rr-gc-diff-chip ms-1">Lv {{ $rec->level }}</span>@endif
                                     @if ($rec->is_high_score)<span class="rr-exp-tag ms-1">Rekor</span>@endif
                                 </strong>
                                 <span class="small text-muted">{{ ucfirst($rec->difficulty) }} · {{ $rec->outcome === 'won' ? 'Menang' : ($rec->outcome === 'lost' ? 'Berakhir' : 'Selesai') }}</span>
                             </div>
-                            <span class="small text-muted">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
+                            <span class="small text-muted flex-shrink-0">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
                         </div>
                     @empty
                         <p class="small text-muted mb-0" id="game-history-empty">Belum ada skor tersimpan untuk game ini.</p>
@@ -147,8 +221,4 @@
         </aside>
     </div>
 </div>
-
-@push('scripts')
-    <script src="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}" defer></script>
-@endpush
 @endsection

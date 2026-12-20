@@ -98,6 +98,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(MiniGameHighScore::class);
     }
 
+    public function miniGameProgress(): HasMany
+    {
+        return $this->hasMany(MiniGameProgress::class);
+    }
+
+    public function miniGameLevelCompletions(): HasMany
+    {
+        return $this->hasMany(MiniGameLevelCompletion::class);
+    }
+
+    public function miniGamePreference(): HasOne
+    {
+        return $this->hasOne(MiniGamePreference::class);
+    }
+
     public function dailyChallengeCompletions(): HasMany
     {
         return $this->hasMany(UserDailyChallenge::class);

@@ -158,12 +158,18 @@ class ExplorationService
      */
     public function metricsFor(User $user): array
     {
+        $puzzleSlugs = ['block-puzzle', 'number-merge', 'sudoku', 'minesweeper', 'unblock-puzzle'];
+
         return [
             'tests_completed' => $user->selfTestResults()->count(),
             'challenges_completed' => $user->dailyChallengeCompletions()->count(),
             'games_played' => $user->miniGameRecords()->count(),
             'distinct_games_played' => $user->miniGameRecords()->distinct('game_slug')->count('game_slug'),
             'high_score_records' => $user->miniGameRecords()->where('is_high_score', true)->count(),
+            'total_levels_completed' => $user->miniGameLevelCompletions()->count(),
+            'puzzle_levels_completed' => $user->miniGameLevelCompletions()->whereIn('game_slug', $puzzleSlugs)->count(),
+            'memory_levels_completed' => $user->miniGameLevelCompletions()->where('game_slug', 'memory-cards')->count(),
+            'detective_levels_completed' => $user->miniGameLevelCompletions()->where('game_slug', 'detektif-emosi')->count(),
             'reflections_completed' => $user->reflectionResponses()->count(),
             'journals_written' => $user->journalEntries()->count(),
             'moods_logged' => $user->moodEntries()->count(),

@@ -89,10 +89,10 @@
 
                 <article class="rr-exp-hub-card rr-exp-hub-card-accent">
                     <div class="rr-exp-card-icon"><i class="bi bi-controller" aria-hidden="true"></i></div>
-                    <h2 class="rr-h h5">10 Mini Games</h2>
-                    <p class="small mb-3 opacity-75">Puzzle, strategi, memori, kata, hingga ketangkasan—bisa dimainkan langsung di HP dan desktop.</p>
-                    <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi</span>
+                    <h2 class="rr-h h5">11 Mini Games</h2>
+                    <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>—lengkap dengan level berjenjang & audio.</p>
+                    <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi · {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
                         <a href="{{ route('exploration.games.index') }}" class="btn btn-light-on-dark btn-sm">Game Center <i class="bi bi-arrow-right ms-1"></i></a>
                     </div>
                 </article>
@@ -241,23 +241,28 @@
         {{-- TAB 2: MINI GAMES PREVIEW --}}
         <section class="rr-exp-section {{ $activeSection === 'game' ? 'is-active' : '' }}" data-exp-panel="game" aria-label="Mini Games">
             <div class="rr-exp-section-head">
-                <div>
+                <div class="min-w-0">
                     <h2 class="rr-h h3 mb-1">Mini Games RuangRasa</h2>
-                    <p class="text-muted mb-0">10 permainan interaktif yang benar-benar bisa dimainkan untuk jeda santai atau melatih fokus.</p>
+                    <p class="text-muted mb-0">11 permainan berlevel dengan musik & efek suara, termasuk petualangan khas <strong>Detektif Emosi</strong>.</p>
                 </div>
-                <a href="{{ route('exploration.games.index') }}" class="btn btn-primary btn-sm">Buka Game Center <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('exploration.games.index') }}" class="btn btn-primary btn-sm flex-shrink-0">Buka Game Center <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
 
             <div class="rr-exp-games-grid">
                 @foreach ($games as $game)
-                    @php $best = $highScores->get($game['slug']); @endphp
-                    <a href="{{ route('exploration.games.show', $game['slug']) }}" class="rr-exp-game-tile" style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
-                        <span class="rr-exp-game-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
-                        <span class="rr-exp-game-cat">{{ $game['category_label'] }}</span>
+                    @php
+                        $best = $highScores->get($game['slug']);
+                        $prog = $gameProgressMap->get($game['slug']);
+                    @endphp
+                    <a href="{{ route('exploration.games.show', $game['slug']) }}" class="rr-exp-game-tile {{ !empty($game['featured']) ? 'rr-exp-game-tile-featured' : '' }}" style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="rr-exp-game-icon mb-0"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
+                            <span class="rr-exp-game-cat">{{ $game['category_label'] }}</span>
+                        </div>
                         <h3 class="rr-h h5 mb-1">{{ $game['title'] }}</h3>
                         <p class="small text-muted mb-3">{{ $game['short_desc'] }}</p>
-                        <div class="mt-auto d-flex justify-content-between align-items-center small">
-                            <span class="fw-semibold">{{ $best ? 'Rekor: '.number_format($best, 0, ',', '.') : 'Belum dimainkan' }}</span>
+                        <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                            <span class="fw-semibold">{{ $prog && $prog->highest_completed_level > 0 ? 'Lv '.$prog->highest_completed_level.'/'.($game['max_level'] ?? 15) : ($best ? 'Rekor: '.number_format($best, 0, ',', '.') : ($game['max_level'] ?? 15).' Level') }}</span>
                             <span class="rr-exp-play-cue">Main <i class="bi bi-play-fill"></i></span>
                         </div>
                     </a>
@@ -440,7 +445,7 @@
             <div class="rr-exp-stats-grid mb-4">
                 <div class="rr-exp-kpi"><span>Tes Selesai</span><strong>{{ $metrics['tests_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Sesi Mini Games</span><strong>{{ $metrics['games_played'] }}</strong></div>
-                <div class="rr-exp-kpi"><span>Game Berbeda</span><strong>{{ $metrics['distinct_games_played'] }}/10</strong></div>
+                <div class="rr-exp-kpi"><span>Game Berbeda</span><strong>{{ $metrics['distinct_games_played'] }}/11</strong></div>
                 <div class="rr-exp-kpi"><span>Tantangan Selesai</span><strong>{{ $metrics['challenges_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Refleksi Tersimpan</span><strong>{{ $metrics['reflections_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Total Entri Jurnal</span><strong>{{ $metrics['journals_written'] }}</strong></div>
@@ -483,7 +488,7 @@
                                 <span class="small text-muted">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
                             </div>
                         @empty
-                            <p class="small text-muted mb-0">Belum ada permainan tercatat. Coba salah satu dari 10 mini games untuk memulai.</p>
+                            <p class="small text-muted mb-0">Belum ada permainan tercatat. Coba salah satu dari 11 mini games untuk memulai.</p>
                         @endforelse
                     </div>
                 </div>

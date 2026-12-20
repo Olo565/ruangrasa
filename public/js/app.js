@@ -2518,6 +2518,8 @@
       if (!incoming || !current || next.body.classList.contains('rr-auth') !== document.body.classList.contains('rr-auth')) {
         return false;
       }
+      // Beri tahu modul halaman (termasuk mini games & audio) untuk membersihkan timer/listener sebelum DOM diganti.
+      window.dispatchEvent(new CustomEvent('rr:before-navigate', { detail: { url: url } }));
       current.innerHTML = incoming.innerHTML;
       document.title = next.title || document.title;
       document.body.classList.toggle('rr-chat-page', next.body.classList.contains('rr-chat-page'));
@@ -2555,6 +2557,7 @@
       } catch (err) {
         console.warn('initializePage error:', err);
       }
+      window.dispatchEvent(new CustomEvent('rr:page-loaded', { detail: { url: url } }));
 
       return true;
     } catch (err) {

@@ -193,8 +193,11 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('resultId')
             ->name('tests.result');
 
-        // 10 Mini Games & Game Center
+        // 11 Mini Games & Game Center
         Route::get('/games', [MiniGameController::class, 'index'])->name('games.index');
+        Route::put('/games/preferensi-audio', [MiniGameController::class, 'updateAudioPreference'])
+            ->middleware('throttle:game-submit')
+            ->name('games.audio');
         Route::get('/game/{slug}', [MiniGameController::class, 'show'])
             ->where('slug', '[a-z0-9-]+')
             ->name('games.show');

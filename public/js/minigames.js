@@ -1,4 +1,4 @@
-/* RuangRasa — 10 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
+/* RuangRasa — 11 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
 (function () {
   'use strict';
 
@@ -35,6 +35,10 @@
 
   let bestMap = {};
   try { bestMap = JSON.parse(hudBest?.dataset.bestMap || '{}') || {}; } catch (_) { bestMap = {}; }
+  let levelCompletions = {};
+  try { levelCompletions = JSON.parse(root.dataset.completions || '{}') || {}; } catch (_) { levelCompletions = {}; }
+  let audioPref = { muted: false, music_volume: 35, sfx_volume: 65 };
+  try { audioPref = Object.assign(audioPref, JSON.parse(root.dataset.audioPref || '{}') || {}); } catch (_) {}
 
   const state = {
     difficulty: diffButtons[0]?.dataset.difficulty || 'mudah',
@@ -44,7 +48,7 @@
     finished: false,
     score: 0,
     moves: 0,
-    level: 1,
+    level: Math.max(1, Number(root.dataset.initialLevel || 1)),
     seconds: 0,
     timerId: null,
     cleanupFn: null,
@@ -57,10 +61,68 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
+  function saveAudioPref() {
+    localStorage.setItem('rr_game_audio_pref_v1', JSON.stringify(audioPref));
+    if (!audioUrl) { return; }
+    fetch(audioUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+      body: JSON.stringify(audioPref),
+    }).catch(function () {});
+  }
+
+  function syncAudioUi() {
+    const muteBtn = document.getElementById('game-mute-btn');
+    const toggleBtn = document.getElementById('game-audio-toggle');
+    const music = document.getElementById('game-music-vol');
+    const sfx = document.getElementById('game-sfx-vol');
+    const musicVal = document.getElementById('game-music-vol-val');
+    const sfxVal = document.getElementById('game-sfx-vol-val');
+    if (music) { music.value = String(audioPref.music_volume); }
+    if (sfx) { sfx.value = String(audioPref.sfx_volume); }
+    if (musicVal) { musicVal.textContent = audioPref.music_volume + '%'; }
+    if (sfxVal) { sfxVal.textContent = audioPref.sfx_volume + '%'; }
+    const icon = audioPref.muted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill';
+    if (toggleBtn) { toggleBtn.innerHTML = '<i class="bi ' + icon + '" aria-hidden="true"></i>'; }
+    if (muteBtn) { muteBtn.innerHTML = '<i class="bi ' + icon + ' me-1"></i><span>' + (audioPref.muted ? 'Suara Mati' : 'Suara Aktif') + '</span>'; }
+  }
+
+  function initAudioUi() {
+    audio?.applyPreferences?.(audioPref);
+    syncAudioUi();
+    const panel = document.getElementById('game-audio-panel');
+    document.getElementById('game-audio-toggle')?.addEventListener('click', function () {
+      if (!panel) { return; }
+      panel.hidden = !panel.hidden;
+      audio?.unlock?.();
+    });
+    document.getElementById('game-mute-btn')?.addEventListener('click', function () {
+      audioPref.muted = !audioPref.muted;
+      audio?.applyPreferences?.(audioPref);
+      syncAudioUi();
+      saveAudioPref();
+    });
+    document.getElementById('game-music-vol')?.addEventListener('input', function (e) {
+      audioPref.music_volume = Number(e.target.value || 0);
+      audio?.applyPreferences?.(audioPref);
+      syncAudioUi();
+      saveAudioPref();
+      if (!audioPref.muted) { audio?.startMusic?.(audioTheme); }
+    });
+    document.getElementById('game-sfx-vol')?.addEventListener('input', function (e) {
+      audioPref.sfx_volume = Number(e.target.value || 0);
+      audio?.applyPreferences?.(audioPref);
+      syncAudioUi();
+      saveAudioPref();
+    });
+  }
+
   function updateHud() {
     if (hudScore) { hudScore.textContent = Number(state.score).toLocaleString('id-ID'); }
     if (hudExtra) { hudExtra.textContent = String(state.moves); }
     if (hudTime) { hudTime.textContent = formatTime(state.seconds); }
+    const hudLevel = document.getElementById('hud-level');
+    if (hudLevel) { hudLevel.textContent = state.level + '/' + String(Number(root.dataset.maxLevel || 15)); }
     if (hudBest) {
       const b = Number(bestMap[state.difficulty] || 0);
       hudBest.textContent = b.toLocaleString('id-ID');
@@ -136,11 +198,19 @@
           'Accept': 'application/json',
           'X-CSRF-TOKEN': csrf,
         },
-        body: JSON.stringify({ difficulty: state.difficulty }),
+        body: JSON.stringify({ difficulty: state.difficulty, level: state.level }),
       });
-      if (!res.ok) { return null; }
-      const data = await res.json();
-      return data.session_token || null;
+      const data = await res.json().catch(function () { return null; });
+      if (!res.ok) {
+        if (data?.highest_unlocked_level) {
+          root.dataset.highestUnlocked = String(data.highest_unlocked_level);
+          state.level = Number(data.highest_unlocked_level);
+          updateHud();
+        }
+        setStatus(data?.message || 'Level belum siap dimulai.');
+        return null;
+      }
+      return data?.session_token || null;
     } catch (_) {
       return null;
     }
@@ -167,6 +237,8 @@
     state.running = false;
     state.paused = false;
     stopTimer();
+    audio?.stopMusic?.();
+    sfx(outcome === 'won' ? 'levelComplete' : (outcome === 'lost' ? 'lose' : 'click'));
     if (pauseBtn) { pauseBtn.disabled = true; }
 
     const finalScore = Math.max(0, Math.round(state.score));
@@ -174,20 +246,27 @@
       { label: 'Skor', value: finalScore.toLocaleString('id-ID') },
       { label: hudExtraLabel?.textContent || 'Langkah', value: String(state.moves) },
       { label: 'Waktu', value: formatTime(state.seconds) },
+      { label: 'Level', value: String(state.level) },
     ];
 
-    const title = outcome === 'won' ? 'Hebat! Permainan Selesai' : (outcome === 'lost' ? 'Permainan Berakhir' : 'Sesi Selesai');
+    const title = outcome === 'won' ? 'Hebat! Level Selesai' : (outcome === 'lost' ? 'Permainan Berakhir' : 'Sesi Selesai');
     const desc = (extra && extra.message) || (outcome === 'won'
       ? 'Kamu berhasil menyelesaikan tantangan ini dengan baik!'
-      : 'Bagus sekali sudah mencoba. Ingin bermain lagi?');
-    const icon = outcome === 'won' ? 'bi-trophy-fill' : 'bi-arrow-repeat';
+      : 'Tidak apa-apa, coba lagi kapan pun kamu siap.');
 
+    const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
+    const canNext = outcome === 'won' && state.level < maxLevel;
     showOverlay({
-      title, desc, icon, stats,
-      saveMessage: state.sessionToken ? 'Menyimpan skor ke akunmu...' : 'Mode lokal (koneksi sesi tidak tersedia).',
+      title,
+      desc,
+      icon: outcome === 'won' ? 'bi-trophy-fill' : 'bi-flag-fill',
+      stats,
+      btnHtml: canNext
+        ? '<i class="bi bi-arrow-right-circle me-1"></i>Lanjut Level ' + (state.level + 1)
+        : '<i class="bi bi-arrow-counterclockwise me-1"></i>Main Lagi',
+      mode: canNext ? 'next' : 'start',
+      saveMessage: 'Menyimpan skor...',
       saveOk: false,
-      btnHtml: '<i class="bi bi-arrow-repeat me-1"></i>Main Lagi',
-      mode: 'restart',
     });
 
     if (!state.sessionToken) { return; }
@@ -220,11 +299,27 @@
         }
         return;
       }
+      if (payload.progress) {
+        root.dataset.highestUnlocked = String(payload.progress.highest_unlocked_level || root.dataset.highestUnlocked || 1);
+        root.dataset.highestCompleted = String(payload.progress.highest_completed_level || root.dataset.highestCompleted || 0);
+        if (payload.record?.outcome === 'won') {
+          levelCompletions[state.level] = levelCompletions[state.level] || {};
+          levelCompletions[state.level].best_score = Math.max(Number(levelCompletions[state.level].best_score || 0), finalScore);
+          levelCompletions[state.level].stars = Math.max(Number(levelCompletions[state.level].stars || 0), Number(payload.progress.stars || 0));
+        }
+        const summary = document.getElementById('level-progress-summary');
+        const maxLevel = Number(root.dataset.maxLevel || 15);
+        if (summary) { summary.textContent = 'Terbuka hingga Level ' + root.dataset.highestUnlocked + ' - Selesai ' + root.dataset.highestCompleted + '/' + maxLevel; }
+      }
       if (payload.record) {
         bestMap[payload.record.difficulty] = Math.max(Number(bestMap[payload.record.difficulty] || 0), Number(payload.record.best_score || 0));
         updateHud();
         prependHistoryRow(payload.record);
         let msg = payload.record.is_high_score ? 'Rekor tertinggi baru tersimpan!' : 'Skor tersimpan ke riwayatmu.';
+        if (payload.progress?.just_unlocked_level) {
+          msg += ' Level ' + payload.progress.just_unlocked_level + ' terbuka!';
+          sfx('levelUnlock');
+        }
         if (payload.unlocked && payload.unlocked.length) {
           msg += ' Lencana baru: ' + payload.unlocked.map(function (a) { return a.title; }).join(', ') + '!';
         }
@@ -252,31 +347,49 @@
     if (boardEl) { boardEl.innerHTML = ''; }
   }
 
-  async function startGame() {
+  function sfx(name) { audio?.sfx?.(name); }
+
+  async function startGame(selectedLevel) {
     cleanupCurrent();
     state.score = 0;
     state.moves = 0;
     state.seconds = 0;
-    state.level = 1;
+    const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
+    const requested = Number(selectedLevel || state.level || root.dataset.initialLevel || 1);
+    state.level = Math.max(1, Math.min(maxLevel, requested));
+    root.dataset.initialLevel = String(state.level);
     state.finished = false;
     state.paused = false;
     state.running = true;
     updateHud();
     hideOverlay();
+    updateOverlayStartLabel();
+    const primary = document.getElementById('overlay-primary-btn');
+    if (primary && primary.dataset.mode === 'start') { primary.innerHTML = '<i class="bi bi-play-fill me-1"></i>Mulai Level ' + state.level; }
     if (pauseBtn) {
       pauseBtn.disabled = false;
       pauseBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i>Jeda';
     }
-    setStatus('Memuat permainan...');
+    setStatus('Memuat Level ' + state.level + '...');
 
     const launcher = GAMES[slug];
     if (!launcher) {
       setStatus('Permainan tidak ditemukan.');
       return;
     }
+    audio?.unlock?.();
+    audio?.applyPreferences?.(audioPref);
+    audio?.startMusic?.(audioTheme);
+    sfx('start');
     state.cleanupFn = launcher() || null;
     startTimer();
     state.sessionToken = await requestSession();
+    if (!state.sessionToken && saveUrl) {
+      // keep playable locally, but warn softly
+      setStatus('Mode latihan aktif. Koneksi skor belum tersimpan untuk sesi ini.');
+    } else {
+      setStatus('Level ' + state.level + ' dimulai. Fokus pelan-pelan, kamu bisa.');
+    }
   }
 
   function togglePause() {
@@ -286,6 +399,8 @@
       state.pauseHandler(state.paused);
     }
     if (state.paused) {
+      audio?.stopMusic?.();
+      sfx('click');
       if (pauseBtn) { pauseBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Lanjut'; }
       showOverlay({
         title: 'Permainan Dijeda',
@@ -295,6 +410,8 @@
         mode: 'resume',
       });
     } else {
+      sfx('click');
+      audio?.startMusic?.(audioTheme);
       if (pauseBtn) { pauseBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i>Jeda'; }
       hideOverlay();
     }
@@ -304,21 +421,69 @@
     btn.addEventListener('click', function () {
       state.difficulty = btn.dataset.difficulty;
       diffButtons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      sfx('click');
       updateHud();
       if (state.running || state.finished) {
-        startGame();
+        startGame(state.level);
       }
     });
   });
 
-  startBtn?.addEventListener('click', startGame);
-  restartBtn?.addEventListener('click', startGame);
+  const levelsBtn = document.getElementById('game-levels-btn');
+  const levelMap = document.getElementById('game-level-map');
+  const levelGrid = document.getElementById('game-level-grid');
+  const levelMapClose = document.getElementById('game-level-map-close');
+
+  function renderLevelMap() {
+    if (!levelGrid) { return; }
+    const maxLevel = Number(root.dataset.maxLevel || 15);
+    const highestUnlocked = Math.max(1, Number(root.dataset.highestUnlocked || 1));
+    const highestCompleted = Math.max(0, Number(root.dataset.highestCompleted || 0));
+    levelGrid.innerHTML = '';
+    for (let level = 1; level <= maxLevel; level++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const done = level <= highestCompleted || Boolean(levelCompletions[level]);
+      const locked = level > highestUnlocked;
+      button.className = 'rr-level-tile' + (level === state.level ? ' is-current' : '') + (locked ? ' is-locked' : '') + (done ? ' is-done' : '');
+      button.disabled = locked;
+      button.innerHTML = locked
+        ? '<i class="bi bi-lock-fill"></i><span style="font-size:.66rem">' + level + '</span>'
+        : (done ? '<i class="bi bi-star-fill"></i><span style="font-size:.66rem">' + level + '</span>' : '<span>' + level + '</span>');
+      if (!locked) {
+        button.addEventListener('click', function () {
+          state.level = level;
+          updateHud();
+          if (levelMap) { levelMap.hidden = true; }
+          sfx('click');
+          startGame(level);
+        });
+      }
+      levelGrid.appendChild(button);
+    }
+  }
+
+  levelsBtn?.addEventListener('click', function () {
+    renderLevelMap();
+    if (levelMap) { levelMap.hidden = false; }
+    sfx('click');
+  });
+  levelMapClose?.addEventListener('click', function () {
+    if (levelMap) { levelMap.hidden = true; }
+    sfx('click');
+  });
+
+  startBtn?.addEventListener('click', function () { sfx('click'); startGame(state.level); });
+  restartBtn?.addEventListener('click', function () { sfx('click'); startGame(state.level); });
   pauseBtn?.addEventListener('click', togglePause);
   overlayPrimaryBtn?.addEventListener('click', function () {
     if (overlayPrimaryBtn.dataset.mode === 'resume') {
       togglePause();
+    } else if (overlayPrimaryBtn.dataset.mode === 'next') {
+      const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
+      startGame(Math.min(maxLevel, state.level + 1));
     } else {
-      startGame();
+      startGame(state.level);
     }
   });
 
@@ -327,7 +492,7 @@
     btn.type = 'button';
     btn.className = 'btn btn-soft btn-sm';
     btn.innerHTML = (icon ? '<i class="bi ' + icon + ' me-1"></i>' : '') + label;
-    btn.addEventListener('click', onClick);
+    btn.addEventListener('click', function (e) { sfx('click'); onClick(e); });
     extraControlsEl?.appendChild(btn);
     return btn;
   }
@@ -347,6 +512,7 @@
   function initBlockPuzzle() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Garis'; }
     const N = 8;
+    const targetLines = levelScale(6, 10, 14);
     const COLORS = ['#4e6b52', '#82977a', '#b58b6b', '#5e9c9a', '#9a8fb5', '#d9a53a'];
     const SHAPES_EASY = [
       [[0, 0]],
@@ -376,6 +542,7 @@
     let tray = [];
     let selectedIdx = null;
     let draggingIdx = null;
+    let linesCleared = 0;
 
     const gridEl = document.createElement('div');
     gridEl.className = 'bp-grid';
@@ -568,7 +735,7 @@
   function initNumberMerge() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Geser'; }
     const N = state.difficulty === 'sulit' ? 5 : 4;
-    const TARGET = state.difficulty === 'sulit' ? 4096 : (state.difficulty === 'mudah' ? 512 : 2048);
+    const TARGET = state.difficulty === 'sulit' ? Math.min(8192, 2048 * Math.pow(2, Math.floor((state.level - 1) / 5))) : (state.difficulty === 'mudah' ? Math.min(2048, 256 * Math.pow(2, Math.floor((state.level - 1) / 4))) : Math.min(4096, 1024 * Math.pow(2, Math.floor((state.level - 1) / 4))));
     let achievedTarget = false;
     const grid = Array.from({ length: N }, function () { return Array(N).fill(0); });
 
@@ -1031,8 +1198,9 @@
      ========================================================================= */
   function initMemoryCards() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Langkah'; }
-    const pairs = state.difficulty === 'sulit' ? 12 : (state.difficulty === 'sedang' ? 8 : 6);
-    const cols = state.difficulty === 'sulit' ? 4 : 4;
+    const basePairs = state.difficulty === 'sulit' ? 10 : (state.difficulty === 'sedang' ? 8 : 6);
+    const pairs = Math.min(12, basePairs + Math.floor((state.level - 1) / 4));
+    const cols = pairs <= 6 ? 4 : 4;
     const ICONS = [
       'bi-sun', 'bi-moon-stars', 'bi-flower1', 'bi-tree', 'bi-cloud-rain', 'bi-cup-hot',
       'bi-music-note-beamed', 'bi-book', 'bi-heart', 'bi-compass', 'bi-feather', 'bi-star',
@@ -1663,8 +1831,9 @@
      10. SNAKE (Canvas crisp, Keyboard + Swipe + D-pad, Pause/Resume)
      ========================================================================= */
   function initSnake() {
-    if (hudExtraLabel) { hudExtraLabel.textContent = 'Buah'; }
+    if (hudExtraLabel) { hudExtraLabel.textContent = 'Panjang'; }
     const N = 16;
+    const targetLen = levelScale(8, 12, 16);
     const speedMs = state.difficulty === 'sulit' ? 115 : (state.difficulty === 'sedang' ? 160 : 210);
     const canvas = document.createElement('canvas');
     canvas.className = 'snk-canvas';
@@ -1782,6 +1951,116 @@
     };
   }
 
+  function initDetektifEmosi() {
+    const cases = [
+      /* Bab 1: Mengenali Emosi (level 1-5) */
+      ['Pesan yang Tidak Dibalas', 'Arga melihat pesannya belum dibalas sejak kemarin dan mulai menyimpulkan temannya marah.', ['Pesan belum dibalas', 'Tidak ada penjelasan baru', 'Arga merasa cemas']],
+      ['Takut Menghadapi Ujian', 'Nara menghindari belajar karena membayangkan gagal dan mengecewakan orang tua.', ['Nara menghindari belajar', 'Ada ujian mendatang', 'Nara khawatir gagal']],
+      ['Merasa Tertinggal dari Teman', 'Satu teman terlihat mendapat banyak pencapaian di media sosial.', ['Teman membagikan pencapaian', 'Nara membandingkan diri', 'Tidak terlihat keseluruhan kehidupan']],
+      ['Kesalahpahaman dengan Sahabat', 'Sahabat tiba-tiba singkat saat membalas pesan.', ['Balasan singkat', 'Belum ada klarifikasi', 'Sahabat mungkin sedang sibuk']],
+      ['Sulit Mengatakan Tidak', 'Dimas selalu menerima permintaan tambahan meski sudah lelah.', ['Dimas sudah lelah', 'Permintaan terus bertambah', 'Dimas sulit menetapkan batas']],
+      /* Bab 2: Memahami Pemicu (level 6-10) */
+      ['Kejadian yang Menggoda', 'Reza mendengar kabar gembira dari teman dan segera mengira semua hal sempurna.', ['Kabar gembira diterima', 'Reza merasa gembira tanpa dasar', 'Semua orang bahagia']],
+      ['Tidak Ada Balasan', 'Sinta mengirimkan pesan penjelasan tetapi tidak mendapat balasan sama sekali.', ['Pesan penjelasan dikirim', 'Sinta merasa diabaikan', 'Tidak ada balasan yang diterima']],
+      ['Prestasi yang Disembunyikan', 'Budi baru-baru ini memenangkan kompetisi tetapi tidak mau membaginya dengan orang lain.', ['Memenangkan kompetisi', 'Budi enggan membagi', 'Semua orang penasaran']],
+      ['Sulit Menolak', 'Andi terus-menerima permintaan bantuan meski sudah kelebihan kapasitas.', ['Menerima permintaan', 'Andi kelebihan kapasitas', 'Tidak bisa menolak']],
+      ['Fakta yang Dianggap Asumsi', 'Ketika ada perceraian di lingkungan dekat, pihak ketiga langsung mengira tanpa melihat bukti.', ['Perceraian terjadi', 'Pihak ketiga mengira', 'Tanpa melihat bukti pasti']],
+      /* Bab 3: Fakta dan Asumsi (level 11-15) */
+      ['Rasa Sakit di Kaki', 'Nara terjatuh di halaman dan kebayang berakibat besar, padahal hanya luka ringan.', ['Terjatuh di halaman', 'Nara berakibat besar', 'Hanya luka ringan']],
+      ['Produk Murah di Pasar', 'Dewi membeli barang murah di pasar dan ternyata rusak dalam satu minggu.', ['Barang murah dibeli', 'Barang rusak dalam satu minggu', 'Dewi kesal']],
+      ['Kehilangan Jam', 'Saat menemukan jam kuno di rumah tangga, semua anggota langsung mengira sudah terlalu lama.', ['Temukan jam kuno', 'Anggota mengira sudah lama', 'Tanpa melihat bukti pasti']],
+      ['Kursi Kosong', 'Rapat dimulai dan kursi ketua seharusnya ada, tetapi tiba-tiba kosong.', ['Kursi ketua kosong', 'Rapat mulai', 'Belum ada clarifikasi']],
+      ['Sakit Terjadi Tiba-tiba', 'Saat makan bersama keluarga, teman tiba-tiba sakit dan pihak lain mengira overdosis.', ['Tiba-tiba sakit', 'Pihak lain mengira overdosis', 'Tanpa melihat bukti pasti']],
+      /* Bab 4: Menghadapi Konflik (level 16-20) */
+      ['Kebijakan Baru di Kantor', 'Riset perusahaan menerapkan kebijakan baru tanpa diskusi sebelumnya, menyebabkan kerumunan pendapat.', ['Kebijakan baru diterapkan', 'Kerumunan pendapat', 'Belum ada diskusi sebelumnya']],
+      ['Kesalahan Komunikasi', 'Tim projek mengirim laporan yang salah interpretasi target pelanggan, menyebabkan perdebatan panik.', ['Laporan salah', 'Perdebatan panik', 'Tim projek salah']],
+      ['Dampak Keputusan', 'Kepala tim mengambil keputusan cepat tanpa mendengar seluruh tim, menyebabkan ketidakpuasan.', ['Keputusan cepat', 'Ketidakpuasan tim', 'Belum mendengar seluruh tim']],
+      ['Perbedaan Pendapat', 'Sahabat memiliki pilihan hidup berbeda, menyebabkan tegangnya suasana.', ['Pilihan hidup berbeda', 'Suelasana tegang', 'Belum ada dialog']],
+      ['Dampak Keputusan Terburu-buru', 'Arga mengambil keputusan cepat tanpa melihat konsekuensi, menyebabkan masalah baru.', ['Keputusan cepat', 'Masalah baru', 'Belum melihat konsekuensi']],
+      /* Bab 5: Empati (level 21-25) */
+      ['Dampak Kehilangan', 'Saat Nara kehilangan pekerjaan, teman-teman sekelas langsung menghilang dan diam saja.', ['Nara kehilangan pekerjaan', 'Teman menghilang', 'Diam saja']],
+      ['Rasa Cemas Diwancarai', 'Ketika diwancari ide untuk tugas kelompok, Reza merasa sangat cemara dan diam tanpa apresiasi.', ['Diwancari ide', 'Reza merasa sangat cemas', 'Tanpa apresiasi']],
+      ['Perhatian yang Hilang', 'Saat Ada mengalami kejadian sulit, pihak lain mengabaikan dan mengasumsikan saja.', ['Ada kejadian sulit', 'Pihak lain mengabaikan', 'Mengasumsikan saja']],
+      ['Dampak Dukung', 'Ketika Budi membutuhkan dukungan emosional, timnya memberikan solusi teknis dan mengabaikan perasaan.', ['Budi membutuhkan dukungan', 'Tim memberikan solusi teknis', 'Mengabaikan perasaan']],
+      ['Rasa Takut Ditinggal', 'Saat Lila memulai bisnis baru, teman-teman mengira pasti gagal dan menjejaskan.', ['Lila memulai bisnis', 'Teman mengira pasti gagal', 'Menjejaskan']],
+      /* Bab 6: Pengambilan Keputusan (level 26-30) */
+      ['Pilihan Karir Awal', 'Dewi harus memilih antara pekerjaan yang diinginkan dan pekerjaan yang pasti menyediakan masa depan.', ['Pekerjaan yang diinginkan', 'Pekerjaan yang pasti masa depan', 'Dilema memilih']],
+      ['Karir di Lingkungan Baru', 'Andi diterima di perusahaan besar tetapi budaya kerja sangat berbeda dari apa yang ia cari.', ['Diperusahaan besar', 'Budaya kerja berbeda', 'Andi mencari']],
+      ['Karir Alih-Ali', 'Budi mempertimbangkan karir alih-ali namun ragu karena ketidakpastian finansial.', ['Karir alih-ali', 'Ragu karena ketidakpastian', 'Budi ragu']],
+      ['Karir Anak', 'Reza harus memutuskan apakah melanjutkan studi atau langsung bekerja untuk menolong keluarga.', ['Melanjutkan studi', 'Segera bekerja', 'Reza memutuskan']],
+      ['Karir Setelah Masa', 'Ketika pensiun, Arga merasa kehilangan identitas dan tidak tahu apa yang seharusnya dilakukan selanjutnya.', ['Pensiun', 'Kehilangan identitas', 'Arga merasa']],
+    ];
+    const chapters = [
+      ['Mengenali Emosi', 'Emosi apa yang paling mungkin sedang dialami tokoh?'],
+      ['Memahami Pemicu', 'Apa pemicu yang paling langsung dari situasi tersebut?'],
+      ['Fakta dan Asumsi', 'Mana pernyataan yang dapat dipastikan sebagai fakta?'],
+      ['Menghadapi Konflik', 'Respons awal mana yang paling konstruktif?'],
+      ['Empati', 'Respons mana yang paling menunjukkan empati?'],
+      ['Pengambilan Keputusan', 'Langkah mana yang paling aman dan konstruktif?'],
+    ];
+    const level = state.level;
+    const chapterIndex = Math.min(5, Math.floor((level - 1) / 5));
+    const caseData = cases[(level - 1) % cases.length];
+    const [chapterName, prompt] = chapters[chapterIndex];
+    const clueOptions = {
+      0: ['Cemas atau khawatir', 'Pasti marah', 'Tidak punya emosi'],
+      1: ['Situasi atau harapan tertentu', 'Tidak ada penyebab', 'Hanya keberuntungan'],
+      2: [caseData[2][0], 'Tokoh pasti bersalah', 'Suatu emosi merupakan diagnosis'],
+      3: ['Menilai dulu sebelum bertanya', 'Mengklarifikasi dengan tenang', 'Memutuskan hubungan'],
+      4: ['Mendengar dan mengakui perasaan', 'Membandingkan masalahnya', 'Memerintahnya agar tidak merasa begitu'],
+      5: ['Mencari dukungan dan menetapkan langkah kecil', 'Mengambil keputusan di bawah tekanan', 'Menarik diri sepenuhnya'],
+    };
+    const correct = 0;
+    boardEl.innerHTML =
+      '<div class="rr-detective">' +
+        '<div class="rr-detective-case"><span>Bab ' + (chapterIndex + 1) + ' · ' + chapterName + '</span><h3>' + caseData[0] + '</h3><p>' + caseData[1] + '</p></div>' +
+        '<div class="rr-detective-clues"><strong>Kartu Petunjuk</strong><div>' + caseData[2].map(function (clue) { return '<button type="button" class="rr-detective-clue">' + clue + '</button>'; }).join('') + '</div></div>' +
+        '<div class="rr-detective-question"><strong>Level ' + level + '</strong><p>' + prompt + '</p><div class="rr-detective-options">' +
+          clueOptions[chapterIndex].map(function (option, index) { return '<button type="button" data-option="' + index + '">' + option + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div class="rr-detective-feedback" aria-live="polite"></div>' +
+      '</div>';
+
+    let solved = false;
+    let openedClues = 0;
+    boardEl.querySelectorAll('.rr-detective-clue').forEach(function (clue) {
+      clue.addEventListener('click', function () {
+        if (clue.classList.contains('is-open')) { return; }
+        clue.classList.add('is-open');
+        openedClues++;
+        state.moves++;
+        updateHud();
+        window.RRGameAudio?.sfx('hint');
+      });
+    });
+    boardEl.querySelectorAll('.rr-detective-options button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (solved) { return; }
+        const feedback = boardEl.querySelector('.rr-detective-feedback');
+        state.moves++;
+        updateHud();
+        const selected = Number(button.dataset.option);
+        if (selected === correct) {
+          solved = true;
+          boardEl.querySelectorAll('.rr-detective-options button').forEach(function (b) { b.disabled = true; });
+          button.classList.add('is-correct');
+          feedback.innerHTML = '<strong>Pilihan konstruktif.</strong> Situasi dapat memiliki lebih dari satu interpretasi; pertimbangkan fakta, perspektif, dan respons yang berempati. Permainan ini bukan diagnosis psikologis.';
+          state.score += 150 + openedClues * 25;
+          updateHud();
+          window.RRGameAudio?.sfx('win');
+          window.setTimeout(function () { finishGame('won', { message: 'Kasus level ' + level + ' berhasil dianalisis.' }); }, 900);
+        } else {
+          button.classList.add('is-wrong');
+          feedback.textContent = 'Belum tepat. Kembali pada fakta yang tersedia dan pertimbangkan interpretasi lain yang mungkin.';
+          state.score = Math.max(0, state.score - 10);
+          updateHud();
+          window.RRGameAudio?.sfx('hint');
+        }
+      });
+    });
+    setStatus('Selidiki kartu petunjuk lalu pilih respons paling konstruktif.');
+  }
+
   const GAMES = {
     'block-puzzle': initBlockPuzzle,
     'number-merge': initNumberMerge,
@@ -1793,5 +2072,6 @@
     'word-search': initWordSearch,
     'color-sort': initColorSort,
     'snake': initSnake,
+    'detektif-emosi': initDetektifEmosi,
   };
 })();

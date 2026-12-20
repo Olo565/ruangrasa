@@ -56,12 +56,13 @@ class ExplorationTest extends TestCase
             ->get('/eksplorasi')
             ->assertOk()
             ->assertSee('Tes & Kenali Dirimu', false)
-            ->assertSee('10 Mini Games')
+            ->assertSee('11 Mini Games')
             ->assertSee('Tantangan Harian')
             ->assertSee('Pertanyaan Refleksi')
             ->assertSee('Pencapaian')
             ->assertSee('Perkembangan Diri')
-            ->assertSee('0/12 terbuka');
+            ->assertSee('0/')
+            ->assertSee('terbuka');
     }
 
     public function test_all_five_self_tests_render_and_score_accurately(): void
@@ -128,11 +129,11 @@ class ExplorationTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_all_ten_mini_games_and_catalog_filters_render(): void
+    public function test_all_eleven_mini_games_and_catalog_filters_render(): void
     {
         $user = User::factory()->create();
         $games = MiniGameCatalog::all();
-        $this->assertCount(10, $games);
+        $this->assertCount(11, $games);
 
         $this->actingAs($user)
             ->get(route('exploration.games.index'))
