@@ -313,6 +313,29 @@ class ExplorationTest extends TestCase
         ]);
     }
 
+    public function test_five_game_lives_are_accepted_and_full_lives_award_three_stars(): void
+    {
+        $user = User::factory()->create();
+        $sessionToken = $this->actingAs($user)
+            ->postJson(route('exploration.games.start', 'memory-cards'), ['difficulty' => 'mudah', 'level' => 1])
+            ->assertOk()
+            ->json('session_token');
+
+        $this->postJson(route('exploration.games.save', 'memory-cards'), [
+            'session_token' => $sessionToken,
+            'difficulty' => 'mudah',
+            'score' => 100,
+            'outcome' => 'won',
+            'duration_seconds' => 3,
+            'moves' => 6,
+            'level' => 1,
+            'lives_remaining' => 5,
+        ])->assertOk()->assertJsonPath('record.stars', 3);
+
+        $themes = collect(MiniGameCatalog::all())->pluck('audio_theme');
+        $this->assertCount(11, $themes->unique(), 'Each mini game should have its own music theme.');
+    }
+
     public function test_game_ranking_is_global_per_game_and_shows_cosmetic_rewards(): void
     {
         $player = User::factory()->create(['name' => 'Pemain Aktif']);

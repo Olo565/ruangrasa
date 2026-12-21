@@ -5,31 +5,31 @@
   const STORAGE_KEY = 'rr_game_audio_pref_v1';
 
   const THEMES = {
-    puzzle:      { tempo: 520, wave: 'sine',     notes: [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00, 440.00] },
-    merge:       { tempo: 430, wave: 'triangle', notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 392.00] },
-    sudoku:      { tempo: 680, wave: 'sine',     notes: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 246.94, 293.66] },
-    minesweeper: { tempo: 560, wave: 'triangle', notes: [220.00, 261.63, 246.94, 293.66, 220.00, 329.63, 293.66, 246.94] },
-    memory:      { tempo: 390, wave: 'sine',     notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23, 392.00] },
-    flow:        { tempo: 600, wave: 'sine',     notes: [196.00, 246.94, 293.66, 392.00, 329.63, 293.66, 246.94, 220.00] },
-    unblock:     { tempo: 470, wave: 'triangle', notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94, 261.63] },
-    word:        { tempo: 580, wave: 'sine',     notes: [246.94, 293.66, 369.99, 440.00, 369.99, 329.63, 293.66, 246.94] },
-    colorsort:   { tempo: 490, wave: 'sine',     notes: [349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 523.25, 392.00] },
-    snake:       { tempo: 260, wave: 'square',   notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
-    detective:   { tempo: 640, wave: 'triangle', notes: [220.00, 261.63, 311.13, 329.63, 293.66, 261.63, 246.94, 220.00] },
+    puzzle:      { tempo: 520, wave: 'sine',     accent: 'triangle', bass: 130.81, beat: 4, notes: [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00, 440.00] },
+    merge:       { tempo: 430, wave: 'triangle', accent: 'sine',     bass: 146.83, beat: 3, notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 392.00] },
+    sudoku:      { tempo: 680, wave: 'sine',     accent: 'sine',     bass: 110.00, beat: 4, notes: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 246.94, 293.66] },
+    minesweeper: { tempo: 560, wave: 'triangle', accent: 'sawtooth', bass: 110.00, beat: 3, notes: [220.00, 261.63, 246.94, 293.66, 220.00, 329.63, 293.66, 246.94] },
+    memory:      { tempo: 390, wave: 'sine',     accent: 'triangle', bass: 164.81, beat: 2, notes: [329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23, 392.00] },
+    flow:        { tempo: 600, wave: 'sine',     accent: 'triangle', bass: 98.00,  beat: 3, notes: [196.00, 246.94, 293.66, 392.00, 329.63, 293.66, 246.94, 220.00] },
+    unblock:     { tempo: 470, wave: 'triangle', accent: 'sine',     bass: 130.81, beat: 4, notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94, 261.63] },
+    word:        { tempo: 580, wave: 'sine',     accent: 'triangle', bass: 123.47, beat: 3, notes: [246.94, 293.66, 369.99, 440.00, 369.99, 329.63, 293.66, 246.94] },
+    colorsort:   { tempo: 490, wave: 'sine',     accent: 'triangle', bass: 174.61, beat: 2, notes: [349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 523.25, 392.00] },
+    snake:       { tempo: 260, wave: 'square',   accent: 'triangle', bass: 130.81, beat: 2, notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
+    detective:   { tempo: 640, wave: 'triangle', accent: 'sawtooth', bass: 110.00, beat: 5, notes: [220.00, 261.63, 311.13, 329.63, 293.66, 261.63, 246.94, 220.00] },
   };
 
   let ctx = null;
   let bgmTimer = null;
   let bgmStep = 0;
   let activeTheme = null;
-  let pref = { muted: false, music_volume: 35, sfx_volume: 65 };
+  let pref = { muted: false, music_volume: 65, sfx_volume: 65 };
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && typeof saved === 'object') {
       pref = {
         muted: Boolean(saved.muted),
-        music_volume: Math.max(0, Math.min(100, Number(saved.music_volume ?? 35))),
+        music_volume: Math.max(0, Math.min(100, Number(saved.music_volume ?? 65))),
         sfx_volume: Math.max(0, Math.min(100, Number(saved.sfx_volume ?? 65))),
       };
     }
@@ -91,13 +91,15 @@
     function tick() {
       if (pref.muted || pref.music_volume <= 0 || document.hidden) { return; }
       const n = theme.notes[bgmStep % theme.notes.length];
-      // Keep the slider useful across its full range. The previous ceiling of
-      // 0.055 made even 100% sound very quiet on phone and laptop speakers.
-      // Square-wave themes stay lower to avoid harsh peaks.
-      const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.07 : 0.16);
-      tone(n, (theme.tempo / 1000) * 0.88, theme.wave, baseVol, 0);
-      if (bgmStep % 4 === 0) {
-        tone(n * 0.5, (theme.tempo / 1000) * 1.9, 'sine', baseVol * 0.7, 0);
+      // Give each game its own pulse, bass and timbre. The level is deliberately
+      // stronger than the old quiet ceiling while leaving headroom for layers.
+      const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.12 : 0.28);
+      tone(n, (theme.tempo / 1000) * 0.9, theme.wave, baseVol, 0);
+      if (bgmStep % theme.beat === 0) {
+        tone(theme.bass, (theme.tempo / 1000) * 1.7, 'sine', baseVol * 0.42, 0);
+      }
+      if (bgmStep % 2 === 0) {
+        tone(n * 2, (theme.tempo / 1000) * 0.48, theme.accent, baseVol * 0.2, (theme.tempo / 1000) * 0.08);
       }
       bgmStep++;
     }

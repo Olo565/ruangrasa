@@ -125,7 +125,7 @@
                     </div>
                     <div class="rr-game-hud-item rr-game-lives-item">
                         <span>Nyawa</span>
-                        <strong id="hud-lives" aria-live="polite">3</strong>
+                        <strong id="hud-lives" aria-live="polite">5/5</strong>
                     </div>
                 </div>
 

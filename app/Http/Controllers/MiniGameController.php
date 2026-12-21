@@ -165,7 +165,7 @@ class MiniGameController extends Controller
 
         $audioPref = $user->miniGamePreference()->firstOrCreate([], [
             'muted' => false,
-            'music_volume' => 35,
+            'music_volume' => 65,
             'sfx_volume' => 65,
         ]);
 
@@ -269,7 +269,7 @@ class MiniGameController extends Controller
             'moves' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'level' => ['nullable', 'integer', 'min:1', 'max:'.$maxLevel],
             'stars' => ['nullable', 'integer', 'min:1', 'max:3'],
-            'lives_remaining' => ['nullable', 'integer', 'min:0', 'max:3'],
+            'lives_remaining' => ['nullable', 'integer', 'min:0', 'max:5'],
         ]);
 
         $user = $request->user();
@@ -370,9 +370,15 @@ class MiniGameController extends Controller
 
             $levelUnlocked = false;
             $nextLevel = $level;
-            $stars = $data['outcome'] === 'won'
-                ? max(1, min(3, (int) ($data['lives_remaining'] ?? $data['stars'] ?? 2)))
-                : 0;
+            $stars = 0;
+            if ($data['outcome'] === 'won') {
+                if (array_key_exists('lives_remaining', $data)) {
+                    $remainingLives = (int) $data['lives_remaining'];
+                    $stars = $remainingLives >= 4 ? 3 : ($remainingLives >= 2 ? 2 : 1);
+                } else {
+                    $stars = max(1, min(3, (int) ($data['stars'] ?? 2)));
+                }
+            }
 
             if ($data['outcome'] === 'won') {
                 $lvlComp = MiniGameLevelCompletion::where('user_id', $user->id)

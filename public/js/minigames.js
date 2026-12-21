@@ -15,6 +15,7 @@
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const audio = window.RRGameAudio || null;
   const audioTheme = root.dataset.audioTheme || 'puzzle';
+  const MAX_LIVES = 5;
   const audioUrl = root.dataset.audioUrl || '';
 
   const controlGuides = {
@@ -68,7 +69,7 @@
   let difficultyProgress = {};
   try { completionsByDifficulty = JSON.parse(root.dataset.completionsByDifficulty || '{}') || {}; } catch (_) {}
   try { difficultyProgress = JSON.parse(root.dataset.difficultyProgress || '{}') || {}; } catch (_) {}
-  let audioPref = { muted: false, music_volume: 35, sfx_volume: 65 };
+  let audioPref = { muted: false, music_volume: 65, sfx_volume: 65 };
   try { audioPref = Object.assign(audioPref, JSON.parse(root.dataset.audioPref || '{}') || {}); } catch (_) {}
   audio?.applyPreferences?.(audioPref);
 
@@ -80,7 +81,7 @@
     finished: false,
     score: 0,
     moves: 0,
-    lives: 3,
+    lives: MAX_LIVES,
     level: Math.max(1, Number(root.dataset.initialLevel || 1)),
     seconds: 0,
     timerId: null,
@@ -195,7 +196,7 @@
     if (hudExtra) { hudExtra.textContent = String(state.moves); }
     if (hudTime) { hudTime.textContent = formatTime(state.seconds); }
     const lives = document.getElementById('hud-lives');
-    if (lives) { lives.textContent = String(state.lives); }
+    if (lives) { lives.textContent = state.lives + '/' + MAX_LIVES; }
     const hudLevel = document.getElementById('hud-level');
     if (hudLevel) { hudLevel.textContent = state.level + '/' + String(Number(root.dataset.maxLevel || 15)); }
     if (hudBest) {
@@ -395,7 +396,7 @@
       { label: hudExtraLabel?.textContent || 'Langkah', value: String(state.moves) },
       { label: 'Waktu', value: formatTime(state.seconds) },
       { label: 'Level', value: String(state.level) },
-      { label: 'Nyawa tersisa', value: String(state.lives) },
+      { label: 'Nyawa tersisa', value: state.lives + '/' + MAX_LIVES },
     ];
 
     const title = outcome === 'won' ? 'Hebat! Level Selesai' : (outcome === 'lost' ? 'Permainan Berakhir' : 'Sesi Selesai');
@@ -518,7 +519,7 @@
       finishGame('lost', { message: 'Nyawa habis. ' + message });
       return false;
     }
-    setStatus(message + ' Nyawa tersisa: <strong>' + state.lives + '/3</strong>.');
+    setStatus(message + ' Nyawa tersisa: <strong>' + state.lives + '/' + MAX_LIVES + '</strong>.');
     return true;
   }
 
@@ -534,7 +535,7 @@
     cleanupCurrent();
     state.score = 0;
     state.moves = 0;
-    state.lives = 3;
+    state.lives = MAX_LIVES;
     state.seconds = 0;
     const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
     const requested = Number(selectedLevel || state.level || root.dataset.initialLevel || 1);
@@ -1678,6 +1679,7 @@
 
     let activeColorIdx = null;
     let drawing = false;
+    let collisionPenaltyApplied = false;
     let hintPairIdx = null;
 
     const wrap = document.createElement('div');
@@ -1732,7 +1734,13 @@
       }
 
       const occ = occupant(r, c);
-      if (occ !== null && occ !== activeColorIdx) { loseLife('Jalur bertabrakan dengan warna lain'); return; }
+      if (occ !== null && occ !== activeColorIdx) {
+        if (!collisionPenaltyApplied) {
+          collisionPenaltyApplied = true;
+          loseLife('Jalur bertabrakan dengan warna lain');
+        }
+        return;
+      }
       path.push([r, c]);
       if (isConnected(activeColorIdx)) {
         activeColorIdx = null;
@@ -1813,6 +1821,7 @@
       const [r, c] = pos;
       const ep = endpoints[r + ',' + c];
       if (ep !== undefined) {
+        collisionPenaltyApplied = false;
         activeColorIdx = ep;
         paths[ep] = [[r, c]];
         drawing = true;
@@ -1820,6 +1829,7 @@
       } else {
         const occ = occupant(r, c);
         if (occ !== null) {
+          collisionPenaltyApplied = false;
           activeColorIdx = occ;
           const idx = paths[occ].findIndex(function ([pr, pc]) { return pr === r && pc === c; });
           if (idx >= 0) { paths[occ] = paths[occ].slice(0, idx + 1); }
