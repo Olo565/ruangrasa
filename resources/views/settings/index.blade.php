@@ -54,10 +54,29 @@
             @endif
         </section>
 
-        <form id="profil" method="POST" action="{{ route('settings.profile') }}" class="rr-panel rr-settings-card mb-4">
+        <form id="profil" method="POST" action="{{ route('settings.profile') }}" enctype="multipart/form-data" class="rr-panel rr-settings-card mb-4" data-preserve-scroll>
             @csrf
             @method('PATCH')
             <h2 class="rr-h h5">Profil</h2>
+            <div class="rr-profile-photo-editor mb-3">
+                @if ($user->profile_photo_path)
+                    <img class="rr-profile-avatar" src="{{ route('profile.photo', ['v' => $user->updated_at?->timestamp]) }}" alt="Foto profil {{ $user->name }}">
+                @else
+                    <span class="rr-profile-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</span>
+                @endif
+                <div class="flex-grow-1">
+                    <label for="profile_photo" class="form-label mb-1">Foto profil</label>
+                    <input id="profile_photo" type="file" name="profile_photo" class="form-control form-control-sm @error('profile_photo') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                    <div class="form-text">JPG, PNG, atau WebP · Maksimal 2 MB.</div>
+                    @error('profile_photo')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    @if ($user->profile_photo_path)
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="remove_profile_photo" id="remove_profile_photo" value="1">
+                            <label class="form-check-label small" for="remove_profile_photo">Hapus foto profil</label>
+                        </div>
+                    @endif
+                </div>
+            </div>
             <div class="mb-3">
                 <label for="name" class="form-label">Nama panggilan</label>
                 <input id="name" type="text" name="name" maxlength="100" value="{{ old('name', $user->name) }}" class="form-control @error('name') is-invalid @enderror" required>
@@ -66,7 +85,7 @@
                 @enderror
                 <div class="form-text">Email: {{ $user->email }}</div>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Simpan nama</button>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan profil</button>
         </form>
 
         <form id="keamanan" method="POST" action="{{ route('settings.password') }}" class="rr-panel rr-settings-card">

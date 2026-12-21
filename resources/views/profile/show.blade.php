@@ -12,7 +12,11 @@
 
 <section class="rr-profile-card rr-panel" aria-labelledby="profile-name">
     <div class="rr-profile-identity">
-        <span class="rr-profile-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</span>
+        @if ($user->profile_photo_path)
+            <img class="rr-profile-avatar" src="{{ route('profile.photo', ['v' => $user->updated_at?->timestamp]) }}" alt="Foto profil {{ $user->name }}">
+        @else
+            <span class="rr-profile-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</span>
+        @endif
         <div>
             <h2 class="rr-h h4 mb-1" id="profile-name">{{ $user->name }}</h2>
             <p class="text-muted mb-2">{{ $user->email }}</p>

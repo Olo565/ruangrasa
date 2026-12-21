@@ -329,14 +329,54 @@
     if (!rank) { return; }
     const title = document.getElementById('game-rank-title');
     const points = document.getElementById('game-rank-points');
-    const next = document.getElementById('game-rank-next');
-    const bar = document.getElementById('game-rank-progress');
-    const track = bar?.parentElement;
-    if (title) { title.textContent = 'Peringkat ' + rank.number + ' · ' + rank.title; }
+    const benefit = document.getElementById('game-rank-benefit');
+    const list = document.getElementById('game-leaderboard-list');
+    const me = document.getElementById('game-leaderboard-me');
+    if (title) {
+      title.textContent = rank.number ? 'Peringkat #' + rank.number + ' dari ' + rank.participants : 'Belum masuk papan peringkat';
+    }
     if (points) { points.textContent = Number(rank.points || 0).toLocaleString('id-ID'); }
-    if (next) { next.textContent = rank.next_title ? rank.points_to_next + ' poin lagi menuju ' + rank.next_title : 'Peringkat tertinggi tercapai'; }
-    if (bar) { bar.style.width = Math.max(0, Math.min(100, Number(rank.progress_percent || 0))) + '%'; }
-    if (track) { track.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Number(rank.progress_percent || 0))))); }
+    if (benefit) { benefit.innerHTML = '<i class="bi bi-award me-1" aria-hidden="true"></i>' + rank.benefit; }
+    if (list) {
+      list.replaceChildren();
+      (rank.top || []).forEach(function (entry) {
+        const row = document.createElement('div');
+        row.className = 'rr-game-leaderboard-row' + (rank.player?.user_id === entry.user_id ? ' is-me' : '');
+        const player = document.createElement('span');
+        player.className = 'rr-game-leaderboard-player';
+        const position = document.createElement('strong');
+        position.textContent = '#' + entry.position;
+        const name = document.createElement('span');
+        name.textContent = entry.name + (rank.player?.user_id === entry.user_id ? ' (kamu)' : '');
+        player.append(position, name);
+        const score = document.createElement('strong');
+        score.textContent = Number(entry.points).toLocaleString('id-ID');
+        row.append(player, score);
+        list.append(row);
+      });
+      if (!rank.top?.length) {
+        const empty = document.createElement('p');
+        empty.className = 'small text-muted mb-0 py-2';
+        empty.textContent = 'Belum ada pemain yang menyelesaikan level. Jadilah yang pertama!';
+        list.append(empty);
+      }
+    }
+    if (me) {
+      me.hidden = !rank.player || rank.number <= 10;
+      me.replaceChildren();
+      if (!me.hidden) {
+        const player = document.createElement('span');
+        player.className = 'rr-game-leaderboard-player';
+        const position = document.createElement('strong');
+        position.textContent = '#' + rank.number;
+        const name = document.createElement('span');
+        name.textContent = (rank.player.name || 'Kamu') + ' (kamu)';
+        player.append(position, name);
+        const score = document.createElement('strong');
+        score.textContent = Number(rank.points).toLocaleString('id-ID');
+        me.append(player, score);
+      }
+    }
   }
 
   async function finishGame(outcome, extra) {

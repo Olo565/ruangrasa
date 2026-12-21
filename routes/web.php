@@ -116,6 +116,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/profil', ProfileController::class)->name('profile');
+    Route::get('/profil/foto', [ProfileController::class, 'photo'])->name('profile.photo');
 
     Route::post('/rating-ulasan', [ReviewController::class, 'store'])->middleware('throttle:review-write')->name('reviews.store');
     Route::delete('/rating-ulasan', [ReviewController::class, 'destroy'])->middleware('throttle:review-write')->name('reviews.destroy');

@@ -1477,8 +1477,18 @@ html, body.rr-body {
   background: linear-gradient(110deg, rgba(228, 238, 229, .8), rgba(255, 254, 250, .9));
 }
 .rr-game-rank-points { color: var(--rr-forest); font-weight: 700; font-size: .85rem; }
-.rr-game-rank-track { height: 6px; overflow: hidden; border-radius: 999px; background: rgba(52, 70, 56, .12); }
-.rr-game-rank-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #82977a, #d9a53a); transition: width .35s ease; }
+.rr-game-rank-benefit { display: inline-flex; align-items: center; width: fit-content; margin-top: .55rem; padding: .32rem .6rem; border-radius: 999px; color: #70531c; background: #f6e7be; font-size: .75rem; font-weight: 700; }
+.rr-game-rank-rewards { display: flex; flex-wrap: wrap; gap: .35rem .7rem; margin-top: .55rem; color: var(--rr-muted); font-size: .69rem; }
+.rr-game-rank-rewards strong { color: var(--rr-forest); }
+.rr-game-leaderboard { margin-top: .65rem; padding-top: .55rem; border-top: 1px solid var(--rr-line); }
+.rr-game-leaderboard-head,
+.rr-game-leaderboard-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.rr-game-leaderboard-head { margin-bottom: .2rem; color: var(--rr-muted); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.rr-game-leaderboard-row { min-height: 30px; padding: .22rem .4rem; border-radius: .5rem; font-size: .76rem; }
+.rr-game-leaderboard-row.is-me { color: var(--rr-forest); background: rgba(130, 151, 122, .18); }
+.rr-game-leaderboard-player { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.rr-game-leaderboard-player > strong { min-width: 1.8rem; }
+.rr-game-leaderboard-player > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 575.98px) {
   .rr-game-controls-guide { grid-template-columns: 1fr; }
 }

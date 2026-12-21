@@ -2510,7 +2510,7 @@
   }
 
   // Ganti isi halaman sambil mempertahankan pemutar yang berada di luar #konten.
-  function renderPage(html, url, addHistory) {
+  function renderPage(html, url, addHistory, options) {
     try {
       const next = new DOMParser().parseFromString(html, 'text/html');
       const incoming = next.querySelector('#konten');
@@ -2545,12 +2545,20 @@
           if (match) { link.className = match.className; }
         });
       });
+      const incomingUserMenu = next.querySelector('.rr-user');
+      const currentUserMenu = document.querySelector('.rr-user');
+      if (incomingUserMenu && currentUserMenu) {
+        currentUserMenu.innerHTML = incomingUserMenu.innerHTML;
+        currentUserMenu.setAttribute('aria-label', incomingUserMenu.getAttribute('aria-label') || 'Menu akun');
+      }
 
       if (addHistory) {
         const cleanUrl = toInternalUrl(url);
         if (cleanUrl) { history.pushState({}, '', cleanUrl); }
       }
-      window.scrollTo(0, 0);
+      const preserveScroll = Boolean(options?.preserveScroll);
+      const savedScrollTop = Number(options?.scrollTop || 0);
+      if (!preserveScroll) { window.scrollTo(0, 0); }
 
       try {
         initializePage();
@@ -2558,6 +2566,12 @@
         console.warn('initializePage error:', err);
       }
       window.dispatchEvent(new CustomEvent('rr:page-loaded', { detail: { url: url } }));
+      if (preserveScroll) {
+        requestAnimationFrame(function () {
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo({ top: Math.min(savedScrollTop, maxScroll), behavior: 'auto' });
+        });
+      }
 
       return true;
     } catch (err) {
@@ -2596,10 +2610,14 @@
     const parsedAction = new URL(internalAction);
     if (/\/(keluar|logout)\/?$/i.test(parsedAction.pathname)) { return; }
 
-    // Intersep form jika player aktif atau form ditandai preserve
-    if (!hasActivePlayer() && !form.hasAttribute('data-preserve-player-navigation')) { return; }
+    // Form yang menyimpan scroll tetap memakai SPA meski pemutar tidak aktif.
+    if (!hasActivePlayer()
+      && !form.hasAttribute('data-preserve-player-navigation')
+      && !form.hasAttribute('data-preserve-scroll')
+      && !form.hasAttribute('data-confirm')) { return; }
 
     e.preventDefault();
+    const savedScrollTop = window.scrollY;
     const submitter = e.submitter;
     if (submitter) { submitter.disabled = true; }
     try {
@@ -2611,7 +2629,9 @@
       if (!response.ok) { throw new Error('Permintaan gagal'); }
       const html = await response.text();
       const redirectUrl = response.url ? (toInternalUrl(response.url) || internalAction) : internalAction;
-      if (!renderPage(html, redirectUrl, true)) { throw new Error('Halaman tujuan tidak dapat dimuat'); }
+      if (!renderPage(html, redirectUrl, true, { preserveScroll: true, scrollTop: savedScrollTop })) {
+        throw new Error('Halaman tujuan tidak dapat dimuat');
+      }
     } catch (_) {
       if (submitter) { submitter.disabled = false; }
       form.submit();

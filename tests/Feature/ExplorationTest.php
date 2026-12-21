@@ -236,7 +236,7 @@ class ExplorationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('record.is_high_score', true)
             ->assertJsonPath('record.score', 90)
-            ->assertJsonStructure(['ranking' => ['number', 'total_ranks', 'title', 'points', 'progress_percent']]);
+            ->assertJsonStructure(['ranking' => ['number', 'total_ranks', 'title', 'points', 'participants', 'benefit', 'player', 'top']]);
 
         // Replaying the same token must fail (single-use)
         $this->actingAs($user)
@@ -311,6 +311,40 @@ class ExplorationTest extends TestCase
             'level' => 1,
             'stars' => 2,
         ]);
+    }
+
+    public function test_game_ranking_is_global_per_game_and_shows_cosmetic_rewards(): void
+    {
+        $player = User::factory()->create(['name' => 'Pemain Aktif']);
+        $leader = User::factory()->create(['name' => 'Pemain Juara']);
+
+        $leader->miniGameLevelCompletions()->create([
+            'game_slug' => 'snake',
+            'difficulty' => 'mudah',
+            'level' => 1,
+            'best_score' => 50,
+            'stars' => 3,
+            'completed_at' => now(),
+        ]);
+        $player->miniGameLevelCompletions()->create([
+            'game_slug' => 'snake',
+            'difficulty' => 'mudah',
+            'level' => 1,
+            'best_score' => 20,
+            'stars' => 1,
+            'completed_at' => now(),
+        ]);
+
+        $this->actingAs($player)
+            ->get(route('exploration.games.show', 'snake'))
+            ->assertOk()
+            ->assertSeeText('Peringkat #2 dari 2')
+            ->assertSeeText('Pemain Juara')
+            ->assertSeeText('Pemain Aktif (kamu)')
+            ->assertSeeText('Lencana kosmetik Podium')
+            ->assertSeeText('#1 Lencana Juara')
+            ->assertSeeText('#2–3 Lencana Podium')
+            ->assertSeeText('#4–10 Lencana 10 Besar');
     }
 
     public function test_daily_challenges_rotate_in_asia_jakarta_and_complete_safely(): void

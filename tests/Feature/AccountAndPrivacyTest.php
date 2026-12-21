@@ -10,6 +10,8 @@ use App\Models\Review;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -336,6 +338,36 @@ class AccountAndPrivacyTest extends TestCase
         ])->assertRedirect('/pengaturan');
 
         $this->assertTrue(Hash::check('PasswordBaru123', $this->user->fresh()->password));
+    }
+
+    public function test_user_can_upload_and_remove_profile_photo(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch(route('settings.profile'), [
+                'name' => 'Nama Profil',
+                'profile_photo' => UploadedFile::fake()->image('profil.png', 80, 80),
+            ])
+            ->assertRedirect(route('settings'));
+
+        $user->refresh();
+        $this->assertNotNull($user->profile_photo_path);
+        $this->assertFileExists(storage_path('app/private/'.$user->profile_photo_path));
+        $photoResponse = $this->actingAs($user)->get(route('profile.photo'));
+        $photoResponse->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->actingAs($user)->get(route('profile'))->assertOk()->assertSee(route('profile.photo', ['v' => $user->updated_at?->timestamp]));
+
+        $photoPath = storage_path('app/private/'.$user->profile_photo_path);
+        $this->actingAs($user)
+            ->patch(route('settings.profile'), [
+                'name' => 'Nama Profil',
+                'remove_profile_photo' => '1',
+            ])
+            ->assertRedirect(route('settings'));
+
+        $this->assertNull($user->fresh()->profile_photo_path);
+        $this->assertFileDoesNotExist($photoPath);
     }
 
     public function test_settings_page_renders(): void

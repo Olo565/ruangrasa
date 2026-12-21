@@ -15,7 +15,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'password_set', 'google_id'];
+    protected $fillable = ['name', 'email', 'password', 'password_set', 'google_id', 'profile_photo_path'];
 
     protected $hidden = ['password', 'remember_token'];
 

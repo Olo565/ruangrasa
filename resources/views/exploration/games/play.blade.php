@@ -140,13 +140,42 @@
                     <span><i class="bi bi-laptop me-1" aria-hidden="true"></i><strong>Laptop:</strong> <span id="game-desktop-guide">Gunakan mouse atau keyboard sesuai permainan.</span></span>
                 </div>
 
-                <section class="rr-game-rank" aria-live="polite" aria-label="Peringkat game ini">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                        <div><span class="small text-muted d-block">Peringkat Game Ini</span><strong id="game-rank-title">Peringkat {{ $gameRank['number'] }} · {{ $gameRank['title'] }}</strong></div>
+                <section class="rr-game-rank" aria-live="polite" aria-label="Peringkat global game ini">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <span class="small text-muted d-block">Peringkat global · {{ $game['title'] }}</span>
+                            <strong id="game-rank-title">{{ $gameRank['number'] ? 'Peringkat #'.$gameRank['number'].' dari '.$gameRank['participants'] : 'Belum masuk papan peringkat' }}</strong>
+                        </div>
                         <span class="rr-game-rank-points"><i class="bi bi-stars me-1" aria-hidden="true"></i><span id="game-rank-points">{{ $gameRank['points'] }}</span> poin</span>
                     </div>
-                    <div class="rr-game-rank-track" role="progressbar" aria-label="Progres menuju peringkat berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $gameRank['progress_percent'] }}"><span id="game-rank-progress" style="width: {{ $gameRank['progress_percent'] }}%"></span></div>
-                    <span id="game-rank-next" class="small text-muted">{{ $gameRank['next_title'] ? $gameRank['points_to_next'].' poin lagi menuju '.$gameRank['next_title'] : 'Peringkat tertinggi tercapai' }}</span>
+                    <span id="game-rank-benefit" class="rr-game-rank-benefit"><i class="bi bi-award me-1" aria-hidden="true"></i>{{ $gameRank['benefit'] }}</span>
+                    <div class="rr-game-rank-rewards">
+                        <span><strong>#1</strong> Lencana Juara</span>
+                        <span><strong>#2–3</strong> Lencana Podium</span>
+                        <span><strong>#4–10</strong> Lencana 10 Besar</span>
+                    </div>
+                    <div class="small text-muted mt-2">Poin dihitung dari level selesai dan bintang. Hadiah peringkat bersifat kosmetik.</div>
+                    <div class="rr-game-leaderboard" aria-label="10 pemain teratas">
+                        <div class="rr-game-leaderboard-head"><span>10 pemain teratas</span><span>Poin</span></div>
+                        <div id="game-leaderboard-list">
+                            @forelse ($gameRank['top'] as $leader)
+                                <div class="rr-game-leaderboard-row {{ (int) $leader['user_id'] === (int) auth()->id() ? 'is-me' : '' }}">
+                                    <span class="rr-game-leaderboard-player"><strong>#{{ $leader['position'] }}</strong><span>{{ $leader['name'] }}{{ (int) $leader['user_id'] === (int) auth()->id() ? ' (kamu)' : '' }}</span></span>
+                                    <strong>{{ number_format($leader['points'], 0, ',', '.') }}</strong>
+                                </div>
+                            @empty
+                                <p class="small text-muted mb-0 py-2">Belum ada pemain yang menyelesaikan level. Jadilah yang pertama!</p>
+                            @endforelse
+                        </div>
+                        @if ($gameRank['player'] && $gameRank['number'] > 10)
+                            <div id="game-leaderboard-me" class="rr-game-leaderboard-row is-me mt-1">
+                                <span class="rr-game-leaderboard-player"><strong>#{{ $gameRank['number'] }}</strong><span>{{ $gameRank['player']['name'] }} (kamu)</span></span>
+                                <strong>{{ number_format($gameRank['points'], 0, ',', '.') }}</strong>
+                            </div>
+                        @else
+                            <div id="game-leaderboard-me" hidden></div>
+                        @endif
+                    </div>
                 </section>
 
                 {{-- Peta Pemilihan Level (Grid Berjenjang) --}}

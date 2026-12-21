@@ -515,46 +515,62 @@ class MiniGameController extends Controller
 
     private function gameRank(int $userId, string $slug): array
     {
-        $summary = MiniGameLevelCompletion::query()
-            ->where('user_id', $userId)
-            ->where('game_slug', $slug)
-            ->selectRaw('COUNT(*) as completed_levels, COALESCE(SUM(stars), 0) as total_stars')
-            ->first();
+        $rankedPlayers = DB::table('mini_game_level_completions as completions')
+            ->join('users', 'users.id', '=', 'completions.user_id')
+            ->where('completions.game_slug', $slug)
+            ->select('completions.user_id', 'users.name')
+            ->selectRaw('COUNT(*) as completed_levels, COALESCE(SUM(completions.stars), 0) as total_stars')
+            ->groupBy('completions.user_id', 'users.name')
+            ->get()
+            ->map(function (object $row): object {
+                $row->completed_levels = (int) $row->completed_levels;
+                $row->total_stars = (int) $row->total_stars;
+                $row->points = ($row->completed_levels * 10) + ($row->total_stars * 5);
+                return $row;
+            })
+            ->sort(function (object $a, object $b): int {
+                return ($b->points <=> $a->points)
+                    ?: ($b->total_stars <=> $a->total_stars)
+                    ?: ($b->completed_levels <=> $a->completed_levels)
+                    ?: ($a->user_id <=> $b->user_id);
+            })
+            ->values();
 
-        $completed = (int) ($summary?->completed_levels ?? 0);
-        $stars = (int) ($summary?->total_stars ?? 0);
-        $points = ($completed * 10) + ($stars * 5);
-        $tiers = [
-            ['name' => 'Pemula', 'min' => 0],
-            ['name' => 'Penjelajah', 'min' => 30],
-            ['name' => 'Strategis', 'min' => 100],
-            ['name' => 'Ahli', 'min' => 200],
-            ['name' => 'Master', 'min' => 350],
-            ['name' => 'Legenda', 'min' => 550],
+        $playerIndex = $rankedPlayers->search(fn (object $player) => (int) $player->user_id === $userId);
+        $position = $playerIndex === false ? null : $playerIndex + 1;
+        $player = $position === null ? null : $rankedPlayers[$playerIndex];
+        $benefitForPosition = static fn (?int $rank): string => match (true) {
+            $rank === 1 => 'Lencana kosmetik Juara #1',
+            $rank !== null && $rank <= 3 => 'Lencana kosmetik Podium',
+            $rank !== null && $rank <= 10 => 'Lencana kosmetik 10 Besar',
+            default => 'Terus kumpulkan poin untuk masuk 10 besar',
+        };
+        $entry = static fn (object $row, int $rank): array => [
+            'position' => $rank,
+            'user_id' => (int) $row->user_id,
+            'name' => $row->name,
+            'points' => (int) $row->points,
+            'completed_levels' => (int) $row->completed_levels,
+            'total_stars' => (int) $row->total_stars,
+            'benefit' => $benefitForPosition($rank),
         ];
-
-        $rankIndex = 0;
-        foreach ($tiers as $index => $tier) {
-            if ($points >= $tier['min']) {
-                $rankIndex = $index;
-            }
-        }
-        $next = $tiers[$rankIndex + 1] ?? null;
-        $currentMin = $tiers[$rankIndex]['min'];
-        $progressPercent = $next
-            ? (int) min(100, max(0, round((($points - $currentMin) / max(1, $next['min'] - $currentMin)) * 100)))
-            : 100;
+        $top = $rankedPlayers->take(10)->values()->map(fn (object $row, int $index) => $entry($row, $index + 1))->all();
+        $currentPlayer = $player ? $entry($player, $position) : null;
+        $completed = (int) ($player?->completed_levels ?? 0);
+        $stars = (int) ($player?->total_stars ?? 0);
+        $points = (int) ($player?->points ?? 0);
 
         return [
-            'number' => $rankIndex + 1,
-            'total_ranks' => count($tiers),
-            'title' => $tiers[$rankIndex]['name'],
+            'number' => $position,
+            'total_ranks' => $rankedPlayers->count(),
+            'title' => $position === null ? 'Belum Berperingkat' : 'Peringkat #' . $position,
             'points' => $points,
             'completed_levels' => $completed,
             'total_stars' => $stars,
-            'next_title' => $next['name'] ?? null,
-            'points_to_next' => $next ? max(0, $next['min'] - $points) : 0,
-            'progress_percent' => $progressPercent,
+            'benefit' => $benefitForPosition($position),
+            'participants' => $rankedPlayers->count(),
+            'player' => $currentPlayer,
+            'top' => $top,
         ];
     }
 }

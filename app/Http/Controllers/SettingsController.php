@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use App\Services\AccountDeletionService;
 use App\Services\PushNotificationService;
@@ -85,10 +87,60 @@ class SettingsController extends Controller
 
     public function updateProfile(Request $request)
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
-        $request->user()->update($data);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4000,max_height=4000'],
+            'remove_profile_photo' => ['nullable', 'boolean'],
+        ]);
 
-        return redirect()->route('settings')->with('status', 'Nama diperbarui.');
+        $user = $request->user();
+        $oldPhotoPath = $user->profile_photo_path;
+        $newPhotoPath = null;
+
+        if ($request->hasFile('profile_photo')) {
+            $photo = $request->file('profile_photo');
+            $extension = match ($photo->getMimeType()) {
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                default => abort(422, 'Format foto profil tidak didukung.'),
+            };
+            $relativeDirectory = 'avatars/'.$user->id;
+            $directory = storage_path('app/private/'.$relativeDirectory);
+            File::ensureDirectoryExists($directory, 0755, true);
+            $filename = Str::uuid().'.'.$extension;
+            $photo->move($directory, $filename);
+            $newPhotoPath = $relativeDirectory.'/'.$filename;
+            $user->profile_photo_path = $newPhotoPath;
+        } elseif ($request->boolean('remove_profile_photo')) {
+            $user->profile_photo_path = null;
+        }
+
+        $user->name = $data['name'];
+        $user->save();
+
+        if ($oldPhotoPath && $oldPhotoPath !== $user->profile_photo_path) {
+            $this->deleteProfilePhoto($oldPhotoPath, $user->id);
+        }
+
+        return redirect()->route('settings')->with('status', $newPhotoPath
+            ? 'Profil dan foto berhasil diperbarui.'
+            : ($request->boolean('remove_profile_photo') ? 'Profil diperbarui dan foto dihapus.' : 'Nama diperbarui.'));
+    }
+
+    private function deleteProfilePhoto(string $relativePath, int $userId): void
+    {
+        $prefix = 'avatars/'.$userId.'/';
+        if (! str_starts_with($relativePath, $prefix)) {
+            return;
+        }
+        $filename = substr($relativePath, strlen($prefix));
+        if ($filename === '' || basename($filename) !== $filename) { return; }
+
+        $path = storage_path('app/private/'.$relativePath);
+        if (is_file($path)) {
+            File::delete($path);
+        }
     }
 
     public function updatePassword(Request $request)
@@ -114,7 +166,11 @@ class SettingsController extends Controller
 
         $data = [
             'diekspor_pada' => now()->toIso8601String(),
-            'akun' => ['nama' => $user->name, 'email' => $user->email],
+            'akun' => [
+                'nama' => $user->name,
+                'email' => $user->email,
+                'foto_profil' => $user->profile_photo_path ? route('profile.photo', ['v' => $user->updated_at?->timestamp]) : null,
+            ],
             'perasaan' => $user->moodEntries()->newestFirst()->get()->map(fn ($e) => [
                 'tanggal' => $e->entry_date->toDateString(),
                 'perasaan' => $e->mood->value,
