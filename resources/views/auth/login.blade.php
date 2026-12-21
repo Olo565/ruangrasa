@@ -27,7 +27,7 @@
                 @enderror
             </div>
             <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+                <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" @checked(old('remember'))>
                 <label class="form-check-label" for="remember">Ingat saya di perangkat ini</label>
             </div>
             <button type="submit" class="btn btn-primary w-100">Masuk</button>

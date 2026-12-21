@@ -76,7 +76,7 @@
 
         {{-- TAB 0: RINGKASAN --}}
         <section class="rr-exp-section {{ $activeSection === 'ringkasan' ? 'is-active' : '' }}" data-exp-panel="ringkasan" aria-label="Ringkasan Eksplorasi">
-            <div class="rr-exp-grid-3">
+            <div class="rr-exp-grid-3 rr-exp-overview-cards">
                 <article class="rr-exp-hub-card">
                     <div class="rr-exp-card-icon"><i class="bi bi-compass" aria-hidden="true"></i></div>
                     <h2 class="rr-h h5">Tes & Kenali Dirimu</h2>
@@ -107,35 +107,6 @@
                     </div>
                 </article>
 
-                <article class="rr-exp-hub-card">
-                    <div class="rr-exp-card-icon"><i class="bi bi-chat-quote" aria-hidden="true"></i></div>
-                    <h2 class="rr-h h5">Pertanyaan Refleksi</h2>
-                    <p class="small text-muted mb-3">Pertanyaan harian yang langsung tersimpan rapi ke Jurnal Emosi pribadimu.</p>
-                    <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold text-muted">{{ $todayReflection ? 'Sudah terjawab' : 'Belum dijawab' }}</span>
-                        <button type="button" class="btn btn-soft btn-sm" data-exp-jump="refleksi">Jawab <i class="bi bi-arrow-right ms-1"></i></button>
-                    </div>
-                </article>
-
-                <article class="rr-exp-hub-card">
-                    <div class="rr-exp-card-icon"><i class="bi bi-award" aria-hidden="true"></i></div>
-                    <h2 class="rr-h h5">Pencapaian</h2>
-                    <p class="small text-muted mb-3">Lencana sederhana sebagai apresiasi untuk langkah kecilmu, bukan ukuran kesehatan mental.</p>
-                    <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold text-muted">{{ $unlockedCount }}/{{ $achievements->count() }} lencana</span>
-                        <button type="button" class="btn btn-soft btn-sm" data-exp-jump="pencapaian">Koleksi <i class="bi bi-arrow-right ms-1"></i></button>
-                    </div>
-                </article>
-
-                <article class="rr-exp-hub-card">
-                    <div class="rr-exp-card-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></div>
-                    <h2 class="rr-h h5">Perkembangan Diri</h2>
-                    <p class="small text-muted mb-3">Statistik nyata dan kalender aktivitas 28 hari terakhir dari seluruh catatanmu.</p>
-                    <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold text-muted">{{ $activeDaysCount }} hari aktif</span>
-                        <button type="button" class="btn btn-soft btn-sm" data-exp-jump="perkembangan">Ringkasan <i class="bi bi-arrow-right ms-1"></i></button>
-                    </div>
-                </article>
             </div>
 
             {{-- Highlight Refleksi Hari Ini --}}

@@ -1,6 +1,9 @@
-/* RuangRasa — 11 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
+﻿/* RuangRasa â€” 11 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
 (function () {
   'use strict';
+
+  function bootMiniGame() {
+  window.RRMiniGameDestroy?.();
 
   const root = document.getElementById('rr-game-root');
   if (!root) { return; }
@@ -10,6 +13,9 @@
   const saveUrl = root.dataset.saveUrl;
   const hasPause = root.dataset.hasPause === '1';
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const audio = window.RRGameAudio || null;
+  const audioTheme = root.dataset.audioTheme || 'puzzle';
+  const audioUrl = root.dataset.audioUrl || '';
 
   const boardEl = document.getElementById('game-board');
   const statusEl = document.getElementById('game-status-text');
@@ -39,6 +45,7 @@
   try { levelCompletions = JSON.parse(root.dataset.completions || '{}') || {}; } catch (_) { levelCompletions = {}; }
   let audioPref = { muted: false, music_volume: 35, sfx_volume: 65 };
   try { audioPref = Object.assign(audioPref, JSON.parse(root.dataset.audioPref || '{}') || {}); } catch (_) {}
+  audio?.applyPreferences?.(audioPref);
 
   const state = {
     difficulty: diffButtons[0]?.dataset.difficulty || 'mudah',
@@ -62,10 +69,10 @@
   }
 
   function saveAudioPref() {
-    localStorage.setItem('rr_game_audio_pref_v1', JSON.stringify(audioPref));
+    try { localStorage.setItem('rr_game_audio_pref_v1', JSON.stringify(audioPref)); } catch (_) {}
     if (!audioUrl) { return; }
     fetch(audioUrl, {
-      method: 'POST',
+      method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
       body: JSON.stringify(audioPref),
     }).catch(function () {});
@@ -116,6 +123,8 @@
       saveAudioPref();
     });
   }
+
+  initAudioUi();
 
   function updateHud() {
     if (hudScore) { hudScore.textContent = Number(state.score).toLocaleString('id-ID'); }
@@ -226,7 +235,7 @@
     row.innerHTML =
       '<div><strong class="small d-block">' + Number(record.score).toLocaleString('id-ID') +
       (record.is_high_score ? ' <span class="rr-exp-tag ms-1">Rekor</span>' : '') +
-      '</strong><span class="small text-muted">' + diffLabel + ' · ' + outcomeLabel +
+      '</strong><span class="small text-muted">' + diffLabel + ' Â· ' + outcomeLabel +
       '</span></div><span class="small text-muted">' + (record.played_at || 'Baru saja') + '</span>';
     historyList.prepend(row);
   }
@@ -506,8 +515,15 @@
     return a;
   }
 
+  function levelScale(first, middle, advanced) {
+    const level = Math.max(1, Math.min(30, Number(state.level) || 1));
+    if (level <= 10) { return Math.round(first + (middle - first) * (level - 1) / 9); }
+    if (level <= 20) { return Math.round(middle + (advanced - middle) * (level - 10) / 10); }
+    return Math.round(advanced + (advanced - middle) * (level - 20) / 20);
+  }
+
   /* =========================================================================
-     1. BLOCK PUZZLE (8×8, Drag & Drop + Tap, Line Clear & Combo)
+     1. BLOCK PUZZLE (8Ã—8, Drag & Drop + Tap, Line Clear & Combo)
      ========================================================================= */
   function initBlockPuzzle() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Garis'; }
@@ -898,11 +914,12 @@
   }
 
   /* =========================================================================
-     3. SUDOKU (9×9, Generator valid acak, 3 kesulitan, Hint & Error indicator)
+     3. SUDOKU (9Ã—9, Generator valid acak, 3 kesulitan, Hint & Error indicator)
      ========================================================================= */
   function initSudoku() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Salah'; }
-    const blanks = state.difficulty === 'sulit' ? 50 : (state.difficulty === 'sedang' ? 42 : 34);
+    const baseBlanks = state.difficulty === 'sulit' ? 48 : (state.difficulty === 'sedang' ? 40 : 32);
+    const blanks = Math.min(55, baseBlanks + Math.floor((state.level - 1) / 3));
     let hintsLeft = state.difficulty === 'sulit' ? 3 : 5;
 
     // Generator Sudoku valid via permutasi baris/kolom dalam band & simbol
@@ -920,12 +937,46 @@
 
     const puzzle = solution.map(function (r) { return r.slice(); });
     const given = Array.from({ length: 9 }, function () { return Array(9).fill(true); });
-    const indices = shuffle(Array.from({ length: 81 }, function (_, i) { return i; })).slice(0, blanks);
-    indices.forEach(function (idx) {
-      const r = Math.floor(idx / 9);
-      const c = idx % 9;
+    function countSolutions(board, limit) {
+      let best = null;
+      let candidates = null;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (board[r][c] !== 0) { continue; }
+          const used = new Set();
+          for (let i = 0; i < 9; i++) { used.add(board[r][i]); used.add(board[i][c]); }
+          const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+          for (let dr = 0; dr < 3; dr++) { for (let dc = 0; dc < 3; dc++) { used.add(board[br + dr][bc + dc]); } }
+          const possible = [];
+          for (let value = 1; value <= 9; value++) { if (!used.has(value)) { possible.push(value); } }
+          if (!best || possible.length < candidates.length) { best = [r, c]; candidates = possible; }
+          if (possible.length === 0) { return 0; }
+        }
+      }
+      if (!best) { return 1; }
+      let total = 0;
+      candidates.forEach(function (value) {
+        if (total >= limit) { return; }
+        board[best[0]][best[1]] = value;
+        total += countSolutions(board, limit - total);
+        board[best[0]][best[1]] = 0;
+      });
+      return total;
+    }
+
+    let removed = 0;
+    shuffle(Array.from({ length: 81 }, function (_, i) { return i; })).some(function (idx) {
+      if (removed >= blanks) { return true; }
+      const r = Math.floor(idx / 9), c = idx % 9;
+      const value = puzzle[r][c];
       puzzle[r][c] = 0;
-      given[r][c] = false;
+      if (countSolutions(puzzle.map(function (row) { return row.slice(); }), 2) === 1) {
+        given[r][c] = false;
+        removed++;
+      } else {
+        puzzle[r][c] = value;
+      }
+      return false;
     });
 
     let selected = null;
@@ -999,7 +1050,7 @@
       }
       const timeBonus = Math.max(0, 600 - state.seconds);
       state.score += timeBonus + 300;
-      finishGame('won', { message: 'Selamat! Papan Sudoku 9×9 selesai sempurna.' });
+      finishGame('won', { message: 'Selamat! Papan Sudoku 9Ã—9 selesai sempurna.' });
     }
 
     function render() {
@@ -1049,7 +1100,7 @@
     window.addEventListener('keydown', onKey);
 
     render();
-    setStatus('Pilih kotak kosong lalu isi angka 1–9.');
+    setStatus('Pilih kotak kosong lalu isi angka 1â€“9.');
     return function () { window.removeEventListener('keydown', onKey); };
   }
 
@@ -1289,7 +1340,25 @@
       ],
     };
     const levelList = LEVELS[state.difficulty] || LEVELS.mudah;
-    const lv = levelList[Math.floor(Math.random() * levelList.length)];
+    const patternIndex = Math.floor((state.level - 1) / 8) % levelList.length;
+    const sourceLevel = levelList[patternIndex];
+    const symmetry = (state.level - 1) % 8;
+    const lv = {
+      n: sourceLevel.n,
+      pairs: sourceLevel.pairs.map(function ([color, a, b]) {
+        function transform(point) {
+          let r = point[0], c = point[1];
+          if (symmetry >= 4) { c = sourceLevel.n - 1 - c; }
+          for (let turn = 0; turn < symmetry % 4; turn++) {
+            const nextR = c;
+            c = sourceLevel.n - 1 - r;
+            r = nextR;
+          }
+          return [r, c];
+        }
+        return [color, transform(a), transform(b)];
+      }),
+    };
     const N = lv.n;
 
     const endpoints = {};
@@ -1452,7 +1521,7 @@
   }
 
   /* =========================================================================
-     7. UNBLOCK PUZZLE (6×6 sliding blocks, verified levels, move counter)
+     7. UNBLOCK PUZZLE (6Ã—6 sliding blocks, verified levels, move counter)
      ========================================================================= */
   function initUnblockPuzzle() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Gerakan'; }
@@ -1953,114 +2022,69 @@
 
   function initDetektifEmosi() {
     const cases = [
-      /* Bab 1: Mengenali Emosi (level 1-5) */
-      ['Pesan yang Tidak Dibalas', 'Arga melihat pesannya belum dibalas sejak kemarin dan mulai menyimpulkan temannya marah.', ['Pesan belum dibalas', 'Tidak ada penjelasan baru', 'Arga merasa cemas']],
-      ['Takut Menghadapi Ujian', 'Nara menghindari belajar karena membayangkan gagal dan mengecewakan orang tua.', ['Nara menghindari belajar', 'Ada ujian mendatang', 'Nara khawatir gagal']],
-      ['Merasa Tertinggal dari Teman', 'Satu teman terlihat mendapat banyak pencapaian di media sosial.', ['Teman membagikan pencapaian', 'Nara membandingkan diri', 'Tidak terlihat keseluruhan kehidupan']],
-      ['Kesalahpahaman dengan Sahabat', 'Sahabat tiba-tiba singkat saat membalas pesan.', ['Balasan singkat', 'Belum ada klarifikasi', 'Sahabat mungkin sedang sibuk']],
-      ['Sulit Mengatakan Tidak', 'Dimas selalu menerima permintaan tambahan meski sudah lelah.', ['Dimas sudah lelah', 'Permintaan terus bertambah', 'Dimas sulit menetapkan batas']],
-      /* Bab 2: Memahami Pemicu (level 6-10) */
-      ['Kejadian yang Menggoda', 'Reza mendengar kabar gembira dari teman dan segera mengira semua hal sempurna.', ['Kabar gembira diterima', 'Reza merasa gembira tanpa dasar', 'Semua orang bahagia']],
-      ['Tidak Ada Balasan', 'Sinta mengirimkan pesan penjelasan tetapi tidak mendapat balasan sama sekali.', ['Pesan penjelasan dikirim', 'Sinta merasa diabaikan', 'Tidak ada balasan yang diterima']],
-      ['Prestasi yang Disembunyikan', 'Budi baru-baru ini memenangkan kompetisi tetapi tidak mau membaginya dengan orang lain.', ['Memenangkan kompetisi', 'Budi enggan membagi', 'Semua orang penasaran']],
-      ['Sulit Menolak', 'Andi terus-menerima permintaan bantuan meski sudah kelebihan kapasitas.', ['Menerima permintaan', 'Andi kelebihan kapasitas', 'Tidak bisa menolak']],
-      ['Fakta yang Dianggap Asumsi', 'Ketika ada perceraian di lingkungan dekat, pihak ketiga langsung mengira tanpa melihat bukti.', ['Perceraian terjadi', 'Pihak ketiga mengira', 'Tanpa melihat bukti pasti']],
-      /* Bab 3: Fakta dan Asumsi (level 11-15) */
-      ['Rasa Sakit di Kaki', 'Nara terjatuh di halaman dan kebayang berakibat besar, padahal hanya luka ringan.', ['Terjatuh di halaman', 'Nara berakibat besar', 'Hanya luka ringan']],
-      ['Produk Murah di Pasar', 'Dewi membeli barang murah di pasar dan ternyata rusak dalam satu minggu.', ['Barang murah dibeli', 'Barang rusak dalam satu minggu', 'Dewi kesal']],
-      ['Kehilangan Jam', 'Saat menemukan jam kuno di rumah tangga, semua anggota langsung mengira sudah terlalu lama.', ['Temukan jam kuno', 'Anggota mengira sudah lama', 'Tanpa melihat bukti pasti']],
-      ['Kursi Kosong', 'Rapat dimulai dan kursi ketua seharusnya ada, tetapi tiba-tiba kosong.', ['Kursi ketua kosong', 'Rapat mulai', 'Belum ada clarifikasi']],
-      ['Sakit Terjadi Tiba-tiba', 'Saat makan bersama keluarga, teman tiba-tiba sakit dan pihak lain mengira overdosis.', ['Tiba-tiba sakit', 'Pihak lain mengira overdosis', 'Tanpa melihat bukti pasti']],
-      /* Bab 4: Menghadapi Konflik (level 16-20) */
-      ['Kebijakan Baru di Kantor', 'Riset perusahaan menerapkan kebijakan baru tanpa diskusi sebelumnya, menyebabkan kerumunan pendapat.', ['Kebijakan baru diterapkan', 'Kerumunan pendapat', 'Belum ada diskusi sebelumnya']],
-      ['Kesalahan Komunikasi', 'Tim projek mengirim laporan yang salah interpretasi target pelanggan, menyebabkan perdebatan panik.', ['Laporan salah', 'Perdebatan panik', 'Tim projek salah']],
-      ['Dampak Keputusan', 'Kepala tim mengambil keputusan cepat tanpa mendengar seluruh tim, menyebabkan ketidakpuasan.', ['Keputusan cepat', 'Ketidakpuasan tim', 'Belum mendengar seluruh tim']],
-      ['Perbedaan Pendapat', 'Sahabat memiliki pilihan hidup berbeda, menyebabkan tegangnya suasana.', ['Pilihan hidup berbeda', 'Suelasana tegang', 'Belum ada dialog']],
-      ['Dampak Keputusan Terburu-buru', 'Arga mengambil keputusan cepat tanpa melihat konsekuensi, menyebabkan masalah baru.', ['Keputusan cepat', 'Masalah baru', 'Belum melihat konsekuensi']],
-      /* Bab 5: Empati (level 21-25) */
-      ['Dampak Kehilangan', 'Saat Nara kehilangan pekerjaan, teman-teman sekelas langsung menghilang dan diam saja.', ['Nara kehilangan pekerjaan', 'Teman menghilang', 'Diam saja']],
-      ['Rasa Cemas Diwancarai', 'Ketika diwancari ide untuk tugas kelompok, Reza merasa sangat cemara dan diam tanpa apresiasi.', ['Diwancari ide', 'Reza merasa sangat cemas', 'Tanpa apresiasi']],
-      ['Perhatian yang Hilang', 'Saat Ada mengalami kejadian sulit, pihak lain mengabaikan dan mengasumsikan saja.', ['Ada kejadian sulit', 'Pihak lain mengabaikan', 'Mengasumsikan saja']],
-      ['Dampak Dukung', 'Ketika Budi membutuhkan dukungan emosional, timnya memberikan solusi teknis dan mengabaikan perasaan.', ['Budi membutuhkan dukungan', 'Tim memberikan solusi teknis', 'Mengabaikan perasaan']],
-      ['Rasa Takut Ditinggal', 'Saat Lila memulai bisnis baru, teman-teman mengira pasti gagal dan menjejaskan.', ['Lila memulai bisnis', 'Teman mengira pasti gagal', 'Menjejaskan']],
-      /* Bab 6: Pengambilan Keputusan (level 26-30) */
-      ['Pilihan Karir Awal', 'Dewi harus memilih antara pekerjaan yang diinginkan dan pekerjaan yang pasti menyediakan masa depan.', ['Pekerjaan yang diinginkan', 'Pekerjaan yang pasti masa depan', 'Dilema memilih']],
-      ['Karir di Lingkungan Baru', 'Andi diterima di perusahaan besar tetapi budaya kerja sangat berbeda dari apa yang ia cari.', ['Diperusahaan besar', 'Budaya kerja berbeda', 'Andi mencari']],
-      ['Karir Alih-Ali', 'Budi mempertimbangkan karir alih-ali namun ragu karena ketidakpastian finansial.', ['Karir alih-ali', 'Ragu karena ketidakpastian', 'Budi ragu']],
-      ['Karir Anak', 'Reza harus memutuskan apakah melanjutkan studi atau langsung bekerja untuk menolong keluarga.', ['Melanjutkan studi', 'Segera bekerja', 'Reza memutuskan']],
-      ['Karir Setelah Masa', 'Ketika pensiun, Arga merasa kehilangan identitas dan tidak tahu apa yang seharusnya dilakukan selanjutnya.', ['Pensiun', 'Kehilangan identitas', 'Arga merasa']],
-    ];
-    const chapters = [
-      ['Mengenali Emosi', 'Emosi apa yang paling mungkin sedang dialami tokoh?'],
-      ['Memahami Pemicu', 'Apa pemicu yang paling langsung dari situasi tersebut?'],
-      ['Fakta dan Asumsi', 'Mana pernyataan yang dapat dipastikan sebagai fakta?'],
-      ['Menghadapi Konflik', 'Respons awal mana yang paling konstruktif?'],
-      ['Empati', 'Respons mana yang paling menunjukkan empati?'],
-      ['Pengambilan Keputusan', 'Langkah mana yang paling aman dan konstruktif?'],
+      ['Pesan yang Tidak Dibalas','Arga mengirim pesan kepada sahabatnya sehari sebelum rencana belajar bersama. Pesan sudah dibaca, tetapi belum ada balasan.',['Pesan terkirim kemarin','Rencana belajar hari ini','Arga takut sahabatnya marah'],'Apa yang diketahui dan respons awal apa yang paling membantu?',['Sahabat sedang marah dan harus ditegur','Pesan belum dibalas; tanyakan kabar dengan tenang','Persahabatan pasti berakhir'],1,'Keterlambatan membalas adalah fakta; alasan di baliknya belum diketahui.'],
+      ['Takut Menghadapi Ujian','Nara membuka buku latihan, lalu menutupnya lagi karena terbayang nilai buruk dan wajah kecewa orang tuanya.',['Ujian berlangsung Jumat','Nara belum memulai latihan','Nara membayangkan hasil terburuk'],'Langkah kecil apa yang dapat membantu Nara mulai?',['Membagi satu bab menjadi sesi latihan singkat','Menunggu sampai rasa takut hilang sendiri','Memutuskan bahwa ia pasti gagal'],0,'Membuat langkah yang terukur sering lebih mudah daripada memikirkan seluruh ujian sekaligus.'],
+      ['Merasa Tertinggal dari Teman','Raka melihat unggahan teman tentang beasiswa. Ia merasa hidupnya tidak bergerak, padahal sedang belajar keterampilan baru.',['Teman mengunggah kabar beasiswa','Raka sedang belajar desain','Unggahan tidak menceritakan seluruh proses'],'Mana yang fakta, bukan kesimpulan tentang nilai diri?',['Raka pasti tidak akan berhasil','Temannya lebih bahagia setiap saat','Temannya mendapat beasiswa'],2,'Satu pencapaian orang lain tidak mengukur nilai atau masa depan Raka.'],
+      ['Kesalahpahaman dengan Sahabat','Balasan Sari hanya berbunyi “oke”. Dita mengira sahabatnya kesal setelah percakapan kemarin.',['Balasan hanya satu kata','Dita merasa khawatir','Nada bicara tidak terdengar lewat teks'],'Kalimat klarifikasi mana yang paling terbuka?',['“Kamu selalu jutek.”','“Aku menangkap balasanmu singkat; ada yang ingin kamu ceritakan?”','“Kalau begitu kita selesai.”'],1,'Menyebut pengamatan dan bertanya memberi ruang untuk penjelasan.'],
+      ['Sulit Mengatakan Tidak','Bima diminta menjadi panitia lagi saat jadwal kuliahnya penuh. Ia ingin membantu tetapi juga perlu beristirahat.',['Jadwal Bima padat','Ia ingin tetap membantu','Ia merasa lelah'],'Respons mana yang menjaga batas sekaligus menghargai orang lain?',['Menerima lalu mengabaikan semua tugas','Menolak dengan jelas dan menawarkan bantuan yang sanggup ia berikan','Menyalahkan peminta bantuan'],1,'Batas yang jelas membantu kedua pihak membuat rencana realistis.'],
+      ['Merasa Tidak Dihargai','Laras menyiapkan bahan rapat. Saat rapat, tim memakai idenya tanpa menyebut kontribusinya.',['Laras menyiapkan bahan','Ide serupa dipakai tim','Belum ada percakapan tentang kontribusi'],'Apa langkah yang mengungkap kebutuhan tanpa menuduh?',['Meminta waktu dan menjelaskan kontribusinya serta dampaknya','Mengirim sindiran di grup','Menganggap semua orang sengaja merendahkan'],0,'Mengungkap kejadian dan kebutuhan memberi kesempatan untuk memperbaiki kerja sama.'],
+      ['Tekanan Tugas','Tiga tenggat datang pada minggu yang sama. Fajar menatap daftar tugas dan tidak tahu harus mulai dari mana.',['Ada tiga tenggat','Fajar merasa kewalahan','Tanggal tiap tugas dapat diperiksa'],'Apa yang sebaiknya dilakukan terlebih dahulu?',['Mengerjakan tugas yang paling menakutkan tanpa rencana','Mencatat tenggat, memecah tugas, lalu memilih satu prioritas','Menghapus semua pengingat'],1,'Memecah pekerjaan dan menentukan prioritas membuat beban lebih terbaca.'],
+      ['Takut Mengecewakan Keluarga','Mira ingin memilih jurusan seni, tetapi keluarganya sering membicarakan pekerjaan yang dianggap aman.',['Mira tertarik pada seni','Keluarga menghargai keamanan kerja','Mira belum menjelaskan rencananya'],'Pembicaraan apa yang dapat membuka pemahaman bersama?',['Menyampaikan minat, rencana biaya, dan pertanyaan tentang kekhawatiran keluarga','Memilih diam selamanya','Menganggap keluarga tidak peduli'],0,'Percakapan dapat memuat aspirasi sekaligus pertimbangan praktis setiap pihak.'],
+      ['Kesulitan Menerima Kritik','Pementasan kelompok mendapat masukan bahwa suara Dion kurang terdengar. Dion merasa usahanya tidak dianggap.',['Masukan menyebut volume suara','Dion sudah berlatih','Masukan itu bukan penilaian atas seluruh dirinya'],'Bagaimana memisahkan masukan dari harga diri?',['Meminta contoh bagian yang perlu diperjelas dan mencoba penyesuaian','Menganggap dirinya tidak berbakat','Menolak semua masukan'],0,'Masukan spesifik bisa dipakai untuk memperbaiki satu keterampilan.'],
+      ['Kesepian di Tengah Keramaian','Di acara komunitas, Tia ikut tertawa bersama banyak orang tetapi merasa tidak benar-benar terhubung.',['Acara ramai','Tia hadir bersama komunitas','Ia belum berbicara mendalam dengan siapa pun'],'Apa tindakan ringan yang mungkin membantu?',['Mengajak satu orang berbincang tentang hal yang sama-sama diminati','Menyalahkan diri karena tidak ceria','Pulang tanpa memberi diri kesempatan mencoba'],0,'Koneksi bermakna dapat dimulai dari percakapan kecil dengan satu orang.'],
+      ['Salah Paham dalam Percakapan','Pesan suara Bayu terpotong saat menjelaskan pembagian tugas. Nisa mengira Bayu menolak pekerjaan itu.',['Pesan suara terpotong','Pembagian tugas belum jelas','Nisa belum mengonfirmasi maksud Bayu'],'Apa cara memeriksa pemahaman?',['Mengulang pemahamannya dan meminta Bayu melengkapi pesan','Membalas dengan tuduhan','Meneruskan asumsi ke grup'],0,'Memeriksa kembali isi pesan mencegah asumsi berkembang menjadi konflik.'],
+      ['Diabaikan dalam Kelompok','Saat diskusi, usulan Jo beberapa kali terlewat karena dua anggota berbicara bersamaan.',['Jo sudah menyampaikan usulan','Diskusi berlangsung cepat','Belum diketahui apakah anggota mendengar usulan itu'],'Apa yang dapat Jo katakan?',['“Aku ingin kembali ke usul tadi; boleh kita bahas sebentar?”','“Kalian memang tidak pernah mendengarkan.”','Tidak ikut mengerjakan proyek'],0,'Mengambil giliran dengan kalimat langsung membantu ide masuk ke diskusi.'],
+      ['Cemas Menghadapi Hal Baru','Amel akan pindah ke klub fotografi yang belum dikenalnya. Ia takut tidak punya teman di sana.',['Klub baru memiliki anggota yang belum dikenal','Pertemuan pertama berlangsung besok','Amel belum tahu suasana klub'],'Persiapan mana yang realistis?',['Menyiapkan satu pertanyaan dan datang untuk mencoba satu pertemuan','Membayangkan semua orang akan menolak','Membatalkan tanpa mencari informasi'],0,'Mencoba satu langkah memberi pengalaman nyata untuk dibandingkan dengan kekhawatiran.'],
+      ['Sulit Mengendalikan Amarah','Dalam permainan tim, Gilang merasa rekannya tidak mengikuti strategi. Ia mulai mengetik pesan dengan huruf kapital.',['Strategi tidak berjalan sesuai harapan','Gilang sedang marah','Pesan belum dikirim'],'Apa jeda yang dapat mencegah respons impulsif?',['Berhenti sebentar, menenangkan tubuh, lalu menjelaskan kebutuhan dengan spesifik','Mengirim pesan sekeras mungkin','Membalas dengan ejekan'],0,'Jeda singkat membantu memilih kata yang sesuai tujuan percakapan.'],
+      ['Tidak Percaya Diri','Sebelum presentasi, Intan membandingkan suaranya dengan pembicara terkenal dan ingin membatalkan.',['Presentasi Intan hari ini','Ia telah menyiapkan materi','Gaya pembicara lain berbeda'],'Fokus mana yang lebih berguna?',['Menyampaikan tiga poin yang sudah disiapkan dengan caranya sendiri','Menjadi persis seperti pembicara lain','Menganggap gugup berarti tidak mampu'],0,'Tujuan presentasi adalah menyampaikan isi, bukan meniru orang lain.'],
+      ['Konflik Satu Tim','Reno dan Wulan berbeda pendapat tentang desain poster. Tenggatnya dua hari lagi.',['Ada dua usulan desain','Tenggat dua hari lagi','Belum ada kriteria keputusan yang disepakati'],'Bagaimana tim bisa bergerak maju?',['Menyepakati kriteria audiens dan keterbacaan lalu membandingkan dua konsep','Memilih desain teman yang paling keras bicara','Menghentikan pekerjaan'],0,'Kriteria bersama mengubah perdebatan selera menjadi pilihan yang bisa diperiksa.'],
+      ['Takut Berbicara di Depan Umum','Ayu akan membacakan puisi. Tangannya berkeringat dan ia takut suaranya bergetar.',['Ayu akan tampil','Tubuhnya menunjukkan tanda tegang','Ia sudah berlatih puisinya'],'Apa yang dapat dilakukan sambil tetap memberi ruang bagi gugup?',['Mengatur napas dan membaca bait pembuka perlahan','Menunggu sampai tidak gugup sama sekali','Menyimpulkan penonton pasti mengejek'],0,'Rasa gugup boleh hadir sementara Ayu tetap mengambil langkah yang dipilihnya.'],
+      ['Kecewa terhadap Hasil Usaha','Tim Rafi tidak lolos final setelah berlatih berminggu-minggu. Ia merasa semua latihan sia-sia.',['Tim tidak lolos final','Mereka berlatih berminggu-minggu','Hasil lomba tidak menghapus keterampilan yang dipelajari'],'Apa refleksi yang seimbang?',['Mengakui kecewa lalu mencatat hal yang dipelajari dan satu hal yang ingin diperbaiki','Berpura-pura tidak peduli','Menganggap latihan tidak pernah berguna'],0,'Kekecewaan dan pembelajaran dapat hadir bersamaan.'],
+      ['Sulit Menerima Perubahan','Jadwal latihan tari dipindah setelah aula direnovasi. Seno kesal karena sudah punya rutinitas.',['Aula sedang direnovasi','Jadwal berubah','Seno belum tahu kapan jadwal kembali'],'Informasi apa yang perlu dicari?',['Jadwal pengganti dan perkiraan durasi perubahan','Siapa yang harus disalahkan','Cara memastikan perubahan tidak akan pernah terjadi lagi'],0,'Mencari informasi konkret membantu menentukan penyesuaian yang mungkin.'],
+      ['Tertekan oleh Ekspektasi','Nadia mendapat nilai baik, tetapi keluarga berharap ia selalu menjadi yang tertinggi. Ia takut membuat kesalahan.',['Nadia mendapat nilai baik','Keluarga menyampaikan harapan tinggi','Nadia khawatir tentang kesalahan'],'Apa kebutuhan yang dapat ia sampaikan?',['Mengatakan tekanan yang dirasakan dan meminta dukungan pada proses belajar','Menyembunyikan semua hasil','Berhenti mencoba agar tidak dinilai'],0,'Membicarakan dampak harapan membuka peluang dukungan yang lebih sehat.'],
+      ['Membandingkan Diri','Bagas melihat teman seusianya sudah membuka usaha. Ia sedang merawat anggota keluarga dan merasa tertinggal.',['Temannya membuka usaha','Bagas memiliki tanggung jawab merawat keluarga','Kondisi dan sumber daya mereka berbeda'],'Apa sudut pandang yang lebih adil bagi Bagas?',['Menilai kemajuan dengan keadaan dan prioritasnya sendiri','Menganggap jalannya harus sama dengan temannya','Menghapus semua pencapaiannya sendiri'],0,'Perbandingan yang adil mempertimbangkan konteks hidup yang berbeda.'],
+      ['Merasa Bersalah karena Kesalahan','Eka lupa mengirim berkas yang dibutuhkan kelompok. Akibatnya, pengumpulan tertunda satu hari.',['Berkas terlambat dikirim','Kelompok terdampak','Eka dapat meminta maaf dan membantu memperbaiki'],'Respons bertanggung jawab yang mana?',['Mengakui kesalahan, meminta maaf, dan menyepakati langkah perbaikan','Menyalahkan anggota lain','Menganggap dirinya orang buruk selamanya'],0,'Kesalahan perlu diperbaiki; satu kesalahan tidak mendefinisikan seluruh diri.'],
+      ['Menghadapi Penolakan','Proposal kegiatan Lani tidak dipilih oleh panitia. Ia kecewa dan ingin tahu alasannya.',['Proposal tidak dipilih','Alasan belum dijelaskan','Lani ingin belajar dari keputusan itu'],'Apa tindak lanjut yang menghormati kedua pihak?',['Meminta masukan spesifik dengan sopan bila panitia bersedia memberi','Menuduh panitia pilih kasih tanpa bukti','Mengirim proposal berulang kali tanpa bertanya'],0,'Penolakan terasa berat; umpan balik dapat diminta tanpa menganggapnya sebagai ukuran nilai diri.'],
+      ['Beda Pendapat dengan Keluarga','Tono ingin tinggal dekat kampus, sementara keluarganya khawatir tentang biaya dan keamanan.',['Tono ingin dekat kampus','Keluarga khawatir biaya dan keamanan','Belum ada perbandingan pilihan'],'Apa cara membahasnya bersama?',['Membandingkan biaya, perjalanan, dan langkah keamanan tiap pilihan','Menganggap kekhawatiran keluarga tidak masuk akal','Memutuskan tanpa memberi informasi'],0,'Membuat pilihan dan risikonya terlihat membantu percakapan menjadi konkret.'],
+      ['Kesulitan Meminta Bantuan','Rika tertinggal memahami materi matematika. Ia takut pertanyaannya dianggap bodoh.',['Ada bagian materi yang belum dipahami','Rika belum bertanya','Guru menyediakan waktu konsultasi'],'Bagaimana meminta bantuan dengan jelas?',['Menyebut bagian yang membingungkan dan meminta satu contoh tambahan','Menunggu sampai ujian selesai','Meminta orang lain mengerjakan semuanya'],0,'Pertanyaan spesifik memudahkan orang lain memberi bantuan yang tepat.'],
+      ['Merasa Tidak Didengarkan','Saat bercerita tentang hari yang berat, Dani langsung menerima banyak saran. Ia sebenarnya ingin didengarkan dulu.',['Dani menerima saran','Ia belum menyebut kebutuhan mendengarkan','Temannya mungkin bermaksud membantu'],'Apa yang bisa Dani katakan?',['“Boleh dengarkan dulu beberapa menit? Setelah itu aku terbuka pada saran.”','“Kamu tidak pernah peduli.”','Berhenti berteman tanpa penjelasan'],0,'Menyebut bentuk dukungan yang dibutuhkan membantu teman merespons lebih sesuai.'],
+      ['Komentar Menyakitkan','Di grup kelas, seseorang mengejek aksen bicara Mela. Ia merasa malu dan bingung harus menjawab.',['Komentar tentang aksen ditulis di grup','Mela merasa malu','Mela dapat memilih batas dan dukungan yang aman'],'Respons apa yang menjaga batas?',['Menyatakan komentar itu tidak nyaman dan mencari dukungan moderator bila perlu','Membalas menghina penampilan orang itu','Menganggap dirinya pantas diejek'],0,'Komentar menyakitkan tidak menentukan nilai Mela; ia boleh menetapkan batas dan mencari bantuan.'],
+      ['Kegagalan dalam Tim','Prototipe kelompok tidak berfungsi saat demonstrasi. Semua anggota kecewa dan mulai saling menyalahkan.',['Prototipe gagal saat demo','Masih ada catatan proses','Penyebab teknis belum diperiksa bersama'],'Apa langkah pertama tim?',['Mencatat gejala, memeriksa penyebab bersama, lalu membagi perbaikan','Menentukan siapa yang paling bersalah','Menghapus proyek tanpa evaluasi'],0,'Mengurai masalah sebagai tim membantu belajar tanpa menempelkan kesalahan pada satu orang.'],
+      ['Bingung Menghadapi Banyak Pilihan','Salsa mendapat beberapa tawaran kegiatan dan takut memilih yang salah. Semua tampak menarik.',['Ada beberapa tawaran','Waktu Salsa terbatas','Kriteria prioritas belum ditulis'],'Bagaimana membuat pilihan yang cukup baik?',['Menulis nilai penting, waktu yang tersedia, lalu memilih satu untuk dicoba','Menunggu orang lain menentukan semuanya','Mengambil semua tawaran sekaligus'],0,'Pilihan bisa dievaluasi dari nilai dan kapasitas, lalu ditinjau kembali setelah dicoba.'],
+      ['Memahami Perasaan Orang Lain','Saat makan siang, Fikri melihat temannya diam setelah rencana akhir pekan berubah. Ia belum tahu apa yang dirasakan temannya.',['Rencana akhir pekan berubah','Teman terlihat diam','Alasan dan perasaannya belum dikonfirmasi'],'Bagaimana menunjukkan empati tanpa menebak?',['Bertanya lembut apakah ia ingin bercerita dan mendengarkan jawabannya','Mengumumkan bahwa ia pasti marah','Mendesaknya agar segera ceria'],0,'Empati dimulai dengan rasa ingin tahu dan kesediaan mendengar, bukan menebak perasaan orang.'],
     ];
     const level = state.level;
-    const chapterIndex = Math.min(5, Math.floor((level - 1) / 5));
-    const caseData = cases[(level - 1) % cases.length];
-    const [chapterName, prompt] = chapters[chapterIndex];
-    const clueOptions = {
-      0: ['Cemas atau khawatir', 'Pasti marah', 'Tidak punya emosi'],
-      1: ['Situasi atau harapan tertentu', 'Tidak ada penyebab', 'Hanya keberuntungan'],
-      2: [caseData[2][0], 'Tokoh pasti bersalah', 'Suatu emosi merupakan diagnosis'],
-      3: ['Menilai dulu sebelum bertanya', 'Mengklarifikasi dengan tenang', 'Memutuskan hubungan'],
-      4: ['Mendengar dan mengakui perasaan', 'Membandingkan masalahnya', 'Memerintahnya agar tidak merasa begitu'],
-      5: ['Mencari dukungan dan menetapkan langkah kecil', 'Mengambil keputusan di bawah tekanan', 'Menarik diri sepenuhnya'],
-    };
-    const correct = 0;
-    boardEl.innerHTML =
-      '<div class="rr-detective">' +
-        '<div class="rr-detective-case"><span>Bab ' + (chapterIndex + 1) + ' · ' + chapterName + '</span><h3>' + caseData[0] + '</h3><p>' + caseData[1] + '</p></div>' +
-        '<div class="rr-detective-clues"><strong>Kartu Petunjuk</strong><div>' + caseData[2].map(function (clue) { return '<button type="button" class="rr-detective-clue">' + clue + '</button>'; }).join('') + '</div></div>' +
-        '<div class="rr-detective-question"><strong>Level ' + level + '</strong><p>' + prompt + '</p><div class="rr-detective-options">' +
-          clueOptions[chapterIndex].map(function (option, index) { return '<button type="button" data-option="' + index + '">' + option + '</button>'; }).join('') +
-        '</div></div>' +
-        '<div class="rr-detective-feedback" aria-live="polite"></div>' +
-      '</div>';
-
+    const item = cases[level - 1];
+    const chapters = ['Mengenali emosi','Membedakan fakta dan asumsi','Komunikasi yang jernih','Menetapkan batas','Menghadapi perubahan','Empati dan pilihan'];
+    const chapter = Math.floor((level - 1) / 5);
+    if (hudExtraLabel) { hudExtraLabel.textContent = 'Petunjuk'; }
+    boardEl.innerHTML = '<div class="rr-detective"><div class="rr-detective-case"><span>Bab ' + (chapter + 1) + ' · ' + chapters[chapter] + '</span><h3>' + item[0] + '</h3><p>' + item[1] + '</p></div><div class="rr-detective-clues"><strong>Petunjuk kasus</strong><div>' + item[2].map(function (clue) { return '<button type="button" class="rr-detective-clue">' + clue + '</button>'; }).join('') + '</div></div><div class="rr-detective-question"><strong>Analisis kasus ' + level + '</strong><p>' + item[3] + '</p><div class="rr-detective-options">' + item[4].map(function (option, index) { return '<button type="button" data-option="' + index + '">' + option + '</button>'; }).join('') + '</div></div><div class="rr-detective-feedback" aria-live="polite"></div></div>';
     let solved = false;
-    let openedClues = 0;
-    boardEl.querySelectorAll('.rr-detective-clue').forEach(function (clue) {
-      clue.addEventListener('click', function () {
-        if (clue.classList.contains('is-open')) { return; }
-        clue.classList.add('is-open');
-        openedClues++;
-        state.moves++;
+    let opened = 0;
+    boardEl.querySelectorAll('.rr-detective-clue').forEach(function (button) { button.addEventListener('click', function () { if (button.classList.contains('is-open')) return; button.classList.add('is-open'); opened++; state.moves++; updateHud(); window.RRGameAudio?.sfx('hint'); }); });
+    boardEl.querySelectorAll('.rr-detective-options button').forEach(function (button) { button.addEventListener('click', function () {
+      if (solved) return;
+      state.moves++;
+      const feedback = boardEl.querySelector('.rr-detective-feedback');
+      if (Number(button.dataset.option) === item[5]) {
+        solved = true;
+        boardEl.querySelectorAll('.rr-detective-options button').forEach(function (b) { b.disabled = true; });
+        button.classList.add('is-correct');
+        feedback.innerHTML = '<strong>Refleksi:</strong> ' + item[6] + ' <span>Permainan ini untuk belajar dan berefleksi, bukan diagnosis psikologis.</span>';
+        state.score += 150 + opened * 25;
+        updateHud();
+        window.RRGameAudio?.sfx('win');
+        window.setTimeout(function () { finishGame('won', { message: 'Kasus “' + item[0] + '” selesai dianalisis.' }); }, 900);
+      } else {
+        button.classList.add('is-wrong');
+        feedback.textContent = 'Coba periksa kembali petunjuk. Apa yang benar-benar diketahui, dan apa yang masih perlu ditanyakan?';
+        state.score = Math.max(0, state.score - 10);
         updateHud();
         window.RRGameAudio?.sfx('hint');
-      });
-    });
-    boardEl.querySelectorAll('.rr-detective-options button').forEach(function (button) {
-      button.addEventListener('click', function () {
-        if (solved) { return; }
-        const feedback = boardEl.querySelector('.rr-detective-feedback');
-        state.moves++;
-        updateHud();
-        const selected = Number(button.dataset.option);
-        if (selected === correct) {
-          solved = true;
-          boardEl.querySelectorAll('.rr-detective-options button').forEach(function (b) { b.disabled = true; });
-          button.classList.add('is-correct');
-          feedback.innerHTML = '<strong>Pilihan konstruktif.</strong> Situasi dapat memiliki lebih dari satu interpretasi; pertimbangkan fakta, perspektif, dan respons yang berempati. Permainan ini bukan diagnosis psikologis.';
-          state.score += 150 + openedClues * 25;
-          updateHud();
-          window.RRGameAudio?.sfx('win');
-          window.setTimeout(function () { finishGame('won', { message: 'Kasus level ' + level + ' berhasil dianalisis.' }); }, 900);
-        } else {
-          button.classList.add('is-wrong');
-          feedback.textContent = 'Belum tepat. Kembali pada fakta yang tersedia dan pertimbangkan interpretasi lain yang mungkin.';
-          state.score = Math.max(0, state.score - 10);
-          updateHud();
-          window.RRGameAudio?.sfx('hint');
-        }
-      });
-    });
-    setStatus('Selidiki kartu petunjuk lalu pilih respons paling konstruktif.');
+      }
+    }); });
+    setStatus('Buka petunjuk, bedakan fakta dari dugaan, lalu pilih respons yang paling membantu.');
   }
-
   const GAMES = {
     'block-puzzle': initBlockPuzzle,
     'number-merge': initNumberMerge,
@@ -2074,4 +2098,14 @@
     'snake': initSnake,
     'detektif-emosi': initDetektifEmosi,
   };
+  window.RRMiniGameDestroy = function () {
+    state.running = false;
+    state.paused = false;
+    state.finished = true;
+    cleanupCurrent();
+    audio?.stopMusic?.();
+  };
+  }
+
+  window.RRMiniGameBoot = bootMiniGame;
 })();

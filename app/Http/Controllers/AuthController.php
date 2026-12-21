@@ -24,12 +24,15 @@ class AuthController extends Controller
         $email = $request->input('email');
         $request->merge(['email' => is_string($email) ? Str::lower(trim($email)) : '']);
 
-        $credentials = $request->validate([
+        $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:190'],
             'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
         ]);
+        $remember = (bool) ($data['remember'] ?? false);
+        unset($data['remember']);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($data, $remember)) {
             // Pesan sama untuk email tidak terdaftar maupun password salah.
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

@@ -12,6 +12,7 @@
      data-game-title="{{ $game['title'] }}"
      data-game-icon="{{ $game['icon'] }}"
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
+     data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
      data-max-level="{{ $maxLevel }}"
      data-initial-level="{{ $initialLevel }}"
      data-highest-unlocked="{{ (int) $progress->highest_unlocked_level }}"

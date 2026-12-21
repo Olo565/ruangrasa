@@ -235,6 +235,38 @@ html, body.rr-body {
   overflow-wrap: break-word;
 }
 
+/* Ringkasan Eksplorasi: kurangi kepadatan dan beri fokus pada tiga jalur utama. */
+.rr-exp-overview-cards {
+  gap: .8rem;
+}
+
+.rr-exp-overview-cards .rr-exp-hub-card {
+  min-height: 0;
+  padding: 1.05rem;
+  border-radius: 18px;
+}
+
+.rr-exp-overview-cards .rr-exp-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  margin-bottom: .65rem;
+}
+
+.rr-exp-overview-cards .rr-h {
+  line-height: 1.25;
+}
+
+.rr-exp-overview-cards p {
+  max-width: 42ch;
+  line-height: 1.5;
+}
+
+.rr-exp-hero {
+  border-radius: 22px;
+  margin-bottom: 1.1rem;
+}
+
 @media (min-width: 768px) {
   .rr-exp-hero {
     flex-direction: row;
