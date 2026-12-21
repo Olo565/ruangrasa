@@ -598,6 +598,7 @@
   const levelMap = document.getElementById('game-level-map');
   const levelGrid = document.getElementById('game-level-grid');
   const levelMapClose = document.getElementById('game-level-map-close');
+  const overlayLevelsBtn = document.getElementById('overlay-levels-btn');
 
   function renderLevelMap() {
     if (!levelGrid) { return; }
@@ -628,11 +629,16 @@
     }
   }
 
-  levelsBtn?.addEventListener('click', function () {
+  function openLevelMap() {
     renderLevelMap();
     if (levelMap) { levelMap.hidden = false; }
+    hideOverlay();
     sfx('click');
-  });
+    levelMap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  levelsBtn?.addEventListener('click', openLevelMap);
+  overlayLevelsBtn?.addEventListener('click', openLevelMap);
   levelMapClose?.addEventListener('click', function () {
     if (levelMap) { levelMap.hidden = true; }
     sfx('click');
