@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MiniGameLevelCompletion extends Model
 {
     protected $fillable = [
-        'game_slug', 'level', 'best_score', 'best_moves',
+        'game_slug', 'difficulty', 'level', 'best_score', 'best_moves',
         'best_duration_seconds', 'stars', 'plays_count', 'completed_at',
     ];
 

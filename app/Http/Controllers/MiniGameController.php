@@ -73,7 +73,10 @@ class MiniGameController extends Controller
                 'details' => $rows->keyBy('difficulty'),
             ]);
 
-        $progressMap = $user->miniGameProgress()->get()->keyBy('game_slug');
+        $progressMap = $user->miniGameProgress()->get()->groupBy('game_slug')->map(fn ($rows) => (object) [
+            'highest_unlocked_level' => $rows->max('highest_unlocked_level'),
+            'highest_completed_level' => $rows->max('highest_completed_level'),
+        ]);
 
         $playedSlugs = $user->miniGameRecords()->distinct('game_slug')->pluck('game_slug')->all();
         $recommendedGames = $allGames
@@ -115,6 +118,10 @@ class MiniGameController extends Controller
 
         $service->ensureCatalogSynced();
         $user = $request->user();
+        $activeDifficulty = (string) $request->query('difficulty', array_key_first($game['difficulties']));
+        if (! array_key_exists($activeDifficulty, $game['difficulties'])) {
+            $activeDifficulty = array_key_first($game['difficulties']);
+        }
 
         $highScores = $user->miniGameHighScores()
             ->where('game_slug', $slug)
@@ -123,28 +130,37 @@ class MiniGameController extends Controller
 
         /** @var MiniGameProgress $progress */
         $progress = $user->miniGameProgress()->firstOrCreate(
-            ['game_slug' => $slug],
+            ['game_slug' => $slug, 'difficulty' => $activeDifficulty],
             [
                 'highest_unlocked_level' => 1,
                 'highest_completed_level' => 0,
                 'last_level' => 1,
-                'best_score' => (int) ($highScores->max('best_score') ?? 0),
+                'best_score' => (int) ($highScores->get($activeDifficulty)?->best_score ?? 0),
                 'total_plays' => $user->miniGameRecords()->where('game_slug', $slug)->count(),
                 'total_wins' => $user->miniGameRecords()->where('game_slug', $slug)->where('outcome', 'won')->count(),
             ]
         );
 
-        $levelCompletions = $user->miniGameLevelCompletions()
+        $allLevelCompletions = $user->miniGameLevelCompletions()
             ->where('game_slug', $slug)
             ->get()
-            ->keyBy('level')
-            ->map(fn (MiniGameLevelCompletion $c) => [
-                'level' => $c->level,
-                'best_score' => $c->best_score,
-                'stars' => $c->stars,
-                'best_moves' => $c->best_moves,
-                'best_duration_seconds' => $c->best_duration_seconds,
-                'plays_count' => $c->plays_count,
+            ->groupBy('difficulty');
+        $completionData = $allLevelCompletions->map(fn ($rows) => $rows->keyBy('level')->map(fn (MiniGameLevelCompletion $c) => [
+            'level' => $c->level,
+            'best_score' => $c->best_score,
+            'stars' => $c->stars,
+            'best_moves' => $c->best_moves,
+            'best_duration_seconds' => $c->best_duration_seconds,
+            'plays_count' => $c->plays_count,
+        ]));
+        $difficultyProgress = $user->miniGameProgress()
+            ->where('game_slug', $slug)
+            ->get()
+            ->keyBy('difficulty')
+            ->map(fn (MiniGameProgress $p) => [
+                'highest_unlocked_level' => $p->highest_unlocked_level,
+                'highest_completed_level' => $p->highest_completed_level,
+                'last_level' => $p->last_level,
             ]);
 
         $audioPref = $user->miniGamePreference()->firstOrCreate([], [
@@ -168,7 +184,11 @@ class MiniGameController extends Controller
             'game' => $game,
             'highScores' => $highScores,
             'progress' => $progress,
-            'levelCompletions' => $levelCompletions,
+            'activeDifficulty' => $activeDifficulty,
+            'gameRank' => $this->gameRank((int) $user->id, $slug),
+            'levelCompletions' => $completionData->get($activeDifficulty, collect()),
+            'completionsByDifficulty' => $completionData,
+            'difficultyProgress' => $difficultyProgress,
             'audioPref' => $audioPref,
             'history' => $history,
             'otherGames' => $otherGames,
@@ -194,7 +214,7 @@ class MiniGameController extends Controller
         $requestedLevel = (int) ($data['level'] ?? 1);
 
         $progress = $user->miniGameProgress()->firstOrCreate(
-            ['game_slug' => $slug],
+            ['game_slug' => $slug, 'difficulty' => $data['difficulty']],
             ['highest_unlocked_level' => 1, 'highest_completed_level' => 0, 'last_level' => 1]
         );
 
@@ -249,6 +269,7 @@ class MiniGameController extends Controller
             'moves' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'level' => ['nullable', 'integer', 'min:1', 'max:'.$maxLevel],
             'stars' => ['nullable', 'integer', 'min:1', 'max:3'],
+            'lives_remaining' => ['nullable', 'integer', 'min:0', 'max:3'],
         ]);
 
         $user = $request->user();
@@ -329,12 +350,14 @@ class MiniGameController extends Controller
             /** @var MiniGameProgress $progress */
             $progress = MiniGameProgress::where('user_id', $user->id)
                 ->where('game_slug', $slug)
+                ->where('difficulty', $difficulty)
                 ->lockForUpdate()
                 ->first();
 
             if (! $progress) {
                 $progress = $user->miniGameProgress()->create([
                     'game_slug' => $slug,
+                    'difficulty' => $difficulty,
                     'highest_unlocked_level' => 1,
                     'highest_completed_level' => 0,
                     'last_level' => $level,
@@ -347,11 +370,14 @@ class MiniGameController extends Controller
 
             $levelUnlocked = false;
             $nextLevel = $level;
-            $stars = $data['outcome'] === 'won' ? max(1, min(3, (int) ($data['stars'] ?? 2))) : 0;
+            $stars = $data['outcome'] === 'won'
+                ? max(1, min(3, (int) ($data['lives_remaining'] ?? $data['stars'] ?? 2)))
+                : 0;
 
             if ($data['outcome'] === 'won') {
                 $lvlComp = MiniGameLevelCompletion::where('user_id', $user->id)
                     ->where('game_slug', $slug)
+                    ->where('difficulty', $difficulty)
                     ->where('level', $level)
                     ->lockForUpdate()
                     ->first();
@@ -372,6 +398,7 @@ class MiniGameController extends Controller
                 } else {
                     $user->miniGameLevelCompletions()->create([
                         'game_slug' => $slug,
+                        'difficulty' => $difficulty,
                         'level' => $level,
                         'best_score' => (int) $data['score'],
                         'best_moves' => isset($data['moves']) ? (int) $data['moves'] : null,
@@ -381,7 +408,6 @@ class MiniGameController extends Controller
                         'completed_at' => now(),
                     ]);
                 }
-
                 if ($level > $progress->highest_completed_level) {
                     $progress->highest_completed_level = $level;
                 }
@@ -436,14 +462,18 @@ class MiniGameController extends Controller
                     'played_at' => $record->played_at->timezone(ExplorationService::TIMEZONE)->format('d M Y, H:i'),
                 ],
                 'progress' => [
+                    'difficulty' => $difficulty,
                     'highest_unlocked_level' => $progress->highest_unlocked_level,
                     'highest_completed_level' => $progress->highest_completed_level,
+                    'last_level' => $progress->last_level,
                     'best_score' => $progress->best_score,
                     'total_plays' => $progress->total_plays,
                     'total_wins' => $progress->total_wins,
+                    'stars' => $stars,
                     'level_unlocked' => $levelUnlocked,
                     'next_level' => $nextLevel,
                 ],
+                'ranking' => $this->gameRank((int) $user->id, $slug),
                 'unlocked' => collect($unlocked)->map(fn ($a) => [
                     'slug' => $a->slug,
                     'title' => $a->title,
@@ -481,5 +511,50 @@ class MiniGameController extends Controller
                 'sfx_volume' => $pref->sfx_volume,
             ],
         ]);
+    }
+
+    private function gameRank(int $userId, string $slug): array
+    {
+        $summary = MiniGameLevelCompletion::query()
+            ->where('user_id', $userId)
+            ->where('game_slug', $slug)
+            ->selectRaw('COUNT(*) as completed_levels, COALESCE(SUM(stars), 0) as total_stars')
+            ->first();
+
+        $completed = (int) ($summary?->completed_levels ?? 0);
+        $stars = (int) ($summary?->total_stars ?? 0);
+        $points = ($completed * 10) + ($stars * 5);
+        $tiers = [
+            ['name' => 'Pemula', 'min' => 0],
+            ['name' => 'Penjelajah', 'min' => 30],
+            ['name' => 'Strategis', 'min' => 100],
+            ['name' => 'Ahli', 'min' => 200],
+            ['name' => 'Master', 'min' => 350],
+            ['name' => 'Legenda', 'min' => 550],
+        ];
+
+        $rankIndex = 0;
+        foreach ($tiers as $index => $tier) {
+            if ($points >= $tier['min']) {
+                $rankIndex = $index;
+            }
+        }
+        $next = $tiers[$rankIndex + 1] ?? null;
+        $currentMin = $tiers[$rankIndex]['min'];
+        $progressPercent = $next
+            ? (int) min(100, max(0, round((($points - $currentMin) / max(1, $next['min'] - $currentMin)) * 100)))
+            : 100;
+
+        return [
+            'number' => $rankIndex + 1,
+            'total_ranks' => count($tiers),
+            'title' => $tiers[$rankIndex]['name'],
+            'points' => $points,
+            'completed_levels' => $completed,
+            'total_stars' => $stars,
+            'next_title' => $next['name'] ?? null,
+            'points_to_next' => $next ? max(0, $next['min'] - $points) : 0,
+            'progress_percent' => $progressPercent,
+        ];
     }
 }

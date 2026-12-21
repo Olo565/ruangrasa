@@ -17,6 +17,27 @@
   const audioTheme = root.dataset.audioTheme || 'puzzle';
   const audioUrl = root.dataset.audioUrl || '';
 
+  const controlGuides = {
+    'block-puzzle': ['Seret balok ke papan atau pilih balok lalu ketuk posisi.', 'Drag dengan mouse atau klik balok dan kotak tujuan.'],
+    'number-merge': ['Usap papan atau pakai tombol arah di layar.', 'Pakai tombol panah atau WASD; swipe juga tersedia.'],
+    sudoku: ['Ketuk sel kosong lalu pilih angka pada keypad.', 'Klik sel lalu tekan angka 1–9; Backspace menghapus.'],
+    minesweeper: ['Ketuk kotak; aktifkan Mode Bendera untuk menandai ranjau.', 'Klik kiri untuk membuka, klik kanan untuk memasang bendera.'],
+    'memory-cards': ['Ketuk dua kartu untuk membukanya.', 'Klik dua kartu dengan mouse.'],
+    'flow-connect': ['Seret dari titik warna ke pasangannya.', 'Klik dan tahan titik, lalu seret ke titik pasangannya.'],
+    'unblock-puzzle': ['Seret balok searahnya; ketuk balok untuk menggeser satu petak.', 'Drag dengan mouse atau klik balok untuk menggeser satu petak.'],
+    'word-search': ['Seret huruf awal ke huruf akhir; mendatar, tegak, atau diagonal.', 'Drag dengan mouse, atau klik huruf awal lalu huruf akhir.'],
+    'color-sort': ['Ketuk tabung sumber, lalu tabung tujuan.', 'Klik tabung sumber, lalu tabung tujuan.'],
+    snake: ['Pakai D-pad di layar atau usap arena untuk berbelok.', 'Pakai tombol panah atau WASD; swipe juga tersedia.'],
+    'detektif-emosi': ['Ketuk petunjuk dan jawaban yang ingin dipilih.', 'Klik kartu petunjuk dan pilihan jawaban.'],
+  };
+  const guide = controlGuides[slug];
+  if (guide) {
+    const touchGuide = document.getElementById('game-touch-guide');
+    const desktopGuide = document.getElementById('game-desktop-guide');
+    if (touchGuide) { touchGuide.textContent = guide[0]; }
+    if (desktopGuide) { desktopGuide.textContent = guide[1]; }
+  }
+
   const boardEl = document.getElementById('game-board');
   const statusEl = document.getElementById('game-status-text');
   const extraControlsEl = document.getElementById('game-extra-controls');
@@ -43,24 +64,67 @@
   try { bestMap = JSON.parse(hudBest?.dataset.bestMap || '{}') || {}; } catch (_) { bestMap = {}; }
   let levelCompletions = {};
   try { levelCompletions = JSON.parse(root.dataset.completions || '{}') || {}; } catch (_) { levelCompletions = {}; }
+  let completionsByDifficulty = {};
+  let difficultyProgress = {};
+  try { completionsByDifficulty = JSON.parse(root.dataset.completionsByDifficulty || '{}') || {}; } catch (_) {}
+  try { difficultyProgress = JSON.parse(root.dataset.difficultyProgress || '{}') || {}; } catch (_) {}
   let audioPref = { muted: false, music_volume: 35, sfx_volume: 65 };
   try { audioPref = Object.assign(audioPref, JSON.parse(root.dataset.audioPref || '{}') || {}); } catch (_) {}
   audio?.applyPreferences?.(audioPref);
 
   const state = {
-    difficulty: diffButtons[0]?.dataset.difficulty || 'mudah',
+    difficulty: root.dataset.initialDifficulty || diffButtons.find(function (btn) { return btn.classList.contains('is-active'); })?.dataset.difficulty || 'mudah',
     sessionToken: null,
     running: false,
     paused: false,
     finished: false,
     score: 0,
     moves: 0,
+    lives: 3,
     level: Math.max(1, Number(root.dataset.initialLevel || 1)),
     seconds: 0,
     timerId: null,
     cleanupFn: null,
     pauseHandler: null,
   };
+  if (completionsByDifficulty[state.difficulty]) { levelCompletions = completionsByDifficulty[state.difficulty]; }
+  let hintsLeft = 3;
+  let hintStorageKey = '';
+  let hintTimeouts = [];
+
+  function loadHintCount() {
+    hintStorageKey = 'rr_game_hints_' + slug + '_' + state.difficulty + '_' + state.level;
+    try {
+      const saved = localStorage.getItem(hintStorageKey);
+      hintsLeft = saved === null ? 3 : Math.max(0, Math.min(3, Number(saved) || 0));
+    } catch (_) { hintsLeft = 3; }
+  }
+
+  function addHintControl(onHint) {
+    const btn = addControlButton('Petunjuk (' + hintsLeft + ')', 'bi-lightbulb', function () {
+      if (hintsLeft <= 0 || state.finished || state.paused || !state.running) { return; }
+      if (onHint() === false) { return; }
+      hintsLeft--;
+      try { localStorage.setItem(hintStorageKey, String(hintsLeft)); } catch (_) {}
+      btn.innerHTML = '<i class="bi bi-lightbulb me-1"></i>Petunjuk (' + hintsLeft + ')';
+      btn.setAttribute('aria-label', 'Petunjuk, tersisa ' + hintsLeft);
+      btn.disabled = hintsLeft <= 0;
+      sfx('hint');
+    });
+    btn.title = 'Tiga petunjuk untuk level ini. Jatah kembali saat level berikutnya terbuka.';
+    btn.setAttribute('aria-label', 'Petunjuk, tersisa ' + hintsLeft);
+    btn.disabled = hintsLeft <= 0;
+    return btn;
+  }
+
+  function scheduleHintClear(callback, delay) {
+    const timer = window.setTimeout(function () {
+      hintTimeouts = hintTimeouts.filter(function (id) { return id !== timer; });
+      callback();
+    }, delay);
+    hintTimeouts.push(timer);
+    return timer;
+  }
 
   function formatTime(sec) {
     const m = Math.floor(sec / 60);
@@ -130,12 +194,33 @@
     if (hudScore) { hudScore.textContent = Number(state.score).toLocaleString('id-ID'); }
     if (hudExtra) { hudExtra.textContent = String(state.moves); }
     if (hudTime) { hudTime.textContent = formatTime(state.seconds); }
+    const lives = document.getElementById('hud-lives');
+    if (lives) { lives.textContent = String(state.lives); }
     const hudLevel = document.getElementById('hud-level');
     if (hudLevel) { hudLevel.textContent = state.level + '/' + String(Number(root.dataset.maxLevel || 15)); }
     if (hudBest) {
       const b = Number(bestMap[state.difficulty] || 0);
       hudBest.textContent = b.toLocaleString('id-ID');
     }
+  }
+
+  function applyDifficultyProgress(difficulty, restoreLastLevel) {
+    const progress = difficultyProgress[difficulty] || { highest_unlocked_level: 1, highest_completed_level: 0, last_level: 1 };
+    root.dataset.highestUnlocked = String(progress.highest_unlocked_level || 1);
+    root.dataset.highestCompleted = String(progress.highest_completed_level || 0);
+    levelCompletions = completionsByDifficulty[difficulty] || {};
+    if (restoreLastLevel) {
+      state.level = Math.max(1, Math.min(Number(progress.last_level || 1), Number(progress.highest_unlocked_level || 1)));
+    }
+    const summary = document.getElementById('level-progress-summary');
+    const sideUnlocked = document.getElementById('side-unlocked');
+    const sideCompleted = document.getElementById('side-completed');
+    const maxLevel = Number(root.dataset.maxLevel || 30);
+    if (summary) { summary.textContent = 'Terbuka hingga Level ' + root.dataset.highestUnlocked + ' · Selesai ' + root.dataset.highestCompleted + '/' + maxLevel; }
+    if (sideUnlocked) { sideUnlocked.textContent = root.dataset.highestUnlocked + '/' + maxLevel; }
+    if (sideCompleted) { sideCompleted.textContent = root.dataset.highestCompleted + '/' + maxLevel; }
+    updateHud();
+    updateOverlayStartLabel();
   }
 
   function setStatus(html) {
@@ -240,6 +325,20 @@
     historyList.prepend(row);
   }
 
+  function syncGameRank(rank) {
+    if (!rank) { return; }
+    const title = document.getElementById('game-rank-title');
+    const points = document.getElementById('game-rank-points');
+    const next = document.getElementById('game-rank-next');
+    const bar = document.getElementById('game-rank-progress');
+    const track = bar?.parentElement;
+    if (title) { title.textContent = 'Peringkat ' + rank.number + ' · ' + rank.title; }
+    if (points) { points.textContent = Number(rank.points || 0).toLocaleString('id-ID'); }
+    if (next) { next.textContent = rank.next_title ? rank.points_to_next + ' poin lagi menuju ' + rank.next_title : 'Peringkat tertinggi tercapai'; }
+    if (bar) { bar.style.width = Math.max(0, Math.min(100, Number(rank.progress_percent || 0))) + '%'; }
+    if (track) { track.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Number(rank.progress_percent || 0))))); }
+  }
+
   async function finishGame(outcome, extra) {
     if (state.finished) { return; }
     state.finished = true;
@@ -256,6 +355,7 @@
       { label: hudExtraLabel?.textContent || 'Langkah', value: String(state.moves) },
       { label: 'Waktu', value: formatTime(state.seconds) },
       { label: 'Level', value: String(state.level) },
+      { label: 'Nyawa tersisa', value: String(state.lives) },
     ];
 
     const title = outcome === 'won' ? 'Hebat! Level Selesai' : (outcome === 'lost' ? 'Permainan Berakhir' : 'Sesi Selesai');
@@ -265,6 +365,11 @@
 
     const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
     const canNext = outcome === 'won' && state.level < maxLevel;
+    if (canNext) {
+      try {
+        localStorage.setItem('rr_game_hints_' + slug + '_' + state.difficulty + '_' + (state.level + 1), '3');
+      } catch (_) {}
+    }
     showOverlay({
       title,
       desc,
@@ -297,6 +402,7 @@
           outcome,
           duration_seconds: Math.max(1, state.seconds),
           moves: state.moves,
+          lives_remaining: state.lives,
           level: state.level,
         }),
       });
@@ -309,17 +415,20 @@
         return;
       }
       if (payload.progress) {
+        difficultyProgress[state.difficulty] = payload.progress;
         root.dataset.highestUnlocked = String(payload.progress.highest_unlocked_level || root.dataset.highestUnlocked || 1);
         root.dataset.highestCompleted = String(payload.progress.highest_completed_level || root.dataset.highestCompleted || 0);
         if (payload.record?.outcome === 'won') {
           levelCompletions[state.level] = levelCompletions[state.level] || {};
           levelCompletions[state.level].best_score = Math.max(Number(levelCompletions[state.level].best_score || 0), finalScore);
-          levelCompletions[state.level].stars = Math.max(Number(levelCompletions[state.level].stars || 0), Number(payload.progress.stars || 0));
+          levelCompletions[state.level].stars = Math.max(Number(levelCompletions[state.level].stars || 0), Number(payload.record?.stars || 0));
+          completionsByDifficulty[state.difficulty] = levelCompletions;
         }
         const summary = document.getElementById('level-progress-summary');
         const maxLevel = Number(root.dataset.maxLevel || 15);
         if (summary) { summary.textContent = 'Terbuka hingga Level ' + root.dataset.highestUnlocked + ' - Selesai ' + root.dataset.highestCompleted + '/' + maxLevel; }
       }
+      syncGameRank(payload.ranking);
       if (payload.record) {
         bestMap[payload.record.difficulty] = Math.max(Number(bestMap[payload.record.difficulty] || 0), Number(payload.record.best_score || 0));
         updateHud();
@@ -346,6 +455,8 @@
   }
 
   function cleanupCurrent() {
+    hintTimeouts.forEach(function (timer) { window.clearTimeout(timer); });
+    hintTimeouts = [];
     if (typeof state.cleanupFn === 'function') {
       state.cleanupFn();
       state.cleanupFn = null;
@@ -357,6 +468,19 @@
   }
 
   function sfx(name) { audio?.sfx?.(name); }
+
+  function loseLife(message) {
+    if (state.finished) { return false; }
+    state.lives = Math.max(0, state.lives - 1);
+    updateHud();
+    sfx('error');
+    if (state.lives <= 0) {
+      finishGame('lost', { message: 'Nyawa habis. ' + message });
+      return false;
+    }
+    setStatus(message + ' Nyawa tersisa: <strong>' + state.lives + '/3</strong>.');
+    return true;
+  }
 
   function updateOverlayStartLabel() {
     if (overlayTitle) { overlayTitle.textContent = (root.dataset.gameTitle || slug) + ' · Level ' + state.level; }
@@ -370,10 +494,13 @@
     cleanupCurrent();
     state.score = 0;
     state.moves = 0;
+    state.lives = 3;
     state.seconds = 0;
     const maxLevel = Math.max(1, Number(root.dataset.maxLevel || 15));
     const requested = Number(selectedLevel || state.level || root.dataset.initialLevel || 1);
     state.level = Math.max(1, Math.min(maxLevel, requested));
+    difficultyProgress[state.difficulty] = Object.assign({}, difficultyProgress[state.difficulty] || {}, { last_level: state.level });
+    loadHintCount();
     root.dataset.initialLevel = String(state.level);
     state.finished = false;
     state.paused = false;
@@ -460,7 +587,7 @@
       state.difficulty = btn.dataset.difficulty;
       diffButtons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
       sfx('click');
-      updateHud();
+      applyDifficultyProgress(state.difficulty, true);
       if (state.running || state.finished) {
         startGame(state.level);
       }
@@ -557,7 +684,8 @@
   function initBlockPuzzle() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Garis'; }
     const N = 8;
-    const targetLines = levelScale(6, 10, 14);
+    const targetLines = levelScale(3, 6, 9);
+    const moveLimit = levelScale(30, 26, 22);
     const COLORS = ['#4e6b52', '#82977a', '#b58b6b', '#5e9c9a', '#9a8fb5', '#d9a53a'];
     const SHAPES_EASY = [
       [[0, 0]],
@@ -588,6 +716,7 @@
     let selectedIdx = null;
     let draggingIdx = null;
     let linesCleared = 0;
+    let placements = 0;
 
     const gridEl = document.createElement('div');
     gridEl.className = 'bp-grid';
@@ -651,7 +780,11 @@
 
     function placePiece(pieceIdx, r0, c0) {
       const piece = tray[pieceIdx];
-      if (!canPlace(piece, r0, c0)) { return false; }
+      if (!canPlace(piece, r0, c0)) {
+        loseLife('Balok tidak muat di posisi itu');
+        return false;
+      }
+      placements++;
       piece.cells.forEach(function ([dr, dc]) {
         grid[r0 + dr][c0 + dc] = piece.color;
       });
@@ -674,6 +807,7 @@
       const cleared = fullRows.length + fullCols.length;
       if (cleared > 0) {
         state.moves += cleared;
+        linesCleared += cleared;
         state.score += cleared * 100 + (cleared > 1 ? cleared * 50 : 0);
         setStatus('Bagus! ' + cleared + ' garis berhasil dibersihkan.');
       } else {
@@ -689,6 +823,16 @@
 
       updateHud();
       render();
+
+      if (linesCleared >= targetLines) {
+        finishGame('won', { message: 'Target ' + targetLines + ' garis tercapai dalam ' + placements + ' penempatan.' });
+        return true;
+      }
+      if (placements >= moveLimit) {
+        finishGame('lost', { message: 'Batas ' + moveLimit + ' penempatan tercapai. Target garis belum selesai.' });
+        return true;
+      }
+      setStatus('Misi: bersihkan ' + targetLines + ' garis · ' + linesCleared + '/' + targetLines + ' garis · ' + placements + '/' + moveLimit + ' penempatan.');
 
       if (!anyMoveAvailable()) {
         finishGame('lost', { message: 'Tidak ada bentuk balok tersisa yang muat di papan.' });
@@ -768,9 +912,27 @@
       });
     }
 
+    addHintControl(function () {
+      for (let i = 0; i < tray.length; i++) {
+        if (tray[i].used) { continue; }
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (canPlace(tray[i], r, c)) {
+              selectedIdx = i;
+              render();
+              showPreview(i, r, c);
+              setStatus('Balok yang dipilih bisa ditempatkan pada sorotan papan.');
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    });
+
     refillTray();
     render();
-    setStatus('Seret balok ke papan, atau ketuk balok lalu ketuk kotak tujuan.');
+    setStatus('Misi Level ' + state.level + ': bersihkan ' + targetLines + ' garis dalam maksimal ' + moveLimit + ' penempatan. Seret atau pilih lalu ketuk balok.');
     return null;
   }
 
@@ -780,8 +942,10 @@
   function initNumberMerge() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Geser'; }
     const N = state.difficulty === 'sulit' ? 5 : 4;
+    const moveLimit = levelScale(110, 95, 80);
     const TARGET = state.difficulty === 'sulit' ? Math.min(8192, 2048 * Math.pow(2, Math.floor((state.level - 1) / 5))) : (state.difficulty === 'mudah' ? Math.min(2048, 256 * Math.pow(2, Math.floor((state.level - 1) / 4))) : Math.min(4096, 1024 * Math.pow(2, Math.floor((state.level - 1) / 4))));
     let achievedTarget = false;
+    let hintCells = new Set();
     const grid = Array.from({ length: N }, function () { return Array(N).fill(0); });
 
     const TILE_STYLE = {
@@ -882,7 +1046,7 @@
         }
       }
 
-      if (!changed) { return; }
+      if (!changed) { loseLife('Geseran itu tidak mengubah papan'); return; }
       state.moves++;
       state.score += totalGain;
       spawn();
@@ -890,7 +1054,12 @@
       render();
 
       if (achievedTarget) {
-        setStatus('Target ' + TARGET + ' tercapai! Lanjutkan atau tekan Selesai & Simpan.');
+        finishGame('won', { message: 'Target angka ' + TARGET + ' tercapai! Level berhasil diselesaikan.' });
+        return;
+      }
+      if (state.moves >= moveLimit) {
+        finishGame('lost', { message: 'Batas ' + moveLimit + ' geseran tercapai sebelum target angka.' });
+        return;
       }
       if (!canMove()) {
         finishGame(achievedTarget ? 'won' : 'lost', { message: 'Tidak ada langkah penggabungan tersisa.' });
@@ -904,7 +1073,7 @@
           const v = grid[r][c];
           const [bg, fg] = TILE_STYLE[v] || ['#223025', '#fff'];
           const cell = document.createElement('div');
-          cell.className = 'nm-cell';
+          cell.className = 'nm-cell' + (hintCells.has(r + ',' + c) ? ' is-hint' : '');
           cell.style.backgroundColor = bg;
           cell.style.color = fg;
           cell.textContent = v ? String(v) : '';
@@ -912,6 +1081,22 @@
         }
       }
     }
+
+    addHintControl(function () {
+      let pair = null;
+      for (let r = 0; r < N && !pair; r++) {
+        for (let c = 0; c < N && !pair; c++) {
+          if (grid[r][c] && c + 1 < N && grid[r][c] === grid[r][c + 1]) { pair = { cells: [[r, c], [r, c + 1]], direction: 'kiri atau kanan' }; }
+          else if (grid[r][c] && r + 1 < N && grid[r][c] === grid[r + 1][c]) { pair = { cells: [[r, c], [r + 1, c]], direction: 'atas atau bawah' }; }
+        }
+      }
+      if (!pair) { setStatus('Belum ada pasangan angka berdampingan. Sisakan ruang dengan menggeser ke arah yang membuka jalur.'); return true; }
+      hintCells = new Set(pair.cells.map(function ([r, c]) { return r + ',' + c; }));
+      render();
+      setStatus('Sorotan menunjukkan angka sama yang bisa digabung dengan menggeser papan ke arah ' + pair.direction + '.');
+      scheduleHintClear(function () { hintCells.clear(); render(); }, 1800);
+      return true;
+    });
 
     const onKey = function (e) {
       const map = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
@@ -937,7 +1122,7 @@
     spawn();
     spawn();
     render();
-    setStatus('Target: capai ubin <strong>' + TARGET + '</strong> dengan menggeser papan.');
+    setStatus('Misi Level ' + state.level + ': capai ubin <strong>' + TARGET + '</strong> dalam maksimal ' + moveLimit + ' geseran.');
 
     return function () { window.removeEventListener('keydown', onKey); };
   }
@@ -949,7 +1134,6 @@
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Salah'; }
     const baseBlanks = state.difficulty === 'sulit' ? 48 : (state.difficulty === 'sedang' ? 40 : 32);
     const blanks = Math.min(55, baseBlanks + Math.floor((state.level - 1) / 3));
-    let hintsLeft = state.difficulty === 'sulit' ? 3 : 5;
 
     // Generator Sudoku valid via permutasi baris/kolom dalam band & simbol
     const base = Array.from({ length: 9 }, function (_, r) {
@@ -1016,24 +1200,23 @@
     boardEl.appendChild(gridEl);
     boardEl.appendChild(padEl);
 
-    const hintBtn = addControlButton('Petunjuk (' + hintsLeft + ')', 'bi-lightbulb', function () {
-      if (hintsLeft <= 0 || state.finished || state.paused) { return; }
+    addHintControl(function () {
       const empties = [];
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           if (puzzle[r][c] !== solution[r][c]) { empties.push([r, c]); }
         }
       }
-      if (!empties.length) { return; }
+      if (!empties.length) { return false; }
       const target = selected && puzzle[selected[0]][selected[1]] !== solution[selected[0]][selected[1]]
         ? selected
         : empties[Math.floor(Math.random() * empties.length)];
       puzzle[target[0]][target[1]] = solution[target[0]][target[1]];
-      hintsLeft--;
-      hintBtn.innerHTML = '<i class="bi bi-lightbulb me-1"></i>Petunjuk (' + hintsLeft + ')';
       selected = target;
       render();
+      setStatus('Angka ' + solution[target[0]][target[1]] + ' ditempatkan pada kotak yang dipilih.');
       checkWin();
+      return true;
     });
 
     function hasConflict(r, c, val) {
@@ -1060,7 +1243,7 @@
       if (val !== 0) {
         if (val !== solution[r][c]) {
           state.moves++;
-          setStatus('<span class="text-danger fw-semibold">Angka ' + val + ' kurang tepat pada kotak ini.</span>');
+          if (!loseLife('Angka ' + val + ' kurang tepat pada kotak ini')) { return; }
         } else {
           state.score += 20;
           setStatus('Tepat! Lanjutkan mengisi kotak berikutnya.');
@@ -1138,7 +1321,8 @@
      ========================================================================= */
   function initMinesweeper() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Bendera'; }
-    const cfg = state.difficulty === 'sulit' ? { n: 12, m: 24 } : (state.difficulty === 'sedang' ? { n: 10, m: 16 } : { n: 8, m: 10 });
+    const baseCfg = state.difficulty === 'sulit' ? { n: 12, m: 24 } : (state.difficulty === 'sedang' ? { n: 10, m: 16 } : { n: 8, m: 10 });
+    const cfg = { n: baseCfg.n, m: Math.min(baseCfg.n * baseCfg.n - 10, baseCfg.m + Math.floor((state.level - 1) / 4)) };
     const N = cfg.n;
     const MINES = cfg.m;
     let firstClick = true;
@@ -1147,6 +1331,7 @@
 
     const mines = Array.from({ length: N }, function () { return Array(N).fill(false); });
     const open = Array.from({ length: N }, function () { return Array(N).fill(false); });
+    const exploded = Array.from({ length: N }, function () { return Array(N).fill(false); });
     const flagged = Array.from({ length: N }, function () { return Array(N).fill(false); });
     const counts = Array.from({ length: N }, function () { return Array(N).fill(0); });
 
@@ -1218,7 +1403,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ms-cell';
-          if (open[r][c] || (showAll && mines[r][c])) {
+          if (open[r][c] || exploded[r][c] || (showAll && mines[r][c])) {
             btn.classList.add('is-open');
             if (mines[r][c]) {
               btn.classList.add('is-mine');
@@ -1233,7 +1418,7 @@
           }
 
           btn.addEventListener('click', function () {
-            if (state.finished || state.paused || open[r][c]) { return; }
+            if (state.finished || state.paused || open[r][c] || exploded[r][c]) { return; }
             if (flagMode) {
               flagged[r][c] = !flagged[r][c];
               flags += flagged[r][c] ? 1 : -1;
@@ -1246,8 +1431,9 @@
               placeMines(r, c);
             }
             if (mines[r][c]) {
-              render(true);
-              finishGame('lost', { message: 'Ups, kamu menyentuh ranjau!' });
+              exploded[r][c] = true;
+              render(false);
+              loseLife('Ups, kamu menyentuh ranjau');
               return;
             }
             reveal(r, c);
@@ -1257,7 +1443,7 @@
 
           btn.addEventListener('contextmenu', function (e) {
             e.preventDefault();
-            if (state.finished || state.paused || open[r][c]) { return; }
+            if (state.finished || state.paused || open[r][c] || exploded[r][c]) { return; }
             flagged[r][c] = !flagged[r][c];
             flags += flagged[r][c] ? 1 : -1;
             render(false);
@@ -1268,8 +1454,33 @@
       }
     }
 
+    addHintControl(function () {
+      if (firstClick) {
+        const r = Math.floor(N / 2), c = Math.floor(N / 2);
+        firstClick = false;
+        placeMines(r, c);
+        reveal(r, c);
+        render(false);
+        checkWin();
+        setStatus('Petunjuk membuka area aman di tengah; angka menunjukkan jumlah ranjau di sekitarnya.');
+        return true;
+      }
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (!open[r][c] && !flagged[r][c] && !mines[r][c]) {
+            reveal(r, c);
+            render(false);
+            checkWin();
+            setStatus('Petunjuk membuka satu petak yang dipastikan aman.');
+            return true;
+          }
+        }
+      }
+      return false;
+    });
+
     render(false);
-    setStatus('Total ranjau: <strong>' + MINES + '</strong>. Langkah pertama dijamin aman.');
+    setStatus('Misi Level ' + state.level + ': buka seluruh area aman dan tandai ' + MINES + ' ranjau. Langkah pertama dijamin aman.');
     return null;
   }
 
@@ -1330,20 +1541,41 @@
                 finishGame('won', { message: 'Semua ' + pairs + ' pasangan berhasil kamu temukan!' });
               }
             } else {
+              const canContinue = loseLife('Kartu yang dibuka bukan pasangan yang sama');
               locked = true;
-              window.setTimeout(function () {
+              scheduleHintClear(function () {
                 deck[a].flipped = deck[b].flipped = false;
                 openIdx = [];
                 locked = false;
-                render();
+                if (!state.finished) { render(); }
               }, 650);
               updateHud();
+              if (!canContinue) { return; }
             }
           }
         });
         gridEl.appendChild(btn);
       });
     }
+
+    addHintControl(function () {
+      const first = deck.findIndex(function (card) { return !card.matched; });
+      if (first < 0) { return false; }
+      const second = deck.findIndex(function (card, idx) { return idx !== first && card.id === deck[first].id && !card.matched; });
+      if (second < 0) { return false; }
+      deck[first].flipped = deck[second].flipped = true;
+      locked = true;
+      render();
+      setStatus('Ingat dua kartu yang disorot, lalu cari pasangannya.');
+      scheduleHintClear(function () {
+        if (!deck[first].matched && !deck[second].matched) {
+          deck[first].flipped = deck[second].flipped = false;
+        }
+        locked = false;
+        render();
+      }, 1300);
+      return true;
+    });
 
     render();
     setStatus('Temukan ' + pairs + ' pasangan ikon yang sama.');
@@ -1400,6 +1632,7 @@
 
     let activeColorIdx = null;
     let drawing = false;
+    let hintPairIdx = null;
 
     const wrap = document.createElement('div');
     wrap.className = 'fc-wrap';
@@ -1453,7 +1686,7 @@
       }
 
       const occ = occupant(r, c);
-      if (occ !== null && occ !== activeColorIdx) { return; }
+      if (occ !== null && occ !== activeColorIdx) { loseLife('Jalur bertabrakan dengan warna lain'); return; }
       path.push([r, c]);
       if (isConnected(activeColorIdx)) {
         activeColorIdx = null;
@@ -1491,6 +1724,7 @@
           cell.className = 'fc-cell';
           const ep = endpoints[r + ',' + c];
           if (ep !== undefined) {
+            if (ep === hintPairIdx) { cell.classList.add('is-hint'); }
             const dot = document.createElement('div');
             dot.className = 'fc-dot';
             dot.style.backgroundColor = lv.pairs[ep][0];
@@ -1515,6 +1749,17 @@
         svg.appendChild(poly);
       });
     }
+
+    addHintControl(function () {
+      const idx = lv.pairs.findIndex(function (_, pairIdx) { return !isConnected(pairIdx); });
+      if (idx < 0) { return false; }
+      hintPairIdx = idx;
+      const [, a, b] = lv.pairs[idx];
+      render();
+      setStatus('Hubungkan dua titik yang disorot: (' + (a[0] + 1) + ', ' + (a[1] + 1) + ') ke (' + (b[0] + 1) + ', ' + (b[1] + 1) + ').');
+      scheduleHintClear(function () { hintPairIdx = null; render(); }, 1800);
+      return true;
+    });
 
     wrap.addEventListener('pointerdown', function (e) {
       const pos = cellFromEvent(e);
@@ -1589,6 +1834,9 @@
 
     const initial = LEVELS[state.difficulty] ? LEVELS[state.difficulty][0] : LEVELS.mudah[0];
     let blocks = initial.map(function (b) { return Object.assign({}, b); });
+    const moveLimit = levelScale(22, 17, 13);
+    let levelLayout = initial.map(function (b) { return Object.assign({}, b); });
+    let hintBlockId = null;
 
     const wrap = document.createElement('div');
     wrap.className = 'ub-board-wrap';
@@ -1597,7 +1845,7 @@
     boardEl.appendChild(wrap);
 
     addControlButton('Reset Posisi', 'bi-arrow-counterclockwise', function () {
-      blocks = initial.map(function (b) { return Object.assign({}, b); });
+      blocks = levelLayout.map(function (b) { return Object.assign({}, b); });
       state.moves = 0;
       updateHud();
       render();
@@ -1652,8 +1900,10 @@
         if (target && target.c + target.len === N) {
           state.score = Math.max(200, 1200 - state.moves * 25 - state.seconds * 2);
           finishGame('won', { message: 'Jalan keluar terbuka! Balok utama berhasil meluncur keluar.' });
+        } else if (state.moves >= moveLimit) {
+          finishGame('lost', { message: 'Batas ' + moveLimit + ' gerakan tercapai. Atur ulang dan buka jalur dengan lebih efisien.' });
         }
-      }
+      } else { loseLife('Balok tidak dapat digeser ke arah itu'); }
     }
 
     function render() {
@@ -1661,7 +1911,7 @@
       const pct = 100 / N;
       blocks.forEach(function (b) {
         const el = document.createElement('div');
-        el.className = 'ub-block' + (b.target ? ' is-target' : '');
+        el.className = 'ub-block' + (b.target ? ' is-target' : '') + (b.id === hintBlockId ? ' is-hint' : '');
         el.style.backgroundColor = b.color;
         el.style.left = (b.c * pct + 0.6) + '%';
         el.style.top = (b.r * pct + 0.6) + '%';
@@ -1695,8 +1945,46 @@
       });
     }
 
+    addHintControl(function () {
+      const target = blocks.find(function (b) { return b.target; });
+      if (!target) { return false; }
+      const blocker = blocks.find(function (b) {
+        return !b.target && b.dir === 'v' && b.c >= target.c + target.len && b.c < N && b.r <= target.r && b.r + b.len > target.r;
+      });
+      hintBlockId = blocker ? blocker.id : target.id;
+      render();
+      setStatus(blocker
+        ? 'Balok yang disorot menghalangi jalur keluar. Geser balok itu ke atas atau bawah.'
+        : 'Jalur keluar tampak terbuka. Geser balok utama ke kanan.');
+      scheduleHintClear(function () { hintBlockId = null; render(); }, 1800);
+      return true;
+    });
+
+    // Scramble with legal reversible moves, preserving a route to the exit.
+    let seed = state.level * 7919 + (state.difficulty === 'sulit' ? 31 : (state.difficulty === 'sedang' ? 17 : 7));
+    function randomIndex(max) {
+      seed = (seed * 48271) % 2147483647;
+      return seed % max;
+    }
+    const scrambleSteps = Math.min(18, Math.max(0, state.level - 1));
+    for (let step = 0; step < scrambleSteps; step++) {
+      const choices = [];
+      blocks.filter(function (b) { return !b.target; }).forEach(function (b) {
+        [-1, 1].forEach(function (delta) {
+          const nr = b.dir === 'v' ? b.r + delta : b.r;
+          const nc = b.dir === 'h' ? b.c + delta : b.c;
+          if (canSlide(b, nr, nc)) { choices.push({ block: b, delta: delta }); }
+        });
+      });
+      if (!choices.length) { break; }
+      const choice = choices[randomIndex(choices.length)];
+      if (choice.block.dir === 'v') { choice.block.r += choice.delta; }
+      else { choice.block.c += choice.delta; }
+    }
+    levelLayout = blocks.map(function (b) { return Object.assign({}, b); });
+
     render();
-    setStatus('Geser balok penghalang agar balok hijau mencapai gerbang kanan.');
+    setStatus('Misi Level ' + state.level + ': buka jalur untuk balok hijau dalam maksimal ' + moveLimit + ' gerakan. Geser balok searah jalurnya.');
     return null;
   }
 
@@ -1705,18 +1993,29 @@
      ========================================================================= */
   function initWordSearch() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Kata'; }
-    const THEMES = {
-      mudah: { label: 'Alam & Tenang', n: 8, words: ['TENANG', 'HUJAN', 'DAUN', 'SENJA', 'ANGIN', 'LANGIT'] },
-      sedang: { label: 'Perasaan & Jiwa', n: 10, words: ['SYUKUR', 'DAMAI', 'LEGA', 'SABAR', 'HANGAT', 'PEDULI', 'PULIH'] },
-      sulit: { label: 'Pengembangan Diri', n: 11, words: ['FOKUS', 'TUMBUH', 'BERANI', 'JUJUR', 'REHAT', 'KREATIF', 'REFLEKSI'] },
+    const WORD_BANK = [
+      { label: 'Alam & Tenang', words: ['TENANG', 'HUJAN', 'DAUN', 'SENJA', 'ANGIN', 'LANGIT', 'BUNGA', 'TEDUH', 'SUNGAI'] },
+      { label: 'Perasaan & Jiwa', words: ['SYUKUR', 'DAMAI', 'LEGA', 'SABAR', 'HANGAT', 'PEDULI', 'PULIH', 'SENANG', 'GELISAH'] },
+      { label: 'Belajar & Tumbuh', words: ['FOKUS', 'TUMBUH', 'BERANI', 'JUJUR', 'REHAT', 'KREATIF', 'REFLEKSI', 'BELAJAR', 'MIMPI'] },
+      { label: 'Teman & Empati', words: ['SAHABAT', 'DENGAR', 'EMPATI', 'BANTU', 'CERITA', 'HARGAI', 'SAPA', 'BERSAMA', 'PEDULI'] },
+      { label: 'Jeda & Sadar', words: ['NAPAS', 'JEDA', 'HADIR', 'RASA', 'SADAR', 'HENING', 'RITME', 'DAMAI', 'REHAT'] },
+      { label: 'Langkah & Tujuan', words: ['LANGKAH', 'USAHA', 'RUTIN', 'TUJUAN', 'MAJU', 'PILIH', 'COBA', 'TEKUN', 'BERANI'] },
+    ];
+    const themeIndex = (state.level - 1) % WORD_BANK.length;
+    const source = WORD_BANK[themeIndex];
+    const wordCount = state.difficulty === 'sulit' ? 7 : (state.difficulty === 'sedang' ? 6 : 5);
+    const rotation = Math.floor((state.level - 1) / WORD_BANK.length) % source.words.length;
+    const theme = {
+      label: source.label,
+      words: source.words.slice(rotation).concat(source.words.slice(0, rotation)).slice(0, wordCount),
     };
-    const theme = THEMES[state.difficulty] || THEMES.mudah;
-    const N = theme.n;
+    const baseSize = state.difficulty === 'sulit' ? 11 : (state.difficulty === 'sedang' ? 9 : 8);
+    const N = Math.min(13, baseSize + Math.floor((state.level - 1) / 10));
     const grid = Array.from({ length: N }, function () { return Array(N).fill(''); });
     const placedWords = [];
-    const dirs = state.difficulty === 'sulit'
+    const dirs = state.level % 3 === 0 || state.difficulty === 'sulit'
       ? [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0]]
-      : [[0, 1], [1, 0], [1, 1]];
+      : [[0, 1], [1, 0], [1, 1], [1, -1]];
 
     theme.words.forEach(function (word) {
       for (let attempt = 0; attempt < 120; attempt++) {
@@ -1757,7 +2056,12 @@
     boardEl.appendChild(gridEl);
 
     let startCell = null;
+    let dragOrigin = null;
+    let dragEnd = null;
+    let suppressClickUntil = 0;
     const foundKeys = new Set();
+    let selectedKeys = new Set();
+    let hintKeys = new Set();
 
     function lineCoords(a, b) {
       const dr = b[0] - a[0], dc = b[1] - a[1];
@@ -1772,7 +2076,7 @@
 
     function checkSelection(a, b) {
       const coords = lineCoords(a, b);
-      if (!coords || coords.length < 2) { return; }
+      if (!coords || coords.length < 2) { return false; }
       const str = coords.map(function ([r, c]) { return grid[r][c]; }).join('');
       const rev = str.split('').reverse().join('');
       const match = placedWords.find(function (w) { return !w.found && (w.word === str || w.word === rev); });
@@ -1787,7 +2091,24 @@
           state.score += Math.max(0, 400 - state.seconds * 2);
           finishGame('won', { message: 'Semua kata tema "' + theme.label + '" berhasil ditemukan!' });
         }
+        return true;
       }
+      loseLife('Rangkaian huruf itu bukan kata target');
+      return false;
+    }
+
+    function cellAtPoint(x, y) {
+      const element = document.elementFromPoint(x, y);
+      const cell = element?.closest?.('.ws-cell');
+      if (!cell || !gridEl.contains(cell)) { return null; }
+      return [Number(cell.dataset.row), Number(cell.dataset.col)];
+    }
+
+    function setDragPreview(end) {
+      dragEnd = end;
+      const coords = dragOrigin && end ? lineCoords(dragOrigin, end) : null;
+      selectedKeys = new Set((coords || []).map(function ([r, c]) { return r + ',' + c; }));
+      render();
     }
 
     function render() {
@@ -1806,25 +2127,79 @@
           const key = r + ',' + c;
           cell.className = 'ws-cell' +
             (foundKeys.has(key) ? ' is-found' : '') +
-            (startCell && startCell[0] === r && startCell[1] === c ? ' is-selected' : '');
+            (selectedKeys.has(key) || (startCell && startCell[0] === r && startCell[1] === c) ? ' is-selected' : '') +
+            (hintKeys.has(key) ? ' is-hint' : '');
+          cell.dataset.row = String(r);
+          cell.dataset.col = String(c);
           cell.textContent = grid[r][c];
-          cell.addEventListener('click', function () {
-            if (!startCell) {
-              startCell = [r, c];
-              render();
-            } else {
-              checkSelection(startCell, [r, c]);
-              startCell = null;
-              render();
-            }
-          });
           gridEl.appendChild(cell);
         }
       }
     }
 
+    gridEl.addEventListener('pointerdown', function (e) {
+      const cell = e.target.closest?.('.ws-cell');
+      if (!cell || state.finished || state.paused || e.button > 0) { return; }
+      e.preventDefault();
+      dragOrigin = [Number(cell.dataset.row), Number(cell.dataset.col)];
+      dragEnd = dragOrigin;
+      selectedKeys = new Set([dragOrigin[0] + ',' + dragOrigin[1]]);
+      try { gridEl.setPointerCapture(e.pointerId); } catch (_) {}
+      render();
+    });
+    gridEl.addEventListener('pointermove', function (e) {
+      if (!dragOrigin) { return; }
+      const end = cellAtPoint(e.clientX, e.clientY);
+      if (end && (!dragEnd || end[0] !== dragEnd[0] || end[1] !== dragEnd[1])) { setDragPreview(end); }
+    });
+    gridEl.addEventListener('pointerup', function (e) {
+      if (!dragOrigin) { return; }
+      const origin = dragOrigin;
+      const end = cellAtPoint(e.clientX, e.clientY) || dragEnd || origin;
+      dragOrigin = null;
+      dragEnd = null;
+      selectedKeys.clear();
+      suppressClickUntil = Date.now() + 350;
+      if (origin[0] !== end[0] || origin[1] !== end[1]) {
+        if (!checkSelection(origin, end)) { setStatus('Belum cocok. Tarik lurus mendatar, tegak, atau diagonal dari awal sampai akhir kata.'); }
+        startCell = null;
+      } else if (startCell) {
+        if (!checkSelection(startCell, origin)) { setStatus('Belum cocok. Coba tarik huruf pertama sampai huruf terakhir kata.'); }
+        startCell = null;
+      } else {
+        startCell = origin;
+        setStatus('Huruf awal dipilih. Tarik ke huruf terakhir, termasuk arah sebaliknya atau diagonal.');
+      }
+      render();
+    });
+    gridEl.addEventListener('pointercancel', function () {
+      dragOrigin = null;
+      dragEnd = null;
+      selectedKeys.clear();
+      render();
+    });
+    gridEl.addEventListener('click', function (e) {
+      if (Date.now() < suppressClickUntil || e.detail !== 0) { return; }
+      const cell = e.target.closest?.('.ws-cell');
+      if (!cell) { return; }
+      const pos = [Number(cell.dataset.row), Number(cell.dataset.col)];
+      if (!startCell) { startCell = pos; }
+      else { checkSelection(startCell, pos); startCell = null; }
+      render();
+    });
+
+    addHintControl(function () {
+      const word = placedWords.find(function (item) { return !item.found; });
+      if (!word) { return false; }
+      hintKeys = new Set(word.coords.map(function ([r, c]) { return r + ',' + c; }));
+      render();
+      setStatus('Petunjuk: sorotan menunjukkan posisi kata ' + word.word + '.');
+      scheduleHintClear(function () { hintKeys.clear(); render(); }, 1800);
+      return true;
+    });
+
     render();
-    setStatus('Tema: <strong>' + theme.label + '</strong>. Ketuk huruf awal lalu huruf akhir kata.');
+    setStatus('Tema: <strong>' + theme.label + '</strong>. Tarik lurus mendatar, tegak, atau diagonal dari huruf awal ke akhir; bisa juga ketuk awal lalu akhir.');
     return null;
   }
 
@@ -1833,7 +2208,8 @@
      ========================================================================= */
   function initColorSort() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Tuang'; }
-    const numColors = state.difficulty === 'sulit' ? 7 : (state.difficulty === 'sedang' ? 5 : 4);
+    const baseColors = state.difficulty === 'sulit' ? 7 : (state.difficulty === 'sedang' ? 5 : 4);
+    const numColors = Math.min(7, baseColors + Math.floor((state.level - 1) / 5));
     const PALETTE = ['#4f7d58', '#d9a53a', '#c0645a', '#6f8faf', '#9a8fb5', '#5e9c9a', '#b58b6b'];
     const CAP = 4;
 
@@ -1850,6 +2226,7 @@
 
     const undoStack = [];
     let selected = null;
+    let hintTubes = [];
     const rack = document.createElement('div');
     rack.className = 'cs-rack';
     boardEl.appendChild(rack);
@@ -1893,7 +2270,7 @@
       rack.innerHTML = '';
       tubes.forEach(function (tube, idx) {
         const el = document.createElement('div');
-        el.className = 'cs-tube' + (selected === idx ? ' is-selected' : '') + (isTubeDone(tube) ? ' is-complete' : '');
+        el.className = 'cs-tube' + (selected === idx ? ' is-selected' : '') + (isTubeDone(tube) ? ' is-complete' : '') + (hintTubes.includes(idx) ? ' is-hint' : '');
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', 'Tabung ' + (idx + 1));
         tube.forEach(function (color) {
@@ -1910,7 +2287,7 @@
             selected = null;
           } else {
             if (!pour(selected, idx)) {
-              setStatus('Cairan hanya dapat dituang ke wadah kosong atau warna atas yang sama.');
+              loseLife('Cairan hanya bisa dituang ke tabung kosong atau warna yang sama');
             }
             selected = null;
           }
@@ -1920,8 +2297,23 @@
       });
     }
 
+    addHintControl(function () {
+      let move = null;
+      for (let from = 0; from < tubes.length && !move; from++) {
+        for (let to = 0; to < tubes.length && !move; to++) {
+          if (canPour(from, to)) { move = [from, to]; }
+        }
+      }
+      if (!move) { return false; }
+      hintTubes = move;
+      render();
+      setStatus('Mulai dari tabung ' + (move[0] + 1) + ', lalu tuang ke tabung ' + (move[1] + 1) + '.');
+      scheduleHintClear(function () { hintTubes = []; render(); }, 1800);
+      return true;
+    });
+
     render();
-    setStatus('Ketuk tabung sumber lalu tabung tujuan untuk mengelompokkan warna.');
+    setStatus('Misi Level ' + state.level + ': kelompokkan ' + numColors + ' warna ke tabung yang seragam. Ketuk sumber lalu tujuan.');
     return null;
   }
 
@@ -1931,8 +2323,10 @@
   function initSnake() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Panjang'; }
     const N = 16;
-    const targetLen = levelScale(8, 12, 16);
-    const speedMs = state.difficulty === 'sulit' ? 115 : (state.difficulty === 'sedang' ? 160 : 210);
+    const targetFoods = levelScale(3, 6, 10);
+    const baseSpeed = state.difficulty === 'sulit' ? 115 : (state.difficulty === 'sedang' ? 160 : 210);
+    const speedMs = Math.max(85, baseSpeed - Math.floor((state.level - 1) / 4) * 8);
+    const obstacleCount = Math.floor((state.level - 1) / 5);
     const canvas = document.createElement('canvas');
     canvas.className = 'snk-canvas';
     canvas.width = 320;
@@ -1951,6 +2345,11 @@
     const ctx = canvas.getContext('2d');
     const cell = canvas.width / N;
     let snake = [{ x: 7, y: 8 }, { x: 6, y: 8 }, { x: 5, y: 8 }];
+    const obstacles = [];
+    for (let i = 0; i < obstacleCount; i++) {
+      const rock = { x: 2 + ((state.level * 3 + i * 5) % 12), y: 2 + ((state.level * 7 + i * 3) % 12) };
+      if (!snake.some(function (segment) { return segment.x === rock.x && segment.y === rock.y; })) { obstacles.push(rock); }
+    }
     let dir = { x: 1, y: 0 };
     let nextDir = { x: 1, y: 0 };
     let food = { x: 12, y: 8 };
@@ -1959,7 +2358,7 @@
       let candidate;
       do {
         candidate = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
-      } while (snake.some(function (s) { return s.x === candidate.x && s.y === candidate.y; }));
+      } while (snake.some(function (s) { return s.x === candidate.x && s.y === candidate.y; }) || obstacles.some(function (rock) { return rock.x === candidate.x && rock.y === candidate.y; }));
       food = candidate;
     }
 
@@ -1984,6 +2383,12 @@
       ctx.beginPath();
       ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell * 0.36, 0, Math.PI * 2);
       ctx.fill();
+      obstacles.forEach(function (rock) {
+        ctx.fillStyle = '#b58b6b';
+        ctx.beginPath();
+        ctx.roundRect(rock.x * cell + 2, rock.y * cell + 2, cell - 4, cell - 4, 4);
+        ctx.fill();
+      });
       // Ular
       snake.forEach(function (seg, i) {
         ctx.fillStyle = i === 0 ? '#cfe0c8' : '#82977a';
@@ -1998,8 +2403,17 @@
       dir = nextDir;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
       if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N ||
-          snake.some(function (s) { return s.x === head.x && s.y === head.y; })) {
-        finishGame('lost', { message: 'Ular menabrak dinding atau tubuhnya sendiri.' });
+          snake.some(function (s) { return s.x === head.x && s.y === head.y; }) ||
+          obstacles.some(function (rock) { return rock.x === head.x && rock.y === head.y; })) {
+        if (!loseLife('Ular menabrak dinding, batu, atau tubuhnya sendiri')) {
+          window.clearInterval(intervalId);
+          return;
+        }
+        snake = [{ x: 7, y: 8 }, { x: 6, y: 8 }, { x: 5, y: 8 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        spawnFood();
+        draw();
         return;
       }
       snake.unshift(head);
@@ -2007,6 +2421,12 @@
         state.moves++;
         state.score += state.difficulty === 'sulit' ? 30 : (state.difficulty === 'sedang' ? 20 : 15);
         updateHud();
+        if (state.moves >= targetFoods) {
+          draw();
+          window.clearInterval(intervalId);
+          finishGame('won', { message: 'Target Level ' + state.level + ' tercapai: ' + targetFoods + ' buah dikumpulkan.' });
+          return;
+        }
         spawnFood();
       } else {
         snake.pop();
@@ -2040,9 +2460,24 @@
       btn.addEventListener('click', function () { setDir(btn.dataset.dir); });
     });
 
+    addHintControl(function () {
+      const head = snake[0];
+      const dx = food.x - head.x, dy = food.y - head.y;
+      const options = Math.abs(dx) >= Math.abs(dy)
+        ? [dx >= 0 ? 'right' : 'left', dy >= 0 ? 'down' : 'up']
+        : [dy >= 0 ? 'down' : 'up', dx >= 0 ? 'right' : 'left'];
+      const reverse = dir.x > 0 ? 'left' : (dir.x < 0 ? 'right' : (dir.y > 0 ? 'up' : 'down'));
+      const direction = options.find(function (name) { return name !== reverse; }) || options[0];
+      const button = dpad.querySelector('[data-dir="' + direction + '"]');
+      button?.classList.add('is-hint');
+      setStatus('Makanan berada di arah ' + ({ up: 'atas', down: 'bawah', left: 'kiri', right: 'kanan' }[direction]) + '.');
+      scheduleHintClear(function () { button?.classList.remove('is-hint'); }, 1800);
+      return true;
+    });
+
     spawnFood();
     draw();
-    setStatus('Gunakan tombol panah / WASD / swipe / pad arah untuk menggerakkan ular.');
+    setStatus('Misi Level ' + state.level + ': kumpulkan ' + targetFoods + ' buah; hindari ' + obstacles.length + ' batu dan dinding. Arah: panah/WASD, D-pad, atau swipe.');
     return function () {
       window.clearInterval(intervalId);
       window.removeEventListener('keydown', onKey);
@@ -2090,7 +2525,23 @@
     boardEl.innerHTML = '<div class="rr-detective"><div class="rr-detective-case"><span>Bab ' + (chapter + 1) + ' · ' + chapters[chapter] + '</span><h3>' + item[0] + '</h3><p>' + item[1] + '</p></div><div class="rr-detective-clues"><strong>Petunjuk kasus</strong><div>' + item[2].map(function (clue) { return '<button type="button" class="rr-detective-clue">' + clue + '</button>'; }).join('') + '</div></div><div class="rr-detective-question"><strong>Analisis kasus ' + level + '</strong><p>' + item[3] + '</p><div class="rr-detective-options">' + item[4].map(function (option, index) { return '<button type="button" data-option="' + index + '">' + option + '</button>'; }).join('') + '</div></div><div class="rr-detective-feedback" aria-live="polite"></div></div>';
     let solved = false;
     let opened = 0;
-    boardEl.querySelectorAll('.rr-detective-clue').forEach(function (button) { button.addEventListener('click', function () { if (button.classList.contains('is-open')) return; button.classList.add('is-open'); opened++; state.moves++; updateHud(); window.RRGameAudio?.sfx('hint'); }); });
+    function openClue(button) {
+      if (!button || button.classList.contains('is-open')) { return false; }
+      button.classList.add('is-open');
+      opened++;
+      state.moves++;
+      updateHud();
+      window.RRGameAudio?.sfx('hint');
+      return true;
+    }
+    boardEl.querySelectorAll('.rr-detective-clue').forEach(function (button) { button.addEventListener('click', function () { openClue(button); }); });
+    addHintControl(function () {
+      const clue = Array.from(boardEl.querySelectorAll('.rr-detective-clue')).find(function (button) { return !button.classList.contains('is-open'); });
+      if (!clue) { return false; }
+      openClue(clue);
+      setStatus('Satu petunjuk kasus dibuka. Bandingkan informasi ini dengan dugaanmu.');
+      return true;
+    });
     boardEl.querySelectorAll('.rr-detective-options button').forEach(function (button) { button.addEventListener('click', function () {
       if (solved) return;
       state.moves++;
@@ -2109,6 +2560,7 @@
         feedback.textContent = 'Coba periksa kembali petunjuk. Apa yang benar-benar diketahui, dan apa yang masih perlu ditanyakan?';
         state.score = Math.max(0, state.score - 10);
         updateHud();
+        loseLife('Pilihan itu belum sesuai dengan bukti kasus');
         window.RRGameAudio?.sfx('hint');
       }
     }); });

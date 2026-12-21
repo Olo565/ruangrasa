@@ -91,7 +91,10 @@
     function tick() {
       if (pref.muted || pref.music_volume <= 0 || document.hidden) { return; }
       const n = theme.notes[bgmStep % theme.notes.length];
-      const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.025 : 0.055);
+      // Keep the slider useful across its full range. The previous ceiling of
+      // 0.055 made even 100% sound very quiet on phone and laptop speakers.
+      // Square-wave themes stay lower to avoid harsh peaks.
+      const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.07 : 0.16);
       tone(n, (theme.tempo / 1000) * 0.88, theme.wave, baseVol, 0);
       if (bgmStep % 4 === 0) {
         tone(n * 0.5, (theme.tempo / 1000) * 1.9, 'sine', baseVol * 0.7, 0);

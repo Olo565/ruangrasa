@@ -14,11 +14,14 @@
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
      data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
      data-max-level="{{ $maxLevel }}"
+     data-initial-difficulty="{{ $activeDifficulty }}"
      data-initial-level="{{ $initialLevel }}"
      data-highest-unlocked="{{ (int) $progress->highest_unlocked_level }}"
      data-highest-completed="{{ (int) $progress->highest_completed_level }}"
      data-best-score="{{ $bestOverall }}"
      data-completions='@json($levelCompletions)'
+     data-completions-by-difficulty='@json($completionsByDifficulty)'
+     data-difficulty-progress='@json($difficultyProgress)'
      data-start-url="{{ $startUrl }}"
      data-save-url="{{ $saveUrl }}"
      data-audio-url="{{ $audioPrefUrl }}"
@@ -82,7 +85,7 @@
                     <div class="rr-game-diff-group" role="group" aria-label="Pilih mode kesulitan">
                         @foreach ($game['difficulties'] as $dKey => $dLabel)
                             <button type="button"
-                                    class="rr-game-diff-btn {{ $loop->first ? 'is-active' : '' }}"
+                                    class="rr-game-diff-btn {{ $dKey === $activeDifficulty ? 'is-active' : '' }}"
                                     data-difficulty="{{ $dKey }}">
                                 {{ $dLabel }}
                             </button>
@@ -99,7 +102,7 @@
                 </div>
 
                 {{-- HUD Skor / Level / Rekor / Waktu --}}
-                <div class="rr-game-hud rr-game-hud-5" aria-live="polite">
+                <div class="rr-game-hud rr-game-hud-6" aria-live="polite">
                     <div class="rr-game-hud-item">
                         <span>Level</span>
                         <strong id="hud-level">{{ $initialLevel }}/{{ $maxLevel }}</strong>
@@ -120,6 +123,10 @@
                         <span>Waktu</span>
                         <strong id="hud-time">00:00</strong>
                     </div>
+                    <div class="rr-game-hud-item rr-game-lives-item">
+                        <span>Nyawa</span>
+                        <strong id="hud-lives" aria-live="polite">3</strong>
+                    </div>
                 </div>
 
                 {{-- Bar status / kontrol tambahan game --}}
@@ -127,6 +134,20 @@
                     <span id="game-status-text" class="small text-muted">Pilih level atau tekan <strong>Mulai</strong> untuk bermain.</span>
                     <div id="game-extra-controls" class="d-flex flex-wrap gap-2"></div>
                 </div>
+
+                <div class="rr-game-controls-guide" aria-label="Cara mengontrol permainan">
+                    <span><i class="bi bi-phone me-1" aria-hidden="true"></i><strong>HP:</strong> <span id="game-touch-guide">Sentuh, ketuk, atau geser sesuai permainan.</span></span>
+                    <span><i class="bi bi-laptop me-1" aria-hidden="true"></i><strong>Laptop:</strong> <span id="game-desktop-guide">Gunakan mouse atau keyboard sesuai permainan.</span></span>
+                </div>
+
+                <section class="rr-game-rank" aria-live="polite" aria-label="Peringkat game ini">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div><span class="small text-muted d-block">Peringkat Game Ini</span><strong id="game-rank-title">Peringkat {{ $gameRank['number'] }} · {{ $gameRank['title'] }}</strong></div>
+                        <span class="rr-game-rank-points"><i class="bi bi-stars me-1" aria-hidden="true"></i><span id="game-rank-points">{{ $gameRank['points'] }}</span> poin</span>
+                    </div>
+                    <div class="rr-game-rank-track" role="progressbar" aria-label="Progres menuju peringkat berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $gameRank['progress_percent'] }}"><span id="game-rank-progress" style="width: {{ $gameRank['progress_percent'] }}%"></span></div>
+                    <span id="game-rank-next" class="small text-muted">{{ $gameRank['next_title'] ? $gameRank['points_to_next'].' poin lagi menuju '.$gameRank['next_title'] : 'Peringkat tertinggi tercapai' }}</span>
+                </section>
 
                 {{-- Peta Pemilihan Level (Grid Berjenjang) --}}
                 <div id="game-level-map" class="rr-level-map mb-3" hidden>

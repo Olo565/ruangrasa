@@ -4,6 +4,28 @@
 
   const fallbackEngineUrl = new URL('minigames.js', document.currentScript?.src || window.location.href).href;
   let enginePromise = null;
+  let launcherPlaceholder = null;
+
+  function placeMusicLauncher(gameRoot) {
+    const launcher = document.getElementById('music-player-launcher');
+    if (!launcher) { return; }
+    if (gameRoot) {
+      if (!launcherPlaceholder && launcher.parentNode) {
+        launcherPlaceholder = document.createComment('RuangRasa music launcher position');
+        launcher.parentNode.insertBefore(launcherPlaceholder, launcher);
+      }
+      const controls = gameRoot.querySelector('.rr-game-topbar .d-flex.align-items-center.gap-2');
+      if (controls && launcher.parentNode !== controls) { controls.appendChild(launcher); }
+      launcher.classList.add('rr-player-launcher-game-inline');
+      return;
+    }
+    if (launcherPlaceholder?.parentNode) {
+      launcherPlaceholder.parentNode.insertBefore(launcher, launcherPlaceholder);
+      launcherPlaceholder.remove();
+      launcherPlaceholder = null;
+    }
+    launcher.classList.remove('rr-player-launcher-game-inline');
+  }
 
   function loadEngine() {
     if (window.RRMiniGameBoot) {
@@ -59,7 +81,9 @@
   }
 
   function syncGamePage() {
-    if (document.getElementById('rr-game-root')) {
+    const gameRoot = document.getElementById('rr-game-root');
+    placeMusicLauncher(gameRoot);
+    if (gameRoot) {
       loadEngine().catch(function () {});
     } else {
       window.RRMiniGameDestroy?.();

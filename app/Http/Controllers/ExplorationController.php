@@ -52,7 +52,10 @@ class ExplorationController extends Controller
             ->orderByDesc('played_at')
             ->limit(6)
             ->get();
-        $gameProgressMap = $user->miniGameProgress()->get()->keyBy('game_slug');
+        $gameProgressMap = $user->miniGameProgress()->get()->groupBy('game_slug')->map(fn ($rows) => (object) [
+            'highest_unlocked_level' => $rows->max('highest_unlocked_level'),
+            'highest_completed_level' => $rows->max('highest_completed_level'),
+        ]);
 
         // 3. Tantangan Harian (Asia/Jakarta)
         $todayChallenges = $service->todayChallenges($today);

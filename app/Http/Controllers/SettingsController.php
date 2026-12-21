@@ -162,6 +162,7 @@ class SettingsController extends Controller
             ])->all(),
             'progres_game' => $user->miniGameProgress()->get()->map(fn ($p) => [
                 'game' => $p->game_slug,
+                'kesulitan' => $p->difficulty,
                 'level_tertinggi_terbuka' => $p->highest_unlocked_level,
                 'level_tertinggi_selesai' => $p->highest_completed_level,
                 'skor_tertinggi' => $p->best_score,

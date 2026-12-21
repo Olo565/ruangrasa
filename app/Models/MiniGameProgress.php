@@ -10,7 +10,7 @@ class MiniGameProgress extends Model
     protected $table = 'mini_game_progress';
 
     protected $fillable = [
-        'game_slug', 'highest_unlocked_level', 'highest_completed_level',
+        'game_slug', 'difficulty', 'highest_unlocked_level', 'highest_completed_level',
         'last_level', 'best_score', 'total_plays', 'total_wins',
         'total_duration_seconds', 'last_played_at',
     ];

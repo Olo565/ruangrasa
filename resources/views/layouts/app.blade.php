@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }}">
+<body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}">
 @php
     $main = [
         ['dashboard', 'Beranda', 'bi-house', 'dashboard'],

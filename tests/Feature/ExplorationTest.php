@@ -235,7 +235,8 @@ class ExplorationTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('record.is_high_score', true)
-            ->assertJsonPath('record.score', 90);
+            ->assertJsonPath('record.score', 90)
+            ->assertJsonStructure(['ranking' => ['number', 'total_ranks', 'title', 'points', 'progress_percent']]);
 
         // Replaying the same token must fail (single-use)
         $this->actingAs($user)
@@ -257,6 +258,59 @@ class ExplorationTest extends TestCase
         ]);
         $this->assertTrue($user->userAchievements()->whereHas('achievement', fn ($q) => $q->where('slug', 'game-pertama'))->exists());
         $this->assertTrue($user->userAchievements()->whereHas('achievement', fn ($q) => $q->where('slug', 'skor-tertinggi-baru'))->exists());
+    }
+
+    public function test_game_difficulty_progress_is_independent_and_lives_set_stars(): void
+    {
+        $user = User::factory()->create();
+
+        $easySession = $this->actingAs($user)
+            ->postJson(route('exploration.games.start', 'snake'), ['difficulty' => 'mudah', 'level' => 1])
+            ->assertOk()
+            ->json('session_token');
+
+        $this->postJson(route('exploration.games.save', 'snake'), [
+            'session_token' => $easySession,
+            'difficulty' => 'mudah',
+            'score' => 30,
+            'outcome' => 'won',
+            'duration_seconds' => 4,
+            'moves' => 2,
+            'level' => 1,
+            'lives_remaining' => 2,
+        ])->assertOk()
+            ->assertJsonPath('record.stars', 2)
+            ->assertJsonPath('progress.highest_unlocked_level', 2)
+            ->assertJsonPath('ranking.number', 1);
+
+        $this->postJson(route('exploration.games.start', 'snake'), ['difficulty' => 'sedang', 'level' => 2])
+            ->assertStatus(422)
+            ->assertJsonPath('highest_unlocked_level', 1);
+
+        $this->postJson(route('exploration.games.start', 'snake'), ['difficulty' => 'sedang', 'level' => 1])
+            ->assertOk()
+            ->assertJsonPath('difficulty', 'sedang')
+            ->assertJsonPath('level', 1);
+
+        $this->assertDatabaseHas('mini_game_progress', [
+            'user_id' => $user->id,
+            'game_slug' => 'snake',
+            'difficulty' => 'mudah',
+            'highest_unlocked_level' => 2,
+        ]);
+        $this->assertDatabaseHas('mini_game_progress', [
+            'user_id' => $user->id,
+            'game_slug' => 'snake',
+            'difficulty' => 'sedang',
+            'highest_unlocked_level' => 1,
+        ]);
+        $this->assertDatabaseHas('mini_game_level_completions', [
+            'user_id' => $user->id,
+            'game_slug' => 'snake',
+            'difficulty' => 'mudah',
+            'level' => 1,
+            'stars' => 2,
+        ]);
     }
 
     public function test_daily_challenges_rotate_in_asia_jakarta_and_complete_safely(): void
