@@ -29,7 +29,14 @@
           reject(new Error('Modul game tidak menyediakan fungsi mulai.'));
           return;
         }
-        window.RRMiniGameBoot();
+        try {
+          window.RRMiniGameBoot();
+        } catch (error) {
+          console.error('[RuangRasa game bootstrap]', error);
+          enginePromise = null;
+          reject(error);
+          return;
+        }
         const currentStart = document.getElementById('game-start-btn');
         if (currentStart) { currentStart.disabled = false; }
         resolve();
@@ -40,11 +47,12 @@
       };
       document.head.appendChild(script);
     });
-    enginePromise.catch(function () {
+    enginePromise.catch(function (error) {
+      console.error('[RuangRasa game module]', error);
       const root = document.getElementById('rr-game-root');
       const status = document.getElementById('game-status-text');
       const start = document.getElementById('game-start-btn');
-      if (start) { start.disabled = true; }
+      if (start) { start.disabled = false; }
       if (root && status) { status.textContent = 'Game gagal dimuat. Periksa koneksi lalu buka game kembali.'; }
     });
     return enginePromise;

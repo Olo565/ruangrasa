@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Auth\SessionGuard;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -142,6 +143,86 @@ class AuthenticationTest extends TestCase
 
         $this->post('/keluar')->assertRedirect('/');
         $this->assertGuest();
+    }
+
+    public function test_remember_me_issues_a_persistent_httponly_cookie(): void
+    {
+        $user = User::factory()->create(['email' => 'remember@example.com']);
+        $cookieName = 'remember_web_'.sha1(SessionGuard::class);
+
+        $response = $this->post('/masuk', [
+            'email' => $user->email,
+            'password' => UserFactory::TEST_PASSWORD,
+            'remember' => '1',
+        ])->assertRedirect('/dashboard');
+
+        $cookie = $response->getCookie($cookieName, false);
+        $this->assertNotNull($cookie, 'Laravel should issue its encrypted remember recaller cookie.');
+        $this->assertGreaterThan(now()->timestamp, $cookie->getExpiresTime());
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertNotEmpty($user->fresh()->getRememberToken());
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_remember_cookie_restores_authentication_without_the_session_cookie(): void
+    {
+        $user = User::factory()->create(['email' => 'remember-restore@example.com']);
+        $cookieName = 'remember_web_'.sha1(SessionGuard::class);
+
+        $login = $this->post('/masuk', [
+            'email' => $user->email,
+            'password' => UserFactory::TEST_PASSWORD,
+            'remember' => '1',
+        ])->assertRedirect('/dashboard');
+        $rememberCookie = $login->getCookie($cookieName, false);
+        $this->assertNotNull($rememberCookie);
+
+        // Model a fresh browser session: the session cookie is absent, while the
+        // persistent Laravel recaller cookie remains available to the browser.
+        auth()->forgetGuards();
+        $this->withCookie(config('session.cookie'), '')
+            ->withCookie($cookieName, $rememberCookie->getValue())
+            ->get('/dashboard')
+            ->assertOk();
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_login_without_remember_does_not_issue_a_persistent_auth_cookie(): void
+    {
+        $user = User::factory()->create(['email' => 'session-only@example.com']);
+        $originalToken = $user->getRememberToken();
+        $cookieName = 'remember_web_'.sha1(SessionGuard::class);
+
+        $response = $this->post('/masuk', [
+            'email' => $user->email,
+            'password' => UserFactory::TEST_PASSWORD,
+        ])->assertRedirect('/dashboard');
+
+        $this->assertNull($response->getCookie($cookieName, false));
+        $this->assertSame($originalToken, $user->fresh()->getRememberToken());
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_logout_clears_remember_cookie_and_rotates_its_token(): void
+    {
+        $user = User::factory()->create(['email' => 'remember-logout@example.com']);
+        $cookieName = 'remember_web_'.sha1(SessionGuard::class);
+
+        $login = $this->post('/masuk', [
+            'email' => $user->email,
+            'password' => UserFactory::TEST_PASSWORD,
+            'remember' => '1',
+        ])->assertRedirect('/dashboard');
+        $oldToken = $user->fresh()->getRememberToken();
+        $this->assertNotEmpty($oldToken);
+
+        $logout = $this->withCookie($cookieName, $login->getCookie($cookieName)->getValue())
+            ->post('/keluar')->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertNotSame($oldToken, $user->fresh()->getRememberToken());
+        $logout->assertCookieExpired($cookieName);
     }
 
     public function test_unverified_user_must_verify_before_using_the_app(): void

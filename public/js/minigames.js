@@ -358,6 +358,14 @@
 
   function sfx(name) { audio?.sfx?.(name); }
 
+  function updateOverlayStartLabel() {
+    if (overlayTitle) { overlayTitle.textContent = (root.dataset.gameTitle || slug) + ' · Level ' + state.level; }
+    if (overlayDesc) { overlayDesc.textContent = 'Tantangan level ' + state.level + ' siap dimainkan.'; }
+    if (overlayPrimaryBtn && overlayPrimaryBtn.dataset.mode === 'start') {
+      overlayPrimaryBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Mulai Level ' + state.level;
+    }
+  }
+
   async function startGame(selectedLevel) {
     cleanupCurrent();
     state.score = 0;
@@ -386,12 +394,33 @@
       setStatus('Permainan tidak ditemukan.');
       return;
     }
-    audio?.unlock?.();
-    audio?.applyPreferences?.(audioPref);
-    audio?.startMusic?.(audioTheme);
-    sfx('start');
-    state.cleanupFn = launcher() || null;
-    startTimer();
+    try {
+      audio?.unlock?.();
+      audio?.applyPreferences?.(audioPref);
+      audio?.startMusic?.(audioTheme);
+      sfx('start');
+      state.cleanupFn = launcher() || null;
+      if (!boardEl || boardEl.childElementCount === 0) {
+        throw new Error('Renderer tidak menambahkan objek permainan ke papan.');
+      }
+      startTimer();
+    } catch (error) {
+      console.error('[RuangRasa game render]', slug, 'level', state.level, error);
+      cleanupCurrent();
+      state.running = false;
+      state.finished = true;
+      audio?.stopMusic?.();
+      setStatus('Game tidak berhasil menampilkan papan. Coba ulangi level ini.');
+      showOverlay({
+        title: 'Game belum siap dimainkan',
+        desc: 'Komponen permainan gagal dirender. Coba ulangi level ini; jika tetap terjadi, laporkan nama game dan levelnya.',
+        icon: 'bi-exclamation-triangle',
+        btnHtml: '<i class="bi bi-arrow-repeat me-1"></i>Coba Lagi',
+        mode: 'restart',
+      });
+      if (pauseBtn) { pauseBtn.disabled = true; }
+      return;
+    }
     state.sessionToken = await requestSession();
     if (!state.sessionToken && saveUrl) {
       // keep playable locally, but warn softly

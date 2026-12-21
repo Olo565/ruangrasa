@@ -134,6 +134,9 @@ class ExplorationTest extends TestCase
         $user = User::factory()->create();
         $games = MiniGameCatalog::all();
         $this->assertCount(11, $games);
+        foreach ($games as $game) {
+            $this->assertSame(30, $game['max_level'], $game['title'].' should retain its 30-level catalog target.');
+        }
 
         $this->actingAs($user)
             ->get(route('exploration.games.index'))
@@ -166,8 +169,21 @@ class ExplorationTest extends TestCase
                 ->get(route('exploration.games.show', $game['slug']))
                 ->assertOk()
                 ->assertSee($game['title'])
+                ->assertSee('id="game-board"', false)
+                ->assertSee('data-module-url=', false)
                 ->assertSee('Petunjuk Bermain');
         }
+    }
+
+    public function test_game_page_exposes_a_lazy_module_url_for_spa_navigation(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('exploration.games.show', 'block-puzzle'))
+            ->assertOk()
+            ->assertSee('data-module-url=', false)
+            ->assertSee('js/game-loader.js');
     }
 
     public function test_mini_game_session_score_validation_and_user_isolation(): void
