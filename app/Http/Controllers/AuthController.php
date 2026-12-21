@@ -188,9 +188,11 @@ class AuthController extends Controller
                     'name' => Str::limit(trim((string) ($profile['name'] ?? '')) ?: Str::before($email, '@'), 100, ''),
                     'email' => $email,
                     'password' => Str::random(48),
+                ]);
+                $user->forceFill([
                     'password_set' => false,
                     'google_id' => $googleId,
-                ]);
+                ])->save();
                 $user->setting();
             }
         }

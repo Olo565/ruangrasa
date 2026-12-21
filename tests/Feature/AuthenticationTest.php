@@ -17,6 +17,24 @@ use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
+    public function test_user_mass_assignment_cannot_set_authentication_or_storage_fields(): void
+    {
+        $user = new User([
+            'name' => 'Mass Assignment',
+            'email' => 'mass-assignment@example.test',
+            'password' => 'Valid-password-123',
+            'email_verified_at' => now(),
+            'google_id' => 'untrusted-google-id',
+            'password_set' => false,
+            'profile_photo_path' => 'users/other/private.jpg',
+        ]);
+
+        $this->assertNull($user->email_verified_at);
+        $this->assertNull($user->google_id);
+        $this->assertNull($user->password_set);
+        $this->assertNull($user->profile_photo_path);
+    }
+
     use RefreshDatabase;
 
     public function test_guest_is_redirected_to_login(): void

@@ -41,11 +41,48 @@ class PageTest extends TestCase
             ->assertDontSee('rel="canonical"', false);
     }
 
+    public function test_public_indexable_pages_have_unique_complete_metadata_and_valid_json_ld(): void
+    {
+        $paths = ['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi', '/rating-ulasan'];
+        $titles = [];
+        $descriptions = [];
+
+        foreach ($paths as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $document = new \DOMDocument();
+            $this->assertTrue(@$document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
+            $xpath = new \DOMXPath($document);
+            $title = trim($xpath->evaluate('string(//title)'));
+            $description = trim($xpath->evaluate('string(//meta[@name="description"]/@content)'));
+            $canonical = trim($xpath->evaluate('string(//link[@rel="canonical"]/@href)'));
+
+            $this->assertNotSame('', $title, $path.' must have a title.');
+            $this->assertNotSame('', $description, $path.' must have a description.');
+            $this->assertGreaterThanOrEqual(60, mb_strlen($description));
+            $this->assertSame($path, parse_url($canonical, PHP_URL_PATH));
+            $this->assertSame(1, $xpath->query('//h1')->length, $path.' must have one primary heading.');
+            $this->assertSame(0, $xpath->query('//script[contains(@src, "minigames.js")] | //script[contains(@src, "game-audio.js")]')->length);
+            $this->assertSame('index,follow,max-image-preview:large', $xpath->evaluate('string(//meta[@name="robots"]/@content)'));
+
+            foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
+                $schema = json_decode($script->textContent, true);
+                $this->assertSame(JSON_ERROR_NONE, json_last_error(), $path.' has invalid JSON-LD.');
+                $this->assertIsArray($schema);
+            }
+            $titles[] = $title;
+            $descriptions[] = $description;
+        }
+
+        $this->assertCount(count($paths), array_unique($titles), 'Public page titles must be unique.');
+        $this->assertCount(count($paths), array_unique($descriptions), 'Public page descriptions must be unique.');
+    }
+
     public function test_public_pages_include_organization_schema(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('"@type":"Organization"', str_replace([' ', "\n"], '', $html));
+        $this->assertStringContainsString('"@type":"WebApplication"', str_replace([' ', "\n"], '', $html));
         $this->assertStringContainsString('"@type":"FAQPage"', str_replace([' ', "\n"], '', $html));
         $this->assertStringNotContainsString('Jurnal Emosi dan Refleksi Diri | RuangRasa', $html);
         $this->get('/masuk')->assertHeader('X-Robots-Tag', 'noindex, nofollow');

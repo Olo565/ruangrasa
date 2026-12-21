@@ -35,7 +35,7 @@ class ReviewsTest extends TestCase
             ->assertSee('Pengalaman yang menyenangkan.')
             ->assertSee('Teman RuangRasa')
             ->assertDontSee('Nama Asli Privat')
-            ->assertSee('<title>Rating dan Ulasan | RuangRasa</title>', false)
+            ->assertSee('<title>Rating dan Ulasan RuangRasa: Suara Komunitas</title>', false)
             ->assertDontSee('AggregateRating')
             ->assertSee('rel="canonical"', false)
             ->assertHeaderMissing('X-Robots-Tag');
@@ -133,6 +133,16 @@ class ReviewsTest extends TestCase
         );
 
         $this->assertSame(5, $first->fresh()->rating);
+    }
+
+    public function test_untrusted_review_sort_input_falls_back_to_allowlisted_default(): void
+    {
+        $payload = "latest' OR 1=1 --";
+
+        $response = $this->get(route('reviews.index', ['sort' => $payload]))->assertOk();
+
+        $this->assertStringContainsString('<option value="latest" selected', $response->getContent());
+        $this->assertStringNotContainsString($payload, $response->getContent());
     }
 
     public function test_like_is_idempotent_can_be_removed_and_cannot_be_given_to_own_review(): void

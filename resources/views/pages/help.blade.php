@@ -1,6 +1,6 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
-@section('title', 'Bantuan')
-@section('meta_description', 'Temukan panduan menggunakan RuangRasa, Teman Curhat, check-in perasaan, jurnal, dan musik pendamping.')
+@section('title', 'Bantuan RuangRasa: Panduan Curhat, Jurnal, dan Check-in')
+@section('meta_description', 'Panduan memakai RuangRasa: Teman Curhat AI, check-in perasaan, jurnal emosi, musik pendamping, dan pengaturan akun.')
 @section('content')
 <div class="rr-prose">
     @include('partials.public-breadcrumbs')

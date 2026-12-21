@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="RuangRasa">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/icon-192.png') }}">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 @php
     $seoRouteName = request()->route()?->getName();
     $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal', 'reviews.index'];
@@ -26,7 +28,7 @@
         'about' => 'AboutPage',
         'privacy' => 'WebPage',
         'help' => 'WebPage',
-        'guide.journal' => 'TechArticle',
+        'guide.journal' => 'WebPage',
         'reviews.index' => 'WebPage',
         default => 'WebPage',
     };
@@ -59,16 +61,36 @@
             'name' => $seoTitle,
             'headline' => $seoBaseTitle,
             'description' => $seoDescription,
+            'image' => $seoImage,
             'inLanguage' => 'id-ID',
             'isPartOf' => ['@id' => $seoWebsiteUrl.'#website'],
             'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
         ];
-        if ($seoRouteName === 'guide.journal') {
-            $seoPageNode['mainEntityOfPage'] = $seoCanonical;
+        if ($seoRouteName === 'home') {
+            $seoPageNode['mainEntity'] = ['@id' => $seoCanonical.'#application'];
         }
         $seoGraph[] = $seoPageNode;
     }
     if ($seoRouteName === 'home') {
+        $seoGraph[] = [
+            '@type' => 'WebApplication',
+            '@id' => $seoCanonical.'#application',
+            'name' => 'RuangRasa',
+            'url' => $seoCanonical,
+            'description' => 'Ruang digital untuk check-in perasaan, jurnal refleksi diri, curhat AI dengan persetujuan, latihan napas, dan eksplorasi ringan.',
+            'applicationCategory' => 'LifestyleApplication',
+            'operatingSystem' => 'Web browser',
+            'browserRequirements' => 'Browser modern dengan JavaScript aktif.',
+            'isAccessibleForFree' => true,
+            'image' => $seoImage,
+            'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
+            'featureList' => [
+                'Check-in perasaan dan catatan harian',
+                'Jurnal refleksi pribadi',
+                'Percakapan AI setelah persetujuan',
+                'Latihan napas singkat dan permainan ringan',
+            ],
+        ];
         $seoGraph[] = [
             '@type' => 'FAQPage',
             '@id' => $seoCanonical.'#faq',
@@ -94,7 +116,7 @@
                     'name' => 'Apakah jurnal emosi di RuangRasa aman?',
                     'acceptedAnswer' => [
                         '@type' => 'Answer',
-                        'text' => 'Catatan yang disimpan berada di akunmu dan dilindungi enkripsi aplikasi. Kamu dapat mengelola penghapusan catatan atau akun dari halaman Pengaturan, sesuai pengaturan akun dan data yang tersedia.',
+                        'text' => 'Catatan yang disimpan berada di akunmu dan dilindungi enkripsi aplikasi. Kamu dapat mengelola penghapusan catatan atau akun dari halaman Pengaturan.',
                     ],
                 ],
                 [
@@ -102,7 +124,7 @@
                     'name' => 'Apakah Teman Curhat menggantikan psikolog atau tenaga kesehatan?',
                     'acceptedAnswer' => [
                         '@type' => 'Answer',
-                        'text' => 'Tidak. Teman Curhat adalah fitur AI untuk refleksi dan tidak mendiagnosis, tidak menggantikan psikolog atau tenaga kesehatan, dan tidak menyediakan layanan darurat.',
+                        'text' => 'Tidak. Teman Curhat adalah fitur AI untuk refleksi dan tidak mendiagnosis, tidak menggantikan psikolog atau tenaga kesehatan, serta tidak menyediakan layanan darurat.',
                     ],
                 ],
             ],

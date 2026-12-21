@@ -171,6 +171,7 @@ class ExplorationTest extends TestCase
                 ->assertSee($game['title'])
                 ->assertSee('id="game-board"', false)
                 ->assertSee('data-module-url=', false)
+                ->assertSee('data-audio-module-url=', false)
                 ->assertSee('Petunjuk Bermain');
         }
     }

@@ -3,7 +3,9 @@
   'use strict';
 
   const fallbackEngineUrl = new URL('minigames.js', document.currentScript?.src || window.location.href).href;
+  const fallbackAudioUrl = new URL('game-audio.js', document.currentScript?.src || window.location.href).href;
   let enginePromise = null;
+  let audioPromise = null;
   let launcherPlaceholder = null;
 
   function placeMusicLauncher(gameRoot) {
@@ -40,7 +42,20 @@
     if (startButton) { startButton.disabled = true; }
     if (status) { status.textContent = 'Memuat komponen permainan…'; }
 
-    enginePromise = new Promise(function (resolve, reject) {
+    if (!window.RRGameAudio && !audioPromise) {
+      audioPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = gameRoot?.dataset.audioModuleUrl || fallbackAudioUrl;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { audioPromise = null; reject(new Error('Audio game gagal dimuat.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    enginePromise = Promise.resolve(audioPromise).catch(function () {
+      // Audio is optional; a blocked audio asset must not block gameplay.
+    }).then(function () { return new Promise(function (resolve, reject) {
       const script = document.createElement('script');
       const root = document.getElementById('rr-game-root');
       script.src = root?.dataset.moduleUrl || fallbackEngineUrl;
@@ -68,7 +83,7 @@
         reject(new Error('Modul game gagal dimuat.'));
       };
       document.head.appendChild(script);
-    });
+    }); });
     enginePromise.catch(function (error) {
       console.error('[RuangRasa game module]', error);
       const root = document.getElementById('rr-game-root');

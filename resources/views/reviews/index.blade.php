@@ -1,5 +1,5 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
-@section('title', 'Rating dan Ulasan')
+@section('title', 'Rating dan Ulasan RuangRasa: Suara Komunitas')
 @section('meta_description', 'Baca dan bagikan pengalamanmu menggunakan RuangRasa. Ulasan ditampilkan tanpa membagikan identitas akun.')
 @section('content')
 <div class="rr-reviews">

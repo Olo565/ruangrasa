@@ -12,6 +12,7 @@
      data-game-title="{{ $game['title'] }}"
      data-game-icon="{{ $game['icon'] }}"
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
+     data-audio-module-url="{{ asset('js/game-audio.js') }}?v={{ filemtime(public_path('js/game-audio.js')) }}"
      data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
      data-max-level="{{ $maxLevel }}"
      data-initial-difficulty="{{ $activeDifficulty }}"

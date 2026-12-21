@@ -1,6 +1,6 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
 @section('title', 'Panduan Jurnal Emosi')
-@section('meta_description', 'Mulai jurnal emosi dengan langkah sederhana: catat situasi, beri nama pada perasaan, dan refleksikan kebutuhanmu tanpa tuntutan menulis sempurna.')
+@section('meta_description', 'Mulai jurnal refleksi diri untuk memahami perasaan, menata pikiran saat stres, dan menentukan langkah kecil tanpa tuntutan menulis sempurna.')
 @section('content')
 <article class="rr-prose">
     @include('partials.public-breadcrumbs')
@@ -27,6 +27,9 @@
         <li>Apa yang ingin kupahami, bukan hakimi, dari reaksiku?</li>
         <li>Siapa atau apa yang bisa menjadi dukungan yang aman untukku?</li>
     </ul>
+
+    <h2 class="rr-h h4 mt-4">Menyusun pikiran saat stres</h2>
+    <p>Saat tekanan terasa menumpuk, kamu bisa memakai jurnal untuk memilah apa yang terjadi, perasaan yang muncul, dan satu hal kecil yang ingin kamu lakukan. Cara ini bukan jaminan stres akan hilang; jurnal hanya memberi ruang untuk mencatat dan melihat kebutuhanmu dengan lebih jelas.</p>
 
     <h2 class="rr-h h4 mt-4">Jaga kenyamanan dan privasimu</h2>
     <p>Berhenti atau beralih ke aktivitas lain jika menulis terasa membuatmu semakin kewalahan. Hindari memasukkan informasi pribadi orang lain yang tidak perlu. Di RuangRasa, jurnal disimpan di akunmu; pelajari cara penyimpanan, enkripsi, dan penghapusan data di <a href="{{ route('privacy') }}">Kebijakan Privasi</a>.</p>
