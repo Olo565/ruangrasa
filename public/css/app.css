@@ -127,6 +127,9 @@ a { text-underline-offset: 3px; }
 .rr-link.active { background: var(--rr-forest); color: var(--rr-cream); box-shadow: 0 4px 10px rgba(52, 70, 56, .2); }
 .rr-user { display: inline-flex; align-items: center; gap: .45rem; background: transparent; border: 1px solid var(--rr-line); border-radius: 999px; padding: .35rem .8rem; color: var(--rr-forest); font-weight: 600; transition: all .2s ease; }
 .rr-user:hover { background: var(--rr-sage-soft); transform: translateY(-1px); }
+.rr-top .dropdown { position: relative; }
+.rr-top .dropdown-menu:not(.show) { display: none; }
+.rr-top .dropdown-menu.show { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 1050; min-width: 12rem; margin-block-start: .4rem; padding: .5rem; list-style: none; box-shadow: 0 8px 24px rgba(38,53,43,.12); }
 .dropdown-menu { border-radius: 16px; border-color: var(--rr-line); background: var(--rr-paper); animation: slideInAlert .25s ease; }
 .dropdown-item { padding: .5rem 1rem; transition: all .15s ease; border-radius: 8px; }
 .dropdown-item:active { background: var(--rr-forest); }

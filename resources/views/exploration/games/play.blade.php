@@ -11,6 +11,7 @@
      data-game-slug="{{ $game['slug'] }}"
      data-game-title="{{ $game['title'] }}"
      data-game-icon="{{ $game['icon'] }}"
+     data-game-instructions='@json($game['instructions'])'
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
      data-audio-module-url="{{ asset('js/game-audio.js') }}?v={{ filemtime(public_path('js/game-audio.js')) }}"
      data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
@@ -27,7 +28,7 @@
      data-save-url="{{ $saveUrl }}"
      data-audio-url="{{ $audioPrefUrl }}"
      data-audio-pref='@json(['muted' => (bool) $audioPref->muted, 'music_volume' => (int) $audioPref->music_volume, 'sfx_volume' => (int) $audioPref->sfx_volume])'
-     data-has-pause="{{ $game['has_pause'] ? '1' : '0' }}"
+     data-has-pause="1"
      style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
 
     <div class="rr-game-topbar mb-3">
@@ -93,11 +94,10 @@
                         @endforeach
                     </div>
                     <div class="rr-game-action-btns">
+                        <button type="button" id="game-how-to-play-btn" class="btn btn-soft btn-sm"><i class="bi bi-book-half me-1"></i>Cara Bermain</button>
                         <button type="button" id="game-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Level</button>
                         <button type="button" id="game-start-btn" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Mulai</button>
-                        @if ($game['has_pause'])
-                            <button type="button" id="game-pause-btn" class="btn btn-soft btn-sm" disabled><i class="bi bi-pause-fill me-1"></i>Jeda</button>
-                        @endif
+                        <button type="button" id="game-pause-btn" class="btn btn-soft btn-sm" disabled><i class="bi bi-pause-fill me-1"></i>Jeda</button>
                         <button type="button" id="game-restart-btn" class="btn btn-soft btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Ulang</button>
                     </div>
                 </div>
@@ -206,11 +206,25 @@
                             <p id="overlay-save-status" class="small mb-3" hidden></p>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
                                 <button type="button" id="overlay-primary-btn" class="btn btn-primary btn-sm" data-mode="start"><i class="bi bi-play-fill me-1"></i>Mulai Level {{ $initialLevel }}</button>
+                                <button type="button" id="overlay-tutorial-btn" class="btn btn-soft btn-sm"><i class="bi bi-book-half me-1"></i>Cara Bermain</button>
                                 <button type="button" id="overlay-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Pilih Level</button>
                             </div>
                         </div>
                     </div>
                 </div>
+                <dialog id="game-tutorial-dialog" class="rr-game-tutorial-dialog" aria-labelledby="game-tutorial-title">
+                    <div class="rr-game-tutorial-head">
+                        <span class="rr-exp-game-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
+                        <div><span class="rr-eyebrow">Panduan interaktif</span><h2 class="rr-h h4 mb-0" id="game-tutorial-title">{{ $game['title'] }} · Cara Bermain</h2></div>
+                        <button type="button" class="rr-game-icon-btn ms-auto" data-tutorial-close aria-label="Tutup panduan"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="rr-game-tutorial-demo" id="game-tutorial-demo" aria-label="Demo langkah bermain"><div class="rr-tutorial-demo-track" id="game-tutorial-track"></div><p class="small mb-0" id="game-tutorial-demo-caption" aria-live="polite"></p><button type="button" class="btn btn-soft btn-sm mt-2" id="game-tutorial-demo-next"><i class="bi bi-play-circle me-1"></i>Lihat langkah</button></div>
+                    <ol class="rr-game-tutorial-steps">
+                        @foreach ($game['instructions'] as $step)<li>{{ $step }}</li>@endforeach
+                    </ol>
+                    <p class="small text-muted">Skor dan hasil level akan tersimpan pada progres akunmu.</p>
+                    <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-soft" data-tutorial-close>Tutup</button><button type="button" class="btn btn-primary" id="tutorial-start-btn">Mulai Bermain</button></div>
+                </dialog>
             </section>
         </div>
 

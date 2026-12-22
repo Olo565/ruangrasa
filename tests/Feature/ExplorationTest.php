@@ -158,6 +158,20 @@ class ExplorationTest extends TestCase
             ->assertSee('js/game-loader.js');
     }
 
+    public function test_game_shell_has_pause_and_interactive_tutorial_controls(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('exploration.games.show', 'market-maker'))
+            ->assertOk()
+            ->assertSee('game-tutorial-dialog', false)
+            ->assertSee('game-tutorial-track', false)
+            ->assertSee('overlay-tutorial-btn', false)
+            ->assertSee('game-pause-btn', false)
+            ->assertSee('Atur harga jual', false);
+    }
+
     public function test_mini_game_session_score_validation_and_user_isolation(): void
     {
         $user = User::factory()->create();
