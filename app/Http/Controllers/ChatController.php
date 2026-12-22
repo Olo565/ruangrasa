@@ -144,7 +144,7 @@ class ChatController extends Controller
         }
 
         try {
-            $reply = $this->gemini->reply($history, $text, $riskLevel, app()->getLocale());
+            $reply = $this->gemini->reply($history, $text, $riskLevel);
         } catch (AiNotConfiguredException) {
             return $this->fail($request, 'Fitur AI belum dikonfigurasi, jadi aku belum bisa membalas. Pemilik aplikasi perlu memeriksa pengaturan layanan AI.', 503, $riskLevel);
         } catch (AiServiceException $e) {

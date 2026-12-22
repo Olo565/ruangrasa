@@ -85,7 +85,7 @@ class GeminiService
      *
      * @throws AiNotConfiguredException
      */
-    public function reply(array $history, string $message, string|bool $riskLevel = CrisisDetector::NONE, ?string $locale = null): string
+    public function reply(array $history, string $message, string|bool $riskLevel = CrisisDetector::NONE): string
     {
         $riskLevel = is_bool($riskLevel)
             ? ($riskLevel ? CrisisDetector::IDEATION : CrisisDetector::NONE)
@@ -104,11 +104,11 @@ class GeminiService
         foreach ($providers as $currentProvider) {
             try {
                 if ($currentProvider === 'groq') {
-                    $response = $this->replyGroq($history, $message, $riskLevel, $locale);
+                    $response = $this->replyGroq($history, $message, $riskLevel);
                 } else {
                     $temperature = ($riskLevel !== CrisisDetector::NONE) ? 0.35 : 0.70;
                     $payload = [
-                        'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($riskLevel, $locale)]]],
+                        'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($riskLevel)]]],
                         'contents' => $this->buildContents($history, $message),
                         'generationConfig' => [
                             'temperature' => $temperature,
@@ -155,10 +155,10 @@ class GeminiService
         return EmpathyFallback::fallback($message, $riskLevel);
     }
 
-    private function replyGroq(array $history, string $message, string $riskLevel, ?string $locale = null): string
+    private function replyGroq(array $history, string $message, string $riskLevel): string
     {
         $messages = [
-            ['role' => 'system', 'content' => $this->systemPrompt($riskLevel, $locale)],
+            ['role' => 'system', 'content' => $this->systemPrompt($riskLevel)],
         ];
 
         $limit = max(1, (int) config('ruangrasa.chat.history_limit', 20));
@@ -361,7 +361,7 @@ class GeminiService
         return $contents;
     }
 
-    private function systemPrompt(string $riskLevel, ?string $locale = null): string
+    private function systemPrompt(string $riskLevel): string
     {
         $prompt = <<<'TEXT'
 Kamu adalah Teman Curhat RuangRasa: teman percakapan emosional berbahasa Indonesia yang hangat, tulus, sabar, peka, dan tidak menghakimi. Kamu bukan dokter, psikolog, psikiater, atau pengganti bantuan profesional medis. Jangan mendiagnosis atau memberi saran obat.
@@ -401,12 +401,6 @@ Protokol medis dan keselamatan diri:
 - Pertolongan medis untuk luka/menyakiti diri: jika pengguna telah menyakiti diri, mengalami luka fisik, atau perdarahan, SEGERA arahkan untuk mendapatkan pertolongan medis sekarang juga. Minta pengguna memanggil orang terdekat untuk mendampingi, berikan arahan pertolongan pertama singkat (tekan luka dengan kain bersih untuk menahan darah), dan arahkan ke IGD rumah sakit terdekat atau 112/119 jika luka berat atau perdarahan tidak berhenti. Jangan hanya melanjutkan obrolan biasa seolah tidak ada kondisi medis. Tegaskan bahwa AI bukan tenaga medis dan tidak menggantikan penanganan medis dokter.
 - Kondisi bahaya segera (lompat dari tempat tinggi / gantung diri / overdosis): instruksikan dengan singkat, jelas, dan tegas untuk segera menjauh dari tempat/benda berbahaya, mendekati orang lain di sekitar agar tidak sendirian, menghubungi orang tepercaya detik ini juga, dan langsung menghubungi layanan darurat 112 atau menuju IGD rumah sakit terdekat. Jangan memberikan penjelasan panjang yang menunda tindakan keselamatan.
 TEXT;
-
-        $locale ??= app()->getLocale();
-        $language = config('locales.locales.'.$locale.'.native', 'Bahasa Indonesia');
-        if ($locale !== 'id') {
-            $prompt .= "\n\nLANGUAGE: Reply only in {$language}. Keep the empathetic RuangRasa tone and all safety guidance. Do not change the saved account language based on the user's messages.";
-        }
 
         if ($riskLevel === CrisisDetector::UNCLEAR) {
             $prompt .= "\n\nTRIASE RISIKO: ungkapan terbaru menunjukkan keputusasaan berat, rasa tidak berguna, atau keinginan menghilang. Tanggapi dengan empati hangat, akui betapa lelah dan beratnya perasaan tersebut. Dahulukan pemeriksaan keselamatan: tanyakan dengan satu pertanyaan lembut dan langsung apakah saat ini ia sedang berpikir untuk menyakiti diri atau mengakhiri hidup. JANGAN menganggap atau menanyakan apakah ini fiksi atau roleplay. Lanjutkan percakapan dengan kepedulian.";

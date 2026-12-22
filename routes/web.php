@@ -25,7 +25,6 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
@@ -42,7 +41,6 @@ Route::post('/bantuan/kirim', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
-Route::post('/bahasa/{locale}', [LocaleController::class, 'update'])->where('locale', '[A-Za-z-]{2,10}')->middleware('throttle:locale')->name('locale.update');
 Route::post('/internal/scheduler/run', SchedulerController::class)->middleware('throttle:5,1')->name('scheduler.run');
 
 if (app()->environment('local', 'testing')) {

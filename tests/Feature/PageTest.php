@@ -28,7 +28,7 @@ class PageTest extends TestCase
         foreach (['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $path) {
             $this->get($path)
                 ->assertOk()
-                ->assertSee('<html lang="id-ID" dir="ltr">', false)
+                ->assertSee('<html lang="id-ID">', false)
                 ->assertSee('rel="canonical"', false)
                 ->assertSee('og:image', false)
                 ->assertSee('summary_large_image', false)
