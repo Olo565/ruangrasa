@@ -24,9 +24,23 @@
             <i class="bi bi-shield-check" aria-hidden="true"></i>
             <p class="small mb-0">{{ $test['disclaimer'] }}</p>
         </div>
+        @if (! empty($test['source_url']))
+            <p class="small text-muted mt-3 mb-0">Sumber dan lisensi: <a href="{{ $test['source_url'] }}" target="_blank" rel="noopener noreferrer">{{ $test['instrument'] }}</a>. Penggunaan WHO-5 mengikuti ketentuan nonkomersial CC BY-NC-SA 3.0 IGO.</p>
+        @endif
     </div>
 
-    <form method="POST" action="{{ route('exploration.tests.submit', $test['slug']) }}" id="rr-self-test-form" class="rr-panel" data-total-questions="{{ count($test['questions']) }}">
+    <div id="rr-test-intro" class="rr-panel mb-3" @if ($errors->any()) hidden @endif>
+        <h2 class="rr-h h5">Sebelum mulai</h2>
+        <p>{{ $test['description'] }}</p>
+        <ul class="small text-muted mb-3">
+            <li>{{ count($test['questions']) }} pertanyaan; perkiraan {{ $test['estimated_minutes'] }} menit.</li>
+            <li>Jawaban hanya tersimpan saat kamu mengirim tes. Kamu dapat kembali ke pertanyaan sebelumnya.</li>
+            <li>Hasil tersimpan sebagai riwayat pribadi dan bukan diagnosis.</li>
+        </ul>
+        <button type="button" id="test-begin-btn" class="btn btn-primary"><i class="bi bi-play-fill me-1"></i>Mulai Tes</button>
+    </div>
+
+    <form method="POST" action="{{ route('exploration.tests.submit', $test['slug']) }}" id="rr-self-test-form" class="rr-panel" data-test-slug="{{ $test['slug'] }}" data-total-questions="{{ count($test['questions']) }}" @if (! $errors->any()) hidden @endif>
         @csrf
         <input type="hidden" name="duration_seconds" id="test-duration-input" value="0">
 

@@ -125,6 +125,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(UserDailyChallenge::class);
     }
 
+    public function dailyChallengeAttempts(): HasMany
+    {
+        return $this->hasMany(UserDailyChallengeAttempt::class);
+    }
+
     public function reflectionResponses(): HasMany
     {
         return $this->hasMany(ReflectionResponse::class);

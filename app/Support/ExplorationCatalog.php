@@ -9,26 +9,7 @@ class ExplorationCatalog
      */
     public static function dailyChallenges(): array
     {
-        return [
-            ['slug' => 'syukur-tiga-hal', 'title' => 'Tiga hal yang kamu syukuri', 'description' => 'Tuliskan tiga hal kecil hari ini yang terasa menyenangkan atau patut disyukuri.', 'category' => 'syukur', 'duration_minutes' => 3, 'icon' => 'bi-heart'],
-            ['slug' => 'istirahat-lima-menit', 'title' => 'Jeda tenang lima menit', 'description' => 'Luangkan 5 menit tanpa layar untuk meregangkan bahu, minum air, dan bernapas pelan.', 'category' => 'istirahat', 'duration_minutes' => 5, 'icon' => 'bi-cup-hot'],
-            ['slug' => 'apresiasi-diri', 'title' => 'Apresiasi untuk dirimu sendiri', 'description' => 'Sebutkan satu usaha kecil hari ini yang layak kamu hargai tanpa menuntut kesempurnaan.', 'category' => 'refleksi', 'duration_minutes' => 2, 'icon' => 'bi-award'],
-            ['slug' => 'musik-menenangkan', 'title' => 'Dengarkan satu lagu yang menenangkan', 'description' => 'Putar lagu favorit atau musik ambient di menu Musik untuk memberi ruang tenang di telingamu.', 'category' => 'relaksasi', 'duration_minutes' => 4, 'icon' => 'bi-music-note-beamed'],
-            ['slug' => 'satu-hal-perbaiki', 'title' => 'Satu hal kecil untuk esok', 'description' => 'Tuliskan satu kebiasaan sederhana yang ingin kamu perbaiki atau coba lagi besok.', 'category' => 'pengembangan', 'duration_minutes' => 3, 'icon' => 'bi-compass'],
-            ['slug' => 'latihan-pernapasan', 'title' => 'Latihan napas 4-4-4', 'description' => 'Tarik napas 4 detik, tahan nyaman 4 detik, lalu hembuskan perlahan 4 detik sebanyak 4 putaran.', 'category' => 'relaksasi', 'duration_minutes' => 3, 'icon' => 'bi-wind'],
-            ['slug' => 'kenangan-menyenangkan', 'title' => 'Ingat satu momen menyenangkan', 'description' => 'Luangkan sejenak untuk mengingat satu pengalaman hangat atau lucu yang pernah kamu alami.', 'category' => 'syukur', 'duration_minutes' => 2, 'icon' => 'bi-sun'],
-            ['slug' => 'minum-air-sadar', 'title' => 'Segelas air dengan penuh kesadaran', 'description' => 'Minum segelas air putih perlahan dan rasakan tubuhmu yang kembali segar.', 'category' => 'istirahat', 'duration_minutes' => 2, 'icon' => 'bi-droplet'],
-            ['slug' => 'rapikan-satu-sudut', 'title' => 'Rapikan satu sudut kecil', 'description' => 'Rapikan meja kerja, tas, atau satu sudut kamar selama beberapa menit untuk memberi lega visual.', 'category' => 'pengembangan', 'duration_minutes' => 5, 'icon' => 'bi-box-seam'],
-            ['slug' => 'pesan-ramah', 'title' => 'Sapa seseorang yang kamu pedulikan', 'description' => 'Kirim pesan singkat berisi sapaan hangat atau ucapan terima kasih kepada teman atau keluarga.', 'category' => 'relasi', 'duration_minutes' => 3, 'icon' => 'bi-chat-heart'],
-            ['slug' => 'tatap-jauh', 'title' => 'Istirahatkan mata 20-20-20', 'description' => 'Alihkan pandangan dari layar selama 20 detik ke objek berjarak jauh untuk meredakan lelah mata.', 'category' => 'istirahat', 'duration_minutes' => 2, 'icon' => 'bi-eye'],
-            ['slug' => 'batasi-notifikasi', 'title' => 'Jeda notifikasi setengah jam', 'description' => 'Atur ponsel ke mode hening sejenak agar pikiranmu bebas dari gangguan pesan.', 'category' => 'istirahat', 'duration_minutes' => 5, 'icon' => 'bi-bell-slash'],
-            ['slug' => 'cek-emosi-harian', 'title' => 'Kenali satu emosi hari ini', 'description' => 'Tanyakan pada dirimu: apa satu kata perasaan yang paling menggambarkan hariku saat ini?', 'category' => 'refleksi', 'duration_minutes' => 2, 'icon' => 'bi-emoji-smile'],
-            ['slug' => 'peregangan-bahu', 'title' => 'Lepaskan tegang di bahu dan leher', 'description' => 'Putar bahu perlahan ke belakang dan miringkan leher kanan-kiri dengan nyaman.', 'category' => 'relaksasi', 'duration_minutes' => 3, 'icon' => 'bi-person-arms-up'],
-            ['slug' => 'nikmati-cahaya', 'title' => 'Temukan cahaya atau udara segar', 'description' => 'Berdiri sebentar dekat jendela atau keluar rumah sejenak untuk merasakan udara sekitar.', 'category' => 'relaksasi', 'duration_minutes' => 5, 'icon' => 'bi-brightness-high'],
-            ['slug' => 'lepaskan-beban', 'title' => 'Tulis satu hal yang ingin dilepas', 'description' => 'Catat satu kekhawatiran atau tuntutan berat hari ini yang sebenarnya di luar kendalimu.', 'category' => 'refleksi', 'duration_minutes' => 3, 'icon' => 'bi-feather'],
-            ['slug' => 'kemenangan-kecil', 'title' => 'Catat satu pencapaian kecil', 'description' => 'Bahkan bangun pagi, menyelesaikan tugas sederhana, atau makan teratur layak dihitung sebagai kemajuan.', 'category' => 'syukur', 'duration_minutes' => 2, 'icon' => 'bi-star'],
-            ['slug' => 'bermain-fokus', 'title' => 'Satu sesi bermain santai', 'description' => 'Mainkan satu ronde mini game pilihanmu di RuangRasa untuk menyegarkan pikiran.', 'category' => 'hiburan', 'duration_minutes' => 5, 'icon' => 'bi-controller'],
-        ];
+        return DailyChallengeCatalog::all();
     }
 
     /**
@@ -45,7 +26,7 @@ class ExplorationCatalog
             ['key' => 'perbaiki-besok', 'text' => 'Hal apa yang ingin kamu perbaiki besok?', 'hint' => 'Pilih satu niat sederhana yang terasa mungkin dilakukan.'],
             ['key' => 'energi-hari-ini', 'text' => 'Apa yang paling menguras atau mengisi ulang energimu hari ini?', 'hint' => 'Mengenali pola energi membantu kamu menjaga batasan lebih nyaman.'],
             ['key' => 'belajar-pekan-ini', 'text' => 'Pelajaran kecil apa yang kamu temukan dari dirimu akhir-akhir ini?', 'hint' => 'Bisa tentang kebutuhanmu, kebiasaanmu, atau cara kamu merespons situasi.'],
-            ['key' => 'terima-kasih-siapa', 'text' => 'Siapa atau hal apa yang ingin kamu ucapkan terima kasih hari ini?', 'hint' => 'Tidak harus hal besar—bahkan hal rutin layak mendapat apresiasi.'],
+            ['key' => 'terima-kasih-siapa', 'text' => 'Siapa atau hal apa yang ingin kamu ucapkan terima kasih hari ini?', 'hint' => 'Tidak harus hal besarâ€”bahkan hal rutin layak mendapat apresiasi.'],
             ['key' => 'kebutuhan-sekarang', 'text' => 'Apa yang paling kamu butuhkan saat ini?', 'hint' => 'Mungkin istirahat, ditemani, keheningan, atau sedikit waktu bermain.'],
             ['key' => 'momen-tenang', 'text' => 'Kapan momen paling tenang yang kamu rasakan hari ini?', 'hint' => 'Perhatikan suasana di sekitar momen tersebut.'],
             ['key' => 'batasan-sehat', 'text' => 'Batasan kecil apa yang ingin kamu jaga agar tetap nyaman?', 'hint' => 'Kamu berhak berkata "nanti" atau "belum bisa" saat tenaga sedang terbatas.'],

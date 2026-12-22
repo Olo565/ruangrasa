@@ -8,6 +8,7 @@ use App\Models\DailyChallenge;
 use App\Models\JournalEntry;
 use App\Models\ReflectionResponse;
 use App\Models\UserDailyChallenge;
+use App\Models\UserDailyChallengeAttempt;
 use App\Services\ExplorationService;
 use App\Support\MiniGameCatalog;
 use App\Support\SelfTestCatalog;
@@ -58,7 +59,11 @@ class ExplorationController extends Controller
         ]);
 
         // 3. Tantangan Harian (Asia/Jakarta)
-        $todayChallenges = $service->todayChallenges($today);
+        $todayChallenges = $service->todayChallenges($today, $user->id);
+        $todayAttempts = $user->dailyChallengeAttempts()
+            ->whereDate('challenge_date', $todayStr)
+            ->get()
+            ->keyBy('daily_challenge_id');
         $todayCompletedIds = $user->dailyChallengeCompletions()
             ->whereDate('challenge_date', $todayStr)
             ->pluck('daily_challenge_id')
@@ -68,6 +73,18 @@ class ExplorationController extends Controller
             ->orderByDesc('completed_at')
             ->limit(15)
             ->get();
+        $challengeAttemptHistory = $user->dailyChallengeAttempts()
+            ->with('challenge')
+            ->orderByDesc('challenge_date')
+            ->orderByDesc('started_at')
+            ->limit(20)
+            ->get();
+        $attemptKeys = $challengeAttemptHistory->mapWithKeys(fn ($attempt) => [
+            $attempt->challenge_date->toDateString().'|'.$attempt->daily_challenge_id => true,
+        ]);
+        $challengeHistory = $challengeHistory->reject(fn ($completion) => $attemptKeys->has(
+            $completion->challenge_date->toDateString().'|'.$completion->daily_challenge_id
+        ));
 
         // 4. Pertanyaan Refleksi (terintegrasi dengan Jurnal)
         $prompt = $service->todayReflectionPrompt($today);
@@ -106,8 +123,10 @@ class ExplorationController extends Controller
             'gameProgressMap' => $gameProgressMap,
             'recentGames' => $recentGames,
             'todayChallenges' => $todayChallenges,
+            'todayAttempts' => $todayAttempts,
             'todayCompletedIds' => $todayCompletedIds,
             'challengeHistory' => $challengeHistory,
+            'challengeAttemptHistory' => $challengeAttemptHistory,
             'prompt' => $prompt,
             'todayReflection' => $todayReflection,
             'reflectionHistory' => $reflectionHistory,
@@ -120,6 +139,29 @@ class ExplorationController extends Controller
         ]);
     }
 
+    public function startChallenge(Request $request, DailyChallenge $challenge, ExplorationService $service)
+    {
+        $service->ensureCatalogSynced();
+        $user = $request->user();
+        $today = $service->todayJakarta();
+        abort_unless($service->todayChallenges($today, $user->id)->contains('id', $challenge->id), 404);
+
+        $completed = $user->dailyChallengeCompletions()
+            ->whereDate('challenge_date', $today->toDateString())
+            ->where('daily_challenge_id', $challenge->id)
+            ->exists();
+        if ($completed) {
+            return redirect()->route('exploration.index', ['bagian' => 'tantangan']);
+        }
+
+        $user->dailyChallengeAttempts()->firstOrCreate(
+            ['challenge_date' => $today->toDateString(), 'daily_challenge_id' => $challenge->id],
+            ['status' => 'started', 'started_at' => now()]
+        );
+
+        return redirect()->route('exploration.index', ['bagian' => 'tantangan'])->with('status', 'Tantangan dimulai. Selesaikan aktivitasnya, lalu catat apa yang benar-benar kamu lakukan.');
+    }
+
     public function completeChallenge(Request $request, DailyChallenge $challenge, ExplorationService $service)
     {
         $service->ensureCatalogSynced();
@@ -127,27 +169,43 @@ class ExplorationController extends Controller
         $today = $service->todayJakarta();
         $todayStr = $today->toDateString();
 
-        $allowedIds = $service->todayChallenges($today)->pluck('id')->all();
-        abort_unless(in_array($challenge->id, $allowedIds, true), 404);
+        abort_unless($service->todayChallenges($today, $user->id)->contains('id', $challenge->id), 404);
 
         $data = $request->validate([
-            'note' => ['nullable', 'string', 'max:500'],
+            'activity_confirmed' => ['accepted'],
+            'note' => ['required', 'string', 'min:12', 'max:1000'],
         ]);
+        $note = trim($data['note']);
+        abort_if(mb_strlen($note) < 12, 422, 'Catatan perlu menjelaskan aktivitas yang dilakukan.');
 
-        $completion = $user->dailyChallengeCompletions()->firstOrCreate(
-            [
-                'challenge_date' => $todayStr,
-                'daily_challenge_id' => $challenge->id,
-            ],
-            [
-                'note' => $data['note'] ?? null,
-                'completed_at' => now(),
-            ]
-        );
-
-        if (! $completion->wasRecentlyCreated && array_key_exists('note', $data) && filled($data['note'])) {
-            $completion->update(['note' => $data['note']]);
+        $attempt = $user->dailyChallengeAttempts()
+            ->whereDate('challenge_date', $todayStr)
+            ->where('daily_challenge_id', $challenge->id)
+            ->first();
+        abort_unless($attempt !== null, 409, 'Mulai tantangan ini sebelum menandainya selesai.');
+        if ($attempt->status === 'completed') {
+            return redirect()->route('exploration.index', ['bagian' => 'tantangan'])->with('status', 'Tantangan ini sudah selesai hari ini.');
         }
+        if ($challenge->activity_type === 'breathing') {
+            $requiredSeconds = max(60, (int) $challenge->duration_minutes * 60);
+            abort_if($attempt->started_at->diffInSeconds(now()) < $requiredSeconds, 422, 'Sesi napas belum mencapai durasi yang ditentukan.');
+        }
+
+        DB::transaction(function () use ($user, $attempt, $challenge, $todayStr, $note): void {
+            $locked = UserDailyChallengeAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'completed') {
+                return;
+            }
+            $user->dailyChallengeCompletions()->firstOrCreate(
+                ['challenge_date' => $todayStr, 'daily_challenge_id' => $challenge->id],
+                ['note' => $note, 'completed_at' => now()]
+            );
+            $locked->update([
+                'status' => 'completed',
+                'completed_at' => now(),
+                'evidence_encrypted' => $note,
+            ]);
+        });
 
         $unlocked = $service->evaluateAchievements($user);
         $message = 'Tantangan "'.$challenge->title.'" selesai. Terima kasih sudah meluangkan waktu untuk dirimu.';
@@ -166,6 +224,16 @@ class ExplorationController extends Controller
         return redirect()
             ->route('exploration.index', ['bagian' => 'tantangan'])
             ->with('status', $message);
+    }
+
+    public function challengeResult(Request $request, UserDailyChallengeAttempt $attempt)
+    {
+        $attempt = $request->user()->dailyChallengeAttempts()
+            ->with('challenge')
+            ->where('status', 'completed')
+            ->findOrFail($attempt->id);
+
+        return view('exploration.challenge-result', ['attempt' => $attempt]);
     }
 
     public function storeReflection(Request $request, ExplorationService $service)

@@ -180,9 +180,13 @@ Route::middleware('auth')->group(function () {
     // Eksplorasi: Tes, Mini Games, Tantangan Harian, Refleksi, Pencapaian, Perkembangan Diri
     Route::prefix('eksplorasi')->name('exploration.')->group(function () {
         Route::get('/', [ExplorationController::class, 'index'])->name('index');
+        Route::post('/tantangan/{challenge}/mulai', [ExplorationController::class, 'startChallenge'])
+            ->whereNumber('challenge')->middleware('throttle:30,1')->name('challenges.start');
         Route::post('/tantangan/{challenge}/selesai', [ExplorationController::class, 'completeChallenge'])
-            ->whereNumber('challenge')
+            ->whereNumber('challenge')->middleware('throttle:10,1')
             ->name('challenges.complete');
+        Route::get('/tantangan/hasil/{attempt}', [ExplorationController::class, 'challengeResult'])
+            ->whereNumber('attempt')->name('challenges.result');
         Route::post('/refleksi', [ExplorationController::class, 'storeReflection'])->name('reflections.store');
 
         // Tes dan Kenali Dirimu
@@ -191,6 +195,7 @@ Route::middleware('auth')->group(function () {
             ->name('tests.show');
         Route::post('/tes/{slug}', [SelfTestController::class, 'submit'])
             ->where('slug', '[a-z0-9-]+')
+            ->middleware('throttle:10,1')
             ->name('tests.submit');
         Route::get('/tes/{slug}/hasil/{resultId}', [SelfTestController::class, 'result'])
             ->where('slug', '[a-z0-9-]+')

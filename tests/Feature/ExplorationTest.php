@@ -65,24 +65,64 @@ class ExplorationTest extends TestCase
             ->assertSee('terbuka');
     }
 
-    public function test_unverified_legacy_tests_are_not_open_for_new_attempts(): void
+    public function test_current_self_discovery_tests_can_be_opened_and_legacy_pss_cannot_be_restarted(): void
     {
         $user = User::factory()->create();
 
         foreach (SelfTestCatalog::all() as $test) {
             $this->actingAs($user)
                 ->get(route('exploration.tests.show', $test['slug']))
-                ->assertRedirect(route('kenali-dirimu.index'));
+                ->assertOk()
+                ->assertSee($test['title'])
+                ->assertSee('Mulai Tes');
         }
-        $this->actingAs($user)->post(route('exploration.tests.submit', 'who-5'), ['answers' => [3, 4, 3, 2, 3]])
-            ->assertRedirect(route('kenali-dirimu.index'));
+        $this->actingAs($user)->post(route('exploration.tests.submit', 'pss-10'), ['answers' => array_fill(0, 10, 2)])
+            ->assertNotFound();
         $this->assertSame(0, $user->selfTestResults()->count());
+    }
+
+    public function test_who5_score_is_raw_sum_multiplied_by_four_and_reflection_has_no_clinical_cutoffs(): void
+    {
+        $service = app(ExplorationService::class);
+        $who5 = SelfTestCatalog::find('who-5');
+        $scored = $service->scoreTest($who5, [5, 4, 3, 2, 1]);
+        $this->assertSame(60, $scored['total_score']);
+        $this->assertSame(100, $scored['max_score']);
+        $this->assertSame('wellbeing_index', $scored['interpretation']['level_key']);
+
+        $reflection = SelfTestCatalog::find('refleksi-stres');
+        $result = $service->scoreTest($reflection, array_fill(0, count($reflection['questions']), 2));
+        $this->assertSame(16, $result['total_score']);
+        $this->assertSame('refleksi', $result['interpretation']['level_key']);
+        $this->assertStringNotContainsString('tinggi', strtolower($result['interpretation']['level_label']));
+    }
+
+    public function test_every_active_test_can_be_completed_and_results_are_saved_from_all_answers(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (SelfTestCatalog::all() as $test) {
+            $answers = [];
+            foreach ($test['questions'] as $question) {
+                $answers[] = $question['options'][count($question['options']) - 1]['value'];
+            }
+            $response = $this->actingAs($user)->post(route('exploration.tests.submit', $test['slug']), [
+                'answers' => $answers,
+                'duration_seconds' => 90,
+            ]);
+            $response->assertRedirect();
+            $result = $user->selfTestResults()->where('test_slug', $test['slug'])->latest('id')->firstOrFail();
+            $this->actingAs($user)->get(route('exploration.tests.result', [$test['slug'], $result->id]))
+                ->assertOk()->assertSee($test['title']);
+        }
+
+        $this->assertSame(count(SelfTestCatalog::all()), $user->selfTestResults()->count());
     }
 
     public function test_test_results_are_isolated_between_users(): void
     {
         $owner = User::factory()->create();
-        $other = User::factory()->create();
+        $other = User::factory()->create(['email_verified_at' => now()]);
 
         $test = \App\Models\SelfTest::create(['slug'=>'who-5','title'=>'WHO-5','description'=>'Legacy','instrument'=>'legacy','estimated_minutes'=>2,'icon'=>'bi-heart','max_score'=>100,'is_validated'=>false,'sort_order'=>1]);
         $result = $owner->selfTestResults()->create(['self_test_id'=>$test->id,'test_slug'=>'who-5','total_score'=>40,'max_score'=>100,'level_key'=>'legacy','level_label'=>'Legacy','answers_encrypted'=>json_encode([1,2,3,4,5]),'completed_at'=>now()]);
@@ -363,33 +403,99 @@ class ExplorationTest extends TestCase
 
         $day1 = Carbon::create(2026, 12, 20, 10, 0, 0, 'Asia/Jakarta');
         $day2 = Carbon::create(2026, 12, 21, 10, 0, 0, 'Asia/Jakarta');
-        $c1 = $service->todayChallenges($day1);
-        $c2 = $service->todayChallenges($day2);
+        $c1 = $service->todayChallenges($day1, $user->id);
+        $c2 = $service->todayChallenges($day2, $user->id);
 
         $this->assertCount(3, $c1);
         $this->assertNotSame($c1->pluck('id')->all(), $c2->pluck('id')->all());
 
         Carbon::setTestNow($day1);
-        $target = $c1->first();
+        $target = $c1->firstWhere('activity_type', '!=', 'breathing');
 
         $this->actingAs($user)
-            ->post(route('exploration.challenges.complete', $target), ['note' => 'Sudah minum air dan istirahat.'])
+            ->post(route('exploration.challenges.complete', $target), ['note' => 'Sudah mencoba aktivitas ini.', 'activity_confirmed' => '1'])
+            ->assertStatus(409);
+
+        $this->actingAs($user)
+            ->post(route('exploration.challenges.start', $target))
             ->assertRedirect(route('exploration.index', ['bagian' => 'tantangan']));
+
+        $this->actingAs($user)
+            ->post(route('exploration.challenges.complete', $target), ['note' => str_repeat(' ', 20), 'activity_confirmed' => '1'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('note');
+
+        $this->actingAs($user)
+            ->post(route('exploration.challenges.complete', $target), ['note' => 'Saya sudah melakukan aktivitas ini.', 'activity_confirmed' => '1'])
+            ->assertRedirect(route('exploration.index', ['bagian' => 'tantangan']));
+
+        $attempt = $user->dailyChallengeAttempts()->where('daily_challenge_id', $target->id)->firstOrFail();
+        $this->actingAs($user)->get(route('exploration.challenges.result', $attempt))->assertOk()->assertSee('Saya sudah melakukan aktivitas ini.');
+        $other = User::factory()->create(['email_verified_at' => now()]);
+        $this->flushSession();
+        $otherResult = $this->actingAs($other)->get(route('exploration.challenges.result', $attempt));
+        $this->assertSame(404, $otherResult->status(), (string) $otherResult->headers->get('Location'));
 
         $this->assertDatabaseHas('user_daily_challenges', [
             'user_id' => $user->id,
             'daily_challenge_id' => $target->id,
         ]);
         $this->assertTrue($user->userAchievements()->whereHas('achievement', fn ($q) => $q->where('slug', 'tantangan-pertama'))->exists());
+        $this->assertSame(1, $user->dailyChallengeCompletions()->count(), 'Repeated completion must not add another record.');
 
         // Non-today challenge rejected
         $otherChallenge = $c2->first();
         if (! $c1->contains('id', $otherChallenge->id)) {
+            $this->flushSession();
             $this->actingAs($user)
                 ->post(route('exploration.challenges.complete', $otherChallenge))
                 ->assertNotFound();
         }
 
+        Carbon::setTestNow();
+    }
+
+    public function test_daily_challenge_bank_has_one_hundred_distinct_items_and_personal_rotation_is_stable(): void
+    {
+        $catalog = \App\Support\DailyChallengeCatalog::all();
+        $this->assertCount(100, $catalog);
+        $this->assertCount(100, collect($catalog)->pluck('slug')->unique());
+        $this->assertCount(100, collect($catalog)->pluck('description')->unique());
+
+        $service = app(ExplorationService::class);
+        $date = Carbon::create(2026, 12, 22, 0, 0, 0, 'Asia/Jakarta');
+        $userA = User::factory()->create();
+        $userB = User::factory()->create();
+        $a1 = $service->todayChallenges($date, $userA->id);
+        $a2 = $service->todayChallenges($date->copy(), $userA->id);
+        $b = $service->todayChallenges($date, $userB->id);
+
+        $this->assertCount(3, $a1);
+        $this->assertSame($a1->pluck('id')->all(), $a2->pluck('id')->all());
+        $this->assertNotSame($a1->pluck('id')->all(), $b->pluck('id')->all());
+        $this->assertSame(3, $a1->pluck('category')->unique()->count());
+    }
+
+    public function test_breath_challenge_uses_server_start_time_before_completion(): void
+    {
+        $service = app(ExplorationService::class);
+        $user = User::factory()->create();
+        $day = Carbon::create(2026, 12, 22, 10, 0, 0, 'Asia/Jakarta');
+        $challenge = null;
+        for ($offset = 0; $offset < 40 && $challenge === null; $offset++) {
+            $challenge = $service->todayChallenges($day->copy()->addDays($offset), $user->id)
+                ->firstWhere('slug', 'latihan-pernapasan');
+            if ($challenge) { $day->addDays($offset); }
+        }
+        $this->assertNotNull($challenge, 'The breathing activity should appear in the deterministic rotation.');
+
+        Carbon::setTestNow($day);
+        $this->actingAs($user)->post(route('exploration.challenges.start', $challenge))->assertRedirect();
+        $payload = ['note' => 'Saya mengikuti napas alami dengan nyaman.', 'activity_confirmed' => '1'];
+        $this->actingAs($user)->postJson(route('exploration.challenges.complete', $challenge), $payload)->assertStatus(422);
+
+        Carbon::setTestNow($day->copy()->addMinutes($challenge->duration_minutes));
+        $this->actingAs($user)->postJson(route('exploration.challenges.complete', $challenge), $payload)->assertOk()->assertJsonPath('status', 'ok');
         Carbon::setTestNow();
     }
 

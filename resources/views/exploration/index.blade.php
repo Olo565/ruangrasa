@@ -43,7 +43,7 @@
                 <span class="small text-muted">{{ $completedTodayCount }}/{{ $todayChallenges->count() }}</span>
             </div>
             <div class="rr-exp-progress mb-2"><span style="width: {{ $challengePct }}%"></span></div>
-            <p class="small text-muted mb-0">{{ $today->translatedFormat('d F Y') }} · WIB</p>
+            <p class="small text-muted mb-0">{{ $today->translatedFormat('d F Y') }} Â· WIB</p>
         </div>
     </aside>
 
@@ -97,9 +97,9 @@
                 <article class="rr-exp-hub-card rr-exp-hub-card-accent">
                     <div class="rr-exp-card-icon"><i class="bi bi-controller" aria-hidden="true"></i></div>
                     <h2 class="rr-h h5">{{ $games->count() }} Mini Games</h2>
-                    <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>—lengkap dengan level berjenjang & audio.</p>
+                    <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>â€”lengkap dengan level berjenjang & audio.</p>
                     <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi · {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
+                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi Â· {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
                         <a href="{{ route('exploration.games.index') }}" class="btn btn-light-on-dark btn-sm">Game Center <i class="bi bi-arrow-right ms-1"></i></a>
                     </div>
                 </article>
@@ -136,13 +136,8 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Tes & Kenali Dirimu</h2>
-                    <p class="text-muted mb-0">Sarana refleksi terstruktur—bukan alat diagnostik atau pengganti pemeriksaan profesional.</p>
+                    <p class="text-muted mb-0">Sarana refleksi terstrukturâ€”bukan alat diagnostik atau pengganti pemeriksaan profesional.</p>
                 </div>
-            </div>
-
-            <div class="rr-exp-note mb-4">
-                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                <p class="small mb-0">Tes lama sedang ditinjau. Status versi, adaptasi Bahasa Indonesia, lisensi, dan pedoman skornya belum terverifikasi untuk penggunaan di sini; pengerjaan baru sementara dinonaktifkan. Riwayat hasil lama tetap tersedia.</p>
             </div>
 
             <div class="rr-exp-grid-2">
@@ -154,7 +149,7 @@
                             <div class="min-w-0">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                     <h3 class="rr-h h5 mb-0">{{ $test['title'] }}</h3>
-                                    <span class="rr-exp-tag">Dalam peninjauan</span>
+                                    <span class="rr-exp-tag">{{ $test['is_validated'] ? 'Instrumen teruji' : 'Refleksi non-klinis' }}</span>
                                 </div>
                                 <p class="small text-muted mb-0">{{ $test['subtitle'] }}</p>
                             </div>
@@ -162,16 +157,16 @@
                         <p class="small mb-3">{{ $test['description'] }}</p>
                         <div class="small text-muted mb-3 d-flex flex-wrap gap-3">
                             <span><i class="bi bi-list-check me-1"></i>{{ count($test['questions']) }} pertanyaan</span>
-                            <span><i class="bi bi-clock me-1"></i>±{{ $test['estimated_minutes'] }} menit</span>
+                            <span><i class="bi bi-clock me-1"></i>Â±{{ $test['estimated_minutes'] }} menit</span>
                         </div>
                         @if ($latest)
                             <div class="rr-exp-last-result mb-3">
-                                <span class="small text-muted d-block">Hasil terakhir · {{ $latest->completed_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</span>
+                                <span class="small text-muted d-block">Hasil terakhir Â· {{ $latest->completed_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</span>
                                 <strong class="small">{{ $latest->level_label }}</strong>
                             </div>
                         @endif
                         <div class="mt-auto d-flex flex-wrap gap-2">
-                            <span class="btn btn-outline-secondary btn-sm" aria-disabled="true">Belum tersedia</span>
+                            <a href="{{ route('exploration.tests.show', $test['slug']) }}" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>{{ $latest ? 'Ulangi tes' : 'Mulai tes' }}</a>
                             @if ($latest)
                                 <a href="{{ route('exploration.tests.result', [$test['slug'], $latest->id]) }}" class="btn btn-soft btn-sm">Lihat hasil</a>
                             @endif
@@ -249,7 +244,7 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Tantangan Harian</h2>
-                    <p class="text-muted mb-0">{{ $today->translatedFormat('l, d F Y') }} (Asia/Jakarta) · Berganti otomatis setiap hari, tanpa hukuman jika terlewat.</p>
+                    <p class="text-muted mb-0">{{ $today->translatedFormat('l, d F Y') }} (Asia/Jakarta) Â· Berganti otomatis setiap hari, tanpa hukuman jika terlewat.</p>
                 </div>
                 <span class="rr-badge">{{ $completedTodayCount }}/{{ $todayChallenges->count() }} selesai hari ini</span>
             </div>
@@ -264,22 +259,43 @@
 
             <div class="d-flex flex-column gap-3">
                 @foreach ($todayChallenges as $challenge)
-                    @php $done = in_array($challenge->id, $todayCompletedIds, true); @endphp
+                    @php
+                        $done = in_array($challenge->id, $todayCompletedIds, true);
+                        $attempt = $todayAttempts->get($challenge->id);
+                        $started = $attempt && $attempt->status === 'started';
+                    @endphp
                     <article class="rr-exp-challenge-card {{ $done ? 'is-done' : '' }}">
                         <div class="rr-exp-card-icon flex-shrink-0"><i class="bi {{ $done ? 'bi-check-lg' : $challenge->icon }}" aria-hidden="true"></i></div>
                         <div class="flex-grow-1 min-w-0">
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                 <h3 class="rr-h h5 mb-0">{{ $challenge->title }}</h3>
-                                <span class="rr-exp-tag">{{ ucfirst($challenge->category) }} · ±{{ $challenge->duration_minutes }} mnt</span>
+                                <span class="rr-exp-tag">{{ ucfirst(str_replace('-', ' ', $challenge->category)) }} · {{ $challenge->duration_minutes }} mnt · {{ ucfirst($challenge->difficulty) }}</span>
+                                <span class="rr-exp-tag {{ $done ? 'text-success' : '' }}">{{ $done ? 'Selesai' : ($started ? 'Sedang berlangsung' : 'Belum dimulai') }}</span>
                             </div>
                             <p class="small text-muted mb-2">{{ $challenge->description }}</p>
+                            <p class="small mb-3">{{ $challenge->instructions }}</p>
                             @if ($done)
-                                <span class="small fw-semibold text-success"><i class="bi bi-patch-check-fill me-1"></i>Selesai hari ini. Terima kasih sudah merawat dirimu!</span>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="small fw-semibold text-success"><i class="bi bi-patch-check-fill me-1"></i>Selesai hari ini.</span>
+                                    @if ($attempt && $attempt->status === 'completed')
+                                        <a class="btn btn-soft btn-sm" href="{{ route('exploration.challenges.result', $attempt) }}">Lihat evaluasi</a>
+                                    @endif
+                                </div>
+                            @elseif (! $started)
+                                <form method="POST" action="{{ route('exploration.challenges.start', $challenge) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Mulai tantangan</button>
+                                </form>
                             @else
+                                @if ($challenge->activity_type === 'breathing')
+                                    <p class="small text-muted" data-challenge-timer data-started-at="{{ $attempt->started_at->timestamp }}" data-required-seconds="{{ max(60, $challenge->duration_minutes * 60) }}"></p>
+                                @endif
                                 <form method="POST" action="{{ route('exploration.challenges.complete', $challenge) }}" class="rr-exp-challenge-form">
                                     @csrf
-                                    <input type="text" name="note" maxlength="500" class="form-control form-control-sm" placeholder="Catatan singkat (opsional, terenkripsi)...">
-                                    <button type="submit" class="btn btn-primary btn-sm flex-shrink-0"><i class="bi bi-check2 me-1"></i>Tandai selesai</button>
+                                    <label class="small w-100" for="challenge-note-{{ $challenge->id }}">Ceritakan langkah yang benar-benar kamu lakukan (minimal 12 karakter, disimpan terenkripsi)</label>
+                                    <textarea id="challenge-note-{{ $challenge->id }}" name="note" minlength="12" maxlength="1000" required class="form-control form-control-sm" rows="2">{{ old('note') }}</textarea>
+                                    <label class="small w-100 d-flex align-items-start gap-2"><input class="form-check-input mt-1" type="checkbox" name="activity_confirmed" value="1" required><span>Saya sudah melakukan aktivitas ini. Aktivitas offline dinyatakan sendiri dan tidak diverifikasi sensor.</span></label>
+                                    <button type="submit" class="btn btn-primary btn-sm flex-shrink-0" @if ($challenge->activity_type === 'breathing') data-challenge-finish disabled @endif><i class="bi bi-check2 me-1"></i>Selesaikan dan simpan evaluasi</button>
                                 </form>
                             @endif
                         </div>
@@ -288,7 +304,22 @@
             </div>
 
             <div class="rr-panel mt-4">
-                <h3 class="rr-h h5 mb-3">Riwayat Tantangan Selesai</h3>
+                <h3 class="rr-h h5 mb-3">Riwayat Pengerjaan Tantangan</h3>
+                @forelse ($challengeAttemptHistory as $attemptRow)
+                    <div class="rr-exp-history-row">
+                        <div>
+                            <strong class="d-block small">{{ $attemptRow->challenge?->title ?? 'Tantangan harian' }}</strong>
+                            <span class="small text-muted">{{ $attemptRow->status === 'completed' ? 'Selesai' : 'Dimulai, belum selesai' }} · {{ $attemptRow->challenge_date->translatedFormat('d M Y') }}</span>
+                        </div>
+                        @if ($attemptRow->status === 'completed')
+                            <a class="btn btn-soft btn-sm" href="{{ route('exploration.challenges.result', $attemptRow) }}">Evaluasi</a>
+                        @endif
+                    </div>
+                @empty
+                    <p class="small text-muted mb-0">Belum ada tantangan yang dimulai.</p>
+                @endforelse
+                @if ($challengeHistory->isNotEmpty())
+                    <h4 class="rr-h h6 mt-4">Riwayat selesai sebelumnya</h4>
                 @forelse ($challengeHistory as $item)
                     <div class="rr-exp-history-row">
                         <div>
@@ -300,8 +331,9 @@
                         <span class="small text-muted flex-shrink-0">{{ $item->challenge_date->translatedFormat('d M Y') }}</span>
                     </div>
                 @empty
-                    <p class="small text-muted mb-0">Belum ada tantangan yang ditandai selesai. Tidak apa-apa—pilih satu aktivitas ringan kapan pun kamu siap.</p>
+                    <p class="small text-muted mb-0">Belum ada tantangan yang ditandai selesai. Tidak apa-apaâ€”pilih satu aktivitas ringan kapan pun kamu siap.</p>
                 @endforelse
+                @endif
             </div>
         </section>
 
@@ -310,13 +342,13 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Pertanyaan Refleksi Harian</h2>
-                    <p class="text-muted mb-0">Setiap jawaban langsung tersimpan ke <strong>Jurnal Emosi</strong> kamu—tanpa membuat sistem jurnal ganda.</p>
+                    <p class="text-muted mb-0">Setiap jawaban langsung tersimpan ke <strong>Jurnal Emosi</strong> kamuâ€”tanpa membuat sistem jurnal ganda.</p>
                 </div>
                 <a href="{{ route('journal.index') }}" class="btn btn-soft btn-sm"><i class="bi bi-journal-text me-1"></i>Buka Jurnal</a>
             </div>
 
             <div class="rr-panel rr-panel-arch mb-4">
-                <span class="rr-eyebrow d-block text-center">{{ $today->translatedFormat('l, d F Y') }} · Asia/Jakarta</span>
+                <span class="rr-eyebrow d-block text-center">{{ $today->translatedFormat('l, d F Y') }} Â· Asia/Jakarta</span>
                 <h3 class="rr-h h4 text-center mb-2">{{ $prompt['text'] }}</h3>
                 <p class="small text-muted text-center mb-4">{{ $prompt['hint'] }}</p>
 
@@ -375,7 +407,7 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Pencapaian & Lencana</h2>
-                    <p class="text-muted mb-0">Apresiasi ringan atas aktivitasmu di RuangRasa—bukan ukuran kesehatan mental seseorang.</p>
+                    <p class="text-muted mb-0">Apresiasi ringan atas aktivitasmu di RuangRasaâ€”bukan ukuran kesehatan mental seseorang.</p>
                 </div>
                 <span class="rr-badge">{{ $unlockedCount }}/{{ $totalAchievements }} terbuka</span>
             </div>
@@ -457,7 +489,7 @@
                             <div class="rr-exp-history-row">
                                 <div>
                                     <strong class="small d-block">{{ $g['title'] ?? $rec->game_slug }}</strong>
-                                    <span class="small text-muted">{{ ucfirst($rec->difficulty) }} · Skor {{ number_format($rec->score, 0, ',', '.') }}</span>
+                                    <span class="small text-muted">{{ ucfirst($rec->difficulty) }} Â· Skor {{ number_format($rec->score, 0, ',', '.') }}</span>
                                 </div>
                                 <span class="small text-muted">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
                             </div>
@@ -473,7 +505,7 @@
                             <li>Kamu telah mencatat <strong>{{ $metrics['moods_logged'] }}</strong> check-in perasaan secara keseluruhan.</li>
                             <li>Kamu telah membuka <strong>{{ $unlockedCount }}</strong> dari <strong>{{ $achievements->count() }}</strong> lencana apresiasi.</li>
                             <li>Semua riwayat tes, game, tantangan, dan refleksi tidak pernah dibandingkan dengan pengguna lain.</li>
-                            <li>Tidak ada hukuman ketika kamu mengambil jeda—kamu boleh kembali kapan saja sesuai ritmemu.</li>
+                            <li>Tidak ada hukuman ketika kamu mengambil jedaâ€”kamu boleh kembali kapan saja sesuai ritmemu.</li>
                         </ul>
                     </div>
                 </div>

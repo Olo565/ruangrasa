@@ -32,8 +32,8 @@ class ExplorationService
         $expectedAchievements = count(ExplorationCatalog::achievements());
 
         if (
-            SelfTest::count() === $expectedTests
-            && DailyChallenge::count() === $expectedChallenges
+            SelfTest::whereIn('slug', array_column(SelfTestCatalog::all(), 'slug'))->count() === $expectedTests
+            && DailyChallenge::where('is_active', true)->count() === $expectedChallenges
             && Achievement::count() === $expectedAchievements
         ) {
             return;
@@ -73,13 +73,18 @@ class ExplorationService
             }
         }
 
-        foreach (ExplorationCatalog::dailyChallenges() as $idx => $challenge) {
+        $challengeCatalog = ExplorationCatalog::dailyChallenges();
+        DailyChallenge::whereNotIn('slug', array_column($challengeCatalog, 'slug'))->update(['is_active' => false]);
+        foreach ($challengeCatalog as $idx => $challenge) {
             DailyChallenge::updateOrCreate(
                 ['slug' => $challenge['slug']],
                 [
                     'title' => $challenge['title'],
                     'description' => $challenge['description'],
+                    'instructions' => $challenge['instructions'] ?? $challenge['description'],
                     'category' => $challenge['category'],
+                    'activity_type' => $challenge['activity_type'] ?? ($challenge['slug'] === 'latihan-pernapasan' ? 'breathing' : 'self_report'),
+                    'difficulty' => $challenge['difficulty'] ?? 'ringan',
                     'duration_minutes' => $challenge['duration_minutes'],
                     'icon' => $challenge['icon'],
                     'sort_order' => $idx + 1,
@@ -109,26 +114,30 @@ class ExplorationService
      *
      * @return Collection<int, DailyChallenge>
      */
-    public function todayChallenges(?Carbon $date = null): Collection
+    public function todayChallenges(?Carbon $date = null, ?int $userId = null): Collection
     {
         $this->ensureCatalogSynced();
         $date ??= $this->todayJakarta();
         $all = DailyChallenge::where('is_active', true)->orderBy('sort_order')->get();
-
-        if ($all->count() <= 3) {
-            return $all;
+        if ($all->isEmpty()) {
+            return collect();
         }
 
+        $byCategory = $all->groupBy('category')->sortKeys();
+        $categories = $byCategory->keys()->values();
         $dayIndex = (int) floor($date->copy()->startOfDay()->timestamp / 86400);
-        $count = $all->count();
+        $userOffset = max(0, (int) $userId) * 5;
         $selected = collect();
 
-        for ($i = 0; $i < 3; $i++) {
-            $idx = (($dayIndex * 3) + $i) % $count;
-            $selected->push($all[$idx]);
+        for ($slot = 0; $slot < min(3, $categories->count()); $slot++) {
+            $rotation = ($dayIndex * 3) + $userOffset + $slot;
+            $category = $categories[$rotation % $categories->count()];
+            $items = $byCategory->get($category)->values();
+            $occurrence = intdiv($rotation, $categories->count());
+            $selected->push($items[($occurrence + max(0, (int) $userId)) % $items->count()]);
         }
 
-        return $selected->unique('id')->values();
+        return $selected->values();
     }
 
     /**

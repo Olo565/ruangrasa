@@ -13,9 +13,7 @@ class SelfTestController extends Controller
     public function show(Request $request, string $slug, ExplorationService $service)
     {
         $testDef = SelfTestCatalog::find($slug);
-        abort_if($testDef === null, 404);
-
-        return redirect()->route('kenali-dirimu.index')->with('status', 'Tes lama sedang ditinjau dan belum tersedia untuk pengerjaan. Riwayat hasil tersimpan tetap dapat dilihat.');
+        abort_unless($testDef !== null && in_array($slug, array_column(SelfTestCatalog::all(), 'slug'), true), 404);
 
         $service->ensureCatalogSynced();
         $user = $request->user();
@@ -34,9 +32,7 @@ class SelfTestController extends Controller
     public function submit(Request $request, string $slug, ExplorationService $service)
     {
         $testDef = SelfTestCatalog::find($slug);
-        abort_if($testDef === null, 404);
-
-        return redirect()->route('kenali-dirimu.index')->with('status', 'Tes lama sedang ditinjau dan belum tersedia untuk pengerjaan.');
+        abort_unless($testDef !== null && in_array($slug, array_column(SelfTestCatalog::all(), 'slug'), true), 404);
 
         $service->ensureCatalogSynced();
         $questions = $testDef['questions'];

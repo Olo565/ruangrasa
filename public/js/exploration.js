@@ -47,6 +47,26 @@
     pageAbort = new AbortController();
     const sig = pageAbort.signal;
 
+    document.querySelectorAll('[data-challenge-timer]').forEach(function (timer) {
+      const startedAt = Number(timer.dataset.startedAt || 0);
+      const required = Number(timer.dataset.requiredSeconds || 0);
+      const finishButton = timer.parentElement?.querySelector('[data-challenge-finish]');
+      const update = function () {
+        const remaining = Math.max(0, Math.ceil(required - (Date.now() / 1000 - startedAt)));
+        timer.textContent = remaining > 0
+          ? 'Sesi napas berjalan. Tombol selesai tersedia dalam ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') + '. Kamu tidak perlu menahan napas.'
+          : 'Durasi sesi tercapai. Selesaikan hanya jika kamu memang telah melakukan latihan.';
+        if (finishButton) { finishButton.disabled = remaining > 0; }
+        return remaining;
+      };
+      if (update() > 0) {
+        const interval = window.setInterval(function () {
+          if (update() <= 0) { window.clearInterval(interval); }
+        }, 1000);
+        sig.addEventListener('abort', function () { window.clearInterval(interval); }, { once: true });
+      }
+    });
+
     bindInstallButton();
 
     // 3. Navigasi Tab Internal Eksplorasi
@@ -101,8 +121,19 @@
       const progressBar = document.getElementById('test-progress-bar');
       const durationInput = document.getElementById('test-duration-input');
       const modeHint = document.getElementById('test-mode-hint');
-      const startedAt = Date.now();
+      const intro = document.getElementById('rr-test-intro');
+      const beginBtn = document.getElementById('test-begin-btn');
+      let startedAt = testForm.hidden ? null : Date.now();
+      let submitted = false;
       let current = 0;
+
+      beginBtn?.addEventListener('click', function () {
+        if (intro) { intro.hidden = true; }
+        testForm.hidden = false;
+        startedAt = Date.now();
+        renderStep();
+        steps[0]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, { signal: sig });
 
       function countAnswered() {
         let count = 0;
@@ -170,8 +201,20 @@
           }
           return;
         }
+        if (!window.confirm('Kirim jawaban dan simpan hasil tes ini?')) {
+          e.preventDefault();
+          return;
+        }
+        submitted = true;
         if (durationInput) {
-          durationInput.value = String(Math.max(1, Math.round((Date.now() - startedAt) / 1000)));
+          durationInput.value = String(Math.max(1, Math.round((Date.now() - (startedAt || Date.now())) / 1000)));
+        }
+      }, { signal: sig });
+
+      window.addEventListener('beforeunload', function (event) {
+        if (!submitted && startedAt !== null && !testForm.hidden) {
+          event.preventDefault();
+          event.returnValue = '';
         }
       }, { signal: sig });
 

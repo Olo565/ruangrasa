@@ -12,9 +12,8 @@ class SelfTestCatalog
         return [
             self::emotionRecognition(),
             self::who5(),
-            self::pss10(),
+            self::stressReflection(),
             self::sleepHabits(),
-            self::lightPersonality(),
         ];
     }
 
@@ -26,7 +25,79 @@ class SelfTestCatalog
             }
         }
 
+        // Keep archived instruments addressable for existing result pages, but
+        // never expose an unlicensed/inactive instrument for new attempts.
+        if ($slug === 'pss-10') {
+            return self::pss10();
+        }
+        if ($slug === 'kepribadian-ringan') {
+            return self::lightPersonality();
+        }
+
         return null;
+    }
+
+    private static function stressReflection(): array
+    {
+        $options = [
+            ['label' => 'Hampir tidak pernah', 'value' => 0],
+            ['label' => 'Sesekali', 'value' => 1],
+            ['label' => 'Beberapa kali', 'value' => 2],
+            ['label' => 'Sering', 'value' => 3],
+        ];
+
+        $questions = [
+            ['text' => 'Saat tekanan muncul, saya bisa berhenti sejenak untuk menyadari apa yang sedang saya rasakan.', 'dimension' => 'kesadaran'],
+            ['text' => 'Saya dapat memilih satu langkah kecil yang berada dalam kendali saya.', 'dimension' => 'langkah_kecil'],
+            ['text' => 'Saya memberi waktu istirahat singkat ketika mulai merasa kewalahan.', 'dimension' => 'pemulihan'],
+            ['text' => 'Saya meminta dukungan atau menjelaskan kebutuhan saya kepada orang yang dipercaya.', 'dimension' => 'dukungan'],
+            ['text' => 'Saya memecah tugas besar menjadi bagian yang lebih mudah dimulai.', 'dimension' => 'langkah_kecil'],
+            ['text' => 'Saya menjaga kebutuhan dasar seperti makan, minum, dan waktu tidur saat hari terasa berat.', 'dimension' => 'pemulihan'],
+            ['text' => 'Saya bisa membedakan hal yang perlu ditangani sekarang dari hal yang dapat menunggu.', 'dimension' => 'batas_kendali'],
+            ['text' => 'Saya berbicara kepada diri sendiri dengan cukup ramah setelah mengalami hari yang sulit.', 'dimension' => 'welas_diri'],
+        ];
+
+        foreach ($questions as &$question) {
+            $question['options'] = $options;
+        }
+        unset($question);
+
+        return [
+            'slug' => 'refleksi-stres',
+            'title' => 'Refleksi Kebiasaan Mengelola Stres',
+            'subtitle' => 'Meninjau strategi sehari-hari yang terasa membantu saat menghadapi tekanan.',
+            'description' => 'Refleksi RuangRasa buatan sendiri. Ini bukan PSS-10, bukan instrumen klinis tervalidasi, dan tidak mengukur tingkat stres atau memberi diagnosis.',
+            'instrument' => 'Refleksi RuangRasa (non-klinis; bukan PSS-10)',
+            'estimated_minutes' => 3,
+            'icon' => 'bi-wind',
+            'max_score' => 24,
+            'is_validated' => false,
+            'sort_order' => 3,
+            'intro' => 'Pilih seberapa sering kebiasaan tersebut terasa sesuai dengan dua minggu terakhir. Tidak ada jawaban benar atau salah.',
+            'disclaimer' => 'Skor ini hanya ringkasan jawaban refleksi dan tidak memiliki ambang rendah/sedang/tinggi. Hasil bukan ukuran klinis maupun pengganti bantuan profesional.',
+            'questions' => $questions,
+            'scoring_mode' => 'reflection',
+            'interpret' => static function (int $score, array $breakdown): array {
+                $dimensions = $breakdown['dimensions'] ?? [];
+                arsort($dimensions);
+                $strongest = array_key_first($dimensions);
+                $lowest = array_key_last($dimensions);
+
+                return [
+                    'level_key' => 'refleksi',
+                    'level_label' => 'Ringkasan kebiasaan refleksi ('.$score.'/24)',
+                    'summary' => 'Skor hanya menjumlahkan pilihan jawabanmu dan tidak memiliki kategori klinis. Dari jawabanmu, “'.str_replace('_', ' ', (string) $strongest).'” paling sering kamu rasakan membantu; “'.str_replace('_', ' ', (string) $lowest).'” bisa menjadi topik eksplorasi jika terasa relevan.',
+                    'tips' => [
+                        'Pilih satu kebiasaan yang terasa paling realistis untuk dipertahankan minggu ini.',
+                        'Jika tekanan terasa berat atau menetap, pertimbangkan berbicara dengan orang tepercaya atau tenaga profesional.',
+                    ],
+                    'recommendations' => [
+                        ['label' => 'Tulis Jurnal Refleksi', 'route' => 'journal.create', 'icon' => 'bi-journal-text'],
+                        ['label' => 'Buka Tantangan Harian', 'url' => '/eksplorasi?bagian=tantangan', 'icon' => 'bi-check2-circle'],
+                    ],
+                ];
+            },
+        ];
     }
 
     private static function emotionRecognition(): array
@@ -130,8 +201,10 @@ class SelfTestCatalog
             'slug' => 'who-5',
             'title' => 'Tes Refleksi Diri (WHO-5)',
             'subtitle' => 'Indeks Kesejahteraan WHO-5 untuk merefleksikan kondisi 2 minggu terakhir.',
-            'description' => 'Instrumen singkat tervalidasi dari WHO (5 pertanyaan) untuk meninjau suasana hati positif, energi, ketenangan, dan rasa segar dalam dua minggu terakhir.',
-            'instrument' => 'WHO-5 Well-Being Index (Tervalidasi)',
+            'description' => 'Indeks kesejahteraan subjektif lima butir WHO-5 untuk dua minggu terakhir. Versi Bahasa Indonesia telah diuji pada sampel masyarakat Indonesia dalam konteks pandemi; hasil tetap bukan diagnosis dan konteks validasi perlu diperhatikan.',
+            'instrument' => 'WHO-5 Well-Being Index (WHO, 2024; versi Indonesia diteliti Latifa dkk., 2023)',
+            'source_url' => 'https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01',
+            'license' => 'CC BY-NC-SA 3.0 IGO; penggunaan hanya untuk tujuan nonkomersial dengan atribusi dan berbagi serupa.',
             'estimated_minutes' => 2,
             'icon' => 'bi-sun',
             'max_score' => 100,
@@ -149,49 +222,19 @@ class SelfTestCatalog
             'scoring_mode' => 'who5',
             'interpret' => static function (int $score, array $breakdown): array {
                 $raw = (int) ($breakdown['raw_score'] ?? round($score / 4));
-                if ($score >= 72) {
-                    return [
-                        'level_key' => 'baik',
-                        'level_label' => 'Kesejahteraan Terasa Cukup Baik ('.$score.'/100)',
-                        'summary' => 'Berdasarkan refleksi WHO-5 (skor mentah '.$raw.'/25, indeks '.$score.'/100), dua minggu terakhirmu cenderung disertai cukup energi, ketenangan, dan hal-hal yang bermakna.',
-                        'tips' => [
-                            'Catat kebiasaan baik yang membantumu merasa segar selama dua minggu ini.',
-                            'Terus sisihkan waktu kecil untuk hal yang membuatmu senang.',
-                        ],
-                        'recommendations' => [
-                            ['label' => 'Simpan Momen di Jurnal', 'route' => 'journal.create', 'icon' => 'bi-journal-text'],
-                            ['label' => 'Eksplorasi Tantangan Harian', 'url' => '/eksplorasi?bagian=tantangan', 'icon' => 'bi-check2-circle'],
-                        ],
-                    ];
-                }
-                if ($score >= 51) {
-                    return [
-                        'level_key' => 'cukup',
-                        'level_label' => 'Kesejahteraan Moderat ('.$score.'/100)',
-                        'summary' => 'Skor indeks refleksimu berada di '.$score.'/100 (mentah '.$raw.'/25). Ada momen positif yang berjalan baik, namun mungkin juga ada bagian minggu yang terasa agak menguras tenaga.',
-                        'tips' => [
-                            'Perhatikan bagian mana yang paling menguras energimu belakangan ini.',
-                            'Jadwalkan jeda singkat tanpa layar atau dengarkan musik menenangkan.',
-                            'Ulangi refleksi ini dalam 2 minggu untuk melihat perubahan.',
-                        ],
-                        'recommendations' => [
-                            ['label' => 'Dengarkan Musik Tenang', 'route' => 'music.index', 'icon' => 'bi-music-note-beamed'],
-                            ['label' => 'Pertanyaan Refleksi', 'url' => '/eksplorasi?bagian=refleksi', 'icon' => 'bi-chat-quote'],
-                        ],
-                    ];
-                }
+                $belowSuggestedThreshold = $score < 50;
 
                 return [
-                    'level_key' => 'perlu_perhatian',
-                    'level_label' => 'Perlu Lebih Banyak Ruang Istirahat ('.$score.'/100)',
-                    'summary' => 'Skor indeks WHO-5 kamu berada di '.$score.'/100 (mentah '.$raw.'/25). Sesuai panduan WHO-5, skor di bawah atau sama dengan 50 dapat menjadi tanda bahwa kesejahteraanmu sedang menurun dan layak diberi perhatian lebih lembut.',
-                    'tips' => [
-                        'Hasil ini bukan diagnosis, tetapi undangan untuk merawat dirimu lebih pelan.',
-                        'Jika kondisi ini berlangsung lebih dari dua minggu, jangan ragu berbincang dengan orang terpercaya atau tenaga profesional (psikolog/dokter).',
-                        'Mulai dari langkah kecil: cukup minum, istirahat, atau bercerita di ruang yang aman.',
-                    ],
+                    'level_key' => $belowSuggestedThreshold ? 'check_in' : 'wellbeing_index',
+                    'level_label' => 'Indeks kesejahteraan subjektif: '.$score.'/100',
+                    'summary' => $belowSuggestedThreshold
+                        ? 'Skor WHO-5 kamu '.$score.'/100 (skor mentah '.$raw.'/25), di bawah ambang yang disarankan WHO untuk mempertimbangkan penilaian lebih lanjut. Ini bukan diagnosis; hasil perlu dipahami bersama keadaan dan konteksmu.'
+                        : 'Skor WHO-5 kamu '.$score.'/100 (skor mentah '.$raw.'/25). WHO-5 merangkum kesejahteraan subjektif dua minggu terakhir; skor ini bukan diagnosis dan tidak membagi hasil ke kategori klinis.' ,
+                    'tips' => $belowSuggestedThreshold
+                        ? ['Pertimbangkan berbicara dengan psikolog, dokter, atau orang tepercaya jika perasaan ini menetap atau mengganggu keseharian.', 'Pilih satu langkah perawatan diri kecil yang terasa mungkin hari ini.']
+                        : ['Perhatikan kegiatan dan dukungan yang terasa membantu selama dua minggu terakhir.', 'Kamu dapat mengulang refleksi sesuai kebutuhan; perubahan skor tidak dengan sendirinya memastikan perubahan kondisi klinis.'],
                     'recommendations' => [
-                        ['label' => 'Curhat dengan Teman Curhat', 'route' => 'chat.index', 'icon' => 'bi-chat-heart'],
+                        ['label' => 'Tulis Jurnal Refleksi', 'route' => 'journal.create', 'icon' => 'bi-journal-text'],
                         ['label' => 'Halaman Bantuan & Dukungan', 'route' => 'help', 'icon' => 'bi-question-circle'],
                     ],
                 ];
