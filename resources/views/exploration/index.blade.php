@@ -74,13 +74,20 @@
             </div>
         </header>
 
+        <section class="rr-panel rr-panel-sage mb-4" aria-labelledby="kenali-hub-title">
+            <span class="rr-eyebrow">Kategori utama</span>
+            <h2 class="rr-h h4 mt-1" id="kenali-hub-title">Kenali Dirimu</h2>
+            <p class="small text-muted">Tes kepribadian, kesejahteraan psikologis, skrining, refleksi harian, serta hasil dan riwayat asesmen.</p>
+            <a class="btn btn-primary btn-sm" href="{{ route('kenali-dirimu.index') }}">Buka Kenali Dirimu <i class="bi bi-arrow-right ms-1"></i></a>
+        </section>
+
         {{-- TAB 0: RINGKASAN --}}
         <section class="rr-exp-section {{ $activeSection === 'ringkasan' ? 'is-active' : '' }}" data-exp-panel="ringkasan" aria-label="Ringkasan Eksplorasi">
             <div class="rr-exp-grid-3 rr-exp-overview-cards">
                 <article class="rr-exp-hub-card">
                     <div class="rr-exp-card-icon"><i class="bi bi-compass" aria-hidden="true"></i></div>
                     <h2 class="rr-h h5">Tes & Kenali Dirimu</h2>
-                    <p class="small text-muted mb-3">5 tes refleksi termasuk WHO-5 dan PSS-10 tervalidasi, lengkap dengan saran aktivitas.</p>
+                    <p class="small text-muted mb-3">Lihat status kesiapan instrumen dan mulai refleksi harian yang terpisah dari hasil asesmen.</p>
                     <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
                         <span class="small fw-semibold text-muted">{{ $metrics['tests_completed'] }} selesai</span>
                         <button type="button" class="btn btn-soft btn-sm" data-exp-jump="tes">Buka tes <i class="bi bi-arrow-right ms-1"></i></button>
@@ -89,7 +96,7 @@
 
                 <article class="rr-exp-hub-card rr-exp-hub-card-accent">
                     <div class="rr-exp-card-icon"><i class="bi bi-controller" aria-hidden="true"></i></div>
-                    <h2 class="rr-h h5">11 Mini Games</h2>
+                    <h2 class="rr-h h5">{{ $games->count() }} Mini Games</h2>
                     <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>—lengkap dengan level berjenjang & audio.</p>
                     <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi · {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
@@ -135,7 +142,7 @@
 
             <div class="rr-exp-note mb-4">
                 <i class="bi bi-info-circle" aria-hidden="true"></i>
-                <p class="small mb-0">Instrumen <strong>WHO-5</strong> dan <strong>PSS-10</strong> merupakan kuesioner tervalidasi untuk refleksi kesejahteraan dan stres yang dirasakan secara umum. Hasil tes tidak mendiagnosis depresi, gangguan kecemasan, atau kondisi medis lainnya.</p>
+                <p class="small mb-0">Tes lama sedang ditinjau. Status versi, adaptasi Bahasa Indonesia, lisensi, dan pedoman skornya belum terverifikasi untuk penggunaan di sini; pengerjaan baru sementara dinonaktifkan. Riwayat hasil lama tetap tersedia.</p>
             </div>
 
             <div class="rr-exp-grid-2">
@@ -147,9 +154,7 @@
                             <div class="min-w-0">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                     <h3 class="rr-h h5 mb-0">{{ $test['title'] }}</h3>
-                                    @if ($test['is_validated'])
-                                        <span class="rr-exp-tag">Tervalidasi</span>
-                                    @endif
+                                    <span class="rr-exp-tag">Dalam peninjauan</span>
                                 </div>
                                 <p class="small text-muted mb-0">{{ $test['subtitle'] }}</p>
                             </div>
@@ -166,9 +171,7 @@
                             </div>
                         @endif
                         <div class="mt-auto d-flex flex-wrap gap-2">
-                            <a href="{{ route('exploration.tests.show', $test['slug']) }}" class="btn btn-primary btn-sm">
-                                {{ $latest ? 'Ulangi tes' : 'Mulai tes' }} <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
+                            <span class="btn btn-outline-secondary btn-sm" aria-disabled="true">Belum tersedia</span>
                             @if ($latest)
                                 <a href="{{ route('exploration.tests.result', [$test['slug'], $latest->id]) }}" class="btn btn-soft btn-sm">Lihat hasil</a>
                             @endif
@@ -416,7 +419,7 @@
             <div class="rr-exp-stats-grid mb-4">
                 <div class="rr-exp-kpi"><span>Tes Selesai</span><strong>{{ $metrics['tests_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Sesi Mini Games</span><strong>{{ $metrics['games_played'] }}</strong></div>
-                <div class="rr-exp-kpi"><span>Game Berbeda</span><strong>{{ $metrics['distinct_games_played'] }}/11</strong></div>
+                <div class="rr-exp-kpi"><span>Game Berbeda</span><strong>{{ $metrics['distinct_games_played'] }}/{{ $games->count() }}</strong></div>
                 <div class="rr-exp-kpi"><span>Tantangan Selesai</span><strong>{{ $metrics['challenges_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Refleksi Tersimpan</span><strong>{{ $metrics['reflections_completed'] }}</strong></div>
                 <div class="rr-exp-kpi"><span>Total Entri Jurnal</span><strong>{{ $metrics['journals_written'] }}</strong></div>

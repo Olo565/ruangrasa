@@ -56,7 +56,7 @@ class ExplorationTest extends TestCase
             ->get('/eksplorasi')
             ->assertOk()
             ->assertSee('Tes & Kenali Dirimu', false)
-            ->assertSee('11 Mini Games')
+            ->assertSee('30 Mini Games')
             ->assertSee('Tantangan Harian')
             ->assertSee('Pertanyaan Refleksi')
             ->assertSee('Pencapaian')
@@ -65,52 +65,18 @@ class ExplorationTest extends TestCase
             ->assertSee('terbuka');
     }
 
-    public function test_all_five_self_tests_render_and_score_accurately(): void
+    public function test_unverified_legacy_tests_are_not_open_for_new_attempts(): void
     {
         $user = User::factory()->create();
 
         foreach (SelfTestCatalog::all() as $test) {
             $this->actingAs($user)
                 ->get(route('exploration.tests.show', $test['slug']))
-                ->assertOk()
-                ->assertSee($test['title'])
-                ->assertSee('bukan', false);
+                ->assertRedirect(route('kenali-dirimu.index'));
         }
-
-        // WHO-5: raw 3+4+3+2+3 = 15 => index 15 * 4 = 60
-        $whoRes = $this->actingAs($user)->post(route('exploration.tests.submit', 'who-5'), [
-            'answers' => [3, 4, 3, 2, 3],
-            'duration_seconds' => 45,
-        ]);
-        $whoRecord = SelfTestResult::where('user_id', $user->id)->where('test_slug', 'who-5')->firstOrFail();
-        $whoRes->assertRedirect(route('exploration.tests.result', ['who-5', $whoRecord->id]));
-        $this->assertSame(60, $whoRecord->total_score);
-        $this->assertSame(100, $whoRecord->max_score);
-        $this->assertSame('cukup', $whoRecord->level_key);
-
-        // Verify answers are encrypted at rest in DB
-        $rawEncrypted = \DB::table('self_test_results')->where('id', $whoRecord->id)->value('answers_encrypted');
-        $this->assertNotSame('[3,4,3,2,3]', $rawEncrypted);
-
-        // PSS-10: reverse items at indices 3,4,6,7 (questions 4,5,7,8).
-        // Answer 0 for pressure items (0,1,2,5,8,9 -> 0) and 4 for coping items (3,4,6,7 -> reversed to 0) => total 0 (rendah)
-        $this->actingAs($user)->post(route('exploration.tests.submit', 'pss-10'), [
-            'answers' => [0, 0, 0, 4, 4, 0, 4, 4, 0, 0],
-        ])->assertRedirect();
-        $pssLow = SelfTestResult::where('user_id', $user->id)->where('test_slug', 'pss-10')->firstOrFail();
-        $this->assertSame(0, $pssLow->total_score);
-        $this->assertSame('rendah', $pssLow->level_key);
-
-        // Inverse: answer 4 for pressure items and 0 for coping items => total 40 (tinggi)
-        $this->actingAs($user)->post(route('exploration.tests.submit', 'pss-10'), [
-            'answers' => [4, 4, 4, 0, 0, 4, 0, 0, 4, 4],
-        ])->assertRedirect();
-        $pssHigh = SelfTestResult::where('user_id', $user->id)->where('test_slug', 'pss-10')->orderByDesc('id')->firstOrFail();
-        $this->assertSame(40, $pssHigh->total_score);
-        $this->assertSame('tinggi', $pssHigh->level_key);
-
-        // Achievement unlocked for first test
-        $this->assertTrue($user->userAchievements()->whereHas('achievement', fn ($q) => $q->where('slug', 'tes-pertama'))->exists());
+        $this->actingAs($user)->post(route('exploration.tests.submit', 'who-5'), ['answers' => [3, 4, 3, 2, 3]])
+            ->assertRedirect(route('kenali-dirimu.index'));
+        $this->assertSame(0, $user->selfTestResults()->count());
     }
 
     public function test_test_results_are_isolated_between_users(): void
@@ -118,10 +84,8 @@ class ExplorationTest extends TestCase
         $owner = User::factory()->create();
         $other = User::factory()->create();
 
-        $this->actingAs($owner)->post(route('exploration.tests.submit', 'who-5'), [
-            'answers' => [4, 4, 4, 4, 4],
-        ]);
-        $result = $owner->selfTestResults()->firstOrFail();
+        $test = \App\Models\SelfTest::create(['slug'=>'who-5','title'=>'WHO-5','description'=>'Legacy','instrument'=>'legacy','estimated_minutes'=>2,'icon'=>'bi-heart','max_score'=>100,'is_validated'=>false,'sort_order'=>1]);
+        $result = $owner->selfTestResults()->create(['self_test_id'=>$test->id,'test_slug'=>'who-5','total_score'=>40,'max_score'=>100,'level_key'=>'legacy','level_label'=>'Legacy','answers_encrypted'=>json_encode([1,2,3,4,5]),'completed_at'=>now()]);
 
         $this->flushSession();
         $this->actingAs($other)
@@ -129,13 +93,20 @@ class ExplorationTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_all_eleven_mini_games_and_catalog_filters_render(): void
+    public function test_all_thirty_mini_games_and_catalog_filters_render(): void
     {
         $user = User::factory()->create();
         $games = MiniGameCatalog::all();
-        $this->assertCount(11, $games);
+        $this->assertCount(30, $games);
+        $newGames = collect($games)->where('new_game', true);
+        $this->assertCount(19, $newGames);
+        $this->assertCount(19, $newGames->pluck('mechanic')->unique());
         foreach ($games as $game) {
             $this->assertSame(30, $game['max_level'], $game['title'].' should retain its 30-level catalog target.');
+        }
+        foreach (collect($games)->where('new_game', true) as $game) {
+            $this->actingAs($user)->get(route('exploration.games.show', $game['slug']))
+                ->assertOk()->assertSee('data-game-slug="'.$game['slug'].'"', false);
         }
 
         $this->actingAs($user)
@@ -334,7 +305,7 @@ class ExplorationTest extends TestCase
         ])->assertOk()->assertJsonPath('record.stars', 3);
 
         $themes = collect(MiniGameCatalog::all())->pluck('audio_theme');
-        $this->assertCount(11, $themes->unique(), 'Each mini game should have its own music theme.');
+        $this->assertCount(30, $themes->unique(), 'Each mini game should have its own music theme.');
     }
 
     public function test_game_ranking_is_global_per_game_and_shows_cosmetic_rewards(): void
@@ -440,9 +411,8 @@ class ExplorationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post(route('exploration.tests.submit', 'who-5'), [
-            'answers' => [3, 3, 3, 3, 3],
-        ]);
+        $test = \App\Models\SelfTest::create(['slug'=>'who-5','title'=>'WHO-5','description'=>'Legacy','instrument'=>'legacy','estimated_minutes'=>2,'icon'=>'bi-heart','max_score'=>100,'is_validated'=>false,'sort_order'=>1]);
+        $user->selfTestResults()->create(['self_test_id'=>$test->id,'test_slug'=>'who-5','total_score'=>60,'max_score'=>100,'level_key'=>'legacy','level_label'=>'Legacy','answers_encrypted'=>json_encode([3,3,3,3,3]),'completed_at'=>now()]);
         $this->actingAs($user)->post(route('exploration.reflections.store'), [
             'body' => 'Catatan refleksi untuk pengujian ekspor.',
         ]);

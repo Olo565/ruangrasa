@@ -18,7 +18,7 @@ class MiniGameCatalog
      */
     public static function all(): array
     {
-        return [
+        $games = [
             [
                 'slug' => 'block-puzzle',
                 'title' => 'Block Puzzle',
@@ -274,6 +274,8 @@ class MiniGameCatalog
                 'featured' => true,
             ],
         ];
+
+        return array_merge($games, MiniGameExpansionCatalog::all());
     }
 
     public static function find(string $slug): ?array

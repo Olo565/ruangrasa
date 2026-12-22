@@ -49,7 +49,7 @@
             '@id' => $seoWebsiteUrl.'#website',
             'url' => $seoWebsiteUrl,
             'name' => 'RuangRasa',
-            'inLanguage' => 'id-ID',
+            'inLanguage' => config('locales.locales.'.app()->getLocale().'.html', 'id-ID'),
             'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
         ],
     ];
@@ -62,7 +62,7 @@
             'headline' => $seoBaseTitle,
             'description' => $seoDescription,
             'image' => $seoImage,
-            'inLanguage' => 'id-ID',
+            'inLanguage' => config('locales.locales.'.app()->getLocale().'.html', 'id-ID'),
             'isPartOf' => ['@id' => $seoWebsiteUrl.'#website'],
             'publisher' => ['@id' => $seoWebsiteUrl.'#organization'],
         ];
@@ -141,7 +141,10 @@
 @if ($seoPublicPage)
 <link rel="canonical" href="{{ $seoCanonical }}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="id_ID">
+<meta property="og:locale" content="{{ app()->getLocale() === 'id' ? 'id_ID' : str_replace('-', '_', app()->getLocale()) }}">
+@if (app()->getLocale() !== 'id')
+<meta name="robots" content="noindex,follow">
+@endif
 <meta property="og:site_name" content="RuangRasa">
 <meta property="og:title" content="{{ $seoTitle }}">
 <meta property="og:description" content="{{ $seoDescription }}">

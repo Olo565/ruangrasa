@@ -6,6 +6,8 @@
         <a href="{{ route('exploration.index', ['bagian' => 'tes']) }}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Kembali ke Eksplorasi</a>
     </nav>
 
+    <div class="alert alert-secondary" role="note">Ini adalah hasil dari tes lama. Versi instrumen, adaptasi bahasa, dan metode skornya belum diverifikasi untuk penggunaan psikometrik di RuangRasa; hasil ini bukan diagnosis dan tidak mewakili asesmen profesional.</div>
+
     <section class="rr-panel rr-panel-arch mb-4 text-center">
         <span class="rr-eyebrow">{{ $test['title'] }}</span>
         <div class="rr-test-score-ring mx-auto my-3">

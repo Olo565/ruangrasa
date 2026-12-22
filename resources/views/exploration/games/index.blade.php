@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Game Center · 11 Mini Games')
+@section('title', 'Game Center · '.count($allGames).' Mini Games')
 @section('content')
 <div class="rr-gc-wrap">
     <nav class="mb-3" aria-label="Breadcrumb">
@@ -9,12 +9,12 @@
     <header class="rr-gc-hero mb-4">
         <div class="rr-gc-hero-content">
             <span class="rr-eyebrow" style="color: #d6e2d0">Game Center RuangRasa</span>
-            <h1 class="rr-h h2 mb-2 text-white">11 Mini Games dengan level berjenjang, musik, dan progres tersimpan.</h1>
+            <h1 class="rr-h h2 mb-2 text-white">{{ count($allGames) }} Mini Games dengan level berjenjang, musik, dan progres tersimpan.</h1>
             <p class="mb-0" style="color: #dce5d8; max-width: 58ch;">Mainkan dari smartphone, tablet, laptop, maupun desktop—termasuk petualangan khas <strong>Detektif Emosi</strong> dengan 30 level kasus interaktif.</p>
         </div>
         <div class="rr-gc-hero-meta">
             <div class="rr-gc-meta-box">
-                <strong>11</strong>
+                <strong>{{ count($allGames) }}</strong>
                 <span>Permainan</span>
             </div>
             <div class="rr-gc-meta-box">
@@ -221,7 +221,7 @@
                         <span class="small text-muted flex-shrink-0">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
                     </div>
                 @empty
-                    <p class="small text-muted mb-0">Belum ada riwayat permainan. Pilih salah satu dari 11 game di atas untuk mulai bermain!</p>
+                    <p class="small text-muted mb-0">Belum ada riwayat permainan. Pilih salah satu dari {{ count($allGames) }} game di atas untuk mulai bermain!</p>
                 @endforelse
             </section>
         </div>

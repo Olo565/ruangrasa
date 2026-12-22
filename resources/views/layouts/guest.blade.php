@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id-ID">
+<html lang="{{ config('locales.locales.'.app()->getLocale().'.html', 'id-ID') }}" dir="{{ in_array(app()->getLocale(), config('locales.rtl', []), true) ? 'rtl' : 'ltr' }}">
 <head>
     @include('partials.head')
 </head>
@@ -9,12 +9,13 @@
     <div class="container rr-top-in">
         <a class="rr-brand" href="{{ route('home') }}"><x-logo :size="34" /><span>RuangRasa</span></a>
         <nav class="d-flex align-items-center gap-2" aria-label="Menu">
-            <a class="rr-link d-none d-sm-inline-flex" href="{{ route('help') }}">Bantuan</a>
+            @include('partials.language-switcher')
+            <a class="rr-link d-none d-sm-inline-flex" href="{{ route('help') }}">{{ __('common.help') }}</a>
             @auth
                 <a class="btn btn-primary btn-sm" href="{{ route('dashboard') }}">Buka dashboard</a>
             @else
-                <a class="rr-link" href="{{ route('login') }}">Masuk</a>
-                <a class="btn btn-primary btn-sm" href="{{ route('register') }}">Daftar</a>
+                <a class="rr-link" href="{{ route('login') }}">{{ __('common.login') }}</a>
+                <a class="btn btn-primary btn-sm" href="{{ route('register') }}">{{ __('common.register') }}</a>
             @endauth
         </nav>
     </div>
@@ -22,6 +23,9 @@
 <main class="rr-main" id="konten">
     <div class="container">
         @include('partials.flash')
+        @if (config('locales.locales.'.app()->getLocale().'.status') !== 'complete')
+            <div class="alert alert-info py-2 small" role="status">{{ __('common.language_notice') }}</div>
+        @endif
         @yield('content')
     </div>
 </main>

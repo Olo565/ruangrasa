@@ -77,6 +77,15 @@
 </div>
 
 <div class="row g-4 mt-1">
+    <div class="col-12">
+        <section class="rr-panel rr-panel-sage d-flex flex-wrap align-items-center justify-content-between gap-3" aria-labelledby="kenali-title">
+            <div><span class="rr-eyebrow">Eksplorasi diri</span><h2 class="rr-h h4 mb-1 mt-1" id="kenali-title">Kenali Dirimu</h2><p class="small text-muted mb-0">Pahami kepribadian dan kenali dirimu lebih dalam melalui asesmen berbasis instrumen ilmiah.</p></div>
+            <a class="btn btn-primary" href="{{ route('kenali-dirimu.index') }}">Mulai Eksplorasi <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
     <div class="col-lg-7">
         <div class="rr-panel rr-panel-sage h-100">
             <h2 class="rr-h h4">Refleksi pekan ini</h2>

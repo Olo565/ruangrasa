@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="id-ID">
+<html lang="{{ config('locales.locales.'.app()->getLocale().'.html', 'id-ID') }}" dir="{{ in_array(app()->getLocale(), config('locales.rtl', []), true) ? 'rtl' : 'ltr' }}">
 <head>
     @include('partials.head')
 </head>
 <body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}">
 @php
     $main = [
-        ['dashboard', 'Beranda', 'bi-house', 'dashboard'],
-        ['chat.index', 'Curhat', 'bi-chat-heart', 'chat.*'],
-        ['exploration.index', 'Eksplorasi', 'bi-compass', 'exploration.*'],
-        ['journal.index', 'Jurnal', 'bi-journal-text', 'journal.*'],
-        ['music.index', 'Musik', 'bi-music-note-beamed', 'music.*'],
+        ['dashboard', __('common.home'), 'bi-house', 'dashboard'],
+        ['chat.index', __('common.chat'), 'bi-chat-heart', 'chat.*'],
+        ['exploration.index', __('common.exploration'), 'bi-compass', 'exploration.*'],
+        ['journal.index', __('common.journal'), 'bi-journal-text', 'journal.*'],
+        ['music.index', __('common.music'), 'bi-music-note-beamed', 'music.*'],
         ['mood.index', 'Check-in', 'bi-heart-pulse', 'mood.*'],
         ['calendar', 'Kalender', 'bi-calendar3', 'calendar'],
         ['history', 'Riwayat', 'bi-clock-history', 'history'],
@@ -26,6 +26,7 @@
                 <a class="rr-link {{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($route) }}"><i class="bi {{ $icon }}"></i>{{ $label }}</a>
             @endforeach
         </nav>
+        @include('partials.language-switcher')
         <div class="dropdown">
             <button class="rr-user" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun">
                 @if (auth()->user()->profile_photo_path)
@@ -61,6 +62,9 @@
 <main class="rr-main" id="konten">
     <div class="container">
         @include('partials.flash')
+        @if (config('locales.locales.'.app()->getLocale().'.status') !== 'complete')
+            <div class="alert alert-info py-2 small" role="status">{{ __('common.language_notice') }}</div>
+        @endif
         @yield('content')
     </div>
 </main>

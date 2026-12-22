@@ -8,6 +8,11 @@
 <nav class="rr-settings-nav" aria-label="Bagian pengaturan">
     <a href="#privasi">Privasi</a><a href="#pengingat">Pengingat</a><a href="#profil">Profil</a><a href="#keamanan">Keamanan</a><a href="#data">Data</a><a href="#hapus-akun">Hapus akun</a>
 </nav>
+<section class="rr-panel rr-settings-card mb-4" aria-labelledby="locale-setting-title">
+    <h2 class="rr-h h5" id="locale-setting-title">Bahasa aplikasi</h2>
+    <p class="small text-muted">Pilihan ini disimpan pada akun dan sesi pengunjung. Terjemahan saat ini masih parsial di luar Bahasa Indonesia.</p>
+    @include('partials.language-switcher')
+</section>
 <div class="row g-4 rr-settings-grid">
     <div class="col-lg-6">
         <form id="privasi" method="POST" action="{{ route('settings.privacy') }}" class="rr-panel rr-settings-card mb-4">
