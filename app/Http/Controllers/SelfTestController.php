@@ -15,6 +15,8 @@ class SelfTestController extends Controller
         $testDef = SelfTestCatalog::find($slug);
         abort_if($testDef === null, 404);
 
+        return redirect()->route('kenali-dirimu.index')->with('status', 'Tes lama sedang ditinjau dan belum tersedia untuk pengerjaan. Riwayat hasil tersimpan tetap dapat dilihat.');
+
         $service->ensureCatalogSynced();
         $user = $request->user();
         $history = $user->selfTestResults()
@@ -33,6 +35,8 @@ class SelfTestController extends Controller
     {
         $testDef = SelfTestCatalog::find($slug);
         abort_if($testDef === null, 404);
+
+        return redirect()->route('kenali-dirimu.index')->with('status', 'Tes lama sedang ditinjau dan belum tersedia untuk pengerjaan.');
 
         $service->ensureCatalogSynced();
         $questions = $testDef['questions'];

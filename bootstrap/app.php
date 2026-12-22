@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetApplicationLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('ruangrasa:send-reminders')->everyMinute()->withoutOverlapping(10);
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [SecurityHeaders::class]);
+        $middleware->web(append: [SetApplicationLocale::class, SecurityHeaders::class]);
         $middleware->validateCsrfTokens(except: ['internal/scheduler/run']);
         // Store a password fingerprint in authenticated sessions so a password
         // change can invalidate sessions on other devices.

@@ -85,6 +85,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(SelfTestResult::class);
     }
 
+    public function dailySelfReflections(): HasMany
+    {
+        return $this->hasMany(DailySelfReflection::class);
+    }
+
     public function miniGameSessions(): HasMany
     {
         return $this->hasMany(MiniGameSession::class);

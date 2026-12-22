@@ -11,6 +11,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExplorationController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\KenaliDirimuController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\MiniGameController;
 use App\Http\Controllers\MoodController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SchedulerController;
 use App\Http\Controllers\SpotifyAuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
@@ -40,6 +42,7 @@ Route::post('/bantuan/kirim', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
 Route::get('/privasi', [PageController::class, 'privacy'])->name('privacy');
+Route::post('/bahasa/{locale}', [LocaleController::class, 'update'])->where('locale', '[A-Za-z-]{2,10}')->middleware('throttle:locale')->name('locale.update');
 Route::post('/internal/scheduler/run', SchedulerController::class)->middleware('throttle:5,1')->name('scheduler.run');
 
 if (app()->environment('local', 'testing')) {
@@ -115,6 +118,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/eksplorasi/kenali-dirimu', [KenaliDirimuController::class, 'index'])->name('kenali-dirimu.index');
+    Route::post('/eksplorasi/kenali-dirimu/refleksi', [KenaliDirimuController::class, 'store'])->middleware('throttle:6,1')->name('kenali-dirimu.reflection.store');
     Route::get('/profil', ProfileController::class)->name('profile');
     Route::get('/profil/foto', [ProfileController::class, 'photo'])->name('profile.photo');
 

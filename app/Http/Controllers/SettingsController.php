@@ -207,6 +207,11 @@ class SettingsController extends Controller
                 'hasil' => $r->level_label,
                 'waktu' => $r->completed_at?->toIso8601String(),
             ])->all(),
+            'daily_self_reflection' => $user->dailySelfReflections()->orderByDesc('reflection_date')->get()->map(fn ($r) => [
+                'tanggal' => $r->reflection_date->toDateString(),
+                'kategori' => $r->category,
+                'jawaban' => $r->answer_encrypted,
+            ])->all(),
             'riwayat_game' => $user->miniGameRecords()->orderByDesc('played_at')->get()->map(fn ($g) => [
                 'game' => $g->game_slug,
                 'level' => $g->level,
@@ -249,7 +254,7 @@ class SettingsController extends Controller
 
     public function destroyData(Request $request, string $type)
     {
-        abort_unless(in_array($type, ['curhat', 'jurnal', 'perasaan', 'playlist', 'semua'], true), 404);
+        abort_unless(in_array($type, ['curhat', 'jurnal', 'perasaan', 'playlist', 'daily-self-reflection', 'semua'], true), 404);
 
         $user = $request->user();
 
@@ -266,9 +271,13 @@ class SettingsController extends Controller
         if ($type === 'playlist' || $type === 'semua') {
             $user->savedMusicTracks()->delete();
         }
+        if ($type === 'daily-self-reflection') {
+            $user->dailySelfReflections()->delete();
+        }
         if ($type === 'semua') {
             $user->musicPreference()->delete();
             $user->selfTestResults()->delete();
+            $user->dailySelfReflections()->delete();
             $user->miniGameRecords()->delete();
             $user->miniGameHighScores()->delete();
             $user->miniGameSessions()->delete();
