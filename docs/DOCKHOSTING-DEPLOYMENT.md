@@ -21,3 +21,11 @@ After deployment, verify in browser developer tools that GET `/masuk` sets a Sec
 ## Verification limits
 
 Local authentication, dashboard, seasonal date, and deployment-configuration tests pass. Production login with a QA account has not been attempted: no authorized QA credentials were supplied, and guessing credentials is prohibited. Production dashboard Seasonal Experience cannot be inspected behind authentication for the same reason. The public production checks confirm its stylesheet URL is live, but they do not prove the authenticated dashboard rendered the Christmas banner. A session-cookie check and successful QA login after redeployment are still required.
+
+## Follow-up production check after push `f0cd596`
+
+A Chrome browser check was repeated against production after the push on 2026-12-23. `/masuk` returned HTTP 200 and rendered normally; CSRF input and seasonal CSS were present. The rendered page still had no `.rr-seasonal` element, and the response still did not issue a session cookie. The screenshot is `tests/browser/evidence/login-after-push.png`. The current production page therefore does not demonstrate that `f0cd596` is deployed; the host may still be serving an older image, or a host environment override may prevent session startup. DockHosting deployment controls and runtime environment/logs were unavailable from this workspace, so the active commit and exact session driver remain unverified.
+
+No email credentials were submitted. The email login POST/session persistence could not be tested end to end without an authorized QA account. The Google button was clicked and successfully reached Google's account selection page; no Google account or callback was tested.
+
+Local full suite after layout/session changes: **224 passed, 2,893 assertions**. This is local evidence only and does not close the production verification gap.
