@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="{{ app()->isLocale('en') ? 'en' : 'id-ID' }}">
+<html lang="id-ID">
 <head>
     @include('partials.head')
 </head>
 <body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}">
 @php
-    $pageSeasonal = $seasonal ?? $seasonalExperience ?? ['active' => null, 'also' => []];
     $main = [
         ['dashboard', 'Beranda', 'bi-house', 'dashboard'],
         ['chat.index', 'Curhat', 'bi-chat-heart', 'chat.*'],
@@ -21,12 +20,8 @@
 <a class="visually-hidden-focusable" href="#konten">Lewati ke konten</a>
 <header class="rr-top">
     <div class="container rr-top-in">
-        @php
-            $brandSeason = $pageSeasonal['active'] ?? null;
-            $brandSeasonClass = $brandSeason ? 'rr-seasonal-logo-'.$brandSeason['theme'] : '';
-        @endphp
-        <a class="rr-brand" href="{{ route('dashboard') }}"><span class="rr-seasonal-logo {{ $brandSeasonClass }}"><x-logo :size="34" /></span><span>RuangRasa</span></a>
-        <nav class="rr-nav d-none d-xl-flex" aria-label="Menu utama">
+        <a class="rr-brand" href="{{ route('dashboard') }}"><x-logo :size="34" /><span>RuangRasa</span></a>
+        <nav class="rr-nav d-none d-lg-flex" aria-label="Menu utama">
             @foreach ($main as [$route, $label, $icon, $pattern])
                 <a class="rr-link {{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($route) }}"><i class="bi {{ $icon }}"></i>{{ $label }}</a>
             @endforeach
@@ -48,15 +43,6 @@
                 <li><a class="dropdown-item" href="{{ route('calendar') }}"><i class="bi bi-calendar3 me-2"></i>Kalender</a></li>
                 <li><a class="dropdown-item" href="{{ route('history') }}"><i class="bi bi-clock-history me-2"></i>Riwayat</a></li>
                 <li><a class="dropdown-item" href="{{ route('settings') }}"><i class="bi bi-sliders me-2"></i>Pengaturan</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li class="px-3 py-1"><span class="small text-muted">{{ app()->isLocale('en') ? 'Language' : 'Bahasa' }}</span></li>
-                <li class="px-2 pb-2">
-                    <form method="POST" action="{{ route('settings.locale') }}" class="d-flex gap-1">
-                        @csrf
-                        <button class="btn btn-sm {{ app()->isLocale('id') ? 'btn-primary' : 'btn-soft' }} flex-fill" name="locale" value="id" type="submit" lang="id">Indonesia</button>
-                        <button class="btn btn-sm {{ app()->isLocale('en') ? 'btn-primary' : 'btn-soft' }} flex-fill" name="locale" value="en" type="submit" lang="en">English</button>
-                    </form>
-                </li>
                 <li id="pwa-install-menu-item" hidden><button class="dropdown-item" type="button" id="pwa-install-btn"><i class="bi bi-download me-2"></i>Pasang Aplikasi</button></li>
                 <li><a class="dropdown-item" href="{{ route('help') }}"><i class="bi bi-question-circle me-2"></i>Bantuan</a></li>
                 <li><a class="dropdown-item" href="{{ route('privacy') }}"><i class="bi bi-shield-lock me-2"></i>Kebijakan privasi</a></li>
@@ -71,11 +57,6 @@
         </div>
     </div>
 </header>
-@if ($pageSeasonal['active'] ?? null)
-    <div class="container rr-seasonal-layout">
-        @include('partials.seasonal-banner', ['event' => $pageSeasonal['active'], 'also' => $pageSeasonal['also'] ?? []])
-    </div>
-@endif
 
 <main class="rr-main" id="konten">
     <div class="container">

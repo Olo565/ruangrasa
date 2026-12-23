@@ -5,13 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\MoodEntry;
 use App\Services\GeminiService;
 use App\Services\ReflectionService;
-use App\Support\SeasonalExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, ReflectionService $reflection, GeminiService $gemini, SeasonalExperience $seasonal)
+    public function __invoke(Request $request, ReflectionService $reflection, GeminiService $gemini)
     {
         $user = $request->user();
         $setting = $user->setting();
@@ -178,12 +177,6 @@ class DashboardController extends Controller
         $dayNumber = intdiv($today->copy()->startOfDay()->getTimestamp(), 86400);
         $dailyMessage = $dailyMessages[$dayNumber % count($dailyMessages)];
 
-        $seasonalDate = now('Asia/Jakarta')->toImmutable();
-        if (app()->environment(['local', 'testing']) && $request->filled('seasonal_date')) {
-            $validated = $request->validate(['seasonal_date' => ['required', 'date_format:Y-m-d']]);
-            $seasonalDate = \Illuminate\Support\Carbon::parse($validated['seasonal_date'], 'Asia/Jakarta')->toImmutable();
-        }
-
         return view('dashboard', [
             'greeting' => $greeting,
             'setting' => $setting,
@@ -196,7 +189,6 @@ class DashboardController extends Controller
             'dailyMessage' => $dailyMessage,
             'dailyMessageMood' => $recentMood?->label(),
             'lastSession' => $user->chatSessions()->orderByDesc('last_message_at')->orderByDesc('id')->first(),
-            'seasonal' => $seasonal->forDate($seasonalDate, app()->getLocale()),
         ]);
     }
 }

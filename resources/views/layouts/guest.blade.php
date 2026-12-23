@@ -4,12 +4,10 @@
     @include('partials.head')
 </head>
 <body class="rr-body">
-@php($pageSeasonal = $seasonal ?? $seasonalExperience ?? ['active' => null, 'also' => []])
 <a class="visually-hidden-focusable" href="#konten">Lewati ke konten</a>
 <header class="rr-top">
     <div class="container rr-top-in">
-        @php($brandSeason = $pageSeasonal['active'] ?? null)
-        <a class="rr-brand" href="{{ route('home') }}"><span class="rr-seasonal-logo {{ $brandSeason ? 'rr-seasonal-logo-'.$brandSeason['theme'] : '' }}"><x-logo :size="34" /></span><span>RuangRasa</span></a>
+        <a class="rr-brand" href="{{ route('home') }}"><x-logo :size="34" /><span>RuangRasa</span></a>
         <nav class="d-flex align-items-center gap-2" aria-label="Menu">
             <a class="rr-link d-none d-sm-inline-flex" href="{{ route('help') }}">Bantuan</a>
             @auth
@@ -21,11 +19,6 @@
         </nav>
     </div>
 </header>
-@if ($pageSeasonal['active'] ?? null)
-    <div class="container rr-seasonal-layout">
-        @include('partials.seasonal-banner', ['event' => $pageSeasonal['active'], 'also' => $pageSeasonal['also'] ?? []])
-    </div>
-@endif
 <main class="rr-main" id="konten">
     <div class="container">
         @include('partials.flash')

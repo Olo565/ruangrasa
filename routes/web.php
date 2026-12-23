@@ -28,7 +28,6 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
-use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
 
@@ -87,7 +86,6 @@ Route::get('/email/verifikasi/{id}/{hash}', function (Request $request, $id, $ha
 })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/pengaturan/bahasa', [LocaleController::class, 'update'])->name('settings.locale');
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/email/verifikasi', function (Request $request) {

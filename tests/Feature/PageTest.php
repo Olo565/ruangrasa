@@ -49,26 +49,6 @@ class PageTest extends TestCase
         $this->assertStringContainsString('export SESSION_SECURE_COOKIE="${SESSION_SECURE_COOKIE:-true}"', $entrypoint);
     }
 
-    public function test_christmas_seasonal_experience_renders_in_guest_and_app_layouts(): void
-    {
-        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-23 12:00:00', 'Asia/Jakarta'));
-
-        foreach (['/', '/masuk', '/daftar', '/lupa-password', '/bantuan', '/panduan/jurnal-emosi'] as $path) {
-            $this->get($path)
-                ->assertOk()
-                ->assertSee('rr-seasonal-christmas', false)
-                ->assertSee('rr-seasonal-logo-christmas', false);
-        }
-
-        $user = User::factory()->create();
-        foreach (['/dashboard', '/eksplorasi/games', '/jurnal/baru', '/curhat'] as $path) {
-            $this->actingAs($user)->get($path)
-                ->assertOk()
-                ->assertSee('rr-seasonal-christmas', false)
-                ->assertSee('rr-seasonal-logo-christmas', false);
-        }
-    }
-
     public function test_public_seo_pages_have_canonical_social_and_language_metadata(): void
     {
         foreach (['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $path) {
@@ -250,72 +230,6 @@ class PageTest extends TestCase
             ->assertOk()
             ->assertSee('Check-in cepat')
             ->assertSee('Belum ada catatan dalam 7 hari terakhir');
-    }
-
-    public function test_dashboard_seasonal_simulation_switches_theme_phase_and_locale(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->get('/dashboard?seasonal_date=2026-12-15')
-            ->assertOk()
-            ->assertSee('rr-seasonal-christmas', false)
-            ->assertSee('rr-seasonal-phase-upcoming', false)
-            ->assertSee('Menyambut hari istimewa');
-
-        $this->get('/dashboard?seasonal_date=2026-12-25')
-            ->assertOk()
-            ->assertSee('rr-seasonal-phase-main', false)
-            ->assertSee('Selamat Natal');
-
-        config(['app.locale' => 'en']);
-        $this->get('/dashboard?seasonal_date=2026-12-25')
-            ->assertOk()
-            ->assertSee('Merry Christmas');
-
-        config(['app.locale' => 'id']);
-        $this->get('/dashboard?seasonal_date=2026-07-21')
-            ->assertOk()
-            ->assertDontSee('id="rr-seasonal-title"', false);
-    }
-
-    public function test_authenticated_language_choice_persists_across_dashboard_requests(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->from('/dashboard')
-            ->post('/pengaturan/bahasa', ['locale' => 'en'])
-            ->assertRedirect('/dashboard');
-
-        $this->get('/dashboard?seasonal_date=2026-12-25')
-            ->assertOk()
-            ->assertSee('<html lang="en">', false)
-            ->assertSee('Merry Christmas');
-
-        $this->post('/pengaturan/bahasa', ['locale' => 'fr'])->assertSessionHasErrors('locale');
-    }
-
-    public function test_calendar_lists_verified_annual_dates_and_marks_future_dates_pending(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->get('/kalender?tahun=2027')
-            ->assertOk()
-            ->assertSee('Momen tahunan dan peringatan')
-            ->assertSee('Hari Raya Waisak')
-            ->assertSee('Tanggal cuti bersama')
-            ->assertSee('terverifikasi')
-            ->assertSee('Tanggal menunggu penetapan resmi')
-            ->assertSee('Tanggal tercantum di SKB');
-
-        $this->get('/kalender?tahun=2026')->assertOk()->assertSee('Cuti bersama ASN (Keppres)');
-
-        $this->get('/kalender?tahun=2028')
-            ->assertOk()
-            ->assertSee('menunggu penetapan resmi')
-            ->assertSee('Tahun Baru Imlek');
-
-        $this->post('/pengaturan/bahasa', ['locale' => 'en']);
-        $this->get('/kalender?tahun=2027')
-            ->assertOk()
-            ->assertSee('Annual moments and observances')
-            ->assertSee('Vesak Day');
     }
 
     public function test_unknown_page_returns_custom_404(): void
