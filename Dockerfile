@@ -10,8 +10,9 @@ RUN apt-get update \
         curl \
         libcurl4-openssl-dev \
         libonig-dev \
+        libpq-dev \
         unzip \
-    && docker-php-ext-install curl mbstring pdo_mysql \
+    && docker-php-ext-install curl mbstring pdo_mysql pdo_pgsql \
     && a2enmod rewrite headers \
     && sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/000-default.conf \
     && printf '\n<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' >> /etc/apache2/apache2.conf \

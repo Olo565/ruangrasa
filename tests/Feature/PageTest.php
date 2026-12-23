@@ -36,6 +36,16 @@ class PageTest extends TestCase
         $this->assertStringContainsString('--bs-blue', file_get_contents(public_path('vendor/bootstrap/css/bootstrap.min.css')));
         $this->assertStringContainsString('bootstrap-icons.woff2', file_get_contents(public_path('vendor/bootstrap-icons/font/bootstrap-icons.min.css')));
     }
+
+    public function test_render_container_keeps_the_configured_postgres_driver(): void
+    {
+        $dockerfile = file_get_contents(base_path('Dockerfile'));
+        $entrypoint = file_get_contents(base_path('docker/render-entrypoint.sh'));
+
+        $this->assertStringContainsString('pdo_pgsql', $dockerfile);
+        $this->assertStringContainsString('export DB_CONNECTION="${DB_CONNECTION:-mysql}"', $entrypoint);
+    }
+
     public function test_public_seo_pages_have_canonical_social_and_language_metadata(): void
     {
         foreach (['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $path) {

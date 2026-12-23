@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-export DB_CONNECTION=mysql
+export DB_CONNECTION="${DB_CONNECTION:-mysql}"
 
 PORT="${PORT:-10000}"
 
