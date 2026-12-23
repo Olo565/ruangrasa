@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "plan": {
+    "segments": [
+      "Bentang 1, beban 4, belum ada penyangga",
+      "Bentang 2, beban 3, belum ada penyangga",
+      "Bentang 3, beban 2, belum ada penyangga",
+      "Bentang 4, beban 4, belum ada penyangga",
+      "Bentang 5, beban 3, belum ada penyangga"
+    ],
+    "buttons": [
+      "4＋",
+      "3＋",
+      "2＋",
+      "4＋",
+      "3＋",
+      "Kayu · 2 koin",
+      "Baja · 4 koin",
+      "Uji kendaraan"
+    ]
+  },
+  "built": {
+    "supports": 5,
+    "status": "Material: kayu · 2 koin · Anggaran 10/14 · Beban tiap bentang: 4 / 3 / 2 / 4 / 3"
+  },
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "desc": "Kendaraan melintas dengan aman. Biaya konstruksi 10 koin."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

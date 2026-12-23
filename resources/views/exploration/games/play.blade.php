@@ -136,19 +136,17 @@
                     <div id="game-extra-controls" class="d-flex flex-wrap gap-2"></div>
                 </div>
 
-                <div class="rr-game-controls-guide" aria-label="Cara mengontrol permainan">
+                <details class="rr-game-controls-guide">
+                    <summary>Cara mengontrol permainan</summary>
                     <span><i class="bi bi-phone me-1" aria-hidden="true"></i><strong>HP:</strong> <span id="game-touch-guide">Sentuh, ketuk, atau geser sesuai permainan.</span></span>
                     <span><i class="bi bi-laptop me-1" aria-hidden="true"></i><strong>Laptop:</strong> <span id="game-desktop-guide">Gunakan mouse atau keyboard sesuai permainan.</span></span>
-                </div>
+                </details>
 
-                <section class="rr-game-rank" aria-live="polite" aria-label="Peringkat global game ini">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <div>
-                            <span class="small text-muted d-block">Peringkat global · {{ $game['title'] }}</span>
-                            <strong id="game-rank-title">{{ $gameRank['number'] ? 'Peringkat #'.$gameRank['number'].' dari '.$gameRank['participants'] : 'Belum masuk papan peringkat' }}</strong>
-                        </div>
+                <details class="rr-game-rank" aria-live="polite">
+                    <summary class="rr-game-rank-summary">
+                        <span><span class="small text-muted d-block">Peringkat global · {{ $game['title'] }}</span><strong id="game-rank-title">{{ $gameRank['number'] ? 'Peringkat #'.$gameRank['number'].' dari '.$gameRank['participants'] : 'Belum masuk papan peringkat' }}</strong></span>
                         <span class="rr-game-rank-points"><i class="bi bi-stars me-1" aria-hidden="true"></i><span id="game-rank-points">{{ $gameRank['points'] }}</span> poin</span>
-                    </div>
+                    </summary>
                     <span id="game-rank-benefit" class="rr-game-rank-benefit"><i class="bi bi-award me-1" aria-hidden="true"></i>{{ $gameRank['benefit'] }}</span>
                     <div class="rr-game-rank-rewards">
                         <span><strong>#1</strong> Lencana Juara</span>
@@ -177,7 +175,7 @@
                             <div id="game-leaderboard-me" hidden></div>
                         @endif
                     </div>
-                </section>
+                </details>
 
                 {{-- Peta Pemilihan Level (Grid Berjenjang) --}}
                 <div id="game-level-map" class="rr-level-map mb-3" hidden>

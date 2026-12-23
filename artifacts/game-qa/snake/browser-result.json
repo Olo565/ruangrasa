@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "steps": 33,
+  "foods": 0,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Target Level 1 tercapai: 3 buah dikumpulkan.",
+    "score": "45"
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

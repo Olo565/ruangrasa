@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "start": {
+    "case": "Takut Menghadapi Ujian",
+    "clues": 3,
+    "choices": 3,
+    "question": "Langkah kecil apa yang dapat membantu Nara mulai?"
+  },
+  "cluesOpened": 3,
+  "paused": true,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "feedback": "Refleksi: Membuat langkah yang terukur sering lebih mudah daripada memikirkan seluruh ujian sekaligus. Permainan ini untuk belajar dan berefleksi, bukan diagnosis psikologis."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "consoleErrors": []
+}

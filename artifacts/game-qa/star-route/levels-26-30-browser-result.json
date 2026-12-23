@@ -1,0 +1,183 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "distinctLevelConfigs": 5,
+  "outcomes": [
+    {
+      "level": 26,
+      "config": {
+        "stars": [
+          5,
+          17,
+          24
+        ],
+        "rocks": [
+          2,
+          7,
+          12,
+          20
+        ]
+      },
+      "solution": [
+        0,
+        5,
+        6,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 26
+      }
+    },
+    {
+      "level": 27,
+      "config": {
+        "stars": [
+          8,
+          18,
+          24
+        ],
+        "rocks": [
+          4,
+          5,
+          6,
+          21
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        13,
+        18,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 27
+      }
+    },
+    {
+      "level": 28,
+      "config": {
+        "stars": [
+          2,
+          9,
+          24
+        ],
+        "rocks": [
+          8,
+          18,
+          20,
+          21
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        9,
+        14,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 28
+      }
+    },
+    {
+      "level": 29,
+      "config": {
+        "stars": [
+          5,
+          17,
+          24
+        ],
+        "rocks": [
+          2,
+          4,
+          12,
+          22
+        ]
+      },
+      "solution": [
+        0,
+        5,
+        6,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 29
+      }
+    },
+    {
+      "level": 30,
+      "config": {
+        "stars": [
+          8,
+          18,
+          24
+        ],
+        "rocks": [
+          10,
+          12,
+          15,
+          21
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        13,
+        18,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 30
+      }
+    }
+  ],
+  "allResultsSaved": true,
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

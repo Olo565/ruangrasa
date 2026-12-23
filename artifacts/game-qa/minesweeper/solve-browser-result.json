@@ -1,0 +1,233 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "steps": [
+    {
+      "turn": 0,
+      "method": "hint",
+      "index": 27
+    },
+    {
+      "turn": 1,
+      "method": "hint",
+      "index": 0
+    },
+    {
+      "turn": 2,
+      "method": "logic",
+      "index": 18,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 3,
+      "method": "deduced-flag",
+      "index": 17
+    },
+    {
+      "turn": 3,
+      "method": "deduced-flag",
+      "index": 19
+    },
+    {
+      "turn": 3,
+      "method": "deduced-flag",
+      "index": 20
+    },
+    {
+      "turn": 4,
+      "method": "deduced-flag",
+      "index": 22
+    },
+    {
+      "turn": 4,
+      "method": "deduced-flag",
+      "index": 42
+    },
+    {
+      "turn": 5,
+      "method": "logic",
+      "index": 16,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 6,
+      "method": "logic",
+      "index": 21,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 7,
+      "method": "deduced-flag",
+      "index": 14
+    },
+    {
+      "turn": 8,
+      "method": "logic",
+      "index": 6,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 9,
+      "method": "logic",
+      "index": 7,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 10,
+      "method": "logic",
+      "index": 15,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 11,
+      "method": "logic",
+      "index": 23,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 12,
+      "method": "deduced-flag",
+      "index": 47
+    },
+    {
+      "turn": 13,
+      "method": "logic",
+      "index": 24,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 14,
+      "method": "logic",
+      "index": 25,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 15,
+      "method": "logic",
+      "index": 26,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 16,
+      "method": "logic",
+      "index": 31,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 17,
+      "method": "logic",
+      "index": 32,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 18,
+      "method": "logic",
+      "index": 34,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 19,
+      "method": "deduced-flag",
+      "index": 53
+    },
+    {
+      "turn": 19,
+      "method": "deduced-flag",
+      "index": 60
+    },
+    {
+      "turn": 20,
+      "method": "logic",
+      "index": 39,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 21,
+      "method": "logic",
+      "index": 52,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 22,
+      "method": "logic",
+      "index": 54,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 23,
+      "method": "logic",
+      "index": 55,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 24,
+      "method": "logic",
+      "index": 61,
+      "open": true,
+      "mine": false,
+      "overlay": false
+    },
+    {
+      "turn": 25,
+      "method": "deduced-flag",
+      "index": 63
+    },
+    {
+      "turn": 26,
+      "method": "logic",
+      "index": 62,
+      "open": true,
+      "mine": false,
+      "overlay": true
+    }
+  ],
+  "hints": 2,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Semua kotak aman berhasil dibuka tanpa menyentuh ranjau!",
+    "opened": 54,
+    "mines": 0
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

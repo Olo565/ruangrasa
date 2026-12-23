@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "start": {
+    "url": "/eksplorasi/game/wildlife-rescue",
+    "title": "Wildlife Rescue · Mini Games | RuangRasa",
+    "button": true,
+    "disabled": false,
+    "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa.",
+    "actions": 4,
+    "animal": "Burung kecil",
+    "caseId": "KASUS 01",
+    "board": "Wildlife Rescue · Tantangan 1\n\nWILDLIFE RESCUE · Susun respons aman sebelum evakuasi. Setiap tindakan memakai waktu; pahami kondisi, amankan lokasi, lalu siapkan bantuan.\n\nTepi taman\nKASUS 01\nSatwa ditemukan\nBurung kecil",
+    "overlay": true
+  },
+  "beforePause": "00:00",
+  "pause": {
+    "text": "Lanjut",
+    "time": "00:00"
+  },
+  "restart": {
+    "actions": 4,
+    "complete": 0,
+    "overlayHidden": true
+  },
+  "result": {
+    "overlayOpen": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "remaining": [
+      "Waktu tersisa1/ 5",
+      "AreaAman",
+      "Gangguan1/1",
+      "BantuanDihubungi"
+    ],
+    "viewport": {
+      "width": 1366,
+      "scrollWidth": 1351
+    }
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394,
+    "actions": 243.1999969482422
+  },
+  "consoleErrors": []
+}

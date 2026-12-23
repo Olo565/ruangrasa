@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1366,
+    "height": 900
+  },
+  "results": [
+    {
+      "slug": "block-puzzle",
+      "route": true,
+      "title": "Block Puzzle",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "number-merge",
+      "route": true,
+      "title": "Number Merge",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "sudoku",
+      "route": true,
+      "title": "Sudoku",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "minesweeper",
+      "route": true,
+      "title": "Minesweeper",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "memory-cards",
+      "route": true,
+      "title": "Memory Cards",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "flow-connect",
+      "route": true,
+      "title": "Flow Connect",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "unblock-puzzle",
+      "route": true,
+      "title": "Unblock Puzzle",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "word-search",
+      "route": true,
+      "title": "Word Search",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "color-sort",
+      "route": true,
+      "title": "Color Sort",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "snake",
+      "route": true,
+      "title": "Snake",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "detektif-emosi",
+      "route": true,
+      "title": "Detektif Emosi",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "pattern-pulse",
+      "route": true,
+      "title": "Pattern Pulse",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "cipher-cove",
+      "route": true,
+      "title": "Cipher Cove",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "word-forge",
+      "route": true,
+      "title": "Word Forge",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "memory-trail",
+      "route": true,
+      "title": "Memory Trail",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "maze-garden",
+      "route": true,
+      "title": "Maze Garden",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "star-route",
+      "route": true,
+      "title": "Star Route",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "light-weaver",
+      "route": true,
+      "title": "Light Weaver",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "quick-catch",
+      "route": true,
+      "title": "Quick Catch",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "echo-rhythm",
+      "route": true,
+      "title": "Echo Rhythm",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "story-choices",
+      "route": true,
+      "title": "Story Choices",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "balance-bridge",
+      "route": true,
+      "title": "Balance Bridge",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "number-riddle",
+      "route": true,
+      "title": "Number Riddle",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "tile-tactician",
+      "route": true,
+      "title": "Tile Tactician",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "signal-sleuth",
+      "route": true,
+      "title": "Signal Sleuth",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "breath-orbit",
+      "route": true,
+      "title": "Breath Orbit",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "treasure-map",
+      "route": true,
+      "title": "Treasure Map",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "logic-lock",
+      "route": true,
+      "title": "Logic Lock",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "wildlife-rescue",
+      "route": true,
+      "title": "Wildlife Rescue",
+      "tutorial": true,
+      "gameplay": true
+    },
+    {
+      "slug": "market-maker",
+      "route": true,
+      "title": "Market Maker",
+      "tutorial": true,
+      "gameplay": true
+    }
+  ],
+  "consoleErrors": []
+}

@@ -76,7 +76,7 @@
     snake:[['bi-arrow-up','Belokkan ular'],['bi-apple','Ambil makanan'],['bi-graph-up','Tumbuh dan bertahan']],
     'detektif-emosi':[['bi-search-heart','Baca petunjuk'],['bi-chat-square-text','Pertimbangkan konteks'],['bi-heart','Pilih respons']],
     'pattern-pulse':[['bi-lightbulb','Amati pola'],['bi-soundwave','Dengarkan beat'],['bi-hand-index','Ulangi urutan']],
-    'cipher-cove':[['bi-shield-lock','Lihat pesan'],['bi-arrow-repeat','Geser huruf'],['bi-unlock','Dekripsi']],
+    'cipher-cove':[['bi-shield-lock','Amati sandi'],['bi-fonts','Petakan huruf'],['bi-unlock','Buka kata asli']],
     'word-forge':[['bi-book','Baca makna'],['bi-fonts','Pilih tile huruf'],['bi-check-circle','Rangkai kata']],
     'memory-trail':[['bi-signpost','Amati jalur'],['bi-eye-slash','Ingat petak'],['bi-geo-alt','Telusuri lagi']],
     'maze-garden':[['bi-person-walking','Jelajahi taman'],['bi-key','Ambil kunci'],['bi-door-open','Buka gerbang']],
@@ -88,11 +88,11 @@
     'balance-bridge':[['bi-bricks','Pilih material'],['bi-tools','Pasang penyangga'],['bi-truck','Uji beban']],
     'number-riddle':[['bi-list-ol','Amati deret'],['bi-lightbulb','Cari aturan'],['bi-calculator','Pilih jawaban']],
     'tile-tactician':[['bi-grid-3x3','Lihat ubin'],['bi-arrows-move','Geser ke ruang kosong'],['bi-check2-square','Susun target']],
-    'signal-sleuth':[['bi-broadcast','Pindai kanal'],['bi-soundwave','Saring noise'],['bi-search','Temukan pola']],
-    'breath-orbit':[['bi-circle','Ikuti orbit'],['bi-arrows-expand','Tarik nyaman'],['bi-arrows-collapse','Hembus perlahan']],
-    'treasure-map':[['bi-map','Baca peta'],['bi-key','Temukan kunci'],['bi-gem','Buka peti']],
+    'signal-sleuth':[['bi-broadcast','Pindai ukuran'],['bi-list-check','Bandingkan bukti'],['bi-search','Verifikasi sumber']],
+    'breath-orbit':[['bi-circle','Amati panduan'],['bi-arrows-expand','Tarik nyaman'],['bi-arrows-collapse','Hembus perlahan']],
+    'treasure-map':[['bi-map','Selidiki petak'],['bi-compass','Baca fragmen'],['bi-gem','Verifikasi peti']],
     'logic-lock':[['bi-key','Masukkan tebakan'],['bi-list-check','Baca petunjuk'],['bi-unlock','Buka kunci']],
-    'wildlife-rescue':[['bi-map','Jelajahi peta'],['bi-bag-heart','Ambil perlengkapan'],['bi-tree','Evakuasi satwa']],
+    'wildlife-rescue':[['bi-journal-text','Baca kondisi'],['bi-shield-heart','Amankan dan tenangkan'],['bi-tree','Evakuasi bersama penolong']],
     'market-maker':[['bi-shop','Atur rak dan harga'],['bi-truck','Terima stok'],['bi-cash-coin','Layani pelanggan']],
   };
   let tutorialStep = 0;
@@ -128,6 +128,7 @@
   const state = {
     difficulty: root.dataset.initialDifficulty || diffButtons.find(function (btn) { return btn.classList.contains('is-active'); })?.dataset.difficulty || 'mudah',
     sessionToken: null,
+    sessionRequest: null,
     running: false,
     paused: false,
     finished: false,
@@ -373,7 +374,7 @@
     row.innerHTML =
       '<div><strong class="small d-block">' + Number(record.score).toLocaleString('id-ID') +
       (record.is_high_score ? ' <span class="rr-exp-tag ms-1">Rekor</span>' : '') +
-      '</strong><span class="small text-muted">' + diffLabel + ' Â· ' + outcomeLabel +
+      '</strong><span class="small text-muted">' + diffLabel + ' · ' + outcomeLabel +
       '</span></div><span class="small text-muted">' + (record.played_at || 'Baru saja') + '</span>';
     historyList.prepend(row);
   }
@@ -482,7 +483,18 @@
       saveOk: false,
     });
 
-    if (!state.sessionToken) { return; }
+    if (!state.sessionToken && state.sessionRequest) {
+      const pendingSession = state.sessionRequest;
+      state.sessionToken = await pendingSession;
+      if (state.sessionRequest === pendingSession) { state.sessionRequest = null; }
+    }
+    if (!state.sessionToken) {
+      if (overlaySaveStatus && saveUrl) {
+        overlaySaveStatus.textContent = 'Sesi skor tidak tersedia. Hasil sesi ini belum tersimpan.';
+        overlaySaveStatus.className = 'small mb-3 text-muted';
+      }
+      return;
+    }
     const token = state.sessionToken;
     state.sessionToken = null;
 
@@ -554,6 +566,7 @@
   }
 
   function cleanupCurrent() {
+    if (gameFocusTimer) { window.clearTimeout(gameFocusTimer); gameFocusTimer = null; }
     hintTimeouts.forEach(function (timer) { window.clearTimeout(timer); });
     hintTimeouts = [];
     if (typeof state.cleanupFn === 'function') {
@@ -587,6 +600,27 @@
     if (overlayPrimaryBtn && overlayPrimaryBtn.dataset.mode === 'start') {
       overlayPrimaryBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Mulai Level ' + state.level;
     }
+  }
+
+  let gameFocusTimer = null;
+  function focusGameViewportOnMobile() {
+    if (!window.matchMedia('(max-width: 767px)').matches) { return; }
+    const viewport = document.getElementById('game-viewport');
+    if (!viewport) { return; }
+    const margin = Number.parseFloat(window.getComputedStyle(viewport).scrollMarginTop) || 80;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const alignBoard = (behavior) => {
+      const top = viewport.getBoundingClientRect().top + window.scrollY - margin;
+      window.scrollTo({ top: Math.max(0, top), behavior });
+    };
+    window.requestAnimationFrame(() => alignBoard(reducedMotion ? 'auto' : 'smooth'));
+    if (gameFocusTimer) { window.clearTimeout(gameFocusTimer); }
+    gameFocusTimer = window.setTimeout(() => {
+      gameFocusTimer = null;
+      if (state.running && !state.paused && viewport.getBoundingClientRect().top > window.innerHeight * .45) {
+        alignBoard('auto');
+      }
+    }, 700);
   }
 
   async function startGame(selectedLevel) {
@@ -630,6 +664,7 @@
         throw new Error('Renderer tidak menambahkan objek permainan ke papan.');
       }
       startTimer();
+      focusGameViewportOnMobile();
     } catch (error) {
       console.error('[RuangRasa game render]', slug, 'level', state.level, error);
       cleanupCurrent();
@@ -647,7 +682,10 @@
       if (pauseBtn) { pauseBtn.disabled = true; }
       return;
     }
-    state.sessionToken = await requestSession();
+    const sessionRequest = requestSession();
+    state.sessionRequest = sessionRequest;
+    state.sessionToken = await sessionRequest;
+    if (state.sessionRequest === sessionRequest) { state.sessionRequest = null; }
     if (!state.sessionToken && saveUrl) {
       // keep playable locally, but warn softly
       setStatus('Mode latihan aktif. Koneksi skor belum tersimpan untuk sesi ini.');
@@ -1066,10 +1104,13 @@
   function initNumberMerge() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Geser'; }
     const N = state.difficulty === 'sulit' ? 5 : 4;
-    const moveLimit = levelScale(110, 95, 80);
+    // Number merge needs enough room for a player to build a stable merge
+    // chain; the prior 110-move cap could end an easy run before 256 appeared.
+    const moveLimit = levelScale(160, 140, 120);
     const TARGET = state.difficulty === 'sulit' ? Math.min(8192, 2048 * Math.pow(2, Math.floor((state.level - 1) / 5))) : (state.difficulty === 'mudah' ? Math.min(2048, 256 * Math.pow(2, Math.floor((state.level - 1) / 4))) : Math.min(4096, 1024 * Math.pow(2, Math.floor((state.level - 1) / 4))));
     let achievedTarget = false;
     let hintCells = new Set();
+    const moveHistory = [];
     const grid = Array.from({ length: N }, function () { return Array(N).fill(0); });
 
     const TILE_STYLE = {
@@ -1148,6 +1189,7 @@
 
     function move(dir) {
       if (!state.running || state.finished) { return; }
+      const previous = { grid: grid.map(function (row) { return row.slice(); }), score: state.score, moves: state.moves, achievedTarget: achievedTarget };
       let changed = false;
       let totalGain = 0;
 
@@ -1171,6 +1213,8 @@
       }
 
       if (!changed) { loseLife('Geseran itu tidak mengubah papan'); return; }
+      moveHistory.push(previous);
+      if (moveHistory.length > 20) { moveHistory.shift(); }
       state.moves++;
       state.score += totalGain;
       spawn();
@@ -1222,6 +1266,18 @@
       return true;
     });
 
+    addControlButton('Undo', 'bi-arrow-counterclockwise', function () {
+      const previous = moveHistory.pop();
+      if (!previous) { setStatus('Belum ada geseran yang bisa dibatalkan.'); return; }
+      for (let r = 0; r < N; r++) { grid[r] = previous.grid[r].slice(); }
+      state.score = previous.score;
+      state.moves = previous.moves;
+      achievedTarget = previous.achievedTarget;
+      updateHud();
+      render();
+      setStatus('Geseran terakhir dibatalkan. Papan dan skor kembali ke keadaan sebelumnya.');
+    });
+
     const onKey = function (e) {
       const map = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
       if (map[e.key]) {
@@ -1256,7 +1312,7 @@
      ========================================================================= */
   function initSudoku() {
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Salah'; }
-    const baseBlanks = state.difficulty === 'sulit' ? 48 : (state.difficulty === 'sedang' ? 40 : 32);
+    const baseBlanks = ({ pemula: 28, mudah: 34, sedang: 40, sulit: 46, ahli: 52 })[state.difficulty] || 34;
     const blanks = Math.min(55, baseBlanks + Math.floor((state.level - 1) / 3));
 
     // Generator Sudoku valid via permutasi baris/kolom dalam band & simbol
@@ -1317,6 +1373,25 @@
     });
 
     let selected = null;
+    let selectedDigit = 0;
+    let notesMode = false;
+    const notes = Array.from({ length: 9 }, function () { return Array.from({ length: 9 }, function () { return new Set(); }); });
+    const history = [];
+    function snapshot() {
+      history.push({ puzzle: puzzle.map(function (row) { return row.slice(); }), notes: notes.map(function (row) { return row.map(function (set) { return Array.from(set); }); }), score: state.score, moves: state.moves });
+      if (history.length > 100) { history.shift(); }
+    }
+    function undo() {
+      const previous = history.pop();
+      if (!previous) { setStatus('Belum ada langkah yang dapat diurungkan.'); return; }
+      previous.puzzle.forEach(function (row, r) { row.forEach(function (value, c) { puzzle[r][c] = value; }); });
+      previous.notes.forEach(function (row, r) { row.forEach(function (values, c) { notes[r][c] = new Set(values); }); });
+      state.score = previous.score;
+      state.moves = previous.moves;
+      updateHud();
+      render();
+      setStatus('Langkah terakhir diurungkan.');
+    }
     const gridEl = document.createElement('div');
     gridEl.className = 'sdk-grid';
     const padEl = document.createElement('div');
@@ -1335,7 +1410,9 @@
       const target = selected && puzzle[selected[0]][selected[1]] !== solution[selected[0]][selected[1]]
         ? selected
         : empties[Math.floor(Math.random() * empties.length)];
+      snapshot();
       puzzle[target[0]][target[1]] = solution[target[0]][target[1]];
+      notes[target[0]][target[1]].clear();
       selected = target;
       render();
       setStatus('Angka ' + solution[target[0]][target[1]] + ' ditempatkan pada kotak yang dipilih.');
@@ -1363,7 +1440,17 @@
       if (!selected || state.finished || state.paused) { return; }
       const [r, c] = selected;
       if (given[r][c]) { return; }
+      snapshot();
+      if (notesMode && val !== 0) {
+        if (puzzle[r][c] !== 0) { puzzle[r][c] = 0; }
+        if (notes[r][c].has(val)) { notes[r][c].delete(val); } else { notes[r][c].add(val); }
+        state.moves++;
+        updateHud();
+        render();
+        return;
+      }
       puzzle[r][c] = val;
+      notes[r][c].clear();
       if (val !== 0) {
         if (val !== solution[r][c]) {
           state.moves++;
@@ -1386,7 +1473,7 @@
       }
       const timeBonus = Math.max(0, 600 - state.seconds);
       state.score += timeBonus + 300;
-      finishGame('won', { message: 'Selamat! Papan Sudoku 9Ã—9 selesai sempurna.' });
+      finishGame('won', { message: 'Selamat! Papan Sudoku 9×9 selesai sempurna.' });
     }
 
     function render() {
@@ -1394,17 +1481,35 @@
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           const val = puzzle[r][c];
+          const sameUnit = selected && (selected[0] === r || selected[1] === c || (Math.floor(selected[0] / 3) === Math.floor(r / 3) && Math.floor(selected[1] / 3) === Math.floor(c / 3)));
+          const sameDigit = Boolean(selectedDigit && val === selectedDigit);
+          const selectedValue = selected && puzzle[selected[0]][selected[1]];
+          const conflict = Boolean(val && ((selectedValue && val === selectedValue && sameUnit && !(selected[0] === r && selected[1] === c)) || hasConflict(r, c, val)));
           const cell = document.createElement('button');
           cell.type = 'button';
           cell.className = 'sdk-cell' +
             (c === 2 || c === 5 ? ' b-right' : '') +
             (r === 2 || r === 5 ? ' b-bottom' : '') +
             (given[r][c] ? ' is-given' : '') +
+            (sameUnit ? ' is-peer' : '') +
+            (sameDigit ? ' is-same-digit' : '') +
             (selected && selected[0] === r && selected[1] === c ? ' is-selected' : '') +
-            (val && !given[r][c] && (hasConflict(r, c, val) || val !== solution[r][c]) ? ' is-error' : '');
-          cell.textContent = val ? String(val) : '';
+            (conflict || (val && !given[r][c] && val !== solution[r][c]) ? ' is-error' : '');
+          cell.setAttribute('aria-label', 'Baris ' + (r + 1) + ', kolom ' + (c + 1) + (val ? ', angka ' + val : ', kosong'));
+          if (val) { cell.textContent = String(val); }
+          else if (notes[r][c].size) {
+            const pencil = document.createElement('span');
+            pencil.className = 'sdk-notes';
+            for (let n = 1; n <= 9; n++) {
+              const mark = document.createElement('span');
+              mark.textContent = notes[r][c].has(n) ? String(n) : '';
+              pencil.append(mark);
+            }
+            cell.append(pencil);
+          }
           cell.addEventListener('click', function () {
             selected = [r, c];
+            if (puzzle[r][c]) { selectedDigit = puzzle[r][c]; }
             render();
           });
           gridEl.appendChild(cell);
@@ -1417,7 +1522,17 @@
       k.type = 'button';
       k.className = 'sdk-key';
       k.textContent = String(n);
-      k.addEventListener('click', function () { setValue(n); });
+      let holdTimer = null;
+      let longPressed = false;
+      k.addEventListener('click', function () { selectedDigit = n; setValue(n); render(); });
+      k.addEventListener('pointerdown', function () {
+        longPressed = false;
+        holdTimer = window.setTimeout(function () { longPressed = true; selectedDigit = n; render(); setStatus('Semua angka ' + n + ' pada papan disorot.'); }, 450);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
+        k.addEventListener(name, function () { if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; } });
+      });
+      k.addEventListener('click', function (event) { if (longPressed) { event.preventDefault(); event.stopImmediatePropagation(); longPressed = false; } }, true);
       padEl.appendChild(k);
     }
     const del = document.createElement('button');
@@ -1435,8 +1550,21 @@
     };
     window.addEventListener('keydown', onKey);
 
+    let notesBtn;
+    notesBtn = addControlButton('Catatan: Mati', 'bi-pencil', function () {
+      const button = notesBtn;
+      notesMode = !notesMode;
+      button.innerHTML = '<i class="bi bi-pencil me-1"></i>Catatan: ' + (notesMode ? 'Aktif' : 'Mati');
+      button.classList.toggle('is-active', notesMode);
+      button.setAttribute('aria-pressed', String(notesMode));
+      setStatus(notesMode ? 'Mode catatan aktif. Pilih kotak kosong lalu tambahkan kandidat.' : 'Mode angka utama aktif.');
+    });
+    notesBtn.setAttribute('aria-pressed', 'false');
+    addControlButton('Undo', 'bi-arrow-counterclockwise', undo);
+    addControlButton('Hapus', 'bi-eraser', function () { setValue(0); });
+
     render();
-    setStatus('Pilih kotak kosong lalu isi angka 1â€“9.');
+    setStatus('Pilih kotak kosong lalu isi angka 1–9.');
     return function () { window.removeEventListener('keydown', onKey); };
   }
 
@@ -2706,8 +2834,13 @@
       'balance-bridge':'balance','number-riddle':'number','tile-tactician':'tactics','signal-sleuth':'signal',
       'breath-orbit':'orbit','treasure-map':'treasure','logic-lock':'lock','wildlife-rescue':'rescue','market-maker':'market'
     };
-    const mechanic = mechanics[slug], cleanup = [], timeouts = new Set();
-    const listen = (node, type, fn) => { node.addEventListener(type, fn); cleanup.push(() => node.removeEventListener(type, fn)); };
+    const mechanic = mechanics[slug], cleanup = [], timeouts = new Set(), previousPauseHandler = state.pauseHandler;
+    // Re-rendered game boards create and discard many short-lived buttons. Keep
+    // their handlers owned by one session signal instead of retaining a cleanup
+    // closure for every discarded DOM node until the level ends.
+    const listenerController = new AbortController();
+    cleanup.push(() => listenerController.abort());
+    const listen = (node, type, fn) => node.addEventListener(type, fn, { signal: listenerController.signal });
     const later = (fn, delay) => { let id;id=window.setTimeout(()=>{timeouts.delete(id);if(state.paused){later(fn,160);return;}if(state.running&&!state.finished)fn();},delay);timeouts.add(id);return id; };
     const makeButton = (label, fn) => { const b=document.createElement('button');b.type='button';b.className='btn btn-light border m-1 px-3 py-2';b.textContent=label;listen(b,'click',fn);return b; };
     const buttonText = makeButton;
@@ -2722,16 +2855,19 @@
     if(mechanic==='sequence'){
       const symbols=['✦','◉','⬟','●','◆','▲'];
       const length=Math.min(3+Math.ceil(state.level/3),9),pattern=Array.from({length},(_,i)=>(i*3+state.level*5+Math.floor(i/2))%symbols.length),reverse=state.level%3===0,expected=reverse?pattern.slice().reverse():pattern;
-      const display=document.createElement('strong');display.className='w-100 text-center fs-2 py-3';box.append(display);
+      const display=document.createElement('strong');display.className='rr-sequence-display';display.setAttribute('aria-live','polite');box.append(display);
       prompt.textContent=reverse?'Amati pola cahaya, lalu ulangi dalam urutan terbalik.':'Amati pola cahaya yang menyala, lalu ulangi dengan urutan yang sama.';
       let pos=0,input=[],accept=false;
       const show=()=>{if(!state.running||state.paused)return;if(pos<pattern.length){display.textContent=symbols[pattern[pos++]];sfx('click');later(()=>{display.textContent='·';later(show,180);},500);}else{accept=true;display.textContent='Giliranmu';symbols.forEach((s,i)=>box.append(makeButton(s,()=>{if(!accept)return;state.moves++;if(i!==expected[input.length]){accept=false;input=[];miss('Urutan belum cocok. Perhatikan pola sekali lagi.');later(()=>{accept=true;display.textContent='Coba lagi';},400);return;}input.push(i);updateHud();if(input.length===expected.length){accept=false;win('Pola '+(reverse?'terbalik ':'')+'berhasil kamu ingat.',expected.length*35); } })));}};
       later(show,500);
     } else if(mechanic==='trail'){
-      const size=4,walk=[0,1,2,3,7,6,5,4,8,9,10,11,15,14,13,12],path=walk.slice(0,Math.min(4+Math.floor(state.level/5),8)).map(i=>state.level%2?Math.floor(i/4)*4+(3-i%4):i),cells=[];let input=[];
-      prompt.textContent='Amati petak yang menyala. Setelah itu, telusuri jalurnya dari awal sampai akhir.';
-      for(let i=0;i<16;i++){const b=makeButton('·',()=>{if(input.length>=path.length)return;state.moves++;if(i!==path[input.length]){input=[];cells.forEach(c=>{c.disabled=false;c.textContent='·';c.classList.remove('btn-success');});miss('Kamu keluar dari jalur. Amati kembali petunjuknya.');return;}input.push(i);b.disabled=true;b.textContent=String(input.length);b.classList.add('btn-success');updateHud();if(input.length===path.length)win('Jalur berhasil ditelusuri.',path.length*35);});cells.push(b);box.append(b);}
-      path.forEach((idx,n)=>later(()=>{if(state.running&&!state.paused){cells[idx].textContent='✦';cells[idx].classList.add('btn-warning');later(()=>{cells[idx].textContent='·';cells[idx].classList.remove('btn-warning');},420+n*10);}},600+n*650));
+      const size=5,length=Math.min(5+Math.floor((state.level-1)/2),12),cells=[];let input=[];
+      let seed=(state.level*7919+104729)%2147483647;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+      const adjacent=i=>[i%size?i-1:-1,i%size<size-1?i+1:-1,i>=size?i-size:-1,i<size*(size-1)?i+size:-1].filter(n=>n>=0);
+      let path=[];for(let attempt=0;attempt<40&&path.length<length;attempt++){const candidate=[Math.floor(random()*size*size)];while(candidate.length<length){const next=adjacent(candidate[candidate.length-1]).filter(i=>!candidate.includes(i));if(!next.length)break;candidate.push(next[Math.floor(random()*next.length)]);}if(candidate.length===length)path=candidate;}if(path.length<length){const fallback=Array.from({length:size},(_,row)=>Array.from({length:size},(_,column)=>row*size+(row%2?size-1-column:column))).flat();path=fallback.slice(0,length);}
+      prompt.textContent='Amati jalur petak yang menyala. Setelah papan meredup, ulangi urutan persis dari titik awal. Jalur berbeda di setiap level.';
+      for(let i=0;i<size*size;i++){const b=makeButton('·',()=>{if(input.length>=path.length)return;state.moves++;if(i!==path[input.length]){input=[];cells.forEach(c=>{c.disabled=false;c.textContent='·';c.classList.remove('is-recalled');});miss('Urutan terputus. Amati kembali jalur sebelum mencoba lagi.');return;}input.push(i);b.disabled=true;b.textContent=String(input.length);b.classList.add('is-recalled');updateHud();if(input.length===path.length)win('Seluruh '+path.length+' titik diingat dengan benar.',path.length*35);});b.className='rr-trail-cell';cells.push(b);box.append(b);}
+      path.forEach((idx,n)=>later(()=>{if(state.running&&!state.paused){cells[idx].textContent=String(n+1);cells[idx].classList.add('is-preview');later(()=>{cells[idx].textContent='·';cells[idx].classList.remove('is-preview');},460);}},600+n*560));
     } else if(mechanic==='rhythm'){
       let beats=0,good=0,combo=0,bestCombo=0,last=performance.now(),grade='Siap?';const total=8,period=900;prompt.textContent='ECHO RHYTHM · Dengarkan ketukan, lalu tekan tombol saat denyut cahaya mencapai pusat. Selesaikan delapan beat.';
       const stage=document.createElement('div');stage.className='rr-rhythm-stage';const ring=document.createElement('div');ring.className='rr-rhythm-ring';ring.innerHTML='<span></span>';const feedback=document.createElement('strong');feedback.className='rr-rhythm-grade';const counter=document.createElement('small');counter.className='rr-rhythm-counter';stage.append(ring,feedback,counter);box.append(stage);feedback.textContent=grade;
@@ -2755,19 +2891,29 @@
       const trace=()=>{cells.forEach(c=>c.classList.remove('is-lit'));let x=0,y=2,dir='E',steps=0;const seen=new Set();while(steps++<size*size*3){const key=x+','+y+','+dir;if(seen.has(key))break;seen.add(key);const idx=y*size+x;if(idx===targetIndex){cells[idx].classList.add('is-lit');if(!solved){solved=true;later(()=>win('Sinar berhasil dipantulkan tepat ke target.',Math.max(150,500-state.moves*12)),450);}break;}if(blocked.has(idx))break;if(mirrors.includes(idx)){cells[idx].classList.add('is-lit');const slash=idx===mirrorIndex?cells[idx].dataset.angle:'/';if(slash==='/')dir=dir==='E'?'N':dir==='W'?'S':dir==='N'?'E':'W';else dir=dir==='E'?'S':dir==='W'?'N':dir==='N'?'W':'E';}else cells[idx].classList.add('is-lit');if(dir==='E')x++;else if(dir==='W')x--;else if(dir==='N')y--;else y++;if(x<0||x>=size||y<0||y>=size)break;}};
       trace();
     } else if(mechanic==='catch'){
-      let hits=0,attempts=0,started=performance.now(),mode='timed',ended=false,tick=null,round=0;const goal=4+Math.min(5,Math.floor(state.level/5)),target='✦';
-      prompt.textContent='Pilih mode, lalu ketuk bintang target saat posisinya berganti. Hindari simbol pengganggu.';
+      let hits=0,attempts=0,started=0,mode='timed',ended=false,tick=null,moveTimer=null,round=0,combo=0,lives=3,targetIndex=-1,powerIndex=-1;const goal=4+Math.min(5,Math.floor(state.level/5));
+      prompt.textContent='QUICK CATCH · Tangkap sasaran yang bergerak sebelum berpindah. Hindari umpan dan rebut kilat bonus untuk memulihkan satu nyawa.';
       const arena=document.createElement('div');arena.className='rr-catch-arena';const header=document.createElement('div');header.className='rr-catch-hud';const counter=document.createElement('strong');const reaction=document.createElement('span');header.append(counter,reaction);box.append(header,arena);
       const modes=document.createElement('div');modes.className='d-flex justify-content-center gap-2 w-100';box.append(modes);
       const targets=Array.from({length:9},(_,i)=>{const b=makeButton('·',()=>{});b.classList.add('rr-catch-tile');arena.append(b);return b;});
-      const finish=()=>{if(ended)return;ended=true;if(tick)clearInterval(tick);cleanup.splice(0).forEach(fn=>fn());if(mode==='timed')finishGame('completed',{message:'Sesi 30 detik selesai · '+hits+' target berhasil ditangkap dari '+attempts+' ketukan.'});else finishGame('won',{message:'Target tangkapan level tercapai dalam '+Math.round((performance.now()-started)/1000)+' detik.'});};
-      const draw=()=>{if(ended)return;round++;const targetIndex=(state.level*3+round*5)%9;const decoys=new Set([(targetIndex+2+round)%9,(targetIndex+5+state.level)%9]);targets.forEach((b,i)=>{const isTarget=i===targetIndex,decoy=decoys.has(i);b.disabled=false;b.textContent=isTarget?'✦':decoy?['◆','▲','◉'][i%3]:'·';b.classList.toggle('is-target',isTarget);b.classList.toggle('is-decoy',decoy);b.setAttribute('aria-label',isTarget?'Bintang target':decoy?'Simbol pengganggu':'Petak kosong');b.onclick=()=>{if(ended||state.paused)return;attempts++;state.moves++;if(isTarget){hits++;const elapsed=Math.max(150,Math.round(performance.now()-started-(round-1)*850));state.score+=Math.max(25,130-Math.floor(elapsed/12));reaction.textContent='Respons terakhir '+elapsed+' ms';sfx('click');}else{state.score=Math.max(0,state.score-15);sfx('hint');}updateHud();counter.textContent=mode==='timed'?hits+' tertangkap · '+Math.max(0,30-state.seconds)+' dtk':hits+'/'+goal+' target';setStatus(isTarget?'Tepat sasaran. Bersiap untuk posisi berikutnya.':'Umpan! Tunggu bintang bercahaya.');if(mode==='endless'&&hits>=goal){finish();return;}later(draw,420);};});};
-      const start=(selected)=>{mode=selected;started=performance.now();modes.hidden=true;counter.textContent=selected==='timed'?'0 tertangkap · 30 dtk':'0/'+goal+' target';draw();if(selected==='timed'){tick=setInterval(()=>{if(state.running&&!state.paused&&!ended&&state.seconds>=30)finish();},200);cleanup.push(()=>clearInterval(tick));}};
+      const refreshHud=()=>{counter.textContent=(mode==='timed'?hits+' tertangkap · '+Math.max(0,30-state.seconds)+' dtk':hits+'/'+goal+' sasaran')+' · combo '+combo+' · nyawa '+lives;updateHud();};
+      const finish=(outcome='completed')=>{if(ended)return;ended=true;if(moveTimer)clearTimeout(moveTimer);if(tick)clearInterval(tick);if(outcome==='won')finishGame('won',{message:'Target level tercapai · '+hits+' sasaran dari '+attempts+' ketukan · combo terbaik '+state.score+'.'});else if(outcome==='lost')finishGame('lost',{message:'Nyawa habis setelah '+hits+' sasaran tertangkap. Amati posisi dan abaikan simbol umpan.'});else finishGame('completed',{message:'Sesi 30 detik selesai · '+hits+' sasaran berhasil ditangkap dari '+attempts+' ketukan.'});};
+      const scheduleMove=()=>{if(moveTimer)clearTimeout(moveTimer);if(!started||ended||state.paused)return;moveTimer=setTimeout(()=>{if(ended||state.paused)return;lives--;combo=0;reaction.textContent='Sasaran lolos · −1 nyawa';refreshHud();if(lives<=0){finish('lost');return;}draw();},Math.max(520,1050-Math.min(400,state.level*28)));};
+      state.pauseHandler=paused=>{if(paused){if(moveTimer)clearTimeout(moveTimer);moveTimer=null;}else scheduleMove();};
+      const draw=()=>{if(ended)return;round++;targetIndex=(state.level*3+round*5+Math.floor(Math.random()*9))%9;powerIndex=round%4===0?(targetIndex+4+round)%9:-1;const decoys=new Set([(targetIndex+2+round)%9,(targetIndex+5+state.level+round)%9]);if(powerIndex===targetIndex)powerIndex=(powerIndex+3)%9;targets.forEach((b,i)=>{const targetHere=i===targetIndex,powerHere=i===powerIndex,decoy=decoys.has(i);b.disabled=false;b.textContent=targetHere?'✦':powerHere?'⚡':decoy?['◆','▲','◉'][i%3]:'·';b.classList.toggle('is-target',targetHere);b.classList.toggle('is-decoy',decoy);b.classList.toggle('is-power',powerHere);b.setAttribute('aria-label',targetHere?'Sasaran bergerak':powerHere?'Bonus pemulihan':decoy?'Umpan, jangan disentuh':'Ruang kosong');b.onclick=()=>{if(ended||state.paused)return;attempts++;state.moves++;if(targetHere){hits++;combo++;const elapsed=Math.max(150,Math.round(performance.now()-started));state.score+=Math.max(25,130-Math.floor(elapsed/12))+combo*8;reaction.textContent='Respons '+elapsed+' ms · tepat';sfx('click');}else if(powerHere){lives=Math.min(5,lives+1);combo=0;state.score+=35;reaction.textContent='Bonus · +1 nyawa';sfx('win');}else{lives--;combo=0;state.score=Math.max(0,state.score-15);reaction.textContent=decoy?'Umpan · −1 nyawa':'Terlambat · −1 nyawa';sfx('hint');}refreshHud();setStatus(targetHere?'Tepat sasaran. Posisi berikutnya segera muncul.':powerHere?'Bonus pemulihan tertangkap.':decoy?'Itu umpan. Fokus pada cahaya bintang.':'Sasaran sudah berpindah.');if(mode==='endless'&&hits>=goal){finish('won');return;}if(lives<=0){finish('lost');return;}draw();};});
+        scheduleMove();};
+      const start=selected=>{mode=selected;started=performance.now();modes.hidden=true;lives=3;hits=0;attempts=0;combo=0;round=0;counter.textContent=selected==='timed'?'0 tertangkap · 30 dtk · nyawa 3':'0/'+goal+' sasaran · nyawa 3';draw();if(selected==='timed'){tick=setInterval(()=>{if(state.running&&!state.paused&&!ended&&state.seconds>=30)finish('completed');},200);cleanup.push(()=>clearInterval(tick));}};
       modes.append(makeButton('Mode 30 detik',()=>start('timed')),makeButton('Mode level',()=>start('endless')));draw();
     } else if(mechanic==='signal'){
-      const signatures=['101','110','011'],motif=signatures[(state.level-1)%signatures.length],variants=['001','010','100','111','011','101'].filter(v=>v!==motif),correct=(state.level*5+2)%6,rows=Array(6);let distractor=0;for(let i=0;i<6;i++)rows[i]=i===correct?motif+motif:motif+variants[distractor++];
-      prompt.textContent='RADAR · Pola yang dicari: '+motif+' — temukan jejak yang mengulang motif itu setelah noise.';const radar=document.createElement('div');radar.className='rr-signal-radar';const sweep=document.createElement('i');sweep.className='rr-signal-sweep';radar.append(sweep);box.append(radar);
-      rows.forEach((signal,i)=>{const card=makeButton('',()=>{state.moves++;if(i===correct){state.score+=Math.max(160,420-state.moves*8);updateHud();win('Jejak berulang berhasil dipisahkan dari noise.');}else miss('Jejak itu tidak memuat pola berulang yang dicari.');});card.className='btn rr-signal-card';card.innerHTML='<span class="rr-signal-label">KANAL '+String(i+1).padStart(2,'0')+'</span><span class="rr-signal-wave" aria-label="Pola sinyal">'+signal.split('').map((bit,n)=>'<i class="'+(bit==='1'?'is-pulse':'')+'" style="--n:'+n+'"></i>').join('')+'</span><span class="rr-signal-noise">NOISE '+((state.level+i*3)%8+1)+'/8</span>';box.append(card);});
+      const sourceCount=4,channels=Array.from({length:6},(_,index)=>{const base=(state.level*13+index*17+31)%31;return {index,frequency:2+(base%5),direction:['N','E','S','W'][(base+index)%4],strength:30+(base*7)%65,drift:(base*3+index)%4};}),target=(state.level*5+2)%channels.length;channels[target].frequency=3+(state.level%3);channels[target].direction=['N','E','S','W'][(state.level+1)%4];channels[target].strength=52+(state.level*7)%18;channels[target].drift=0;channels.forEach(channel=>{if(channel.index!==target&&channel.frequency===(3+(state.level%3))&&channel.direction===['N','E','S','W'][(state.level+1)%4]&&channel.strength>=50+(state.level%3)*5&&channel.drift===0)channel.drift=1;});let scans=0,selected=-1,confirmed=false;
+      prompt.textContent='SIGNAL SLEUTH · Analisis spektrum, arah, dan kestabilan beberapa kanal. Gunakan pemindaian untuk membuka bukti, lalu pilih sumber yang memenuhi semua syarat.';
+      const caseCard=document.createElement('section');caseCard.className='rr-signal-case';caseCard.innerHTML='<div class="rr-signal-case-head"><span class="rr-signal-radar"><i class="rr-signal-sweep"></i></span><div><small>BERKAS SINYAL</small><strong>Stasiun '+String(state.level).padStart(2,'0')+'</strong><span>Sumber tidak dikenal · '+sourceCount+' pemindaian tersisa</span></div></div><div class="rr-signal-criteria"></div><div class="rr-signal-evidence"></div><div class="rr-signal-channels"></div><div class="rr-signal-actions"></div>';box.replaceChildren(caseCard);
+      const criteria=caseCard.querySelector('.rr-signal-criteria'),evidence=caseCard.querySelector('.rr-signal-evidence'),channelList=caseCard.querySelector('.rr-signal-channels'),actions=caseCard.querySelector('.rr-signal-actions'),cardButtons=[];const frequency=3+(state.level%3),direction=['N','E','S','W'][(state.level+1)%4],minStrength=50+(state.level%3)*5;
+      [['Spektrum',frequency+' MHz'],['Arah',direction],['Kekuatan','≥ '+minStrength],['Stabilitas','Drift 0']].forEach(([label,value])=>{const item=document.createElement('div');item.className='rr-signal-rule';item.innerHTML='<span>'+label+'</span><strong>'+value+'</strong>';criteria.append(item);});
+      const properties=[['Spektrum','frequency',value=>value+' MHz'],['Arah','direction',value=>value],['Kekuatan','strength',value=>value+'%'],['Drift','drift',value=>'+'+value]];
+      const recordScan=()=>{if(scans>=sourceCount||confirmed)return;const [label,key,format]=properties[scans];scans++;state.moves++;updateHud();const rows=channels.map(c=>'<span>K'+String(c.index+1).padStart(2,'0')+' <strong>'+format(c[key])+'</strong></span>').join('');evidence.innerHTML='<div class="rr-signal-scan"><i class="bi bi-broadcast-pin"></i><span><strong>Scan '+scans+' · '+label+'</strong><small>'+rows+'</small></span></div>'+evidence.innerHTML;render();setStatus('Pindaian '+label.toLowerCase()+' membuka data untuk seluruh kanal. Cocokkan dengan kriteria sumber.');};
+      const render=()=>{channelList.replaceChildren();cardButtons.length=0;channels.forEach(c=>{const button=makeButton('',()=>{selected=c.index;cardButtons.forEach(item=>{const active=Number(item.dataset.channel)===selected;item.classList.toggle('is-selected',active);item.querySelector('.rr-signal-channel-state').textContent=active?'Dipilih':'Tandai';});actions.querySelector('[data-confirm]').disabled=confirmed;});button.className='rr-signal-channel';button.dataset.channel=String(c.index);const known=properties.slice(0,scans).map(([,key,format])=>format(c[key])).join(' · ');button.innerHTML='<span class="rr-signal-channel-icon"><i class="bi bi-reception-4"></i></span><span class="rr-signal-channel-copy"><strong>Kanal '+String(c.index+1).padStart(2,'0')+'</strong><small>'+(known||'Data pengukuran terkunci')+'</small></span><span class="rr-signal-channel-state">'+(selected===c.index?'Dipilih':'Tandai')+'</span>';if(selected===c.index)button.classList.add('is-selected');cardButtons.push(button);channelList.append(button);});const scanButton=actions.querySelector('[data-scan]'),confirmButton=actions.querySelector('[data-confirm]');scanButton.disabled=scans>=sourceCount||confirmed;scanButton.querySelector('span').textContent='Pindai data · '+Math.max(0,sourceCount-scans)+' tersisa';confirmButton.disabled=selected<0||confirmed;};
+      const scan=makeButton('',recordScan);scan.className='btn btn-soft';scan.dataset.scan='1';scan.innerHTML='<i class="bi bi-radar me-1"></i><span></span>';const confirm=makeButton('Konfirmasi sumber',()=>{if(selected<0||confirmed)return;confirmed=true;state.moves++;updateHud();const c=channels[selected],valid=c.index===target&&c.frequency===frequency&&c.direction===direction&&c.strength>=minStrength&&c.drift===0;cardButtons[selected].classList.add(valid?'is-correct':'is-incorrect');if(valid){state.score+=Math.max(160,470-state.moves*22+scans*15);win('Sumber terverifikasi dari hasil pengukuran empat ciri.',state.score,[{label:'Kanal',value:'Kanal '+String(selected+1).padStart(2,'0')},{label:'Pemindaian',value:scans+'/'+sourceCount},{label:'Akurasi',value:'4 ciri cocok'}]);}else{const found=[c.frequency===frequency,c.direction===direction,c.strength>=minStrength,c.drift===0].filter(Boolean).length;finishGame('lost',{message:'Kanal itu hanya memenuhi '+found+'/4 ciri. Sumber tetap tersembunyi; gunakan data scan untuk menyaring kandidat sebelum konfirmasi.'});}});confirm.dataset.confirm='1';actions.append(scan,confirm);render();
     } else if(mechanic==='story'){
       const names=['Rani','Damar','Sita','Arga','Naya','Bima'],name=names[(state.level-1)%names.length],stories=[
         {open:name+' membatalkan rencana belajar bersama. Ia mengirim pesan: “Maaf, hari ini rasanya penuh sekali.” Apa yang kamu balas?',choices:[['Tanya hal kecil apa yang bisa membantu, lalu beri ruang.',2],['Katakan kamu kecewa dan ajak bicara saat ia siap.',1],['Balas singkat dengan sindiran agar ia tahu kamu kesal.',-1]],follow:{2:'Ia menjelaskan bahwa banyak hal datang bersamaan dan merasa didengarkan.',1:'Ia mengerti kamu kecewa. Kalian sepakat bicara lebih tenang besok.','-1':'Ia berhenti membalas. Kamu belum tahu apa yang sedang ia hadapi.'},ending:{2:'Kalian menyusun rencana baru yang terasa ringan bagi kalian berdua.',1:'Kalian membuat janji ulang dan menyampaikan kebutuhan masing-masing.','-1':'Percakapan merenggang. Kamu masih bisa membuka obrolan dengan jujur nanti.'}},
@@ -2778,8 +2924,8 @@
     } else if(mechanic==='number'){
       const type=(state.level-1)%4,n=2+(state.level%5);let sequence,answer,rule;if(type===0){const step=2+(state.level%4),start=state.level+2;sequence=Array.from({length:4},(_,i)=>start+i*step);answer=sequence[3]+step;rule='Setiap angka bertambah '+step+'.';}else if(type===1){const base=n;sequence=Array.from({length:4},(_,i)=>(base+i)**2);answer=(base+4)**2;rule='Angka merupakan kuadrat berurutan: '+base+'², '+(base+1)+'², dan seterusnya.';}else if(type===2){const factor=2+(state.level%2),start=n;sequence=Array.from({length:4},(_,i)=>start*factor**i);answer=start*factor**4;rule='Setiap angka dikali '+factor+'.';}else{const start=state.level+3,a=2+(state.level%3),b=4+(state.level%2);sequence=[start,start+a,start+a+b,start+a+b+a];answer=sequence[3]+b;rule='Pola bergantian tambah '+a+', lalu tambah '+b+'.';}const options=[answer,answer+Math.max(1,n),answer-Math.max(1,n),answer*2].filter((v,i,a)=>Number.isFinite(v)&&a.indexOf(v)===i).slice(0,4);while(options.length<4)options.push(answer+options.length+7);options.sort(()=>Math.random()-.5);prompt.textContent='NUMBER RIDDLE · Temukan aturan pola dan pilih angka berikutnya: '+sequence.join(' · ')+' · ?';const panel=document.createElement('div');panel.className='rr-number-panel';panel.innerHTML='<span class="rr-number-rule">POLA '+String(type+1).padStart(2,'0')+'</span>';box.append(panel);question(prompt.textContent,options,options.indexOf(answer),'Jawaban tepat. '+rule);addHintControl(()=>{setStatus('Petunjuk: '+rule);return true;});
     } else if(mechanic==='code'){
-      const entries=[['JEDA',1],['RASA',3],['TENANG',2],['PEDULI',4],['TUMBUH',5],['DAMAI',2],['SABAR',1],['BERANI',3]], [plain,shift]=entries[(state.level-1)%entries.length],cipher=plain.replace(/[A-Z]/g,ch=>String.fromCharCode((ch.charCodeAt(0)-65+shift)%26+65));let tries=5,solved=false;
-      prompt.textContent='CIPHER COVE · Pecahkan sandi Caesar. Setiap huruf bergeser '+shift+' langkah maju; pulihkan pesan aslinya.';const card=document.createElement('div');card.className='rr-cipher-card';const label=document.createElement('small');label.textContent='PESAN TERSANDI';const encoded=document.createElement('strong');encoded.textContent=cipher;const input=document.createElement('input');input.className='form-control rr-cipher-input';input.maxLength=plain.length;input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Jawaban pesan sandi');const feedback=document.createElement('p');feedback.className='rr-cipher-feedback';const submit=makeButton('Dekripsi pesan',()=>{if(solved)return;const guess=input.value.toLocaleUpperCase('id-ID').replace(/[^A-Z]/g,'');state.moves++;tries--;updateHud();if(guess===plain){solved=true;win('Sandi terbuka: “'+plain+'”.',Math.max(180,500-state.moves*20));return;}feedback.textContent='Pesan belum cocok · '+tries+' percobaan tersisa';setStatus('Periksa pergeseran huruf dan coba lagi.');if(tries<=0){solved=true;finishGame('lost',{message:'Percobaan habis. Pesan yang benar adalah “'+plain+'”.'});}});const hint=makeButton('Petunjuk pergeseran',()=>{feedback.textContent='Untuk mendapatkan huruf asli, mundurkan setiap huruf '+shift+' langkah alfabet.';});card.append(label,encoded,input,feedback,submit,hint);box.append(card);listen(input,'keydown',event=>{if(event.key==='Enter')submit.click();});
+      const entries=[['JEDA','Berhenti sejenak sebelum melanjutkan.'],['RASA','Sinyal dari pengalaman dan tubuh.'],['TENANG','Keadaan nyaman tanpa terburu-buru.'],['PEDULI','Memberi perhatian dengan hormat.'],['TUMBUH','Berkembang sedikit demi sedikit.'],['DAMAI','Rasa tenteram dalam keadaan kini.'],['SABAR','Memberi waktu pada proses.'],['BERANI','Mencoba meski belum merasa yakin.'],['HARAPAN','Keyakinan bahwa langkah baik masih mungkin.'],['SYUKUR','Mengenali hal yang bermakna.']], [plain,meaning]=entries[(state.level-1)%entries.length],alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',key=alphabet.split('');let seed=(state.level*8121+28411)%2147483647;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};for(let i=key.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[key[i],key[j]]=[key[j],key[i]];}if(key.every((letter,index)=>letter===alphabet[index]))key.push(key.shift());const cipherMap=Object.fromEntries(alphabet.split('').map((letter,index)=>[letter,key[index]])),plainMap=Object.fromEntries(key.map((cipherLetter,index)=>[cipherLetter,alphabet[index]])),cipher=plain.replace(/[A-Z]/g,ch=>cipherMap[ch]);let tries=7,hints=0,solved=false;const revealed=new Set(),unique=[...new Set(cipher)];
+      prompt.textContent='CIPHER COVE · Sandi substitusi mengacak setiap huruf dengan pasangan tetap. Gunakan pola huruf dan petunjuk makna untuk memulihkan kata.';const card=document.createElement('div');card.className='rr-cipher-card rr-cipher-vault';const label=document.createElement('small');label.className='rr-cipher-label';label.textContent='PESAN TERSANDI';const encoded=document.createElement('strong');encoded.className='rr-cipher-encrypted';encoded.textContent=cipher;const clue=document.createElement('p');clue.className='rr-cipher-meaning';clue.textContent='Makna: '+meaning;const pattern=document.createElement('div');pattern.className='rr-cipher-pattern';pattern.setAttribute('aria-label','Pola huruf sandi');const mapping=document.createElement('div');mapping.className='rr-cipher-mapping';const input=document.createElement('input');input.className='form-control rr-cipher-input';input.maxLength=plain.length;input.autocomplete='off';input.spellcheck=false;input.placeholder='Ketik kata yang berhasil dipecahkan';input.setAttribute('aria-label','Jawaban kata sandi');const feedback=document.createElement('p');feedback.className='rr-cipher-feedback';const controls=document.createElement('div');controls.className='rr-cipher-controls';const render=()=>{pattern.replaceChildren();cipher.split('').forEach(letter=>{const slot=document.createElement('span');slot.innerHTML='<strong>'+letter+'</strong><small>'+(revealed.has(letter)?plainMap[letter]:'_')+'</small>';pattern.append(slot);});mapping.replaceChildren();unique.forEach(letter=>{const pair=document.createElement('span');pair.className='rr-cipher-pair'+(revealed.has(letter)?' is-known':'');pair.textContent=letter+' → '+(revealed.has(letter)?plainMap[letter]:'?');mapping.append(pair);});feedback.textContent='Percobaan '+tries+'/7 · Pasangan terbuka '+revealed.size+'/'+unique.length+' · Petunjuk dipakai '+hints;};const submit=makeButton('Buka pesan',()=>{if(solved)return;const guess=input.value.toLocaleUpperCase('id-ID').replace(/[^A-Z]/g,'');if(!guess){setStatus('Masukkan dugaan kata terlebih dahulu.');input.focus();return;}state.moves++;tries--;updateHud();if(guess===plain){solved=true;render();win('Substitusi berhasil dipecahkan: “'+plain+'”.',Math.max(160,440-state.moves*18-hints*25));return;}setStatus('Dugaan belum cocok. Bandingkan pola huruf yang berulang.');render();if(tries<=0){solved=true;finishGame('lost',{message:'Percobaan habis. Kata yang dicari adalah “'+plain+'”.'});}});const hint=makeButton('Buka satu pasangan',()=>{const next=unique.find(letter=>!revealed.has(letter));if(!next){setStatus('Semua pasangan huruf sudah terbuka.');return;}revealed.add(next);hints++;state.moves++;state.score=Math.max(0,state.score-20);updateHud();render();setStatus('Satu pasangan substitusi ditambahkan ke papan sandi.');});controls.append(submit,hint);card.append(label,encoded,clue,pattern,mapping,input,controls,feedback);box.append(card);render();listen(input,'keydown',event=>{if(event.key==='Enter')submit.click();});
     } else if(mechanic==='lock'){
       const answer=(state.level*3+1)%4,shapes=['Bulan','Daun','Bintang','Gelombang'],before=(answer+3)%4,excluded=(answer+1)%4,code=String((state.level*271+503)%900+100);let guess='',attempt=0,locked=false;
       prompt.textContent='LOGIC LOCK · Deduksi kombinasi tiga roda. Petunjuk memberi tahu digit yang tepat tempat dan yang ada di posisi lain.';const vault=document.createElement('div');vault.className='rr-lock-vault';const dial=document.createElement('div');dial.className='rr-lock-dial';dial.innerHTML='<i class="bi bi-lock-fill"></i>';const display=document.createElement('strong');display.className='rr-lock-display';display.textContent='···';const keypad=document.createElement('div');keypad.className='rr-lock-keypad';const history=document.createElement('ol');history.className='rr-lock-history';const confirm=makeButton('Uji kombinasi',()=>{if(locked||guess.length!==3)return;attempt++;const exact=guess.split('').filter((d,i)=>d===code[i]).length,unmatched=code.split('').filter((d,i)=>guess[i]!==d);let present=0;guess.split('').forEach((d,i)=>{if(d!==code[i]){const hit=unmatched.indexOf(d);if(hit>=0){present++;unmatched.splice(hit,1);}}});const line=document.createElement('li');line.textContent=guess+' · '+exact+' tepat posisi, '+present+' ada di posisi lain';history.prepend(line);state.moves++;updateHud();if(exact===3){locked=true;dial.innerHTML='<i class="bi bi-unlock-fill"></i>';dial.classList.add('is-open');win('Kunci terbuka setelah '+attempt+' percobaan.',Math.max(150,500-attempt*45));}else if(attempt>=8){locked=true;finishGame('lost',{message:'Delapan percobaan digunakan. Kode panel ini: '+code+'.'});}else{guess='';display.textContent='···';setStatus('Gunakan umpan balik untuk mengurangi kemungkinan digit berikutnya.');}});vault.append(dial,display,keypad,confirm,history);box.append(vault);for(let d=0;d<10;d++)keypad.append(makeButton(String(d),()=>{if(locked||guess.length>=3)return;guess+=String(d);display.textContent=guess.padEnd(3,'·');}));keypad.append(makeButton('⌫',()=>{if(locked)return;guess=guess.slice(0,-1);display.textContent=guess.padEnd(3,'·');}));
@@ -2795,6 +2941,7 @@
         {name:'Selai buah',icon:'bi-jar',cost:5,price:9,stock:2,base:5},
         {name:'Bunga segar',icon:'bi-flower1',cost:6,price:10,stock:2,base:4},
       ];
+      const referencePrices=products.map((product)=>product.price);
       const targetProfit=16+state.level*2, customerGoal=Math.min(8,4+Math.floor(state.level/3));
       const openingStockCost=products.reduce((sum,p)=>sum+p.cost*p.stock,0),sales=Array(products.length).fill(0);let cash=90+state.level*12-openingStockCost,revenue=0,costs=0,served=0,satisfied=0,queue=[];
       const wrap=document.createElement('div');wrap.className='rr-market';
@@ -2815,7 +2962,7 @@
         card.querySelector('h4').textContent=p.name;card.querySelector('p').textContent='Modal / unit: '+p.cost+' koin';const price=card.querySelector('.rr-market-price'),stock=card.querySelector('.rr-market-stock'),range=card.querySelector('input');
         listen(range,'input',()=>{p.price=Number(range.value);price.textContent='Harga jual · '+p.price+' koin';});shelf.append(Object.assign(document.createElement('span'),{className:'rr-market-shelf-item',innerHTML:'<i class="bi '+p.icon+'"></i> '+p.name}));productsEl.append(card);return {card,price,stock};});
       const update=()=>{const profit=revenue-costs;cashEl.textContent=cash+' koin';revEl.textContent=revenue+' koin';costEl.textContent=costs+' koin';profitEl.textContent=(profit>=0?'+':'')+profit+' koin';products.forEach((p,i)=>{cards[i].price.textContent='Harga jual · '+p.price+' koin';cards[i].stock.textContent='Stok di rak: '+p.stock+' unit';cards[i].card.classList.toggle('is-low',p.stock<=1);});footer.innerHTML='Target level <strong>'+targetProfit+' koin laba</strong><span>'+served+'/'+customerGoal+' pelanggan dilayani · '+Math.max(0,120-state.seconds)+' dtk</span><div class="rr-market-progress"><i style="width:'+Math.min(100,Math.max(0,profit/targetProfit*100))+'%"></i></div>';};
-      const makeCustomer=()=>{const count=Math.min(3,2+Math.floor(state.level/8));return Array.from({length:count},(_,idx)=>{const pi=(state.level+served+idx)%products.length,qty=1+((state.level+served+idx)%2);return {product:pi,qty,budget:products[pi].price+(idx%2===0?2:0),name:['Ayu','Bima','Nara'][idx]};});};
+      const makeCustomer=()=>{const count=Math.min(3,2+Math.floor(state.level/8));return Array.from({length:count},(_,idx)=>{const pi=(state.level+served+idx)%products.length,qty=1+((state.level+served+idx)%2),budget=referencePrices[pi]-2+((state.level+served*3+idx*2)%4);return {product:pi,qty,budget,name:['Ayu','Bima','Nara'][idx]};});};
       const drawOrders=()=>{orders.replaceChildren();const h=document.createElement('h3');h.innerHTML='<i class="bi bi-person-walking"></i> Pelanggan &amp; kasir';orders.append(h);if(!queue.length){const note=document.createElement('p');note.className='rr-market-empty';note.textContent='Antrean berikutnya sedang menuju toko…';orders.append(note);return;}queue.forEach((o,index)=>{const p=products[o.product],card=document.createElement('article');card.className='rr-market-order';const head=document.createElement('div');head.className='rr-market-customer';head.innerHTML='<span class="rr-market-avatar"><i class="bi bi-person-fill"></i></span>';const details=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('span');name.textContent=o.name+' · pelanggan';desc.textContent='Mencari '+o.qty+' '+p.name.toLowerCase()+' · budget '+o.budget+' koin';details.append(name,desc);head.append(details);const serve=makeButton('Layani di kasir',()=>checkout(index));serve.className='btn btn-primary btn-sm';card.append(head,serve);orders.append(card);});};
       const checkout=(index)=>{const o=queue[index],p=products[o.product];state.moves++;if(p.stock<o.qty){setStatus('Stok '+p.name+' belum cukup. Pesan barang dari pemasok dahulu.');sfx('hint');updateHud();return;}if(p.price>o.budget){queue.splice(index,1);setStatus(o.name+' memilih pergi karena harga melebihi budget. Turunkan harga untuk pelanggan berikutnya.');sfx('hint');updateHud();drawOrders();return;}p.stock-=o.qty;cash+=o.qty*p.price;revenue+=o.qty*p.price;costs+=o.qty*p.cost;sales[o.product]+=o.qty;served++;satisfied++;state.score+=o.qty*(p.price-p.cost)*20+50;people.innerHTML='<span class="rr-market-walk-in"><i class="bi bi-person-check-fill"></i> '+o.name+' berbelanja</span>';sfx('click');queue.splice(index,1);if(served<customerGoal&&queue.length<2)queue.push(...makeCustomer());update();drawOrders();updateHud();setStatus('Transaksi berhasil · '+o.qty+' '+p.name+' · kembalian pelanggan tepat.');if(revenue-costs>=targetProfit&&served>=customerGoal){const bestProduct=products[sales.indexOf(Math.max(...sales))].name;win('Toko mencapai target laba dengan '+satisfied+' pelanggan puas.',Math.round(state.score),[{label:'Omzet',value:revenue+' koin'},{label:'Biaya barang terjual',value:costs+' koin'},{label:'Laba bersih',value:(revenue-costs)+' koin'},{label:'Transaksi',value:String(served)},{label:'Produk terlaris',value:bestProduct}]);}};
       supplier.innerHTML='<h3><i class="bi bi-truck"></i> Pasokan barang</h3><p class="small text-muted">Belanja stok dengan modal toko. Biaya tercatat pada laporan laba.</p>';
@@ -2823,25 +2970,87 @@
       const settings=document.createElement('div');settings.className='rr-market-controls';settings.append(makeButton('Pesan ulang pelanggan',()=>{if(queue.length<3)queue.push(...makeCustomer().slice(0,3-queue.length));drawOrders();update();}));side.append(settings);queue=makeCustomer();update();drawOrders();
       const deadline=setInterval(()=>{if(!state.running||state.paused||state.finished)return;update();if(state.seconds>=120&&!state.finished){cleanup.splice(0).forEach(fn=>fn());finishGame('lost',{message:'Waktu toko hari ini habis. Catat laba yang diperoleh lalu coba strategi harga dan stok yang baru.'});}},500);cleanup.push(()=>clearInterval(deadline));
     } else if(mechanic==='maze'){
-      const size=5,start=0,goal=24,keyCell=4,pos={x:0,y:0};let hasKey=false;const safePath=new Set([0,1,2,3,4,9,14,19,24]),walls=new Set();for(let i=0;i<25;i++)if(!safePath.has(i)&&((i*7+state.level*3)%4===0))walls.add(i);
-      prompt.textContent='MAZE GARDEN · Jelajahi grid, kumpulkan kunci taman di pojok atas, lalu capai gerbang kanan bawah. Semak menghalangi petak tertentu.';const map=document.createElement('div');map.className='rr-maze-grid';box.append(map);const grid=[];
-      const render=()=>grid.forEach((b,i)=>{b.textContent=i===pos.y*size+pos.x?'●':i===goal?'⚑':i===keyCell&&!hasKey?'⚿':walls.has(i)?'▧':'·';b.classList.toggle('is-player',i===pos.y*size+pos.x);b.classList.toggle('is-wall',walls.has(i));b.classList.toggle('is-key',i===keyCell&&!hasKey);b.classList.toggle('is-exit',i===goal);b.setAttribute('aria-label',i===pos.y*size+pos.x?'Penjelajah':i===goal?'Gerbang keluar':i===keyCell&&!hasKey?'Kunci taman':walls.has(i)?'Semak menghalangi':'Petak taman');});
-      for(let i=0;i<size*size;i++){const b=makeButton('',()=>{const x=i%size,y=Math.floor(i/size),distance=Math.abs(x-pos.x)+Math.abs(y-pos.y);if(distance!==1){miss('Bergeraklah satu petak ke arah atas, bawah, kiri, atau kanan.');return;}if(walls.has(i)){miss('Semak menutup jalan itu. Pilih petak lain.');return;}pos.x=x;pos.y=y;state.moves++;if(i===keyCell)hasKey=true;render();updateHud();if(i===goal){if(hasKey)win('Kunci membuka gerbang. Penjelajah berhasil keluar dari taman.',Math.max(160,420-state.moves*10));else setStatus('Gerbang terkunci. Cari kunci taman sebelum kembali.');}});b.className='rr-maze-cell';grid.push(b);map.append(b);}render();
+      const size=5,goal=24,pos={x:0,y:0},passages=new Set();let hasKey=false,seed=state.level*9301+14011;
+      const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+      const edge=(a,b)=>a<b?a+':'+b:b+':'+a;
+      const neighbors=(index)=>[index%size?index-1:-1,index%size<size-1?index+1:-1,index>=size?index-size:-1,index<size*(size-1)?index+size:-1].filter(n=>n>=0);
+      const visited=new Set([0]),stack=[0];
+      while(stack.length){const at=stack[stack.length-1],choices=neighbors(at).filter(n=>!visited.has(n));if(!choices.length){stack.pop();continue;}const next=choices[Math.floor(random()*choices.length)];passages.add(edge(at,next));visited.add(next);stack.push(next);}
+      const findPath=(from,to)=>{const queue=[from],parent=new Map([[from,null]]);while(queue.length){const at=queue.shift();if(at===to)break;neighbors(at).forEach(next=>{if(passages.has(edge(at,next))&&!parent.has(next)){parent.set(next,at);queue.push(next);}});}const result=[];for(let at=to;at!==null&&parent.has(at);at=parent.get(at))result.unshift(at);return result;};
+      const solution=findPath(0,goal),keyCell=solution[Math.max(1,Math.floor((solution.length-1)/2))];
+      prompt.textContent='MAZE GARDEN · Temukan kunci di labirin yang dibangkitkan untuk level ini, lalu telusuri lorong terbuka menuju gerbang. Klik hanya petak yang tersambung oleh lorong.';const map=document.createElement('div');map.className='rr-maze-grid';map.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';box.append(map);const grid=[];
+      const render=()=>grid.forEach((button,i)=>{const row=Math.floor(i/size),col=i%size,up=i>=size&&passages.has(edge(i,i-size)),right=col<size-1&&passages.has(edge(i,i+1)),down=i<size*(size-1)&&passages.has(edge(i,i+size)),left=col>0&&passages.has(edge(i,i-1));button.textContent=i===pos.y*size+pos.x?'●':i===goal?'⚑':i===keyCell&&!hasKey?'⚿':'·';button.classList.toggle('is-player',i===pos.y*size+pos.x);button.classList.toggle('is-key',i===keyCell&&!hasKey);button.classList.toggle('is-exit',i===goal);button.classList.toggle('wall-top',!up);button.classList.toggle('wall-right',!right);button.classList.toggle('wall-bottom',!down);button.classList.toggle('wall-left',!left);button.dataset.cellIndex=String(i);button.dataset.links=neighbors(i).filter(next=>passages.has(edge(i,next))).join(',');button.setAttribute('aria-label',i===pos.y*size+pos.x?'Penjelajah':i===goal?'Gerbang keluar':i===keyCell&&!hasKey?'Kunci taman':`Lorong labirin, petak ${row+1}, ${col+1}`);});
+      for(let i=0;i<size*size;i++){const button=makeButton('',()=>{const target=button.dataset.cellIndex,links=(button.dataset.links||'').split(',');if(!links.includes(String(pos.y*size+pos.x))){miss('Dinding menutup lorong itu. Cari sambungan yang terbuka dari petakmu.');return;}pos.x=i%size;pos.y=Math.floor(i/size);state.moves++;if(i===keyCell)hasKey=true;render();updateHud();if(i===goal){if(hasKey)win('Kunci membuka gerbang. Penjelajah berhasil keluar dari taman.',Math.max(160,480-state.moves*8));else setStatus('Gerbang terkunci. Cari kunci di lorong labirin sebelum kembali.');}});button.className='rr-maze-cell';grid.push(button);map.append(button);}
+      addHintControl(()=>{const next=solution[Math.min(solution.length-1,Math.max(1,state.moves+1))];setStatus('Petunjuk: jalur menuju kunci melewati petak '+(Math.floor(next/size)+1)+', '+(next%size+1)+'. Ikuti lorong yang terbuka.');return true;});
+      render();
     } else if(mechanic==='treasure'){
-      const size=4,pos={x:0,y:0},key=5,cache=9,treasure=15,rocks=new Set([2,3,7,11,12]);let hasKey=false,hasCache=false;
-      prompt.textContent='TREASURE MAP · Jelajahi dua jalur alternatif menuju peti. Ambil kunci reruntuhan; cache opsional memberi bonus. Hindari tebing.';const map=document.createElement('div');map.className='rr-treasure-map';const clue=document.createElement('div');clue.className='rr-treasure-clue';clue.innerHTML='<i class="bi bi-compass"></i> Peta lusuh: kunci ada di sisi timur laut; peti berada di sudut tenggara.';const status=document.createElement('strong');status.className='rr-treasure-status';box.append(clue,map,status);const cells=[];
-      const render=()=>{cells.forEach((b,i)=>{const player=pos.y*size+pos.x;b.textContent=i===player?'●':i===treasure?'▣':i===key&&!hasKey?'⚿':i===cache&&!hasCache?'✦':rocks.has(i)?'▲':'·';b.classList.toggle('is-player',i===player);b.classList.toggle('is-rock',rocks.has(i));b.classList.toggle('is-key',i===key&&!hasKey);b.classList.toggle('is-cache',i===cache&&!hasCache);b.classList.toggle('is-treasure',i===treasure);});status.textContent=(hasKey?'Kunci ditemukan':'Cari kunci')+' · '+(hasCache?'Cache diambil':'Cache opsional')+' · Peti '+(hasKey?'siap dibuka':'masih terkunci');};
-      for(let i=0;i<size*size;i++){const b=makeButton('',()=>{const x=i%size,y=Math.floor(i/size),distance=Math.abs(x-pos.x)+Math.abs(y-pos.y);if(distance!==1){miss('Pilih petak yang berbatasan dengan penjelajah.');return;}if(rocks.has(i)){miss('Tebing menghalangi jalur itu. Cari rute alternatif.');return;}state.moves++;pos.x=x;pos.y=y;if(i===key)hasKey=true;if(i===cache&&!hasCache){hasCache=true;state.score+=80;}render();updateHud();if(i===treasure){if(hasKey)win('Peti terbuka dengan '+(hasCache?'cache tambahan':'peta dan kunci')+'.',Math.max(160,450-state.moves*8));else setStatus('Peti terkunci. Temukan kunci di sisi timur laut.');}});b.className='rr-treasure-cell';cells.push(b);map.append(b);}render();
+      const size=5,treasure=(state.level*7+18)%25,clueOne=(treasure+6)%25,clueTwo=(treasure+13)%25,opened=new Set(),cells=[];let clues=0,foundTreasure=false,limit=Math.max(9,15-Math.floor(state.level/4));
+      const row=Math.floor(treasure/size)+1,column=treasure%size+1;
+      prompt.textContent='TREASURE MAP · Cari dua fragmen peta dan peti di antara lokasi tertutup. Setiap penyelidikan memakai satu giliran; gunakan petunjuk baris dan kolom untuk mempersempit pencarian.';
+      const map=document.createElement('div');map.className='rr-treasure-map';map.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
+      const clue=document.createElement('div');clue.className='rr-treasure-clue';clue.innerHTML='<i class="bi bi-compass"></i> Lokasi ekspedisi masih tertutup. Pilih petak untuk menyelidiki.';
+      const status=document.createElement('strong');status.className='rr-treasure-status';box.append(clue,map,status);
+      const updateClue=()=>{const facts=[];if(opened.has(clueOne))facts.push('Fragmen A: peti berada di baris '+row+'.');if(opened.has(clueTwo))facts.push('Fragmen B: peti berada di kolom '+column+'.');clue.innerHTML='<i class="bi bi-compass"></i> '+(facts.length?facts.join(' '):'Temukan fragmen peta untuk mengetahui baris dan kolom peti.');};
+      const render=()=>{cells.forEach((button,i)=>{const isOpen=opened.has(i);const isClue=i===clueOne||i===clueTwo;button.textContent=!isOpen?'?':i===treasure?'▣':isClue?'✦':'·';button.disabled=isOpen;button.classList.toggle('is-open',isOpen);button.classList.toggle('is-clue',isOpen&&isClue);button.classList.toggle('is-treasure',isOpen&&i===treasure);button.setAttribute('aria-label',!isOpen?'Lokasi belum diselidiki':i===treasure?'Peti harta ditemukan':isClue?'Fragmen peta ditemukan':'Lokasi sudah diperiksa');});updateClue();status.textContent='Fragmen '+clues+'/2 · Peti '+(foundTreasure?'ditemukan':'belum ditemukan')+' · Giliran '+Math.max(0,limit-state.moves)+'/'+limit;};
+      const search=(i)=>{if(opened.has(i)||state.finished)return;opened.add(i);state.moves++;if(i===clueOne||i===clueTwo){clues++;state.score+=60;setStatus('Fragmen peta ditemukan. Baca petunjuk yang baru terbuka untuk mempersempit lokasi peti.');}else if(i===treasure){foundTreasure=true;state.score+=100;setStatus('Peti harta ditemukan. Temukan kedua fragmen untuk memverifikasi koordinat ekspedisi.');}else setStatus('Lokasi ini kosong. Gunakan petunjuk peta untuk memilih penyelidikan berikutnya.');updateHud();render();if(clues===2&&foundTreasure){win('Kedua fragmen mengonfirmasi koordinat peti. Ekspedisi berhasil.',Math.max(150,500-state.moves*18));}else if(state.moves>=limit)finishGame('lost',{message:'Waktu penyelidikan habis sebelum koordinat peti terverifikasi. Coba lagi dengan membaca fragmen peta lebih awal.'});};
+      for(let i=0;i<size*size;i++){const button=makeButton('?',()=>search(i));button.className='rr-treasure-cell';cells.push(button);map.append(button);}
+      addHintControl(()=>{const target=clues<2?(opened.has(clueOne)?clueTwo:clueOne):treasure;if(opened.has(target))return false;search(target);return true;});
+      render();
     } else if(mechanic==='rescue'){
-      const size=5,path=new Set([0,1,2,3,8,13,18,23,24]),hazards=new Set([5,6,10,11,16,17,20,21]),kitCell=3,animalCell=24,exitCell=0,pos={x:0,y:0};let hasKit=false,rescued=false;
-      prompt.textContent='WILDLIFE RESCUE · Rencanakan rute aman, ambil perlengkapan di pos hijau, dampingi satwa, lalu kembali ke titik evakuasi. Hindari area berbahaya.';const map=document.createElement('div');map.className='rr-rescue-map';const status=document.createElement('strong');status.className='rr-rescue-status';const legend=document.createElement('div');legend.className='rr-rescue-legend';legend.innerHTML='<span>● Tim</span><span>⚿ Perlengkapan</span><span>♧ Area berisiko</span><span>♧ Satwa</span>';box.append(map,status,legend);const cells=[];
-      const render=()=>{cells.forEach((b,i)=>{const player=pos.y*size+pos.x;b.textContent=i===player?'●':i===animalCell&&!rescued?'♧':i===exitCell?'⚑':i===kitCell&&!hasKit?'⚿':hazards.has(i)?'♧':'·';b.classList.toggle('is-player',i===player);b.classList.toggle('is-animal',i===animalCell&&!rescued);b.classList.toggle('is-hazard',hazards.has(i));b.classList.toggle('is-kit',i===kitCell&&!hasKit);b.setAttribute('aria-label',i===player?'Tim penyelamat':i===animalCell&&!rescued?'Satwa yang perlu diselamatkan':i===kitCell&&!hasKit?'Perlengkapan penyelamatan':hazards.has(i)?'Area berisiko':'Jalur');});status.textContent=(hasKit?'Perlengkapan siap':'Cari perlengkapan')+' · '+(rescued?'Satwa aman, kembali ke evakuasi':'Selamatkan satwa di area utara');};
-      for(let i=0;i<size*size;i++){const b=makeButton('',()=>{const x=i%size,y=Math.floor(i/size),distance=Math.abs(x-pos.x)+Math.abs(y-pos.y);if(distance!==1){miss('Gerakkan tim satu petak pada satu waktu.');return;}state.moves++;if(hazards.has(i)){updateHud();loseLife('Rute itu melewati area berisiko. Coba jalur yang lebih aman.');return;}pos.x=x;pos.y=y;if(i===kitCell)hasKit=true;if(i===animalCell){if(hasKit){rescued=true;state.score+=120;setStatus('Satwa didampingi dengan aman. Sekarang kembali ke titik evakuasi.');}else setStatus('Satwa ditemukan, tetapi perlengkapan belum ada. Ambil perlengkapan di pos hijau.');}render();updateHud();if(i===exitCell&&rescued)win('Satwa berhasil dibawa ke titik evakuasi dengan aman.',Math.max(160,500-state.moves*8));});b.className='rr-rescue-cell';cells.push(b);map.append(b);}render();
+      const caseIndex=(state.level-1)%4,cases=[
+        {animal:'Burung kecil',place:'Tepi taman',stress:2,quiet:1,budget:5,scene:'Angin dan suara sekitar membuat area terasa ramai.'},
+        {animal:'Kura-kura',place:'Jalur pejalan kaki',stress:3,quiet:1,budget:5,scene:'Orang yang lewat dan benda berserakan mengganggu ruang aman.'},
+        {animal:'Landak',place:'Halaman permukiman',stress:3,quiet:2,budget:6,scene:'Suara berulang membuat hewan sulit tetap tenang.'},
+        {animal:'Burung air',place:'Tepi kolam',stress:4,quiet:2,budget:6,scene:'Area ramai dan pantulan cahaya mengganggu tempat berlindung.'},
+      ];const round=Math.min(2,Math.floor((state.level-1)/4)),incident={...cases[caseIndex],quiet:cases[caseIndex].quiet+round,budget:cases[caseIndex].budget+round};let actions=incident.budget,stress=incident.stress,called=false,secured=false,quiet=0,carrier=false,done=false;
+      prompt.textContent='WILDLIFE RESCUE · Susun respons aman sebelum evakuasi. Setiap tindakan memakai waktu; pahami kondisi, amankan lokasi, lalu siapkan bantuan.';
+      const scene=document.createElement('section');scene.className='rr-rescue-scene';
+      scene.innerHTML='<div class="rr-rescue-scene-top"><span class="rr-rescue-weather"><i class="bi bi-tree-fill"></i> '+incident.place+'</span><span class="rr-rescue-case">KASUS '+String(caseIndex+1).padStart(2,'0')+'</span></div><div class="rr-rescue-animal"><span class="rr-rescue-animal-art" aria-hidden="true"><i class="bi bi-heart-pulse-fill"></i></span><div><small>Satwa ditemukan</small><strong>'+incident.animal+'</strong><span>'+incident.scene+'</span></div><span class="rr-rescue-stress" aria-live="polite"></span></div><div class="rr-rescue-gauges"></div><div class="rr-rescue-operations"></div><p class="rr-rescue-ethics">Jaga jarak, kurangi gangguan, dan hubungi penolong satwa yang kompeten. Simulasi ini tidak menggantikan arahan profesional.</p>';
+      const gauges=scene.querySelector('.rr-rescue-gauges'),operations=scene.querySelector('.rr-rescue-operations'),stressLabel=scene.querySelector('.rr-rescue-stress'),cards=[];box.replaceChildren(scene);
+      const definitions=[
+        {id:'call',icon:'bi-telephone-inbound',title:'Hubungi penolong',desc:'Minta arahan dari petugas atau organisasi satwa setempat.'},
+        {id:'secure',icon:'bi-shield-check',title:'Amankan area',desc:'Minta orang menjaga jarak dan hentikan gangguan di sekitar.'},
+        {id:'quiet',icon:'bi-volume-mute',title:'Redakan gangguan',desc:'Kurangi suara dan gerakan perlahan di area sekitar.'},
+        {id:'carrier',icon:'bi-box2-heart',title:'Siapkan wadah aman',desc:'Siapkan tempat tenang hanya sesuai arahan penolong.'},
+      ];
+      const render=()=>{
+        gauges.replaceChildren();[['Waktu tersisa',actions+'/ '+incident.budget],['Area',secured?'Aman':'Perlu diamankan'],['Gangguan',quiet+'/'+incident.quiet],['Bantuan',called?'Dihubungi':'Belum dihubungi']].forEach(([label,value])=>{const item=document.createElement('div');item.className='rr-rescue-gauge';item.innerHTML='<span>'+label+'</span><strong>'+value+'</strong>';gauges.append(item);});
+        stressLabel.textContent='Tekanan '+stress+'/'+incident.stress;
+        cards.forEach(({button,definition})=>{const complete=definition.id==='call'?called:definition.id==='secure'?secured:definition.id==='quiet'?quiet>=incident.quiet:carrier;button.classList.toggle('is-complete',complete);button.disabled=done||complete||actions<=0;button.querySelector('.rr-rescue-action-state').textContent=complete?'Selesai':'Pakai 1 giliran';});
+      };
+      const spend=()=>{actions--;state.moves++;updateHud();};
+      definitions.forEach(definition=>{const button=makeButton('',()=>{if(done||button.disabled)return;if(definition.id==='call'){called=true;spend();setStatus('Bantuan dihubungi. Lanjutkan dengan menjaga area dan mengikuti arahan.');}else if(definition.id==='secure'){secured=true;spend();setStatus('Area diamankan. Jaga jarak dan hindari gerakan mendadak.');}else if(definition.id==='quiet'){if(!secured){spend();stress=Math.min(incident.stress,stress+1);setStatus('Amankan area terlebih dahulu. Gerakan di sekitar masih membuat satwa waspada.');}else{spend();quiet++;stress=Math.max(0,stress-1);setStatus('Gangguan berkurang. Amati kondisinya sebelum mengambil langkah berikutnya.');}}else if(definition.id==='carrier'){if(!called||!secured||quiet<incident.quiet){spend();setStatus('Wadah baru dapat disiapkan setelah bantuan dihubungi, area aman, dan gangguan cukup reda.');}else{carrier=true;spend();setStatus('Wadah disiapkan mengikuti arahan penolong. Kamu dapat melanjutkan pemeriksaan.');}}render();if(actions<=0&&!carrier){done=true;finishGame('lost',{message:'Waktu respons habis sebelum kondisi evakuasi siap. Coba urutan tindakan yang lebih aman.'});}});button.className='rr-rescue-action';button.innerHTML='<span class="rr-rescue-action-icon"><i class="bi '+definition.icon+'"></i></span><span class="rr-rescue-action-copy"><strong>'+definition.title+'</strong><small>'+definition.desc+'</small><em class="rr-rescue-action-state"></em></span>';cards.push({button,definition});operations.append(button);});
+      const evacuate=makeButton('Evakuasi sesuai arahan',()=>{if(done)return;if(!called||!secured||quiet<incident.quiet||!carrier){setStatus('Evakuasi belum aman. Lengkapi bantuan, pengamanan area, kondisi tenang, dan wadah sesuai arahan.');sfx('hint');return;}done=true;win('Respons aman disusun dan satwa dievakuasi bersama penolong.',Math.max(160,420+actions*35-state.moves*12),[{label:'Satwa',value:incident.animal},{label:'Area diamankan',value:'Ya'},{label:'Gangguan dikurangi',value:quiet+'/'+incident.quiet},{label:'Giliran tersisa',value:String(actions)}]);});evacuate.className='btn btn-primary rr-rescue-evacuate';operations.append(evacuate);
+      addHintControl(()=>{setStatus(!called?'Mulai dengan menghubungi penolong satwa.':!secured?'Jaga jarak dan amankan area sebelum tindakan lain.':quiet<incident.quiet?'Kurangi gangguan '+incident.quiet+' kali setelah area aman.':!carrier?'Siapkan wadah mengikuti arahan penolong.':'Semua syarat terpenuhi; pilih Evakuasi sesuai arahan.');return true;});render();
     } else if(mechanic==='route'){
-      const size=5,path=[0,1,2,7,12,13,14,19,24],stars=new Set([2,12,24]),rocks=new Set([4,6,9,16,21]),cells=[],visited=[0];let step=0,limit=path.length+3;
-      prompt.textContent='STAR ROUTE · Rancang jalur bersebelahan dari kapal ke gerbang. Kumpulkan ketiga bintang dan hindari meteor. Langkah tersisa: '+limit+'.';const board=document.createElement('div');board.className='rr-star-board';const tools=document.createElement('div');tools.className='d-flex justify-content-center gap-2 w-100';box.append(board,tools);const status=document.createElement('strong');status.className='rr-star-status';box.insertBefore(status,board);
-      const render=()=>{cells.forEach((b,i)=>{b.textContent=visited.includes(i)?(i===24?'⚑':'●'):rocks.has(i)?'◆':stars.has(i)?'★':'·';b.disabled=rocks.has(i)||visited.includes(i);b.classList.toggle('is-visited',visited.includes(i));b.classList.toggle('is-star',stars.has(i));b.classList.toggle('is-rock',rocks.has(i));});status.textContent='Bintang '+visited.filter(i=>stars.has(i)).length+'/3 · '+Math.max(0,limit-state.moves)+' langkah tersisa';};
-      for(let i=0;i<size*size;i++){const b=makeButton('',()=>{if(state.moves>=limit)return;const last=visited[visited.length-1],distance=Math.abs(i%size-last%size)+Math.abs(Math.floor(i/size)-Math.floor(last/size));state.moves++;if(distance!==1||rocks.has(i)||visited.includes(i)){state.score=Math.max(0,state.score-8);setStatus('Rute harus bertetangga dan tidak boleh melewati meteor atau mengulang petak.');}else if(i!==path[step+1]){state.score=Math.max(0,state.score-8);setStatus('Petak itu tidak tersambung dengan jalur aman menuju bintang.');}else{visited.push(i);step++;if(stars.has(i))state.score+=70;setStatus('Jalur aman tersambung. Bintang yang dikumpulkan: '+visited.filter(n=>stars.has(n)).length+'/3.');}updateHud();render();if(i===24&&visited.includes(24)&&visited.filter(n=>stars.has(n)).length===3)win('Rute selesai dengan seluruh bintang.',Math.max(160,480-state.moves*14));else if(state.moves>=limit&&step<path.length-1)finishGame('lost',{message:'Batas langkah tercapai sebelum semua bintang dikumpulkan.'});});b.className='rr-star-cell';cells.push(b);board.append(b);}tools.append(makeButton('Undo langkah',()=>{if(visited.length<=1)return;const removed=visited.pop();if(stars.has(removed))state.score=Math.max(0,state.score-70);step--;state.moves=Math.max(0,state.moves-1);updateHud();render();}),makeButton('Tampilkan tujuan berikutnya',()=>{setStatus('Bintang berikutnya ada pada jalur yang menyambung dari kapal; rencanakan satu langkah bertetangga.');}));render();
+      const size=5,goal=24,cells=[],visited=[0],rocks=new Set(),stars=new Set([goal]);
+      let seed=(state.level*7919+(state.difficulty==='sulit'?73013:state.difficulty==='sedang'?37019:11027))%2147483647;
+      const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+      const neighbors=index=>[index%size?index-1:-1,index%size<size-1?index+1:-1,index>=size?index-size:-1,index<size*(size-1)?index+size:-1].filter(next=>next>=0);
+      const targetEdges=8+2*((state.level-1)%3),solution=[0],used=new Set(solution);let searchBudget=20000;
+      const findRoute=current=>{
+        if(--searchBudget<=0)return false;
+        const remaining=targetEdges-solution.length+1;
+        if(remaining===0)return current===goal;
+        const options=neighbors(current).filter(next=>!used.has(next)&&Math.abs(next%size-goal%size)+Math.abs(Math.floor(next/size)-Math.floor(goal/size))<=remaining-1&&!(next===goal&&remaining!==1));
+        for(let i=options.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
+        for(const next of options){solution.push(next);used.add(next);if(findRoute(next))return true;used.delete(next);solution.pop();}
+        return false;
+      };
+      if(!findRoute(0)){solution.splice(0,solution.length,0,1,2,3,4,9,14,19,24);}
+      // Keep the mandatory stars in the same order as the validated route so
+      // the level's move budget can always accommodate a complete solution.
+      const firstStar=solution[Math.max(2,Math.floor((solution.length-1)*0.35))];
+      const secondStar=solution[Math.max(3,Math.floor((solution.length-1)*0.7))];
+      stars.add(firstStar);stars.add(secondStar);
+      const rockCount=(state.difficulty==='sulit'?6:state.difficulty==='sedang'?4:2)+Math.min(2,Math.floor((state.level-1)/10));while(rocks.size<rockCount){const cell=Math.floor(random()*size*size);if(cell!==0&&cell!==goal&&!used.has(cell))rocks.add(cell);}
+      const limit=targetEdges+3+Math.min(3,Math.floor((state.level-1)/5));
+      prompt.textContent='STAR ROUTE · Rancang jalur baru untuk level ini. Hubungkan petak bertetangga, kumpulkan dua bintang di sepanjang rute, ambil bintang gerbang, dan hindari meteor dalam batas langkah.';
+      const board=document.createElement('div');board.className='rr-star-board';const tools=document.createElement('div');tools.className='d-flex justify-content-center gap-2 w-100';box.append(board,tools);const status=document.createElement('strong');status.className='rr-star-status';box.insertBefore(status,board);
+      const render=()=>{cells.forEach((button,index)=>{button.textContent=visited.includes(index)?(index===goal?'⚑':'●'):rocks.has(index)?'◆':stars.has(index)?'★':'·';button.disabled=rocks.has(index)||visited.includes(index);button.classList.toggle('is-visited',visited.includes(index));button.classList.toggle('is-star',stars.has(index));button.classList.toggle('is-rock',rocks.has(index));button.setAttribute('aria-label',index===goal?'Gerbang akhir dengan bintang':rocks.has(index)?'Meteor penghalang':stars.has(index)?'Bintang rute':'Petak rute');});status.textContent='Bintang '+visited.filter(index=>stars.has(index)).length+'/3 · '+Math.max(0,limit-state.moves)+' langkah tersisa';};
+      for(let i=0;i<size*size;i++){const button=makeButton('',()=>{if(state.moves>=limit)return;const last=visited[visited.length-1],distance=Math.abs(i%size-last%size)+Math.abs(Math.floor(i/size)-Math.floor(last/size));if(distance!==1||rocks.has(i)||visited.includes(i)){state.moves++;state.score=Math.max(0,state.score-8);setStatus('Rute harus menyambung ke petak bertetangga dan tidak boleh melewati meteor atau mengulang petak.');}else if(i===goal&&visited.filter(index=>stars.has(index)).length<2){setStatus('Gerbang masih terkunci. Kumpulkan dua bintang rute sebelum tiba.');return;}else{visited.push(i);state.moves++;if(stars.has(i))state.score+=70;setStatus('Jalur tersambung. Bintang yang dikumpulkan: '+visited.filter(index=>stars.has(index)).length+'/3.');}updateHud();render();if(i===goal&&visited.includes(goal)&&visited.filter(index=>stars.has(index)).length===3)win('Rute selesai dengan seluruh bintang.',Math.max(160,480-state.moves*14));else if(state.moves>=limit)finishGame('lost',{message:'Batas langkah tercapai sebelum gerbang terbuka. Coba rute yang lebih efisien.'});});button.className='rr-star-cell';cells.push(button);board.append(button);}
+      tools.append(makeButton('Undo langkah',()=>{if(visited.length<=1)return;const removed=visited.pop();if(stars.has(removed))state.score=Math.max(0,state.score-70);state.moves=Math.max(0,state.moves-1);updateHud();render();}));
+      addHintControl(()=>{const pending=[firstStar,secondStar,goal].filter(target=>!visited.includes(target));const target=pending[0]??goal;setStatus('Petunjuk: rute aman tersisa memiliki bintang pada baris '+(Math.floor(target/size)+1)+', kolom '+(target%size+1)+'. Gerak hanya ke petak bertetangga.');return true;});render();
     } else if(mechanic==='tactics'){
       const target=[1,2,3,4,5,6,7,8,0],tiles=target.slice(),history=[],buttons=[],size=3;let seed=state.level*9301+49297;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;},neighbors=i=>[i%size?i-1:-1,i%size<size-1?i+1:-1,i>=size?i-size:-1,i<size*(size-1)?i+size:-1].filter(n=>n>=0);
       let empty=8,previous=-1;for(let n=0;n<Math.min(36,10+state.level);n++){const options=neighbors(empty).filter(i=>i!==previous),pick=options[Math.floor(random()*options.length)];[tiles[empty],tiles[pick]]=[tiles[pick],tiles[empty]];previous=empty;empty=pick;}if(tiles.every((v,i)=>v===target[i]))[tiles[8],tiles[7]]=[tiles[7],tiles[8]];
@@ -2850,7 +3059,7 @@
     } else if(mechanic==='orbit'){
       let elapsed=0,lastTick=performance.now(),pauseAt=0;const sessionLength=60,cycleLength=10;prompt.textContent='BREATH ORBIT · Ikuti lingkaran mengembang saat menarik napas nyaman dan mengecil saat mengembuskan. Tidak perlu menahan napas; berhenti kapan saja.';const stage=document.createElement('div');stage.className='rr-breath-stage';const orbit=document.createElement('div');orbit.className='rr-breath-orbit';const core=document.createElement('span');const phase=document.createElement('strong');phase.className='rr-breath-phase';const timerText=document.createElement('small');timerText.className='rr-breath-time';const stop=makeButton('Akhiri sesi',()=>finishGame('completed',{message:'Sesi napas diakhiri sesuai pilihanmu setelah '+Math.floor(elapsed)+' detik. Tidak ada pola wajib.'}));stop.className='btn btn-soft';stage.append(orbit,core,phase,timerText,stop);box.append(stage);state.pauseHandler=paused=>{if(paused)pauseAt=performance.now();else if(pauseAt){lastTick=performance.now();pauseAt=0;}};const timer=setInterval(()=>{if(!state.running||state.paused||state.finished)return;const now=performance.now();elapsed+=(now-lastTick)/1000;lastTick=now;const active=Math.min(sessionLength,Math.max(0,elapsed)),within=active%cycleLength,isInhale=within<4;phase.textContent=isInhale?'Tarik napas nyaman':'Hembuskan perlahan';orbit.classList.toggle('is-inhale',isInhale);timerText.textContent=Math.max(0,Math.ceil(sessionLength-active))+' detik · '+Math.floor(active/cycleLength)+' putaran';if(active>=sessionLength){clearInterval(timer);finishGame('completed',{message:'Sesi napas satu menit selesai. Kamu dapat berhenti atau mengulang kapan pun.'});}},100);cleanup.push(()=>clearInterval(timer));
     }
-    return ()=>{timeouts.forEach(id=>window.clearTimeout(id));timeouts.clear();cleanup.forEach(fn=>fn());};
+    return ()=>{timeouts.forEach(id=>window.clearTimeout(id));timeouts.clear();cleanup.forEach(fn=>fn());state.pauseHandler=previousPauseHandler;};
   }
 
   const GAMES = {

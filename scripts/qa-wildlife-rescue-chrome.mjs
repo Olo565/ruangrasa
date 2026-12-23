@@ -1,0 +1,47 @@
+const base = process.env.GAME_QA_URL || 'http://127.0.0.1:8000';
+const target = await (await fetch(`http://127.0.0.1:9222/json/new?${encodeURIComponent(`${base}/dashboard`)}`, { method: 'PUT' })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener('message', event => { const message = JSON.parse(event.data); if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text); if (message.id && pending.has(message.id)) { const request = pending.get(message.id); pending.delete(message.id); message.error ? request.reject(new Error(message.error.message)) : request.resolve(message.result); } });
+const send = (method, params = {}) => { const command = ++id; ws.send(JSON.stringify({ id: command, method, params })); return new Promise((resolve, reject) => pending.set(command, { resolve, reject })); };
+const evaluate = async expression => { const response = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (response.exceptionDetails) throw new Error(response.exceptionDetails.text); return response.result?.value; };
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const navigate = async url => { await send('Page.navigate', { url }); const expected = new URL(url).pathname; for (let attempt = 0; attempt < 60; attempt++) { const current=await evaluate('location.pathname'); if (current === expected || (expected==='/masuk'&&current==='/dashboard')) return wait(150); await wait(150); } throw new Error(`Navigation timed out: ${expected}`); };
+await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
+await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+await navigate(`${base}/dashboard`);
+if (await evaluate('location.pathname') === '/masuk') {
+  throw new Error('QA requires an already signed-in Chrome session; automatic login is disabled.');
+  await wait(2200);
+}
+const login = await evaluate(`({path:location.pathname,title:document.title,errors:[...document.querySelectorAll('.invalid-feedback,[role=alert]')].map(el=>el.textContent.trim()).filter(Boolean)})`);
+if (login.path === '/masuk') throw new Error('Local QA login did not complete: '+JSON.stringify(login));
+await navigate(`${base}/eksplorasi/game/wildlife-rescue`);
+for (let attempt = 0; attempt < 30; attempt++) { if (!(await evaluate(`document.querySelector('#game-start-btn')?.disabled`))) break; await wait(150); }
+await evaluate(`document.querySelector('#game-how-to-play-btn')?.click()`); await wait(120);
+const tutorial = await evaluate(`document.querySelector('#game-tutorial-dialog')?.open===true`);
+await evaluate(`document.querySelector('[data-tutorial-close]')?.click()`);
+await evaluate(`document.querySelector('#game-start-btn')?.click()`); await wait(900);
+const start = await evaluate(`({url:location.pathname,title:document.title,button:!!document.querySelector('#game-start-btn'),disabled:document.querySelector('#game-start-btn')?.disabled,status:document.querySelector('#game-status-text')?.textContent,actions:document.querySelectorAll('.rr-rescue-action').length,animal:document.querySelector('.rr-rescue-animal strong')?.textContent,caseId:document.querySelector('.rr-rescue-case')?.textContent,board:document.querySelector('#game-board')?.innerText.slice(0,220),overlay:document.querySelector('#game-overlay')?.hidden})`);
+const beforePause = await evaluate(`document.querySelector('#hud-time')?.textContent`);
+await evaluate(`document.querySelector('#game-pause-btn')?.click()`); await wait(1700);
+const pause = await evaluate(`({text:document.querySelector('#game-pause-btn')?.textContent.trim(),time:document.querySelector('#hud-time')?.textContent})`);
+await evaluate(`document.querySelector('#game-pause-btn')?.click()`); await wait(150);
+await evaluate(`document.querySelector('#game-restart-btn')?.click()`); await wait(350);
+const restart = await evaluate(`({actions:document.querySelectorAll('.rr-rescue-action').length,complete:document.querySelectorAll('.rr-rescue-action.is-complete').length,overlayHidden:document.querySelector('#game-overlay')?.hidden===true})`);
+await evaluate(`(() => {const buttons=[...document.querySelectorAll('.rr-rescue-action')],find=text=>buttons.find(button=>button.textContent.includes(text));find('Hubungi penolong')?.click();find('Amankan area')?.click();const quiet=find('Redakan gangguan');for(let i=0;i<3&&quiet&&!quiet.disabled;i++)quiet.click();find('Siapkan wadah aman')?.click();document.querySelector('.rr-rescue-evacuate')?.click();})()`);
+await wait(950);
+const result = await evaluate(`({overlayOpen:document.querySelector('#game-overlay')?.hidden===false,title:document.querySelector('#overlay-title')?.textContent,save:document.querySelector('#overlay-save-status')?.textContent,remaining:[...document.querySelectorAll('.rr-rescue-gauge')].map(item=>item.textContent.trim()),viewport:{width:innerWidth,scrollWidth:document.documentElement.scrollWidth}})`);
+const desktopShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 1, mobile: true }); await wait(200);
+await evaluate(`(() => { [...document.querySelectorAll('button')].find(button=>button.textContent.includes('Nanti dulu'))?.click();document.querySelector('#game-viewport')?.scrollIntoView({block:'center'}); })()`); await wait(200);
+const mobile = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,actions:document.querySelector('.rr-rescue-operations')?.getBoundingClientRect().width})`);
+const mobileShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+await (await import('node:fs/promises')).mkdir('artifacts/game-qa/wildlife-rescue', { recursive: true });
+await (await import('node:fs/promises')).writeFile('artifacts/game-qa/wildlife-rescue/result-desktop-1366.png', Buffer.from(desktopShot.data, 'base64'));
+await (await import('node:fs/promises')).writeFile('artifacts/game-qa/wildlife-rescue/result-mobile-393.png', Buffer.from(mobileShot.data, 'base64'));
+const status = tutorial && start.actions === 4 && pause.text === 'Lanjut' && pause.time === beforePause && restart.actions === 4 && restart.complete === 0 && restart.overlayHidden && result.overlayOpen && /selesai/i.test(result.title || '') && /tersimpan|rekor/i.test(result.save || '') && mobile.scrollWidth <= mobile.width && errors.length === 0 ? 'PASS' : 'FAIL';
+const report = { status, browser: await evaluate('navigator.userAgent'), tutorial, start, beforePause, pause, restart, result, mobile, consoleErrors: errors };
+await (await import('node:fs/promises')).writeFile('artifacts/game-qa/wildlife-rescue/browser-result.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify(report, null, 2));
+ws.close(); if (status !== 'PASS') process.exitCode = 1;

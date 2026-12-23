@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "puzzle": {
+    "text": "OKPX",
+    "length": 4,
+    "unique": 4,
+    "style": "rr-cipher-card rr-cipher-vault"
+  },
+  "result": {
+    "answer": "JEDA",
+    "overlayOpen": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!"
+  },
+  "mobile": {
+    "width": 320,
+    "scrollWidth": 320
+  },
+  "consoleErrors": []
+}

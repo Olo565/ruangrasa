@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "initial": {
+    "channels": 6,
+    "scans": 0,
+    "criteria": [
+      "Spektrum\n5 MHz",
+      "Arah\nW",
+      "Kekuatan\n≥ 60",
+      "Stabilitas\nDrift 0"
+    ]
+  },
+  "pause": {
+    "text": "Lanjut",
+    "overlay": true
+  },
+  "reset": {
+    "channels": 6,
+    "scans": 0,
+    "selected": 0,
+    "overlayHidden": true
+  },
+  "picked": {
+    "rules": [
+      "5 MHz",
+      "W",
+      "≥ 60",
+      "Drift 0"
+    ],
+    "channels": [
+      {
+        "name": "Kanal 01",
+        "data": "5 MHz · W · 66% · +0"
+      },
+      {
+        "name": "Kanal 02",
+        "data": "4 MHz · E · 49% · +1"
+      },
+      {
+        "name": "Kanal 03",
+        "data": "6 MHz · W · 38% · +1"
+      },
+      {
+        "name": "Kanal 04",
+        "data": "2 MHz · S · 70% · +0"
+      },
+      {
+        "name": "Kanal 05",
+        "data": "3 MHz · E · 37% · +3"
+      },
+      {
+        "name": "Kanal 06",
+        "data": "5 MHz · W · 91% · +3"
+      }
+    ],
+    "match": "Kanal 01\n5 MHz · W · 66% · +0\nDipilih",
+    "selected": "Kanal 01\n5 MHz · W · 66% · +0\nDipilih",
+    "confirmDisabled": false
+  },
+  "result": {
+    "overlayOpen": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "scans": 4,
+    "selected": "Kanal 01"
+  },
+  "mobile": {
+    "width": 320,
+    "scrollWidth": 320
+  },
+  "consoleErrors": []
+}

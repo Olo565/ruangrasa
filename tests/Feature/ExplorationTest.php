@@ -6,6 +6,7 @@ use App\Models\JournalEntry;
 use App\Models\SelfTestResult;
 use App\Models\User;
 use App\Services\ExplorationService;
+use App\Support\MiniGameExpansionCatalog;
 use App\Support\MiniGameCatalog;
 use App\Support\SelfTestCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,6 +64,49 @@ class ExplorationTest extends TestCase
             ->assertSee('Perkembangan Diri')
             ->assertSee('0/')
             ->assertSee('terbuka');
+    }
+
+    public function test_every_game_tutorial_has_steps_that_match_the_current_mechanic(): void
+    {
+        $games = collect(MiniGameCatalog::all())->merge(MiniGameExpansionCatalog::all())->keyBy('slug');
+        $this->assertCount(30, $games);
+        foreach ($games as $game) {
+            $this->assertNotEmpty($game['instructions'], $game['slug'].' must have tutorial steps.');
+            $this->assertGreaterThanOrEqual(3, count($game['instructions']), $game['slug'].' tutorial is too short.');
+            $this->assertNotEmpty($game['short_desc'], $game['slug'].' must have a gameplay-specific menu description.');
+        }
+
+        $cipher = implode(' ', $games['cipher-cove']['instructions']);
+        $this->assertStringContainsString('pemetaan satu-ke-satu', strtolower($cipher));
+        $this->assertStringNotContainsString('sandi caesar', strtolower($cipher));
+        $this->assertStringContainsString('substitusi huruf satu-ke-satu', strtolower($games['cipher-cove']['short_desc']));
+
+        $breath = implode(' ', $games['breath-orbit']['instructions']);
+        $this->assertStringContainsString('mengembang', strtolower($breath));
+        $this->assertStringContainsString('menahan napas', strtolower($breath));
+        $this->assertStringNotContainsString('zona tengah', strtolower($breath));
+        $this->assertStringContainsString('jeda atau hentikan', strtolower($games['breath-orbit']['short_desc']));
+
+        $rescue = implode(' ', $games['wildlife-rescue']['instructions']);
+        $this->assertStringContainsString('hubungi penolong', strtolower($rescue));
+        $this->assertStringNotContainsString('jelajahi peta', strtolower($rescue));
+
+        $treasure = implode(' ', $games['treasure-map']['instructions']);
+        $this->assertStringContainsString('fragmen peta', strtolower($treasure));
+        $this->assertStringNotContainsString('sudut tenggara', strtolower($treasure));
+        $this->assertStringContainsString('petunjuk baris dan kolom', strtolower($games['treasure-map']['short_desc']));
+
+        $signal = implode(' ', $games['signal-sleuth']['instructions']);
+        $this->assertStringContainsString('frekuensi', strtolower($signal));
+        $this->assertStringContainsString('keempat ciri', strtolower($signal));
+
+        $light = implode(' ', $games['light-weaver']['instructions']);
+        $this->assertStringContainsString('cermin', strtolower($light));
+        $this->assertStringContainsString('target', strtolower($light));
+
+        $market = implode(' ', $games['market-maker']['instructions']);
+        $this->assertStringContainsString('kasir', strtolower($market));
+        $this->assertStringContainsString('pemasok', strtolower($market));
     }
 
     public function test_current_self_discovery_tests_can_be_opened_and_legacy_pss_cannot_be_restarted(): void
@@ -141,6 +185,8 @@ class ExplorationTest extends TestCase
         $newGames = collect($games)->where('new_game', true);
         $this->assertCount(19, $newGames);
         $this->assertCount(19, $newGames->pluck('mechanic')->unique());
+        $sudoku = MiniGameCatalog::find('sudoku');
+        $this->assertSame(['pemula', 'mudah', 'sedang', 'sulit', 'ahli'], array_keys($sudoku['difficulties']));
         foreach ($games as $game) {
             $this->assertSame(30, $game['max_level'], $game['title'].' should retain its 30-level catalog target.');
         }
@@ -209,7 +255,9 @@ class ExplorationTest extends TestCase
             ->assertSee('game-tutorial-track', false)
             ->assertSee('overlay-tutorial-btn', false)
             ->assertSee('game-pause-btn', false)
-            ->assertSee('Atur harga jual', false);
+            ->assertSee('<details class="rr-game-controls-guide">', false)
+            ->assertSee('<details class="rr-game-rank" aria-live="polite">', false)
+            ->assertSee('Periksa modal, stok, pesanan pelanggan', false);
     }
 
     public function test_mini_game_session_score_validation_and_user_isolation(): void

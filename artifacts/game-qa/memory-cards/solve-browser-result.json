@@ -1,0 +1,185 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "pairs": 6,
+  "observations": [
+    {
+      "method": "hint-state",
+      "h": 0,
+      "clickHint": "Petunjuk (2)",
+      "open": [
+        {
+          "i": 0,
+          "icon": "bi bi-cloud-rain",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 4,
+          "icon": "bi bi-cloud-rain",
+          "open": true,
+          "matched": false
+        }
+      ]
+    },
+    {
+      "method": "hint-match",
+      "open": [
+        {
+          "i": 0,
+          "icon": "bi bi-cloud-rain",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 4,
+          "icon": "bi bi-cloud-rain",
+          "open": true,
+          "matched": false
+        }
+      ],
+      "matched": 2
+    },
+    {
+      "method": "hint-state",
+      "h": 1,
+      "clickHint": "Petunjuk (1)",
+      "open": [
+        {
+          "i": 1,
+          "icon": "bi bi-flower1",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 9,
+          "icon": "bi bi-flower1",
+          "open": true,
+          "matched": false
+        }
+      ]
+    },
+    {
+      "method": "hint-match",
+      "open": [
+        {
+          "i": 1,
+          "icon": "bi bi-flower1",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 9,
+          "icon": "bi bi-flower1",
+          "open": true,
+          "matched": false
+        }
+      ],
+      "matched": 4
+    },
+    {
+      "method": "hint-state",
+      "h": 2,
+      "clickHint": "Petunjuk (0)",
+      "open": [
+        {
+          "i": 2,
+          "icon": "bi bi-moon-stars",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 11,
+          "icon": "bi bi-moon-stars",
+          "open": true,
+          "matched": false
+        }
+      ]
+    },
+    {
+      "method": "hint-match",
+      "open": [
+        {
+          "i": 2,
+          "icon": "bi bi-moon-stars",
+          "open": true,
+          "matched": false
+        },
+        {
+          "i": 11,
+          "icon": "bi bi-moon-stars",
+          "open": true,
+          "matched": false
+        }
+      ],
+      "matched": 6
+    },
+    {
+      "method": "learn-two",
+      "a": 3,
+      "b": 5,
+      "icons": [
+        "bi bi-sun",
+        "bi bi-cup-hot"
+      ]
+    },
+    {
+      "method": "learn-two",
+      "a": 3,
+      "b": 6,
+      "icons": [
+        "bi bi-sun",
+        "bi bi-cup-hot"
+      ]
+    },
+    {
+      "method": "remembered-pair",
+      "ids": [
+        5,
+        6
+      ]
+    },
+    {
+      "method": "learn-two",
+      "a": 3,
+      "b": 7,
+      "icons": [
+        "bi bi-sun",
+        "bi bi-tree"
+      ]
+    },
+    {
+      "method": "matching-new-pair",
+      "a": 3,
+      "b": 8,
+      "icons": [
+        "bi bi-sun",
+        "bi bi-sun"
+      ]
+    },
+    {
+      "method": "matching-new-pair",
+      "a": 7,
+      "b": 10,
+      "icons": [
+        "bi bi-tree",
+        "bi bi-tree"
+      ]
+    }
+  ],
+  "turns": 6,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Semua 6 pasangan berhasil kamu temukan!",
+    "matched": 12,
+    "total": 12
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

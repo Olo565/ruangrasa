@@ -1,0 +1,136 @@
+{
+  "status": "PASS",
+  "checks": {
+    "tutorial": true,
+    "fullBoard": true,
+    "fiveDifficulties": true,
+    "notes": true,
+    "undo": true,
+    "longPressHighlight": true,
+    "sudokuSolveAndResult": true,
+    "noMobileOverflow": true,
+    "noConsoleExceptions": true,
+    "noFailedRequests": true,
+    "starRouteAlternativeSolves": true,
+    "starRouteResultSaves": true,
+    "treasureMapObjectiveCompletes": true,
+    "treasureMapResultSaves": true,
+    "treasureMapMobileNoOverflow": true,
+    "mazeGardenGeneratedRouteSolves": true,
+    "mazeGardenResultSaves": true,
+    "mazeGardenMobileNoOverflow": true
+  },
+  "currentUrl": "http://127.0.0.1:8000/eksplorasi/game/sudoku",
+  "title": "Sudoku · Mini Games | RuangRasa",
+  "tutorialOpen": true,
+  "board": {
+    "cells": 81,
+    "keys": 10,
+    "status": "Level 4 dimulai. Fokus pelan-pelan, kamu bisa."
+  },
+  "difficultyCount": 5,
+  "interaction": {
+    "noteCount": 9,
+    "active": "true",
+    "undo": true,
+    "peerCount": 21
+  },
+  "longPress": {
+    "highlighted": 7,
+    "selected": ""
+  },
+  "sudokuFinish": {
+    "solver": true,
+    "filled": 81,
+    "expected": true
+  },
+  "sudokuResult": {
+    "visible": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!"
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394,
+    "board": 302.3999938964844
+  },
+  "gameSmoke": [
+    {
+      "slug": "sudoku",
+      "routeOk": true,
+      "title": "Sudoku",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 0,
+        "overlayHidden": false,
+        "status": "Memuat komponen permainan…"
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "maze-garden",
+      "routeOk": true,
+      "title": "Maze Garden",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": {
+        "visible": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan! Lencana baru: Pemain Santai, Penjelajah Level!",
+        "routeLength": 12,
+        "keyCell": 12,
+        "mobile": {
+          "width": 320,
+          "scrollWidth": 320
+        }
+      }
+    },
+    {
+      "slug": "star-route",
+      "routeOk": true,
+      "title": "Star Route",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 4 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": {
+        "visible": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu."
+      }
+    },
+    {
+      "slug": "treasure-map",
+      "routeOk": true,
+      "title": "Treasure Map",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 3 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": {
+        "visible": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "clues": "Fragmen 2/2 · Peti ditemukan · Giliran 12/15",
+        "mobile": {
+          "width": 320,
+          "scrollWidth": 320
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "networkErrors": []
+}

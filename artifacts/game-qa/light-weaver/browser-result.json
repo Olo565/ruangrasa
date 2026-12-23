@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "initial": {
+    "cells": 25,
+    "mirrors": [
+      {
+        "index": "8"
+      },
+      {
+        "index": "11",
+        "angle": "\\"
+      },
+      {
+        "index": "18"
+      }
+    ],
+    "lit": 3,
+    "target": [
+      "6"
+    ]
+  },
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "desc": "Sinar berhasil dipantulkan tepat ke target.",
+    "targetLit": true
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

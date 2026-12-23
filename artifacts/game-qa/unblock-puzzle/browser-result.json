@@ -1,0 +1,256 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "initial": {
+    "blocks": [
+      {
+        "target": true,
+        "left": "0.6%",
+        "top": "33.9333%"
+      },
+      {
+        "target": false,
+        "left": "33.9333%",
+        "top": "0.6%"
+      },
+      {
+        "target": false,
+        "left": "67.2667%",
+        "top": "33.9333%"
+      },
+      {
+        "target": false,
+        "left": "17.2667%",
+        "top": "67.2667%"
+      }
+    ],
+    "cell": 55.20000203450521
+  },
+  "moves": {
+    "count": 10,
+    "target": "67.2667%",
+    "overlay": true,
+    "trace": [
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "0.6%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "17.2667%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "0.6%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "0.6%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "0.6%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "17.2667%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "33.9333%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "50.6%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      },
+      {
+        "blocks": [
+          {
+            "target": true,
+            "left": "67.2667%",
+            "top": "33.9333%"
+          },
+          {
+            "target": false,
+            "left": "33.9333%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "67.2667%",
+            "top": "50.6%"
+          },
+          {
+            "target": false,
+            "left": "0.6%",
+            "top": "67.2667%"
+          }
+        ],
+        "status": "Misi Level 1: buka jalur untuk balok hijau dalam maksimal 22 gerakan. Geser balok searah jalurnya.",
+        "lives": "5/5"
+      }
+    ]
+  },
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Jalan keluar terbuka! Balok utama berhasil meluncur keluar."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "consoleErrors": []
+}

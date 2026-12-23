@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "memory": {
+    "tutorial": true,
+    "initial": {
+      "cards": 12,
+      "grid": "94px 94px 94px 94px"
+    },
+    "hintPair": {
+      "open": [
+        {
+          "index": 0,
+          "icon": "bi bi-tree"
+        },
+        {
+          "index": 9,
+          "icon": "bi bi-tree"
+        }
+      ],
+      "hints": "Petunjuk (1)"
+    },
+    "matched": {
+      "matched": 2,
+      "flipped": 2
+    },
+    "pauseOverlay": true
+  },
+  "minesweeper": {
+    "tutorial": true,
+    "initial": {
+      "cells": 64,
+      "grid": "45px 45px 45px 45px 45px 45px 45px 45px"
+    },
+    "interactions": {
+      "safe": true,
+      "flagged": true,
+      "mode": "Mode: Buka",
+      "opened": 19,
+      "hint": "Petunjuk (1)"
+    },
+    "summary": {
+      "safeFirstClick": true,
+      "flagged": true,
+      "grid": 64,
+      "opened": 19
+    }
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "consoleErrors": [],
+  "networkFailures": []
+}

@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "moves": 13,
+  "lastMoves": [
+    {
+      "p": 1,
+      "r": 1,
+      "c": 1,
+      "rowCells": 0,
+      "score": 17,
+      "filled": 17,
+      "overlay": false
+    },
+    {
+      "p": 0,
+      "r": 0,
+      "c": 5,
+      "rowCells": 3,
+      "score": 101,
+      "filled": 12,
+      "overlay": false
+    },
+    {
+      "p": 1,
+      "r": 0,
+      "c": 0,
+      "rowCells": 3,
+      "score": 106,
+      "filled": 15,
+      "overlay": false
+    },
+    {
+      "p": 2,
+      "r": 0,
+      "c": 3,
+      "rowCells": 2,
+      "score": 101,
+      "filled": 17,
+      "overlay": false
+    },
+    {
+      "p": 0,
+      "r": 1,
+      "c": 6,
+      "rowCells": 0,
+      "score": 18,
+      "filled": 11,
+      "overlay": true
+    }
+  ],
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Target 3 garis tercapai dalam 13 penempatan.",
+    "filled": 11
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

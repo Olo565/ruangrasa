@@ -1,0 +1,60 @@
+{
+  "status": "FAIL",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tabId": "FF40449C55F49B21A27C82411B66DAA9",
+  "reusedExistingTab": true,
+  "authenticatedBefore": true,
+  "layout": {
+    "path": "/eksplorasi/game/market-maker",
+    "guideCollapsed": true,
+    "rankCollapsed": true,
+    "boardTop": 661,
+    "rankHeight": 72,
+    "guideHeight": 49,
+    "viewport": 702
+  },
+  "mobileLayout": {
+    "width": 394,
+    "scrollWidth": 394,
+    "boardTop": 770
+  },
+  "gameplayLayout": {
+    "width": 394,
+    "scrollY": 0,
+    "boardTop": 803,
+    "activeBoard": false
+  },
+  "firstOrder": {
+    "text": "Ayu · pelanggan\nMencari 2 bunga segar · budget 11 koin\nLayani di kasir",
+    "product": "bunga segar",
+    "budget": 11,
+    "price": 10,
+    "min": 7,
+    "max": 15,
+    "rangeIndex": 3
+  },
+  "priceBeforeReject": "15",
+  "rejection": {
+    "status": "Ayu memilih pergi karena harga melebihi budget. Turunkan harga untuk pelanggan berikutnya.",
+    "orders": 1,
+    "price": 15
+  },
+  "secondOrder": {
+    "product": "roti gandum",
+    "budget": 6,
+    "min": 5,
+    "max": 13,
+    "index": 0
+  },
+  "transaction": {
+    "status": "Transaksi berhasil · 1 Roti gandum · kembalian pelanggan tepat.",
+    "kpis": [
+      "Modal tersisa\n86 koin",
+      "Omzet\n6 koin",
+      "Biaya stok\n4 koin",
+      "Laba bersih\n+2 koin"
+    ]
+  },
+  "errors": [],
+  "failures": []
+}

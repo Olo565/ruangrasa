@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "guesses": [
+    {
+      "guess": "012",
+      "feedback": [
+        0,
+        0
+      ]
+    },
+    {
+      "guess": "345",
+      "feedback": [
+        0,
+        1
+      ]
+    },
+    {
+      "guess": "456",
+      "feedback": [
+        0,
+        1
+      ]
+    },
+    {
+      "guess": "478",
+      "feedback": [
+        1,
+        2
+      ]
+    },
+    {
+      "guess": "874",
+      "feedback": [
+        3,
+        0
+      ]
+    }
+  ],
+  "remainingCandidates": 1,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Kunci terbuka setelah 5 percobaan."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

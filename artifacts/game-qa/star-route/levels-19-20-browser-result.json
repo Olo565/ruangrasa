@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "distinctLevelConfigs": 2,
+  "outcomes": [
+    {
+      "level": 19,
+      "config": {
+        "stars": [
+          6,
+          17,
+          24
+        ],
+        "rocks": [
+          3,
+          10,
+          12
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        6,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 19
+      }
+    },
+    {
+      "level": 20,
+      "config": {
+        "stars": [
+          11,
+          23,
+          24
+        ],
+        "rocks": [
+          3,
+          8,
+          12
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        6,
+        11,
+        16,
+        17,
+        18,
+        23,
+        24
+      ],
+      "result": {
+        "open": true,
+        "title": "Hebat! Level Selesai",
+        "desc": "Rute selesai dengan seluruh bintang.",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "level": 20
+      }
+    }
+  ],
+  "allResultsSaved": true,
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}

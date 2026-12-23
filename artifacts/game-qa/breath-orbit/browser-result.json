@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "before": {
+    "phase": "Tarik napas nyaman",
+    "timer": "59 detik · 0 putaran",
+    "orbit": "rr-breath-orbit is-inhale"
+  },
+  "paused": {
+    "open": true,
+    "timer": "59 detik · 0 putaran"
+  },
+  "held": "59 detik · 0 putaran",
+  "resumed": {
+    "phase": "Tarik napas nyaman",
+    "timer": "58 detik · 0 putaran"
+  },
+  "result": {
+    "open": true,
+    "title": "Sesi Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "description": "Sesi napas diakhiri sesuai pilihanmu setelah 2 detik. Tidak ada pola wajib."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "consoleErrors": []
+}

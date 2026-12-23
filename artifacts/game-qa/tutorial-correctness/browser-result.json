@@ -1,0 +1,152 @@
+{
+  "browser": "Chrome headed CDP",
+  "results": [
+    {
+      "slug": "cipher-cove",
+      "status": "PASS",
+      "steps": [
+        "Baca petunjuk makna dan pola huruf pada pesan terenkripsi.",
+        "Gunakan pemetaan satu-ke-satu untuk mencocokkan huruf sandi dengan huruf asli; huruf sandi yang sama selalu mewakili huruf asli yang sama.",
+        "Buka petunjuk pasangan huruf bila perlu, lalu masukkan kata jawaban sebelum kesempatan habis."
+      ],
+      "demo": [
+        "Amati sandi",
+        "Petakan huruf",
+        "Buka kata asli"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "breath-orbit",
+      "status": "PASS",
+      "steps": [
+        "Ikuti panduan visual: lingkaran mengembang saat menarik napas dengan nyaman dan mengecil saat mengembuskan perlahan.",
+        "Bernapaslah tanpa memaksa atau menahan napas; fase sesi berjalan otomatis.",
+        "Kamu dapat jeda, lanjutkan, atau mengakhiri sesi kapan saja."
+      ],
+      "demo": [
+        "Amati panduan",
+        "Tarik nyaman",
+        "Hembus perlahan"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "wildlife-rescue",
+      "status": "PASS",
+      "steps": [
+        "Baca kondisi kasus satwa, kebutuhan pengurangan gangguan, dan jumlah giliran yang tersedia.",
+        "Hubungi penolong, amankan area, redakan gangguan, lalu siapkan wadah hanya sesuai arahan.",
+        "Evakuasi terbuka setelah semua prasyarat aman terpenuhi; tindakan yang keliru menghabiskan giliran."
+      ],
+      "demo": [
+        "Baca kondisi",
+        "Amankan dan tenangkan",
+        "Evakuasi bersama penolong"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "treasure-map",
+      "status": "PASS",
+      "steps": [
+        "Selidiki petak tertutup untuk mencari dua fragmen peta dan peti.",
+        "Fragmen pertama menunjukkan baris peti; fragmen kedua menunjukkan kolomnya.",
+        "Kelola jumlah penyelidikan dan buka kedua fragmen serta peti untuk memverifikasi koordinat."
+      ],
+      "demo": [
+        "Selidiki petak",
+        "Baca fragmen",
+        "Verifikasi peti"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "number-merge",
+      "status": "PASS",
+      "steps": [
+        "Geser papan dengan tombol panah, WASD, usap layar (swipe), atau D-pad virtual.",
+        "Dua ubin bernilai sama yang bertemu akan bergabung menjadi nilai dua kali lipat.",
+        "Capai target angka level untuk menuntaskan level dan membuka tantangan berikutnya.",
+        "Mode Santai dan Klasik memakai papan 4×4; mode Tantangan memakai papan 5×5. Target angka meningkat mengikuti level."
+      ],
+      "demo": [
+        "Geser papan",
+        "Gabungkan angka sama",
+        "Kejar target"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "unblock-puzzle",
+      "status": "PASS",
+      "steps": [
+        "Balok mendatar hanya bergeser kiri atau kanan; balok tegak hanya naik atau turun.",
+        "Geser balok yang menghalangi jalur tanpa mengubah orientasinya.",
+        "Kosongkan baris keluar agar balok target hijau dapat meluncur ke gerbang kanan.",
+        "Gunakan Urungkan untuk membatalkan langkah atau Petunjuk untuk melihat gerakan yang membantu membuka jalur."
+      ],
+      "demo": [
+        "Geser balok",
+        "Buka lorong",
+        "Keluarkan balok"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "light-weaver",
+      "status": "PASS",
+      "steps": [
+        "Amati sumber sinar, cermin, penghalang, dan target pada papan optik.",
+        "Ketuk cermin yang dapat diputar untuk mengubah arah pantulan.",
+        "Nyalakan target dengan lintasan sinar yang benar; cermin tetap dan penghalang dapat membelokkan atau menghentikan sinar."
+      ],
+      "demo": [
+        "Ikuti sinar",
+        "Putar cermin",
+        "Arahkan ke target"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "signal-sleuth",
+      "status": "PASS",
+      "steps": [
+        "Baca kriteria sumber: frekuensi, arah, kekuatan minimum, dan kestabilan.",
+        "Pindai kanal untuk membuka pengukuran satu per satu, lalu bandingkan bukti dengan seluruh kriteria.",
+        "Pilih hanya kanal yang cocok pada keempat ciri; konfirmasi yang keliru mengakhiri investigasi."
+      ],
+      "demo": [
+        "Pindai ukuran",
+        "Bandingkan bukti",
+        "Verifikasi sumber"
+      ],
+      "missing": [],
+      "missingDemo": []
+    },
+    {
+      "slug": "market-maker",
+      "status": "PASS",
+      "steps": [
+        "Periksa modal, stok, pesanan pelanggan, harga, dan target laba hari ini.",
+        "Pesan stok dari pemasok untuk mengisi rak; biaya pembelian mengurangi modal toko.",
+        "Layani pesanan di kasir. Pelanggan dapat pergi jika harga melampaui anggarannya, dan barang kosong tidak dapat dijual."
+      ],
+      "demo": [
+        "Atur rak dan harga",
+        "Terima stok",
+        "Layani pelanggan"
+      ],
+      "missing": [],
+      "missingDemo": []
+    }
+  ],
+  "errors": []
+}

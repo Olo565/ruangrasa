@@ -1,0 +1,457 @@
+{
+  "status": "PASS",
+  "checks": {
+    "tutorial": true,
+    "fullBoard": true,
+    "fiveDifficulties": true,
+    "notes": true,
+    "undo": true,
+    "longPressHighlight": true,
+    "sudokuSolveAndResult": true,
+    "noMobileOverflow": true,
+    "noConsoleExceptions": true,
+    "noFailedRequests": true,
+    "allThirtyPagesOpened": true,
+    "allThirtyTutorialsOpened": true,
+    "allThirtyGameBoardsStarted": true,
+    "starRouteAlternativeSolves": true,
+    "treasureMapObjectiveCompletes": true
+  },
+  "currentUrl": "http://127.0.0.1:8000/eksplorasi/game/sudoku",
+  "title": "Sudoku · Mini Games | RuangRasa",
+  "tutorialOpen": true,
+  "board": {
+    "cells": 81,
+    "keys": 10,
+    "status": "Level 3 dimulai. Fokus pelan-pelan, kamu bisa."
+  },
+  "difficultyCount": 5,
+  "interaction": {
+    "noteCount": 9,
+    "active": "true",
+    "undo": true,
+    "peerCount": 21
+  },
+  "longPress": {
+    "highlighted": 5,
+    "selected": ""
+  },
+  "sudokuFinish": {
+    "solver": true,
+    "filled": 81,
+    "expected": true
+  },
+  "sudokuResult": {
+    "visible": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394,
+    "board": 302.3999938964844
+  },
+  "gameSmoke": [
+    {
+      "slug": "block-puzzle",
+      "routeOk": true,
+      "title": "Block Puzzle",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 2,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "number-merge",
+      "routeOk": true,
+      "title": "Number Merge",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 2,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "sudoku",
+      "routeOk": true,
+      "title": "Sudoku",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 2,
+        "overlayHidden": true,
+        "status": "Level 4 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "minesweeper",
+      "routeOk": true,
+      "title": "Minesweeper",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "memory-cards",
+      "routeOk": true,
+      "title": "Memory Cards",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "flow-connect",
+      "routeOk": true,
+      "title": "Flow Connect",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "unblock-puzzle",
+      "routeOk": true,
+      "title": "Unblock Puzzle",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "word-search",
+      "routeOk": true,
+      "title": "Word Search",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 2,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "color-sort",
+      "routeOk": true,
+      "title": "Color Sort",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Misi Level 1: kelompokkan 4 warna ke tabung yang seragam. Ketuk sumber lalu tujuan."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "snake",
+      "routeOk": true,
+      "title": "Snake",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 2,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "detektif-emosi",
+      "routeOk": true,
+      "title": "Detektif Emosi",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 1,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "pattern-pulse",
+      "routeOk": true,
+      "title": "Pattern Pulse",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "cipher-cove",
+      "routeOk": true,
+      "title": "Cipher Cove",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "word-forge",
+      "routeOk": true,
+      "title": "Word Forge",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "memory-trail",
+      "routeOk": true,
+      "title": "Memory Trail",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "maze-garden",
+      "routeOk": true,
+      "title": "Maze Garden",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "star-route",
+      "routeOk": true,
+      "title": "Star Route",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": {
+        "visible": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      }
+    },
+    {
+      "slug": "light-weaver",
+      "routeOk": true,
+      "title": "Light Weaver",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "quick-catch",
+      "routeOk": true,
+      "title": "Quick Catch",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "echo-rhythm",
+      "routeOk": true,
+      "title": "Echo Rhythm",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "story-choices",
+      "routeOk": true,
+      "title": "Story Choices",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "balance-bridge",
+      "routeOk": true,
+      "title": "Balance Bridge",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "number-riddle",
+      "routeOk": true,
+      "title": "Number Riddle",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "tile-tactician",
+      "routeOk": true,
+      "title": "Tile Tactician",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "signal-sleuth",
+      "routeOk": true,
+      "title": "Signal Sleuth",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "breath-orbit",
+      "routeOk": true,
+      "title": "Breath Orbit",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "treasure-map",
+      "routeOk": true,
+      "title": "Treasure Map",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": {
+        "visible": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Too Many Attempts.",
+        "clues": "Fragmen 2/2 · Peti ditemukan · Giliran 12/15"
+      }
+    },
+    {
+      "slug": "logic-lock",
+      "routeOk": true,
+      "title": "Logic Lock",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "wildlife-rescue",
+      "routeOk": true,
+      "title": "Wildlife Rescue",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    },
+    {
+      "slug": "market-maker",
+      "routeOk": true,
+      "title": "Market Maker",
+      "tutorial": true,
+      "gameplayStarted": true,
+      "gameplay": {
+        "cells": 3,
+        "overlayHidden": true,
+        "status": "Level 1 dimulai. Fokus pelan-pelan, kamu bisa."
+      },
+      "specialResult": null
+    }
+  ],
+  "browserErrors": [],
+  "networkErrors": []
+}

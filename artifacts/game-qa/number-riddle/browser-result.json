@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "tutorial": true,
+  "prompt": "Number Riddle · Tantangan 1NUMBER RIDDLE · Temukan aturan pola dan pilih angka berikutnya: 3 · 6 · 9 · 12 · ?POLA 0115181230",
+  "sequence": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "answer": 15,
+  "chosen": true,
+  "result": {
+    "open": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!",
+    "desc": "Jawaban tepat. Setiap angka bertambah 3."
+  },
+  "mobile": {
+    "width": 394,
+    "scrollWidth": 394
+  },
+  "errors": []
+}
