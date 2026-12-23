@@ -43,7 +43,10 @@ class PageTest extends TestCase
         $entrypoint = file_get_contents(base_path('docker/render-entrypoint.sh'));
 
         $this->assertStringContainsString('pdo_pgsql', $dockerfile);
+        $this->assertStringContainsString('ENV SESSION_DRIVER=file SESSION_ENCRYPT=true SESSION_SECURE_COOKIE=true', $dockerfile);
         $this->assertStringContainsString('export DB_CONNECTION="${DB_CONNECTION:-mysql}"', $entrypoint);
+        $this->assertStringContainsString('export SESSION_DRIVER="${SESSION_DRIVER:-file}"', $entrypoint);
+        $this->assertStringContainsString('export SESSION_SECURE_COOKIE="${SESSION_SECURE_COOKIE:-true}"', $entrypoint);
     }
 
     public function test_public_seo_pages_have_canonical_social_and_language_metadata(): void

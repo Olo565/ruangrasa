@@ -103,4 +103,13 @@ class SeasonalExperienceTest extends TestCase
         $this->assertContains('new-year', collect($earlyJanuary['also'])->pluck('id'));
         $this->assertSame('braille', $service->forDate(CarbonImmutable::parse('2027-01-04', 'Asia/Jakarta'))['active']['id']);
     }
+
+    public function test_christmas_is_active_on_december_23_in_jakarta(): void
+    {
+        $season = app(SeasonalExperience::class)->forDate(CarbonImmutable::parse('2026-12-23', 'Asia/Jakarta'));
+
+        $this->assertSame('christmas', $season['active']['theme']);
+        $this->assertSame('upcoming', $season['active']['phase']);
+        $this->assertSame('2026-12-25', $season['active']['main_date']);
+    }
 }

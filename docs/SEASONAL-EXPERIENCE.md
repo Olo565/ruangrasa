@@ -115,3 +115,7 @@ Untuk event baru: buat ID unik, pilih kategori dan tipe yang benar, isi judul/pe
 - Browser QA used an `APP_ENV=testing` server, a factory QA account, and a temporary SQLite database. The application database and user data were not used.
 
 Katalog adalah himpunan event yang diverifikasi/dirujuk saat ini, bukan klaim bahwa semua tradisi lokal atau semua hari peringatan dunia telah terdaftar. Tanggal bergerak di masa depan tetap pending sampai sumber resmi dan keputusan yang relevan diterbitkan.
+
+## Verifikasi DockHosting production
+
+Pada pemeriksaan baca-saja 23 Desember 2026, homepage/login dan aset Bootstrap/Seasonal CSS/JS merespons HTTP 200. GET login menampilkan CSRF token dan POST same-origin; dashboard guest dialihkan kembali ke login. Respons login anonim yang diperiksa tidak mengirim Set-Cookie, sehingga sesi perlu diverifikasi ulang setelah perbaikan container. Tanpa akun QA dan log/environment DockHosting, autentikasi serta banner dashboard production belum dapat dinyatakan lulus. Lihat [DOCKHOSTING-DEPLOYMENT.md](DOCKHOSTING-DEPLOYMENT.md) untuk temuan, konfigurasi aman, langkah deploy, dan batas verifikasi.

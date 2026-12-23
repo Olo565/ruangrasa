@@ -2,6 +2,7 @@ FROM php:8.3-apache
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 ENV DB_CONNECTION=mysql
+ENV SESSION_DRIVER=file SESSION_ENCRYPT=true SESSION_SECURE_COOKIE=true
 
 WORKDIR /var/www/html
 
