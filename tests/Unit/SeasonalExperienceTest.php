@@ -112,4 +112,15 @@ class SeasonalExperienceTest extends TestCase
         $this->assertSame('upcoming', $season['active']['phase']);
         $this->assertSame('2026-12-25', $season['active']['main_date']);
     }
+
+    public function test_western_easter_dates_are_calculated_without_calendar_extension(): void
+    {
+        $service = app(SeasonalExperience::class);
+
+        foreach ([2026 => '2026-04-05', 2027 => '2027-03-28', 2028 => '2028-04-16'] as $year => $expected) {
+            $event = collect($service->calendarForYear($year))->firstWhere('id', 'easter');
+            $this->assertSame($expected, $event['date']);
+            $this->assertSame('calculated-gregorian-rule', $event['verification_status']);
+        }
+    }
 }
