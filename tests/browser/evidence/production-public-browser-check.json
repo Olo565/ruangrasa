@@ -1,0 +1,1365 @@
+﻿{
+    "checkedAt":  "2026-12-23T07:09:31.651Z",
+    "origin":  "https://ruangrasa-app.dockhosting.cloud",
+    "viewportDesktop":  "1440x1000",
+    "pages":  [
+                  {
+                      "name":  "home",
+                      "requestedPath":  "/",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/",
+                      "title":  "RuangRasa: Jurnal Emosi dan Refleksi Diri",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "Homepage screenshot taken after paint and visually checked; hero and original RuangRasa logo visible.",
+                      "requests":  [
+                                       {
+                                           "url":  "/",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/images/ruangrasa-journaling-hands.jpg",
+                                           "status":  200,
+                                           "method":  "Image",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "login",
+                      "requestedPath":  "/masuk",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "register",
+                      "requestedPath":  "/daftar",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/daftar",
+                      "title":  "Daftar | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nMari mulai perjalanan mengenal dirimu.\n\nSetiap cerita memiliki awal. Hari ini, kamu bisa memulainya di sini.\n\nDaftar dengan Google\n\nGoogle membuat akunmu otomatis saat pertama kali, lalu mas",
+                      "requests":  [
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/daftar",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "forgot-password",
+                      "requestedPath":  "/lupa-password",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/lupa-password",
+                      "title":  "Lupa kata sandi | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nKata sandimu lupa? Tidak apa-apa.\n\nMasukkan email akunmu. Kami akan mengirim jalan untuk membuat kata sandi baru.\n\nEmail\nKirim tautan reset\n\nKembali ke halaman masuk\n\nRuangRasa adalah teman ",
+                      "requests":  [
+                                       {
+                                           "url":  "/lupa-password",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "dashboard-guest",
+                      "requestedPath":  "/dashboard",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/dashboard",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "exploration-guest",
+                      "requestedPath":  "/eksplorasi/kenali-dirimu",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/eksplorasi/kenali-dirimu",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "games-guest",
+                      "requestedPath":  "/eksplorasi/games",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/eksplorasi/games",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "journal-guest",
+                      "requestedPath":  "/jurnal",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/jurnal",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "chat-guest",
+                      "requestedPath":  "/curhat",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/masuk",
+                      "title":  "Masuk | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nSenang melihatmu kembali.\n\nRuang kecil ini selalu punya tempat untukmu.\n\nMasuk dengan Google\natau masuk dengan email\nEmail\nKata sandi\nIngat saya di perangkat ini\nMasuk\nLupa kata sandi?\n\nBelu",
+                      "requests":  [
+                                       {
+                                           "url":  "/curhat",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/masuk",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "help",
+                      "requestedPath":  "/bantuan",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/bantuan",
+                      "title":  "Bantuan RuangRasa: Panduan Curhat, Jurnal, dan Check-in",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nBeranda\nBantuan\nBantuan\n\nPanduan praktis memakai RuangRasa. Untuk pengenalan fitur, baca tentang RuangRasa atau panduan jurnal emosi.\n\nRating \u0026 Ulasan\n\nBagikan masukan tentang pengalamanmu m",
+                      "requests":  [
+                                       {
+                                           "url":  "/bantuan",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "image/svg+xml,%3csvg xmlns=\u0027http://www.w3.org/2000/svg\u0027 viewBox=\u00270 0 16 16\u0027%3e%3cpath fill=\u0027none\u0027 stroke=\u0027%23343a40\u0027 stroke-linecap=\u0027round\u0027 stroke-linejoin=\u0027round\u0027 stroke-width=\u00272\u0027 d=\u0027m2 5 6 6 6-6\u0027/%3e%3c/svg%3e",
+                                           "status":  200,
+                                           "method":  "Image",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "guide",
+                      "requestedPath":  "/panduan/jurnal-emosi",
+                      "url":  "https://ruangrasa-app.dockhosting.cloud/panduan/jurnal-emosi",
+                      "title":  "Panduan Jurnal Emosi | RuangRasa",
+                      "lang":  "id-ID",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+                                  "/vendor/bootstrap/css/bootstrap.min.css",
+                                  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                  "/css/app.css",
+                                  "/css/experience.css",
+                                  "/css/seasonal.css",
+                                  "/css/exploration.css"
+                              ],
+                      "text":  "﻿\nLewati ke konten\nRuangRasa\nBantuan\nMasuk\nDaftar\nBeranda\nPanduan Jurnal Emosi\nPanduan Menulis Jurnal Emosi\n\nJurnal perasaan tidak harus panjang atau rapi. Kamu bisa memakainya sebagai ruang pribadi untuk mencatat pengalaman dan melihat kem",
+                      "requests":  [
+                                       {
+                                           "url":  "/panduan/jurnal-emosi",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/css/bootstrap.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/app.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/experience.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/seasonal.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/css/exploration.css",
+                                           "status":  200,
+                                           "method":  "Stylesheet",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/app.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/exploration.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/js/game-loader.js",
+                                           "status":  200,
+                                           "method":  "Script",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+                                           "status":  200,
+                                           "method":  "Font",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ]
+                  },
+                  {
+                      "name":  "google-oauth-start",
+                      "requestedPath":  "/masuk/google?mode=login",
+                      "url":  "https://accounts.google.com/v3/signin/identifier",
+                      "title":  "Sign in - Google Accounts",
+                      "lang":  "en-US",
+                      "seasonalElement":  false,
+                      "seasonalVisible":  false,
+                      "theme":  null,
+                      "rect":  null,
+                      "css":  [
+
+                              ],
+                      "text":  "Clicked Google button on /masuk; Google account-selection screen opened. No account selected.",
+                      "requests":  [
+                                       {
+                                           "url":  "/masuk/google",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/v3/signin/identifier",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/_/bscframe",
+                                           "status":  200,
+                                           "method":  "Document",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0iIzQ1NWE2NCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSJub25lIiBkPSJNMCAwaDI0djI0SDB6Ii8+PHBhdGggZD0ibTcgMTAgNSA1IDUtNXoiLz48L3N2Zz4=",
+                                           "status":  200,
+                                           "method":  "Image",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/images/branding/googleg/2x/googleg_standard_color_14dp.png",
+                                           "status":  200,
+                                           "method":  "Image",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/generate_204",
+                                           "status":  204,
+                                           "method":  "Image",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       },
+                                       {
+                                           "url":  "/favicon.ico",
+                                           "status":  200,
+                                           "method":  "Other",
+                                           "setCookieName":  "none",
+                                           "setCookieAttributes":  ""
+                                       }
+                                   ],
+                      "oauthInteraction":  "login button clicked; Google sign-in screen opened; callback not attempted"
+                  }
+              ],
+    "consoleErrors":  [
+
+                      ],
+    "failedRequests":  [
+
+                       ]
+}

@@ -5,6 +5,7 @@
 </head>
 <body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}">
 @php
+    $pageSeasonal = $seasonal ?? $seasonalExperience ?? ['active' => null, 'also' => []];
     $main = [
         ['dashboard', 'Beranda', 'bi-house', 'dashboard'],
         ['chat.index', 'Curhat', 'bi-chat-heart', 'chat.*'],
@@ -21,7 +22,7 @@
 <header class="rr-top">
     <div class="container rr-top-in">
         @php
-            $brandSeason = app(\App\Support\SeasonalExperience::class)->forDate(null, app()->getLocale())['active'];
+            $brandSeason = $pageSeasonal['active'] ?? null;
             $brandSeasonClass = $brandSeason ? 'rr-seasonal-logo-'.$brandSeason['theme'] : '';
         @endphp
         <a class="rr-brand" href="{{ route('dashboard') }}"><span class="rr-seasonal-logo {{ $brandSeasonClass }}"><x-logo :size="34" /></span><span>RuangRasa</span></a>
@@ -70,6 +71,11 @@
         </div>
     </div>
 </header>
+@if ($pageSeasonal['active'] ?? null)
+    <div class="container rr-seasonal-layout">
+        @include('partials.seasonal-banner', ['event' => $pageSeasonal['active'], 'also' => $pageSeasonal['also'] ?? []])
+    </div>
+@endif
 
 <main class="rr-main" id="konten">
     <div class="container">

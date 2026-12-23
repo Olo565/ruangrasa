@@ -49,6 +49,26 @@ class PageTest extends TestCase
         $this->assertStringContainsString('export SESSION_SECURE_COOKIE="${SESSION_SECURE_COOKIE:-true}"', $entrypoint);
     }
 
+    public function test_christmas_seasonal_experience_renders_in_guest_and_app_layouts(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-23 12:00:00', 'Asia/Jakarta'));
+
+        foreach (['/', '/masuk', '/daftar', '/lupa-password', '/bantuan', '/panduan/jurnal-emosi'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('rr-seasonal-christmas', false)
+                ->assertSee('rr-seasonal-logo-christmas', false);
+        }
+
+        $user = User::factory()->create();
+        foreach (['/dashboard', '/eksplorasi/games', '/jurnal/baru', '/curhat'] as $path) {
+            $this->actingAs($user)->get($path)
+                ->assertOk()
+                ->assertSee('rr-seasonal-christmas', false)
+                ->assertSee('rr-seasonal-logo-christmas', false);
+        }
+    }
+
     public function test_public_seo_pages_have_canonical_social_and_language_metadata(): void
     {
         foreach (['/', '/bantuan', '/privasi', '/tentang', '/panduan/jurnal-emosi'] as $path) {
