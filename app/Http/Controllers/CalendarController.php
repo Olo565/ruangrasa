@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\JournalEntry;
 use App\Models\MoodEntry;
+use App\Support\SeasonalExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class CalendarController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, SeasonalExperience $seasonal)
     {
         $user = $request->user();
 
@@ -69,8 +70,21 @@ class CalendarController extends Controller
             'intensity' => $e->intensity,
         ])->values()->all();
 
+        $seasonalYear = filter_var($request->query('tahun'), FILTER_VALIDATE_INT);
+        $seasonalYear = $seasonalYear !== false && $seasonalYear >= 1900 && $seasonalYear <= 2200
+            ? $seasonalYear
+            : now('Asia/Jakarta')->year;
+        $seasonalEvents = collect($seasonal->calendarForYear($seasonalYear))
+            ->filter(fn (array $event) => $event['date'] !== null)
+            ->sortBy(['date', 'priority'])
+            ->groupBy('category');
+        $seasonalPending = collect($seasonal->calendarForYear($seasonalYear))
+            ->filter(fn (array $event) => ($event['calendar'] ?? null) === 'annual-official' && $event['date'] === null)
+            ->values();
+
         return view('mood.calendar', [
             'month' => $month,
+            'bulan' => $bulan,
             'prev' => $month->copy()->subMonth()->format('Y-m'),
             'next' => $month->copy()->addMonth()->format('Y-m'),
             'weeks' => $weeks,
@@ -78,6 +92,10 @@ class CalendarController extends Controller
             'chartStart' => $today->copy()->subDays(29)->toDateString(),
             'distribution' => $recent->countBy(fn (MoodEntry $e) => $e->mood->value)->all(),
             'total' => $recent->count(),
+            'seasonalYear' => $seasonalYear,
+            'seasonalEvents' => $seasonalEvents,
+            'seasonalPending' => $seasonalPending,
+            'seasonalRegistry' => $seasonal->annualRegistry($seasonalYear),
         ]);
     }
 }

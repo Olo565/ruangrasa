@@ -8,8 +8,6 @@
 <meta name="apple-mobile-web-app-title" content="RuangRasa">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/icon-192.png') }}">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 @php
     $seoRouteName = request()->route()?->getName();
     $seoPublicRouteNames = ['home', 'help', 'privacy', 'about', 'guide.journal', 'reviews.index'];
@@ -158,11 +156,12 @@
 <script type="application/ld+json">@json($seoStructuredData)</script>
 @endif
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}?v=5.3.3">
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}?v=1.11.3">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ md5_file(public_path('css/app.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/experience.css') }}?v={{ filemtime(public_path('css/experience.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/seasonal.css') }}?v={{ filemtime(public_path('css/seasonal.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/exploration.css') }}?v={{ filemtime(public_path('css/exploration.css')) }}">
 @if (request()->routeIs('home'))
 <link rel="preload" as="image" href="{{ asset('images/ruangrasa-journaling-hands.jpg') }}" fetchpriority="high">

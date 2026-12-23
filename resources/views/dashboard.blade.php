@@ -7,6 +7,10 @@
     <time class="rr-dashboard-date" datetime="{{ now()->toDateString() }}"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ now()->translatedFormat('l, d F Y') }}</time>
 </header>
 
+@if ($seasonal['active'])
+    @include('partials.seasonal-banner', ['event' => $seasonal['active'], 'also' => $seasonal['also']])
+@endif
+
 <section class="rr-dashboard-start" aria-labelledby="dashboard-start-title">
     <div class="rr-dashboard-start-heading"><h2 class="rr-h h5 mb-1" id="dashboard-start-title">Mulai dari mana pun</h2><p class="small text-muted mb-0">Pilih ruang yang terasa paling pas buatmu sekarang.</p></div>
     <nav class="rr-dashboard-actions" aria-label="Mulai aktivitas">
