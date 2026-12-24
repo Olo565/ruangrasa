@@ -3,11 +3,11 @@
 <head>
     @include('partials.head')
 </head>
-<body class="rr-body">
+<body class="rr-body" data-seasonal-theme="{{ $seasonalExperience['theme']['theme'] ?? 'normal' }}">
 <a class="visually-hidden-focusable" href="#konten">Lewati ke konten</a>
 <header class="rr-top">
     <div class="container rr-top-in">
-        <a class="rr-brand" href="{{ route('home') }}"><x-logo :size="34" /><span>RuangRasa</span></a>
+        <a class="rr-brand" href="{{ route('home') }}"><x-logo :size="34" :season="$seasonalExperience['theme']['theme'] ?? null" /><span>RuangRasa</span></a>
         <nav class="d-flex align-items-center gap-2" aria-label="Menu">
             <a class="rr-link d-none d-sm-inline-flex" href="{{ route('help') }}">Bantuan</a>
             @auth
@@ -19,7 +19,8 @@
         </nav>
     </div>
 </header>
-<main class="rr-main" id="konten">
+<main class="rr-main rr-main-seasonal" id="konten">
+    @include('partials.seasonal', ['seasonalExperience' => $seasonalExperience])
     <div class="container">
         @include('partials.flash')
         @yield('content')

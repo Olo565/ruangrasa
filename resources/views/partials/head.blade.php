@@ -162,6 +162,7 @@
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ md5_file(public_path('css/app.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/experience.css') }}?v={{ filemtime(public_path('css/experience.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/exploration.css') }}?v={{ filemtime(public_path('css/exploration.css')) }}">
+<link rel="stylesheet" href="{{ asset('seasonal/seasonal.css') }}?v={{ filemtime(public_path('seasonal/seasonal.css')) }}">
 @if (request()->routeIs('home'))
 <link rel="preload" as="image" href="{{ asset('images/ruangrasa-journaling-hands.jpg') }}" fetchpriority="high">
 @endif

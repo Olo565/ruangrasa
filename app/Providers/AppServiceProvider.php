@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\SeasonalExperience;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -23,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        View::composer(['layouts.app', 'layouts.guest'], function ($view): void {
+            $request = request();
+            $view->with('seasonalExperience', app(SeasonalExperience::class)->forRequest(
+                routeName: $request->route()?->getName(),
+                simulatedDate: $request->query('seasonal-date'),
+            ));
+        });
 
         Gate::define('moderate-reviews', fn (User $user): bool => $user->hasVerifiedEmail()
             && in_array(

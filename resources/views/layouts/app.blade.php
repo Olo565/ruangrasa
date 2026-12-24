@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}">
+<body class="rr-body rr-auth {{ request()->routeIs('chat.*') ? 'rr-chat-page' : '' }} {{ request()->routeIs('exploration.games.show') ? 'rr-game-play-page' : '' }}" data-seasonal-theme="{{ $seasonalExperience['theme']['theme'] ?? 'normal' }}">
 @php
     $main = [
         ['dashboard', 'Beranda', 'bi-house', 'dashboard'],
@@ -20,7 +20,7 @@
 <a class="visually-hidden-focusable" href="#konten">Lewati ke konten</a>
 <header class="rr-top">
     <div class="container rr-top-in">
-        <a class="rr-brand" href="{{ route('dashboard') }}"><x-logo :size="34" /><span>RuangRasa</span></a>
+        <a class="rr-brand" href="{{ route('dashboard') }}"><x-logo :size="34" :season="$seasonalExperience['theme']['theme'] ?? null" /><span>RuangRasa</span></a>
         <nav class="rr-nav d-none d-lg-flex" aria-label="Menu utama">
             @foreach ($main as [$route, $label, $icon, $pattern])
                 <a class="rr-link {{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($route) }}"><i class="bi {{ $icon }}"></i>{{ $label }}</a>
@@ -58,7 +58,8 @@
     </div>
 </header>
 
-<main class="rr-main" id="konten">
+<main class="rr-main rr-main-seasonal" id="konten">
+    @include('partials.seasonal', ['seasonalExperience' => $seasonalExperience])
     <div class="container">
         @include('partials.flash')
         @yield('content')

@@ -23,6 +23,62 @@ class PageTest extends TestCase
             ->assertSee('css/app.css?v='.md5_file(public_path('css/app.css')), false);
     }
 
+    public function test_seasonal_experience_is_shared_by_guest_and_signed_in_layouts(): void
+    {
+        foreach ([
+            '/' => 'home', '/masuk' => 'auth', '/daftar' => 'auth', '/lupa-password' => 'auth',
+            '/bantuan' => 'page', '/tentang' => 'page', '/panduan/jurnal-emosi' => 'page',
+            '/rating-ulasan' => 'page', '/privasi' => 'page',
+        ] as $path => $view) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('id="rr-season"', false)
+                ->assertSee('data-view="'.$view.'"', false)
+                ->assertSee('seasonal/init.js', false);
+        }
+
+        $user = User::factory()->create();
+        $user->markEmailAsVerified();
+
+        foreach ([
+            '/dashboard' => 'dashboard', '/jurnal' => 'journal', '/perasaan' => 'mood',
+            '/kalender' => 'page', '/curhat' => 'chat', '/eksplorasi' => 'exploration',
+            '/eksplorasi/games' => 'game', '/eksplorasi/game/snake' => 'game', '/musik' => 'music',
+            '/riwayat' => 'page', '/profil' => 'account', '/pengaturan' => 'account',
+        ] as $path => $view) {
+            $this->actingAs($user)->get($path)
+                ->assertOk()
+                ->assertSee('id="rr-season"', false)
+                ->assertSee('data-view="'.$view.'"', false)
+                ->assertSee('seasonal/init.js', false);
+        }
+    }
+
+    public function test_local_seasonal_date_preview_renders_the_server_selected_theme(): void
+    {
+        $this->get('/?seasonal-date=2027-12-25')
+            ->assertOk()
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('data-date="2027-12-25"', false)
+            ->assertSee('themes-immersive.js', false);
+    }
+
+    public function test_seasonal_context_is_present_on_every_mini_game_route(): void
+    {
+        $games = \App\Support\MiniGameCatalog::all();
+        $this->assertCount(30, $games);
+        $user = User::factory()->create();
+        $user->markEmailAsVerified();
+
+        foreach ($games as $game) {
+            $this->actingAs($user)
+                ->get(route('exploration.games.show', $game['slug']))
+                ->assertOk()
+                ->assertSee('data-view="game"', false)
+                ->assertSee('data-game-slug="'.$game['slug'].'"', false);
+        }
+    }
+
     public function test_bootstrap_and_icon_font_are_served_locally(): void
     {
         $this->get('/')->assertOk()
