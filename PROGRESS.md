@@ -70,3 +70,31 @@ Sebelum menyimpulkan proyek siap dipakai, periksa alur utama di browser Laragon.
 
 ## Cara melanjutkan di sesi baru
 Unggah ulang `RuangRasa-Laravel.zip` (tanpa `.env`), tempel pesan error yang muncul, dan minta perbaikan file yang terkait. Jangan hapus hasil yang sudah ada tanpa alasan.
+
+## Mini games — finalisasi dan QA (25 Desember 2026)
+- Original prompt: finalisasi seluruh 30 Mini Games RuangRasa dalam aplikasi Laravel aktif; pertahankan arsitektur dan persistence, uji gameplay, siklus hidup, responsivitas, dan simpan bukti screenshot.
+- Stack yang dipastikan di source: Laravel 12, Blade, vanilla JS dan Web Audio API. Tidak ada engine game baru atau perubahan skema database.
+- Katalog runtime: 30 game, slug unik, kategori 12 Puzzle / 6 Memori / 7 Strategi / 2 Kata / 3 Refleksi. Tile Tactician dipindahkan ke Puzzle sesuai daftar kategori.
+- Lifecycle Flow Connect sekarang melepas global `pointerup` listener saat sesi dibersihkan.
+- Empat tema panggung gelap (Pattern Pulse, Star Route, Light Weaver, Signal Sleuth) mendapat warna heading dan instruksi dengan kontras terang. Komputasi warna diperiksa di browser; screenshot Star Route ditinjau secara visual.
+- Backend: `php artisan test` lulus 220 tes / 2.158 assertions. Tes katalog kini memeriksa jumlah slug unik dan distribusi kategori.
+- Playwright + Chrome 159 menggunakan akun sintetis dan SQLite sementara di temp OS. Semua 30 route/tutorial/board berjalan; seluruh 30 dapat direstart; pause/resume lulus pada game yang mengaktifkan pause; 240 kombinasi 30 game × 8 viewport (320, 360, 390, 430, 768, 1024, 1366, 1920 px) tanpa horizontal overflow; 0 page exception dan 0 failed non-cancelled request.
+- Alur menang yang diulang pada run saat ini: Sudoku, Maze Garden, Treasure Map, Star Route. Masing-masing menampilkan result; tiga game terakhir mendapat konfirmasi penyimpanan server. QA terdahulu yang tercatat di `GAME_CHROME_QA_REPORT.md` memuat cakupan objektif/result tambahan untuk game lain.
+- Screenshot gameplay lintas kategori sudah disimpan dan ditinjau: `artifacts/mini-game-final-qa/` (Block Puzzle, Memory Cards, Flow Connect, Word Search, Breath Orbit).
+- Pemeriksaan akhir: `node --check public/js/minigames.js`, `php -l` pada katalog dan test, katalog runtime 30/12-6-7-2-3, serta `git diff --check` lulus.
+- Batas yang tersisa: belum mengulang kondisi menang/score/save untuk semua 30 game dalam run ini, belum menjalankan matriks semua level dan difficulty, perangkat sentuh fisik, Safari atau Firefox, dan belum menguji deployment production. Laporan QA lama adalah bukti historis, bukan pengganti matriks penuh terbaru.
+## Katalog visual lanjutan (25 Desember 2026)
+- Dibuat 30 file SVG lokal untuk thumbnail katalog; tidak memakai aset eksternal atau tool image generation.
+- Kartu katalog memakai artwork, progres, dan indikator “Pernah dimainkan”; controller mengirim `playedSlugs` ke Blade.
+- CSS kartu menambah batas visual artwork, badge kategori/status, fokus keyboard, dan menghormati reduced motion.
+- Browser validasi katalog menemukan dan memperbaiki integrasi yang sempat merujuk properti progress yang tidak tersedia; setelah diperbaiki halaman merender 30 kartu dan seluruh 30 gambar berhasil dimuat (naturalWidth > 0). Overflow katalog mobile 390px = 0.
+- `php artisan test` setelah perubahan: 220 passed, 2158 assertions. `php artisan view:cache` dan `view:clear`, syntax PHP/JS, distribusi katalog, jumlah SVG 30, dan `git diff --check` lulus.
+- Catatan jujur: thumbnail masih memakai bahasa visual bersama (30 variasi palet dan motif), sehingga belum setara ilustrasi unik yang dikerjakan terpisah untuk tiap game. Belum dilakukan rekonstruksi penuh mekanisme dan art direction semua game; pekerjaan itu tetap belum selesai.
+
+## Pass desain lanjutan (25 Desember 2026)
+- Mengganti ilustrasi placeholder berbasis tiga motif berulang dengan SVG yang masing-masing menggambarkan mekanisme game: grid balok/angka, papan Sudoku, ladang ranjau, kendaraan, kartu, koneksi jalur, pencarian kata, tabung warna, ular, investigasi emosi, pola/ritme, sandi, kerajinan huruf, jalur memori, labirin taman, rute bintang, cermin cahaya, tangkap target, cerita, jembatan, teka-teki angka, ubin geser, radar sinyal, orbit napas, peta harta, kunci, satwa, dan pasar.
+- Memindahkan papan permainan ke urutan layar utama segera setelah status/HUD dan peta level. Petunjuk kontrol dan leaderboard kini berada setelah area permainan, supaya pemain melihat board tanpa melewati panel administratif.
+- Visual browser Maze Garden 390px diperiksa: area permainan terlihat setelah memulai; urutan DOM mengonfirmasi board pada posisi 5 dan guide pada posisi 6.
+- Browser memuat 30 kartu dan 30 SVG; 30 gambar ter-decode, tidak ada horizontal overflow pada 390px.
+- Tes terarah katalog lulus (302 assertions). Suite penuh lulus 220 tests / 2189 assertions. Blade cache/clear, syntax PHP/JS dan `git diff --check` lulus.
+- Masih belum diklaim sebagai redesign lengkap semua gameplay. Variasi level, loop/hasil tiap game dan playtest menyeluruh masing-masing mechanic masih memerlukan pengerjaan/QA lanjut.

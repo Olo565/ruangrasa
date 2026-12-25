@@ -2048,11 +2048,12 @@
       const pos = cellFromEvent(e);
       if (pos) { stepTo(pos[0], pos[1]); }
     });
-    window.addEventListener('pointerup', function () { drawing = false; });
+    const stopDrawing = function () { drawing = false; };
+    window.addEventListener('pointerup', stopDrawing);
 
     render();
     setStatus('Seret dari titik berwarna menuju pasangannya (' + lv.pairs.length + ' pasangan).');
-    return null;
+    return function () { window.removeEventListener('pointerup', stopDrawing); };
   }
 
   /* =========================================================================

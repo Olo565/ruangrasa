@@ -20,7 +20,7 @@ class MiniGameExpansionCatalog
             ['story-choices','Story Choices','Refleksi Emosi','refleksi-emosi','bi-book-half','Bentuk alur cerita bercabang lewat pilihan yang membuka konsekuensi berbeda.','story'],
             ['balance-bridge','Balance Bridge','Strategi','strategi','bi-bricks','Atur beban jembatan agar seimbang sambil mengantar penjelajah ke seberang.','balance'],
             ['number-riddle','Number Riddle','Puzzle dan Logika','puzzle-logika','bi-calculator','Temukan aturan angka tersembunyi dari contoh yang terus berubah.','number'],
-            ['tile-tactician','Tile Tactician','Strategi','strategi','bi-grid-3x3-gap','Geser ubin angka pada papan 3×3 menuju susunan target dengan memanfaatkan ruang kosong.','tactics'],
+            ['tile-tactician','Tile Tactician','Puzzle dan Logika','puzzle-logika','bi-grid-3x3-gap','Geser ubin angka pada papan 3×3 menuju susunan target dengan memanfaatkan ruang kosong.','tactics'],
             ['signal-sleuth','Signal Sleuth','Puzzle dan Logika','puzzle-logika','bi-broadcast-pin','Saring sinyal palsu dan temukan rangkaian yang cocok dengan petunjuk.','signal'],
             ['breath-orbit','Breath Orbit','Refleksi Emosi','refleksi-emosi','bi-circle','Ikuti panduan visual tarik dan embuskan napas dengan nyaman; jeda atau hentikan sesi kapan saja.','orbit'],
             ['treasure-map','Treasure Map','Strategi','strategi','bi-map','Selidiki lokasi, temukan petunjuk baris dan kolom, lalu verifikasi koordinat peti sebelum giliran habis.','treasure'],

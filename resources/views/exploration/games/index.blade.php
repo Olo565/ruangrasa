@@ -161,9 +161,10 @@
                         $lvlPct = (int) round(($doneLvl / max(1, $maxLvl)) * 100);
                     @endphp
                     <a href="{{ route('exploration.games.show', $game['slug']) }}" class="rr-exp-game-tile rr-gc-tile {{ !empty($game['featured']) ? 'rr-exp-game-tile-featured' : '' }}" style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <span class="rr-exp-game-icon mb-0"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
-                            <span class="rr-exp-game-cat text-end">{{ $game['category_label'] }}</span>
+                        <div class="rr-game-cover">
+                            <img src="{{ asset('images/mini-games/'.$game['slug'].'.svg') }}" alt="" loading="lazy" width="640" height="320">
+                            <span class="rr-game-cover-category">{{ $game['category_label'] }}</span>
+                            @if (in_array($game['slug'], $playedSlugs, true))<span class="rr-game-played-mark"><i class="bi bi-check2" aria-hidden="true"></i> Pernah dimainkan</span>@endif
                         </div>
                         <h3 class="rr-h h5 mb-1">{{ $game['title'] }}</h3>
                         <p class="small text-muted mb-2">{{ $game['short_desc'] }}</p>

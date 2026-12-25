@@ -182,6 +182,14 @@ class ExplorationTest extends TestCase
         $user = User::factory()->create();
         $games = MiniGameCatalog::all();
         $this->assertCount(30, $games);
+        $this->assertCount(30, collect($games)->pluck('slug')->unique());
+        $this->assertSame([
+            'puzzle-logika' => 12,
+            'memori-konsentrasi' => 6,
+            'strategi' => 7,
+            'kata-bahasa' => 2,
+            'refleksi-emosi' => 3,
+        ], collect($games)->countBy('category')->all());
         $newGames = collect($games)->where('new_game', true);
         $this->assertCount(19, $newGames);
         $this->assertCount(19, $newGames->pluck('mechanic')->unique());
@@ -208,6 +216,11 @@ class ExplorationTest extends TestCase
             ->assertSee('Word Search')
             ->assertSee('Color Sort')
             ->assertSee('Snake');
+
+        $catalogResponse = $this->actingAs($user)->get(route('exploration.games.index'))->assertOk();
+        foreach ($games as $game) {
+            $catalogResponse->assertSee(asset('images/mini-games/'.$game['slug'].'.svg'));
+        }
 
         $this->actingAs($user)
             ->get(route('exploration.games.index', ['kategori' => 'strategi']))

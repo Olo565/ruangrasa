@@ -136,6 +136,39 @@
                     <div id="game-extra-controls" class="d-flex flex-wrap gap-2"></div>
                 </div>
 
+                {{-- Peta Pemilihan Level (Grid Berjenjang) --}}
+                <div id="game-level-map" class="rr-level-map mb-3" hidden>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <strong class="small d-block">Pilih Level ({{ $maxLevel }} Level)</strong>
+                            <span class="small text-muted" id="level-progress-summary">Terbuka hingga Level {{ (int) $progress->highest_unlocked_level }} · Selesai {{ (int) $progress->highest_completed_level }}/{{ $maxLevel }}</span>
+                        </div>
+                        <button type="button" id="game-level-map-close" class="btn btn-soft btn-sm">Tutup</button>
+                    </div>
+                    <div id="game-level-grid" class="rr-level-grid"></div>
+                </div>
+
+                {{-- Area kanvas/board game --}}
+                <div class="rr-game-viewport" id="game-viewport">
+                    <div id="game-board" class="rr-game-board"></div>
+
+                    {{-- Overlay sebelum mulai / loading / jeda / hasil akhir --}}
+                    <div id="game-overlay" class="rr-game-overlay">
+                        <div class="rr-game-overlay-box">
+                            <span class="rr-exp-game-icon mx-auto mb-2" id="overlay-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
+                            <h2 class="rr-h h4 mb-1" id="overlay-title">{{ $game['title'] }} · Level {{ $initialLevel }}</h2>
+                            <p class="small text-muted mb-3" id="overlay-desc">Tekan Mulai untuk memulai permainan. Musik & efek suara dapat diatur dari ikon speaker di atas.</p>
+                            <div id="overlay-stats" class="rr-game-overlay-stats mb-3" hidden></div>
+                            <div id="overlay-stars" class="rr-overlay-stars mb-2" hidden></div>
+                            <p id="overlay-save-status" class="small mb-3" hidden></p>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <button type="button" id="overlay-primary-btn" class="btn btn-primary btn-sm" data-mode="start"><i class="bi bi-play-fill me-1"></i>Mulai Level {{ $initialLevel }}</button>
+                                <button type="button" id="overlay-tutorial-btn" class="btn btn-soft btn-sm"><i class="bi bi-book-half me-1"></i>Cara Bermain</button>
+                                <button type="button" id="overlay-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Pilih Level</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <details class="rr-game-controls-guide">
                     <summary>Cara mengontrol permainan</summary>
                     <span><i class="bi bi-phone me-1" aria-hidden="true"></i><strong>HP:</strong> <span id="game-touch-guide">Sentuh, ketuk, atau geser sesuai permainan.</span></span>
@@ -177,39 +210,6 @@
                     </div>
                 </details>
 
-                {{-- Peta Pemilihan Level (Grid Berjenjang) --}}
-                <div id="game-level-map" class="rr-level-map mb-3" hidden>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                        <div>
-                            <strong class="small d-block">Pilih Level ({{ $maxLevel }} Level)</strong>
-                            <span class="small text-muted" id="level-progress-summary">Terbuka hingga Level {{ (int) $progress->highest_unlocked_level }} · Selesai {{ (int) $progress->highest_completed_level }}/{{ $maxLevel }}</span>
-                        </div>
-                        <button type="button" id="game-level-map-close" class="btn btn-soft btn-sm">Tutup</button>
-                    </div>
-                    <div id="game-level-grid" class="rr-level-grid"></div>
-                </div>
-
-                {{-- Area kanvas/board game --}}
-                <div class="rr-game-viewport" id="game-viewport">
-                    <div id="game-board" class="rr-game-board"></div>
-
-                    {{-- Overlay sebelum mulai / loading / jeda / hasil akhir --}}
-                    <div id="game-overlay" class="rr-game-overlay">
-                        <div class="rr-game-overlay-box">
-                            <span class="rr-exp-game-icon mx-auto mb-2" id="overlay-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>
-                            <h2 class="rr-h h4 mb-1" id="overlay-title">{{ $game['title'] }} · Level {{ $initialLevel }}</h2>
-                            <p class="small text-muted mb-3" id="overlay-desc">Tekan Mulai untuk memulai permainan. Musik & efek suara dapat diatur dari ikon speaker di atas.</p>
-                            <div id="overlay-stats" class="rr-game-overlay-stats mb-3" hidden></div>
-                            <div id="overlay-stars" class="rr-overlay-stars mb-2" hidden></div>
-                            <p id="overlay-save-status" class="small mb-3" hidden></p>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <button type="button" id="overlay-primary-btn" class="btn btn-primary btn-sm" data-mode="start"><i class="bi bi-play-fill me-1"></i>Mulai Level {{ $initialLevel }}</button>
-                                <button type="button" id="overlay-tutorial-btn" class="btn btn-soft btn-sm"><i class="bi bi-book-half me-1"></i>Cara Bermain</button>
-                                <button type="button" id="overlay-levels-btn" class="btn btn-soft btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Pilih Level</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <dialog id="game-tutorial-dialog" class="rr-game-tutorial-dialog" aria-labelledby="game-tutorial-title">
                     <div class="rr-game-tutorial-head">
                         <span class="rr-exp-game-icon"><i class="bi {{ $game['icon'] }}" aria-hidden="true"></i></span>

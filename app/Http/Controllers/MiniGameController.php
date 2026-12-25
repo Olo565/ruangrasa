@@ -101,6 +101,7 @@ class MiniGameController extends Controller
             'allGames' => $allGames,
             'popularGames' => $popularGames,
             'playCounts' => $playCounts,
+            'playedSlugs' => $playedSlugs,
             'recentlyPlayed' => $recentlyPlayed,
             'recommendedGames' => $recommendedGames,
             'highScores' => $highScores,
