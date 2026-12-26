@@ -14,14 +14,34 @@
     unblock:     { tempo: 470, wave: 'triangle', accent: 'sine',     bass: 130.81, beat: 4, notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94, 261.63] },
     word:        { tempo: 580, wave: 'sine',     accent: 'triangle', bass: 123.47, beat: 3, notes: [246.94, 293.66, 369.99, 440.00, 369.99, 329.63, 293.66, 246.94] },
     colorsort:   { tempo: 490, wave: 'sine',     accent: 'triangle', bass: 174.61, beat: 2, notes: [349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 523.25, 392.00] },
-    snake:       { tempo: 260, wave: 'square',   accent: 'triangle', bass: 130.81, beat: 2, notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
-    detective:   { tempo: 640, wave: 'triangle', accent: 'sawtooth', bass: 110.00, beat: 5, notes: [220.00, 261.63, 311.13, 329.63, 293.66, 261.63, 246.94, 220.00] },
+    snake:          { tempo: 260, wave: 'square',   accent: 'triangle', bass: 130.81, beat: 2, notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
+    detective:      { tempo: 640, wave: 'triangle', accent: 'sawtooth', bass: 110.00, beat: 5, notes: [220.00, 261.63, 311.13, 329.63, 293.66, 261.63, 246.94, 220.00] },
+    'pattern-pulse':  { tempo: 460, wave: 'sine',     accent: 'triangle', bass: 146.83, beat: 4, notes: [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 392.00, 293.66] },
+    'cipher-cove':    { tempo: 590, wave: 'triangle', accent: 'sine',     bass: 110.00, beat: 3, notes: [220.00, 246.94, 293.66, 329.63, 293.66, 261.63, 246.94, 220.00] },
+    'word-forge':     { tempo: 540, wave: 'sine',     accent: 'triangle', bass: 130.81, beat: 4, notes: [261.63, 293.66, 349.23, 392.00, 440.00, 392.00, 329.63, 293.66] },
+    'memory-trail':   { tempo: 420, wave: 'sine',     accent: 'sine',     bass: 164.81, beat: 3, notes: [329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66, 329.63] },
+    'maze-garden':    { tempo: 620, wave: 'sine',     accent: 'triangle', bass: 146.83, beat: 4, notes: [293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 261.63] },
+    'star-route':     { tempo: 510, wave: 'sine',     accent: 'triangle', bass: 123.47, beat: 3, notes: [246.94, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66] },
+    'light-weaver':   { tempo: 570, wave: 'triangle', accent: 'sine',     bass: 174.61, beat: 4, notes: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00] },
+    'quick-catch':    { tempo: 310, wave: 'triangle', accent: 'sine',     bass: 196.00, beat: 2, notes: [392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 493.88] },
+    'echo-rhythm':    { tempo: 480, wave: 'triangle', accent: 'triangle', bass: 130.81, beat: 3, notes: [261.63, 392.00, 329.63, 440.00, 349.23, 392.00, 293.66, 329.63] },
+    'story-choices':  { tempo: 720, wave: 'sine',     accent: 'sine',     bass: 130.81, beat: 4, notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94, 261.63] },
+    'balance-bridge': { tempo: 560, wave: 'triangle', accent: 'sine',     bass: 98.00,  beat: 4, notes: [196.00, 246.94, 293.66, 329.63, 293.66, 261.63, 246.94, 196.00] },
+    'number-riddle':  { tempo: 660, wave: 'sine',     accent: 'triangle', bass: 110.00, beat: 3, notes: [220.00, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63, 220.00] },
+    'tile-tactician': { tempo: 500, wave: 'triangle', accent: 'sine',     bass: 146.83, beat: 4, notes: [293.66, 329.63, 369.99, 440.00, 369.99, 329.63, 293.66, 261.63] },
+    'signal-sleuth':  { tempo: 540, wave: 'triangle', accent: 'sawtooth', bass: 110.00, beat: 3, notes: [220.00, 261.63, 329.63, 311.13, 293.66, 261.63, 246.94, 220.00] },
+    'breath-orbit':   { tempo: 1150, wave: 'sine',    accent: 'sine',     bass: 130.81, beat: 2, notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66] },
+    'treasure-map':   { tempo: 530, wave: 'triangle', accent: 'triangle', bass: 123.47, beat: 4, notes: [246.94, 293.66, 369.99, 392.00, 369.99, 329.63, 293.66, 246.94] },
+    'logic-lock':     { tempo: 610, wave: 'sine',     accent: 'triangle', bass: 110.00, beat: 4, notes: [220.00, 246.94, 277.18, 329.63, 293.66, 261.63, 246.94, 220.00] },
+    'wildlife-rescue':{ tempo: 650, wave: 'sine',     accent: 'sine',     bass: 174.61, beat: 4, notes: [349.23, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63] },
+    'market-maker':   { tempo: 410, wave: 'triangle', accent: 'sine',     bass: 196.00, beat: 2, notes: [392.00, 493.88, 523.25, 587.33, 523.25, 493.88, 440.00, 392.00] },
   };
 
   let ctx = null;
   let bgmTimer = null;
   let bgmStep = 0;
   let activeTheme = null;
+  const voices = { music: new Set(), sfx: new Set() };
   let pref = { muted: false, music_volume: 65, sfx_volume: 65 };
 
   try {
@@ -52,7 +72,7 @@
     }
   }
 
-  function tone(freq, duration, wave, gainPeak, delay) {
+  function tone(freq, duration, wave, gainPeak, delay, channel) {
     if (pref.muted || gainPeak <= 0.0005) { return; }
     const ac = ensureContext();
     if (!ac) { return; }
@@ -67,9 +87,31 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(ac.destination);
+      const voiceGroup = channel === 'music' ? voices.music : voices.sfx;
+      voiceGroup.add(osc);
+      osc.addEventListener('ended', function () {
+        voiceGroup.delete(osc);
+        try { osc.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      }, { once: true });
       osc.start(now);
       osc.stop(now + duration + 0.03);
     } catch (_) {}
+  }
+
+  function stopVoices(group) {
+    group.forEach(function (osc) {
+      try { osc.stop(); } catch (_) {}
+    });
+    group.clear();
+  }
+
+  function stopAll() {
+    stopMusic();
+    stopVoices(voices.sfx);
+    if (ctx && typeof ctx.suspend === 'function' && ctx.state === 'running') {
+      ctx.suspend().catch(function () {});
+    }
   }
 
   function stopMusic() {
@@ -77,6 +119,7 @@
       window.clearInterval(bgmTimer);
       bgmTimer = null;
     }
+    stopVoices(voices.music);
     activeTheme = null;
   }
 
@@ -94,12 +137,12 @@
       // Give each game its own pulse, bass and timbre. The level is deliberately
       // stronger than the old quiet ceiling while leaving headroom for layers.
       const baseVol = (pref.music_volume / 100) * (theme.wave === 'square' ? 0.12 : 0.28);
-      tone(n, (theme.tempo / 1000) * 0.9, theme.wave, baseVol, 0);
+      tone(n, (theme.tempo / 1000) * 0.9, theme.wave, baseVol, 0, 'music');
       if (bgmStep % theme.beat === 0) {
-        tone(theme.bass, (theme.tempo / 1000) * 1.7, 'sine', baseVol * 0.42, 0);
+        tone(theme.bass, (theme.tempo / 1000) * 1.7, 'sine', baseVol * 0.42, 0, 'music');
       }
       if (bgmStep % 2 === 0) {
-        tone(n * 2, (theme.tempo / 1000) * 0.48, theme.accent, baseVol * 0.2, (theme.tempo / 1000) * 0.08);
+        tone(n * 2, (theme.tempo / 1000) * 0.48, theme.accent, baseVol * 0.2, (theme.tempo / 1000) * 0.08, 'music');
       }
       bgmStep++;
     }
@@ -163,17 +206,22 @@
       sfx_volume: Math.max(0, Math.min(100, Number(next.sfx_volume ?? pref.sfx_volume))),
     };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pref)); } catch (_) {}
+    if (pref.muted || pref.sfx_volume <= 0) {
+      stopVoices(voices.sfx);
+    }
     if (pref.muted || pref.music_volume <= 0) {
       if (bgmTimer) { window.clearInterval(bgmTimer); bgmTimer = null; }
-    } else if (activeTheme && !bgmTimer) {
+      stopVoices(voices.music);
+    } else if (activeTheme && !bgmTimer && !document.hidden) {
       startMusic(activeTheme);
     }
   }
 
-  window.addEventListener('visibilitychange', function () {
+  document.addEventListener('visibilitychange', function () {
     if (document.hidden && bgmTimer) {
       window.clearInterval(bgmTimer);
       bgmTimer = null;
+      stopVoices(voices.music);
     } else if (!document.hidden && activeTheme && !pref.muted && pref.music_volume > 0 && !bgmTimer) {
       startMusic(activeTheme);
     }
@@ -184,6 +232,7 @@
     applyPreferences,
     startMusic,
     stopMusic,
+    stopAll,
     sfx,
     unlock: ensureContext,
   };

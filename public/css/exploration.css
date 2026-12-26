@@ -1,4 +1,12 @@
 /* RuangRasa — Eksplorasi, Tes, Game Center, 30 Mini Games & Multi-Device */
+.rr-world-game-light-weaver > i { color:#61765e;background:#d8e5d4; }.rr-world-game-light-weaver.rr-play-world-1 { background-image:radial-gradient(ellipse at 92% 20%,#d1ad4b36 0 1.2rem,transparent 1.25rem),linear-gradient(115deg,#e4efe0,#faf7e9); }.rr-world-game-light-weaver.rr-play-world-2 { background-image:repeating-linear-gradient(165deg,transparent 0 1rem,#7094a411 1.03rem 1.07rem),linear-gradient(115deg,#e1ebed,#f8f5e9); }.rr-world-game-light-weaver.rr-play-world-3 { background-image:radial-gradient(circle at 88% 20%,#dfc37346 0 2px,transparent 3px),linear-gradient(115deg,#e4e5d8,#f7f4e8); }
+.rr-world-game-echo-rhythm > i { color:#765d7d;background:#eee2ed; }.rr-world-game-echo-rhythm.rr-play-world-1 { background-image:radial-gradient(circle at 90% 22%,#d3ad6b35 0 2px,transparent 3px),linear-gradient(115deg,#f1eadc,#faf8ef); }.rr-world-game-echo-rhythm.rr-play-world-2 { background-image:repeating-radial-gradient(ellipse at 90% 20%,transparent 0 .5rem,#687f8c10 .55rem .6rem),linear-gradient(115deg,#e4ebeb,#f8f7ee); }.rr-world-game-echo-rhythm.rr-play-world-3 { background-image:radial-gradient(circle at 90% 20%,#b798cb35 0 2px,transparent 3px),linear-gradient(115deg,#e9e5ef,#f8f5e9); }
+.rr-world-game-story-choices > i { color:#6c5f76;background:#e8e1e9; }.rr-world-game-story-choices.rr-play-world-1 { background-image:radial-gradient(ellipse at 92% 18%,#8ba77a24 0 1.1rem,transparent 1.2rem),linear-gradient(115deg,#e7efe2,#fbf8ef); }.rr-world-game-story-choices.rr-play-world-2 { background-image:repeating-linear-gradient(90deg,transparent 0 1rem,#87979b10 1.04rem 1.1rem),linear-gradient(115deg,#e7ebeb,#faf7ed); }.rr-world-game-story-choices.rr-play-world-3 { background-image:radial-gradient(circle at 90% 20%,#b99a6e2b 0 2px,transparent 3px),linear-gradient(115deg,#eee8dc,#f9f6eb); }
+.rr-story-title { margin:0 .85rem .45rem;color:#2d4838;font-family:var(--rr-serif);font-size:1.25rem; }.rr-story-question { margin:0 .85rem .55rem;padding:.6rem .7rem;border-left:3px solid #8da783;border-radius:.25rem .65rem .65rem .25rem;background:#f1f4eb;color:#3c5947;font-weight:650;line-height:1.45; }.rr-story-card.rr-story-world-2 .rr-story-portrait { background:linear-gradient(135deg,#82969b,#4b6670); }.rr-story-card.rr-story-world-3 .rr-story-portrait { background:linear-gradient(135deg,#8b7e95,#5b596f); }.rr-story-card.is-boss { border-color:#c7b17a;box-shadow:0 0 0 2px #d4bd8055,0 .7rem 1.8rem #5b513418; }.rr-story-card.is-paused { filter:saturate(.65); }
+.rr-rhythm-pattern-label { color:#435c49;font-size:.8rem;letter-spacing:.025em; }.rr-rhythm-world-2 { border-color:#bacbd0;background:radial-gradient(circle,#f5f8f5,#e2ecee); }.rr-rhythm-world-2 .rr-rhythm-ring { border-color:#73909a;box-shadow:0 0 0 .5rem #7896a020; }.rr-rhythm-world-2 .rr-rhythm-ring span { background:#557a81; }.rr-rhythm-world-3 { border-color:#c9bdd3;background:radial-gradient(circle,#faf6eb,#e8e2ef); }.rr-rhythm-world-3 .rr-rhythm-ring { border-color:#8a7699;box-shadow:0 0 0 .5rem #88739b20; }.rr-rhythm-world-3 .rr-rhythm-ring span { background:#715c82; }.rr-rhythm-ring.is-pulse { animation:rr-rhythm-hit .18s ease-out; }
+@keyframes rr-rhythm-hit { 50% { box-shadow:0 0 0 .8rem #d5b85e55; } }
+@media(max-width:420px) { .rr-story-dialogue { min-height:3rem; }.rr-story-choice { min-height:2.9rem; }.rr-light-board { max-width:100%; } }
+@media(prefers-reduced-motion:reduce) { .rr-rhythm-ring.is-pulse { animation:none; }.rr-light-cell { transition:none; } }
 .rr-game-tutorial-dialog { width:min(38rem,calc(100vw - 1.5rem)); max-height:min(88vh,46rem); padding:1.25rem; border:1px solid #d9e4d8; border-radius:1.25rem; color:#263b2c; background:#fffdf8; box-shadow:0 1.5rem 5rem #12271c40; }
 .rr-game-tutorial-dialog::backdrop { background:#14251dcc; backdrop-filter:blur(3px); }
 .rr-game-tutorial-head { display:flex; align-items:center; gap:.8rem; }
@@ -6,6 +14,7 @@
 .rr-game-tutorial-demo > i { z-index:1; font-size:2.4rem; animation:rr-tutorial-float 2.2s ease-in-out infinite; }
 .rr-tutorial-demo-orbit { position:absolute; width:5.5rem; aspect-ratio:1; border:2px dashed currentColor; border-radius:50%; animation:rr-tutorial-spin 8s linear infinite; }
 .rr-tutorial-demo-track { z-index:1; display:flex; align-items:center; justify-content:center; gap:.35rem; width:100%; }.rr-tutorial-demo-step { display:grid; justify-items:center; gap:.3rem; min-width:4.6rem; padding:.5rem .3rem; border:1px solid transparent; border-radius:.7rem; color:#849084; opacity:.65; transition:transform .18s ease,color .18s ease,background .18s ease; }.rr-tutorial-demo-step i { font-size:1.55rem; }.rr-tutorial-demo-step small { font-size:.65rem; text-align:center; }.rr-tutorial-demo-step.is-active { transform:translateY(-.2rem); border-color:#cbdac8; background:#fffdf8; color:#486b4d; opacity:1; }.rr-tutorial-demo-arrow { color:#93a291; font-size:.8rem; }.rr-game-tutorial-demo>p { z-index:1; color:#627363; font-weight:650; }.rr-game-tutorial-demo>button { z-index:1; }
+.rr-tutorial-practice { display:grid; justify-items:center; gap:.55rem; margin-top:.8rem; padding:.8rem; border:1px solid #cedbc9; border-radius:1rem; background:linear-gradient(145deg,#edf3e9,#fffdf7); }.rr-tutorial-practice[hidden] { display:none!important; }.rr-tutorial-practice-title { color:#36543b; font:700 1rem var(--rr-serif,Georgia,serif); }.rr-tutorial-practice-status { width:100%; margin:0; color:#657564; font-size:.8rem; text-align:center; }.rr-tutorial-practice-status.is-complete { padding:.45rem .6rem; border-radius:.6rem; background:#dcebd8; color:#365d3b; font-weight:700; }.rr-tutorial-practice-content { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.4rem; width:100%; }.rr-tutorial-practice-content>.btn,.rr-tutorial-practice-choices>.btn { min-height:2.6rem; margin:0!important; font-size:.78rem; }.rr-tutorial-practice-grid { display:grid; grid-template-columns:repeat(3,minmax(2.35rem,3.2rem)); gap:.25rem; width:max-content; }.rr-tutorial-practice-grid>.btn { display:grid; place-items:center; min-width:0; min-height:2.55rem; margin:0!important; padding:.25rem!important; border-radius:.55rem; color:#45664a; font-weight:750; }.rr-tutorial-practice-grid>.btn.is-empty { background:#dce7d8; }.rr-tutorial-practice-choices { display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; width:100%; }.rr-tutorial-practice-choices>.btn.is-selected { border-color:#66876a!important; background:#dcebd8!important; color:#31543a!important; }.rr-tutorial-practice-evidence { width:100%; margin:0; color:#5f6e60; font-size:.72rem; text-align:center; }.rr-tutorial-practice-input { width:min(10rem,100%); text-align:center; font:750 1.2rem ui-monospace,monospace; letter-spacing:.2em; }
 .rr-game-tutorial-steps { display:grid; gap:.55rem; padding-inline-start:1.5rem; }
 .rr-game-tutorial-steps li { padding-inline-start:.25rem; }
 @keyframes rr-tutorial-float { 50% { transform:translateY(-5px) scale(1.08); } }
@@ -44,7 +53,21 @@
 @keyframes rr-truck-cross { to { left:90%; } }
 @media(prefers-reduced-motion:reduce) { .rr-bridge-truck.is-crossing { animation-duration:.01ms; } }
 .rr-rescue-map { display:grid; grid-template-columns:repeat(5,minmax(2.5rem,3.8rem)); gap:.25rem; justify-content:center; width:100%; padding:.65rem; border:1px solid #d6e2d1; border-radius:1rem; background:linear-gradient(145deg,#eaf2e3,#d2e1c9); }.rr-rescue-cell { display:grid!important; place-items:center; min-width:0; aspect-ratio:1; margin:0!important; border:1px solid #d1dec9!important; border-radius:.55rem!important; background:#fffdf7!important; color:#83947f!important; font-size:clamp(1rem,5vw,1.5rem)!important; }.rr-rescue-cell.is-player { color:#fff!important; background:#55765a!important; }.rr-rescue-cell.is-animal { color:#536b49!important; background:#dfe9d1!important; }.rr-rescue-cell.is-hazard { color:#84917e!important; background:#d7ded1!important; }.rr-rescue-cell.is-kit { color:#9b7836!important; background:#f5edda!important; }.rr-rescue-status { width:100%; color:#627662; font-size:.77rem; text-align:center; }.rr-rescue-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem .7rem; color:#6f7d6e; font-size:.68rem; }.rr-rescue-legend span { white-space:nowrap; }
-.rr-number-panel { display:grid; place-items:center; width:min(100%,24rem); min-height:4rem; padding:.7rem; border:1px solid #dce5d7; border-radius:.85rem; background:linear-gradient(120deg,#edf3e9,#fffdf8); }.rr-number-rule { color:#547356; font-size:.7rem; font-weight:800; letter-spacing:.14em; }
+.rr-number-panel { display:grid; justify-items:center; gap:.5rem; width:min(100%,30rem); padding:1rem; border:1px solid #dce5d7; border-radius:1rem; background:linear-gradient(120deg,#edf3e9,#fffdf8); box-shadow:0 .45rem 1rem rgba(47,70,50,.08); transition:background .25s ease,border-color .25s ease,box-shadow .25s ease; }.rr-number-world-label { color:#607365; font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:center; text-transform:uppercase; }.rr-number-world-2 { border-color:#d5c59c; background:linear-gradient(130deg,#f5eedc,#fffdf8 70%); }.rr-number-world-2 .rr-number-world-label { color:#8b6d36; }.rr-number-world-3 { border-color:#a8b9a9; background:linear-gradient(130deg,#dce8dd,#fffdf8 70%); }.rr-number-world-3 .rr-number-world-label { color:#345e49; }.rr-number-panel.is-world-boss { border-width:2px; box-shadow:0 .5rem 1.3rem rgba(75,84,53,.16); }.rr-number-boss-label { padding:.28rem .65rem; border-radius:999px; color:#fffdf5; background:#78613a; font-size:.68rem; }.rr-number-rule { display:flex; align-items:center; gap:.4rem; color:#547356; font-size:.7rem; font-weight:800; letter-spacing:.14em; }.rr-number-difficulty { color:#52634f; font-size:.72rem; font-weight:700; }.rr-number-sequence { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.4rem; }.rr-number-item { display:grid; place-items:center; min-width:2.65rem; min-height:2.65rem; padding:.25rem .45rem; border:1px solid #d9e2d3; border-radius:.75rem; color:#24392c; background:#fffdf8; font-size:clamp(1rem,4vw,1.35rem); font-variant-numeric:tabular-nums; font-weight:800; box-shadow:0 .2rem .35rem rgba(38,58,41,.07); }.rr-number-item.is-unknown { border-style:dashed; color:#547356; background:#e4edde; }
+@media(prefers-reduced-motion:reduce) { .rr-number-panel { transition:none; } }
+.rr-play-world { display:flex; align-items:center; justify-content:space-between; gap:.55rem; width:min(100%,38rem); margin:0 auto .35rem; padding:.65rem .8rem; border:1px solid #cfdece; border-radius:1rem; color:#35533c; background:linear-gradient(115deg,#e6efe2,#fbfaf2); text-align:left; }
+.rr-play-world > div { display:grid; gap:.12rem; }.rr-play-world small { color:#677c68; font-size:.62rem; font-weight:800; letter-spacing:.08em; }.rr-play-world strong { font-family:var(--rr-serif); font-size:1rem; }.rr-play-world-2 { border-color:#d9c79c; color:#735a2d; background:linear-gradient(115deg,#f2ead8,#fcfaf3); }.rr-play-world-2 small { color:#8a754c; }.rr-play-world-3 { border-color:#b5c9c0; color:#315a50; background:linear-gradient(115deg,#dceae5,#f8f7ee); }.rr-play-world-3 small { color:#56786e; }.rr-play-world.is-boss { box-shadow:inset 0 0 0 1px currentColor,0 .35rem .9rem #273b2914; }.rr-play-world-boss { flex:0 0 auto; padding:.3rem .55rem; border-radius:999px; color:#fffdf5; background:#6b7650; font-size:.65rem; font-weight:750; }
+.rr-play-world-2.is-boss .rr-play-world-boss { background:#92733c; }.rr-play-world-3.is-boss .rr-play-world-boss { background:#47685b; }
+.rr-play-world > i { display:grid; flex:0 0 2.25rem; place-items:center; width:2.25rem; aspect-ratio:1; border-radius:.72rem; color:#536f4f; background:#d4e3cf; font-size:1.1rem; box-shadow:inset 0 1px #ffffffa6; }
+.rr-world-game-word-forge.rr-play-world-1 { background-image:repeating-linear-gradient(0deg,transparent 0 .65rem,#71856a0a .66rem .7rem),linear-gradient(115deg,#e6efe2,#fbfaf2); }.rr-world-game-word-forge.rr-play-world-2 { background-image:repeating-linear-gradient(45deg,transparent 0 .9rem,#987d4b10 .92rem .98rem),linear-gradient(115deg,#f2ead8,#fcfaf3); }.rr-world-game-word-forge.rr-play-world-3 { background-image:radial-gradient(circle at 88% 15%,#e7c87545 0 2px,transparent 3px),linear-gradient(115deg,#e4e8ce,#f8f7ee); }
+.rr-world-game-cipher-cove > i { color:#425d75; background:#d9e4e7; }.rr-world-game-cipher-cove.rr-play-world-1 { background-image:repeating-linear-gradient(168deg,transparent 0 1rem,#58778d12 1.02rem 1.08rem),linear-gradient(115deg,#e3edf0,#f7f5e9); }.rr-world-game-cipher-cove.rr-play-world-2 { background-image:radial-gradient(ellipse at 82% 20%,#6b8b9b18,transparent 30%),linear-gradient(115deg,#e7e9df,#fbf8ec); }.rr-world-game-cipher-cove.rr-play-world-3 { background-image:repeating-linear-gradient(90deg,transparent 0 1rem,#5265750e 1.02rem 1.08rem),linear-gradient(115deg,#dbe5e3,#f8f6eb); }
+.rr-world-game-memory-cards > i { color:#625b83; background:#e4e0f0; }.rr-world-game-memory-cards.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 20%,#7b9b6d20 0 1.8rem,transparent 1.85rem),linear-gradient(115deg,#e6efe2,#fbfaf2); }.rr-world-game-memory-cards.rr-play-world-2 { background-image:radial-gradient(circle at 88% 22%,#c2cee34d 0 2px,transparent 3px),radial-gradient(circle at 95% 65%,#c2cee33d 0 1.5px,transparent 2.5px),linear-gradient(115deg,#e5e9f1,#fcfaf3); }.rr-world-game-memory-cards.rr-play-world-3 { background-image:radial-gradient(circle at 90% 20%,#d2b87a42 0 2px,transparent 3px),radial-gradient(circle at 82% 70%,#829a8840 0 1.5px,transparent 2.5px),linear-gradient(115deg,#e6e7dc,#f8f7ee); }
+@media (max-width:420px) { .rr-play-world { padding:.55rem .65rem; }.rr-play-world strong { font-size:.9rem; }.rr-play-world-boss { max-width:8rem; text-align:center; } }
+.mem-sequence-guide { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.42rem; margin:.2rem auto .65rem; padding:.55rem .7rem; max-width:100%; border:1px solid #d9e5d8; border-radius:1rem; background:linear-gradient(135deg,#f5f7ed,#eaf2e9); color:#244337; }
+.mem-sequence-guide > span:first-child { margin-right:.15rem; font-size:.72rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+.mem-sequence-step { position:relative; display:grid; place-items:center; width:2.15rem; height:2.15rem; border:1px solid #dce8dd; border-radius:.7rem; background:#fff; box-shadow:0 2px 5px #17392c12; color:#335b48; }
+.mem-sequence-step i { font-size:1rem; }.mem-sequence-step small { position:absolute; top:.05rem; right:.18rem; color:#728479; font-size:.55rem; }
+@media(max-width:420px) { .mem-sequence-guide { gap:.3rem; padding:.45rem; }.mem-sequence-step { width:1.8rem; height:1.8rem; } }
 .rr-rhythm-stage { position:relative; display:grid; justify-items:center; gap:.35rem; width:min(100%,20rem); padding:.9rem; border:1px solid #dbe4d7; border-radius:1rem; background:radial-gradient(circle,#f8f6e9,#e7efe3); }.rr-rhythm-ring { display:grid; place-items:center; width:6rem; aspect-ratio:1; border:3px solid #8ca889; border-radius:50%; background:#f7faf1; transform:scale(var(--pulse,.7)); box-shadow:0 0 0 .5rem #78967620; transition:transform .06s linear; }.rr-rhythm-ring span { display:block; width:1.1rem; aspect-ratio:1; border-radius:50%; background:#628365; }.rr-rhythm-grade { min-height:1.5rem; color:#507153; font-size:1.1rem; letter-spacing:.08em; }.rr-rhythm-grade[data-grade="miss"] { color:#8b7759; }.rr-rhythm-counter { color:#758275; }
 @media(prefers-reduced-motion:reduce) { .rr-rhythm-ring { transition:none; } }
 .rr-tile-board { display:grid; grid-template-columns:repeat(3,minmax(3.2rem,5rem)); gap:.3rem; justify-content:center; width:100%; padding:.7rem; border:1px solid #d9e2d5; border-radius:1rem; background:#eaf0e7; }.rr-tile { display:grid!important; place-items:center; min-width:0; aspect-ratio:1; margin:0!important; border:1px solid #d1dccd!important; border-radius:.65rem!important; background:#fffdf7!important; color:#45664a!important; font-size:1.35rem!important; font-weight:800!important; box-shadow:0 .15rem .3rem #2235220a; }.rr-tile:active:not(:disabled) { transform:scale(.95); }.rr-tile.is-empty { border-style:dashed!important; background:#dce7d8!important; box-shadow:none; }.rr-tile-guide { color:#758175; font-size:.72rem; text-align:center; }
@@ -1717,6 +1740,62 @@ body.rr-game-play-page .rr-main { padding-bottom: 5.5rem; }
   }
 }
 
+/* Batch 3: world-specific materials and legible boards for the five new campaigns. */
+.rr-world-game-sudoku > i { color:#536f82; background:#dfe9ec; }
+.rr-world-game-sudoku.rr-play-world-1 { background-image:radial-gradient(ellipse at 92% 18%,#86a8782b 0 1.25rem,transparent 1.3rem),repeating-linear-gradient(0deg,transparent 0 1.2rem,#5270560a 1.24rem 1.28rem),linear-gradient(120deg,#e7efe2,#fbf8ed); }
+.rr-world-game-sudoku.rr-play-world-2 { background-image:repeating-linear-gradient(90deg,transparent 0 1.45rem,#587b8c12 1.5rem 1.55rem),linear-gradient(125deg,#e1eaed,#faf7eb); }
+.rr-world-game-sudoku.rr-play-world-3 { background-image:radial-gradient(circle at 90% 18%,#d6b65a48 0 2px,transparent 3px),radial-gradient(circle at 82% 68%,#7f9db02c 0 1px,transparent 2px),linear-gradient(125deg,#e8e9df,#faf7ed); }
+.rr-world-game-minesweeper > i { color:#65745c; background:#e2e8d9; }
+.rr-world-game-minesweeper.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 18%,#8ca7772b 0 1.2rem,transparent 1.25rem),linear-gradient(120deg,#e7efe1,#faf8ed); }
+.rr-world-game-minesweeper.rr-play-world-2 { background-image:repeating-linear-gradient(135deg,transparent 0 .8rem,#78959a12 .84rem .9rem),linear-gradient(120deg,#e3eceb,#faf7ed); }
+.rr-world-game-minesweeper.rr-play-world-3 { background-image:radial-gradient(circle at 90% 20%,#dc9b6440 0 2px,transparent 3px),linear-gradient(120deg,#ede5dc,#f9f6eb); }
+.rr-world-game-flow-connect > i { color:#527878; background:#dce9e5; }
+.rr-world-game-flow-connect.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 18%,#8fac7830 0 1.3rem,transparent 1.35rem),linear-gradient(120deg,#e5efe1,#faf7eb); }
+.rr-world-game-flow-connect.rr-play-world-2 { background-image:repeating-linear-gradient(90deg,transparent 0 1.1rem,#60899512 1.15rem 1.2rem),linear-gradient(120deg,#e1ecec,#faf7ed); }
+.rr-world-game-flow-connect.rr-play-world-3 { background-image:radial-gradient(circle at 88% 20%,#b292d13c 0 2px,transparent 3px),linear-gradient(120deg,#e7e5ef,#faf6eb); }
+.rr-world-game-maze-garden > i { color:#58734e; background:#dfe9d6; }
+.rr-world-game-maze-garden.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 18%,#88a7743b 0 1.3rem,transparent 1.4rem),linear-gradient(120deg,#e4efdc,#faf7eb); }
+.rr-world-game-maze-garden.rr-play-world-2 { background-image:repeating-linear-gradient(90deg,transparent 0 .9rem,#847b5c12 .93rem .98rem),linear-gradient(120deg,#e8eadb,#faf7ed); }
+.rr-world-game-maze-garden.rr-play-world-3 { background-image:radial-gradient(circle at 89% 20%,#d3b35b40 0 2px,transparent 3px),linear-gradient(120deg,#e5e8d8,#f9f6e8); }
+.rr-world-game-color-sort > i { color:#685d86; background:#e7e2f0; }
+.rr-world-game-color-sort.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 18%,#8fae7830 0 1.25rem,transparent 1.3rem),linear-gradient(120deg,#e6efe2,#faf7eb); }
+.rr-world-game-color-sort.rr-play-world-2 { background-image:repeating-linear-gradient(135deg,transparent 0 .8rem,#8f7ca312 .84rem .9rem),linear-gradient(120deg,#eee8f1,#faf7ec); }
+.rr-world-game-color-sort.rr-play-world-3 { background-image:radial-gradient(circle at 90% 20%,#86b7b045 0 2px,transparent 3px),linear-gradient(120deg,#e4eeeb,#faf7ed); }
+.rr-maze-grid.rr-maze-world-1 { border-color:#b8cba9; background:radial-gradient(ellipse at 15% 10%,#f8f4db,#dcebd5 78%); }
+.rr-maze-grid.rr-maze-world-2 { border-color:#c7c8a8; background:repeating-linear-gradient(135deg,#e9ead8 0 .7rem,#dce3cf .72rem 1.4rem); }
+.rr-maze-grid.rr-maze-world-3 { border-color:#b9c19b; background:radial-gradient(circle at 85% 18%,#f5e5a7,#d5e1c5 76%); }
+.rr-maze-cell { min-height:2.1rem; touch-action:manipulation; transition:transform .14s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease; }
+.rr-maze-cell.is-player { box-shadow:0 0 .7rem #71975b77; transform:scale(.94); }
+.rr-maze-cell.is-key { box-shadow:inset 0 0 0 2px #d9bd6c; }
+.rr-maze-cell.is-exit { box-shadow:0 0 .6rem #91b48580; }
+.ms-grid.rr-mines-world-1 { background:linear-gradient(145deg,#e9f1e4,#d8e7d6); }
+.ms-grid.rr-mines-world-2 { background:repeating-linear-gradient(135deg,#e8efed 0 .6rem,#d9e7e5 .62rem 1.2rem); }
+.ms-grid.rr-mines-world-3 { background:radial-gradient(ellipse at 50% 12%,#f6e8d8,#e7ded4 76%); }
+.fc-wrap.rr-world-1 { background:radial-gradient(ellipse at 50% 0,#f2f5e8,#e2edde 80%); }
+.fc-wrap.rr-world-2 { background:repeating-linear-gradient(90deg,#edf3ef 0 1.3rem,#e3ece9 1.32rem 2.6rem); }
+.fc-wrap.rr-world-3 { background:radial-gradient(ellipse at 50% 0,#f3eef6,#e4e5ef 80%); }
+.cs-rack.rr-color-world-1 { background:radial-gradient(ellipse at 50% 0,#f1f5e9,#e6eee1 78%); }
+.cs-rack.rr-color-world-2 { background:repeating-linear-gradient(135deg,#f2eef5 0 .8rem,#ebe6f0 .82rem 1.6rem); }
+.cs-rack.rr-color-world-3 { background:radial-gradient(ellipse at 50% 0,#edf4f0,#e0ece7 78%); }
+.cs-rack .cs-tube { transition:transform .18s ease,box-shadow .18s ease; }
+.cs-rack .cs-tube.is-selected { transform:translateY(-.35rem); }
+.rr-color-spectrum { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.35rem; width:min(100%,30rem); margin:0 auto .55rem; padding:.5rem .65rem; border:1px solid #cbded6; border-radius:.75rem; background:#fffdf8; color:#466452; }
+.rr-color-spectrum strong { flex-basis:100%; color:#5e7563; font-size:.7rem; text-align:center; }
+.rr-color-spectrum>span { display:inline-flex; align-items:center; gap:.18rem; padding:.14rem .28rem; border:1px solid #e3e9df; border-radius:.4rem; background:#f8faf5; }
+.rr-color-spectrum i { display:block; width:.9rem; height:.9rem; border:1px solid #41534455; border-radius:50%; box-shadow:inset 0 0 0 2px #fff7; }
+.rr-color-spectrum small { color:#647467; font-size:.6rem; font-weight:800; }
+.rr-maze-grid,.ms-grid,.fc-wrap,.cs-rack { max-width:100%; }
+@media(max-width:420px) {
+  .rr-maze-grid { gap:.16rem; padding:.42rem; width:min(100%,21rem); }
+  .rr-maze-cell { min-height:1.55rem; border-radius:.35rem!important; font-size:clamp(.68rem,4.5vw,1.1rem)!important; }
+  .ms-grid { gap:.16rem; padding:.4rem; }
+  .fc-wrap { padding:.45rem; }
+  .cs-rack { gap:.45rem; padding:.55rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .rr-maze-cell,.cs-rack .cs-tube { transition:none; }
+}
+
 /* =========================================
    AUDIO PANEL, LEVEL MAP, HUD 5 & PROGRESS
    ========================================= */
@@ -1777,6 +1856,12 @@ body.rr-game-play-page .rr-main { padding-bottom: 5.5rem; }
   grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
   gap: .45rem;
 }
+.rr-level-world-label { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .55rem; margin:.35rem 0 .1rem; padding:.55rem .7rem; border-left:3px solid #638268; border-radius:.55rem; color:#405b45; background:#e9f0e5; }
+.rr-level-world-label span { font-size:.65rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.rr-level-world-label strong { font-size:.85rem; }
+.rr-level-world-label small { margin-left:auto; color:#6d7b6e; font-size:.7rem; }
+.rr-level-world-2 { border-color:#aa8750; color:#755a2e; background:#f2ead8; }
+.rr-level-world-3 { border-color:#486c58; color:#345744; background:#dfe9df; }
 .rr-level-tile {
   position: relative;
   display: flex;
@@ -2057,7 +2142,7 @@ body.rr-game-play-page .rr-main { padding-bottom: 5.5rem; }
 .rr-rescue-weather { display:inline-flex; align-items:center; gap:.4rem; padding:.38rem .65rem; border:1px solid #d5e1d1; border-radius:999px; background:#fffefa; color:#4d6d50; font-size:.75rem; font-weight:700; }
 .rr-rescue-case { color:#758875; font-size:.65rem; font-weight:800; letter-spacing:.12em; }
 .rr-rescue-animal { display:grid; grid-template-columns:3.7rem minmax(0,1fr) auto; align-items:center; gap:.75rem; padding:1rem; border:1px solid #d6e1d1; border-radius:1rem; background:linear-gradient(120deg,#f8faf3,#e5efe1); }
-.rr-rescue-animal-art { display:grid; place-items:center; width:3.5rem; aspect-ratio:1; border-radius:1.1rem; color:#fff; background:linear-gradient(145deg,#789879,#47694f); font-size:1.55rem; box-shadow:0 .35rem .8rem #456b4a35; }
+.rr-rescue-animal-art { display:grid; place-items:center; width:3.5rem; aspect-ratio:1; border-radius:1.1rem; color:#fff; background:linear-gradient(145deg,#789879,#47694f); font-size:1.55rem; box-shadow:0 .35rem .8rem #456b4a35; }.rr-rescue-animal-art svg { width:2.85rem; height:2.85rem; overflow:visible; filter:drop-shadow(0 .12rem .12rem #223c2440); }
 .rr-rescue-animal>div { display:grid; gap:.16rem; min-width:0; }.rr-rescue-animal small { color:#718271; font-size:.68rem; }.rr-rescue-animal strong { color:#2e4935; font-size:1.15rem; }.rr-rescue-animal>div>span { color:#6f7e70; font-size:.77rem; line-height:1.4; }
 .rr-rescue-stress { padding:.3rem .5rem; border-radius:.55rem; background:#f2e9d9; color:#80643a; font-size:.66rem; font-weight:750; white-space:nowrap; }
 .rr-rescue-gauges { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.7rem 0; }.rr-rescue-gauge { display:grid; gap:.12rem; min-width:0; padding:.55rem .6rem; border:1px solid #e0e7db; border-radius:.7rem; background:#fffefa; }.rr-rescue-gauge span { color:#788578; font-size:.64rem; }.rr-rescue-gauge strong { color:#35553a; font-size:.76rem; }
@@ -2068,3 +2153,167 @@ body.rr-game-play-page .rr-main { padding-bottom: 5.5rem; }
 .rr-signal-case { display:grid; gap:.65rem; width:min(100%,43rem); padding:clamp(.8rem,2.8vw,1.2rem); border:1px solid #6e907c; border-radius:1.1rem; background:linear-gradient(155deg,#304a3e,#253930 62%,#202e29); color:#f1f0dc; box-shadow:0 .8rem 2rem #1f352a24; text-align:left; }.rr-signal-case-head { display:flex; align-items:center; gap:.7rem; padding-bottom:.65rem; border-bottom:1px solid #ffffff20; }.rr-signal-case-head>div { display:grid; gap:.1rem; }.rr-signal-case-head small { color:#b9ceaa; font-size:.62rem; font-weight:800; letter-spacing:.12em; }.rr-signal-case-head strong { font-size:1.08rem; }.rr-signal-case-head>div>span { color:#c1cbbd; font-size:.7rem; }.rr-signal-radar { position:relative; display:block; flex:0 0 3.1rem; width:3.1rem; border-color:#a6c4a1; background-color:#304d3e; }.rr-signal-sweep { background:conic-gradient(from 0deg,transparent 0 73%,#b9dda27a); }.rr-signal-criteria { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }.rr-signal-rule { display:grid; gap:.12rem; padding:.45rem .5rem; border:1px solid #ffffff21; border-radius:.6rem; background:#ffffff0b; }.rr-signal-rule span { color:#bfccb9; font-size:.6rem; }.rr-signal-rule strong { color:#f3dda0; font-size:.75rem; }.rr-signal-evidence { display:grid; gap:.28rem; max-height:8.3rem; overflow:auto; }.rr-signal-scan { display:grid; grid-template-columns:1.5rem minmax(0,1fr); align-items:start; gap:.35rem; padding:.42rem .5rem; border:1px solid #9ab48b40; border-radius:.5rem; background:#17282090; color:#b8d89d; }.rr-signal-scan>span { display:grid; gap:.2rem; }.rr-signal-scan>span>strong { color:#e4edcf; font-size:.67rem; }.rr-signal-scan small { display:flex; flex-wrap:wrap; gap:.18rem .45rem; color:#c6d1be; font-size:.62rem; }.rr-signal-scan small span { white-space:nowrap; }.rr-signal-scan small strong { color:#f2d989; font:750 .63rem ui-monospace,monospace; }.rr-signal-channels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }.rr-signal-channel { display:flex!important; align-items:center; gap:.45rem; min-width:0; margin:0!important; padding:.48rem!important; border:1px solid #ffffff25!important; border-radius:.65rem!important; background:#fffefa!important; color:#36513c!important; text-align:left!important; white-space:normal!important; }.rr-signal-channel.is-selected { outline:2px solid #d4b967; border-color:#d4b967!important; background:#f8f1da!important; }.rr-signal-channel.is-correct { border-color:#8fc28a!important; background:#e5f0df!important; }.rr-signal-channel.is-incorrect { border-color:#cb9b7f!important; background:#f2e8df!important; }.rr-signal-channel-icon { display:grid; place-items:center; flex:0 0 1.8rem; width:1.8rem; aspect-ratio:1; border-radius:.5rem; background:#e9f0e3; color:#53755a; }.rr-signal-channel-copy { display:grid; gap:.08rem; min-width:0; flex:1; }.rr-signal-channel-copy strong { font-size:.68rem; }.rr-signal-channel-copy small { color:#728071; font-size:.59rem; line-height:1.35; overflow-wrap:anywhere; }.rr-signal-channel-state { flex:0 0 auto; color:#728071; font-size:.57rem; font-weight:750; }.rr-signal-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.35rem; }.rr-signal-actions .btn { margin:0!important; }.rr-signal-actions .btn:disabled { opacity:.55; }
 .rr-sequence-display { display:grid; place-items:center; width:min(100%,10rem); min-height:8.5rem; margin:.35rem auto; border:1px solid #516d56; border-radius:1.4rem; background:radial-gradient(circle at 50% 42%,#38533b,#1c2c21 72%); color:#f1d98a; box-shadow:inset 0 0 1.5rem #a6c48920,0 .5rem 1.2rem #26362b20; font-size:clamp(2.8rem,12vw,4rem); text-shadow:0 0 1rem #f1d98a70; transition:transform .18s ease,color .18s ease; }
 @media(max-width:480px) { .rr-signal-criteria { grid-template-columns:repeat(2,minmax(0,1fr)); }.rr-signal-channels { grid-template-columns:minmax(0,1fr); }.rr-signal-channel { min-height:3.2rem; }.rr-signal-case-head .rr-signal-radar { flex-basis:2.6rem; width:2.6rem; }.rr-sequence-display { min-height:7rem; width:min(100%,8rem); } }
+
+/* Batch 4: five distinct campaign worlds. Motifs stay local, lightweight and game-relevant. */
+.rr-world-game-tile-tactician > i{color:#5c6e82;background:#e2e8ed}.rr-world-game-tile-tactician.rr-play-world-1{background-image:repeating-linear-gradient(90deg,transparent 0 1.2rem,#68836b14 1.24rem 1.3rem),linear-gradient(120deg,#e5eee1,#faf8ee)}.rr-world-game-tile-tactician.rr-play-world-2{background-image:repeating-linear-gradient(45deg,transparent 0 1.3rem,#8f735d14 1.36rem 1.42rem),linear-gradient(120deg,#eee7db,#faf7ef)}.rr-world-game-tile-tactician.rr-play-world-3{background-image:radial-gradient(circle at 85% 20%,#d0aa4c2b 0 1rem,transparent 1.1rem),linear-gradient(120deg,#e5e6da,#f8f5e9)}
+.rr-world-game-signal-sleuth > i{color:#547988;background:#dfebeb}.rr-world-game-signal-sleuth.rr-play-world-1{background-image:repeating-radial-gradient(circle at 88% 50%,transparent 0 .6rem,#5f89901a .64rem .68rem),linear-gradient(120deg,#e2eeee,#faf8ef)}.rr-world-game-signal-sleuth.rr-play-world-2{background-image:repeating-linear-gradient(165deg,transparent 0 1rem,#66829b16 1.05rem 1.1rem),linear-gradient(120deg,#e4eaf0,#f9f6ec)}.rr-world-game-signal-sleuth.rr-play-world-3{background-image:radial-gradient(circle at 88% 22%,#9584bb2b 0 1rem,transparent 1.1rem),linear-gradient(120deg,#e9e5ef,#f8f5ed)}
+.rr-world-game-logic-lock > i{color:#80663d;background:#f0e7d3}.rr-world-game-logic-lock.rr-play-world-1{background-image:radial-gradient(circle at 90% 48%,#a17d4824 0 .6rem,transparent .65rem),linear-gradient(120deg,#f1ecdf,#fbf8ef)}.rr-world-game-logic-lock.rr-play-world-2{background-image:repeating-radial-gradient(circle at 88% 50%,transparent 0 .7rem,#9d794318 .74rem .8rem),linear-gradient(120deg,#eee8db,#faf7ee)}.rr-world-game-logic-lock.rr-play-world-3{background-image:linear-gradient(90deg,transparent 48%,#977a4c18 49% 51%,transparent 52%),linear-gradient(120deg,#e8e5dc,#f9f6eb)}
+.rr-world-game-treasure-map > i{color:#8b7040;background:#eee5d0}.rr-world-game-treasure-map.rr-play-world-1{background-image:radial-gradient(ellipse at 90% 50%,#c4a25a30 0 1.2rem,transparent 1.3rem),linear-gradient(120deg,#efe8d8,#fbf7eb)}.rr-world-game-treasure-map.rr-play-world-2{background-image:repeating-linear-gradient(135deg,transparent 0 1rem,#63836a16 1.05rem 1.12rem),linear-gradient(120deg,#e5eddf,#faf7eb)}.rr-world-game-treasure-map.rr-play-world-3{background-image:radial-gradient(circle at 88% 20%,#597f8a25 0 .7rem,transparent .75rem),linear-gradient(120deg,#e3ebea,#faf6e9)}
+.rr-world-game-wildlife-rescue > i{color:#52755b;background:#e0ebdf}.rr-world-game-wildlife-rescue.rr-play-world-1{background-image:radial-gradient(ellipse at 90% 40%,#789b6824 0 1.1rem,transparent 1.2rem),linear-gradient(120deg,#e5efe1,#fbf8ee)}.rr-world-game-wildlife-rescue.rr-play-world-2{background-image:repeating-linear-gradient(75deg,transparent 0 1.3rem,#54795b16 1.35rem 1.42rem),linear-gradient(120deg,#e2ece2,#f9f6ec)}.rr-world-game-wildlife-rescue.rr-play-world-3{background-image:linear-gradient(170deg,transparent 60%,#648d8b18 61% 73%,transparent 74%),linear-gradient(120deg,#e3ece9,#f9f5eb)}
+.rr-lock-world-2{border-color:#c4b18c;background:linear-gradient(145deg,#f3edde,#e5e4d8)}.rr-lock-world-3{border-color:#a9a08b;background:linear-gradient(145deg,#e9e8df,#dadfd5)}.rr-lock-vault.is-boss{box-shadow:0 0 0 3px #c39b4b35,0 .8rem 2rem #25362418}.rr-signal-case.rr-campaign-world-2{border-color:#c5d3db}.rr-treasure-map{background-image:radial-gradient(ellipse at 18% 20%,#c7a85b20 0 1.5rem,transparent 1.6rem),linear-gradient(145deg,#f4f0e1,#e3eadb)}.rr-rescue-scene{background-image:radial-gradient(ellipse at 88% 14%,#83a3761e 0 2rem,transparent 2.1rem),linear-gradient(145deg,#f5f5e9,#e5eee2)}
+@media(prefers-reduced-motion:reduce){.rr-lock-dial{transition:none}.rr-tile{scroll-behavior:auto}}
+
+/* =========================================================================
+   BATCH 5: 13 CAMPAIGN WORLDS, ART DIRECTION, SVG SCENES & RESPONSIVE POLISH
+   ========================================================================= */
+.rr-b5-mission { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.35rem .75rem; width:min(100%,42rem); margin:0 auto .55rem; padding:.48rem .78rem; border:1px solid #d2dfd0; border-radius:.85rem; background:linear-gradient(120deg,#f2f6ee,#fffdf8); color:#324a38; font-size:.78rem; }
+.rr-b5-world-2 .rr-b5-mission { border-color:#d8c7a0; background:linear-gradient(120deg,#f6efde,#fffdf8); color:#5f4a24; }
+.rr-b5-world-3 .rr-b5-mission { border-color:#a9beb6; background:linear-gradient(120deg,#e0ece8,#f9faf5); color:#274a41; }
+.rr-b5-stage-boss, .is-boss > .rr-b5-mission { box-shadow:0 0 0 2px #c8aa5d44; }
+
+/* World banners for all 13 Batch 5 games + number-riddle */
+.rr-world-game-number-riddle > i { color:#80663d; background:#f0e6cf; }
+.rr-world-game-block-puzzle > i { color:#4d6b4e; background:#dde9dc; }
+.rr-world-game-block-puzzle.rr-play-world-1 { background-image:repeating-linear-gradient(0deg,transparent 0 1.2rem,#54745212 1.24rem 1.3rem),linear-gradient(120deg,#e7f0e2,#fbf8ee); }
+.rr-world-game-block-puzzle.rr-play-world-2 { background-image:repeating-linear-gradient(45deg,transparent 0 1rem,#8e734c14 1.05rem 1.1rem),linear-gradient(120deg,#efe7d7,#fcf9f0); }
+.rr-world-game-block-puzzle.rr-play-world-3 { background-image:radial-gradient(circle at 86% 24%,#64928a2e 0 .9rem,transparent 1rem),linear-gradient(120deg,#dfe9e8,#f7f8f1); }
+
+.rr-world-game-number-merge > i { color:#8d6e35; background:#f2e7cf; }
+.rr-world-game-number-merge.rr-play-world-1 { background-image:radial-gradient(circle at 90% 28%,#8aa77a24 0 1rem,transparent 1.1rem),linear-gradient(120deg,#edf2e5,#fbf8ef); }
+.rr-world-game-number-merge.rr-play-world-2 { background-image:repeating-linear-gradient(135deg,transparent 0 1.2rem,#9a7c4514 1.24rem 1.3rem),linear-gradient(120deg,#f1e8d6,#fcf9f1); }
+.rr-world-game-number-merge.rr-play-world-3 { background-image:radial-gradient(circle at 88% 20%,#b68d4330 0 1.1rem,transparent 1.2rem),linear-gradient(120deg,#e3ebe4,#f9f7ef); }
+
+.rr-world-game-unblock-puzzle > i { color:#7f5d42; background:#efe2d5; }
+.rr-world-game-unblock-puzzle.rr-play-world-1 { background-image:repeating-linear-gradient(90deg,transparent 0 1.4rem,#7d604410 1.44rem 1.5rem),linear-gradient(120deg,#f1e9de,#fbf8ef); }
+.rr-world-game-unblock-puzzle.rr-play-world-2 { background-image:repeating-linear-gradient(0deg,transparent 0 1rem,#5a6c7312 1.04rem 1.1rem),linear-gradient(120deg,#e5ebec,#f9f7f0); }
+.rr-world-game-unblock-puzzle.rr-play-world-3 { background-image:radial-gradient(circle at 88% 30%,#4e6e5826 0 1rem,transparent 1.1rem),linear-gradient(120deg,#e2eae1,#f8f6ed); }
+
+.rr-world-game-word-search > i { color:#4a6f47; background:#dcead8; }
+.rr-world-game-word-search.rr-play-world-1 { background-image:radial-gradient(ellipse at 90% 25%,#789b6826 0 1.4rem,transparent 1.5rem),linear-gradient(120deg,#e6f0e1,#fbf8ee); }
+.rr-world-game-word-search.rr-play-world-2 { background-image:repeating-linear-gradient(45deg,transparent 0 1.2rem,#55795212 1.24rem 1.3rem),linear-gradient(120deg,#e8efe0,#faf8ef); }
+.rr-world-game-word-search.rr-play-world-3 { background-image:repeating-linear-gradient(135deg,transparent 0 1rem,#4d6f6e16 1.05rem 1.1rem),linear-gradient(120deg,#ddeae8,#f7f7ef); }
+
+.rr-world-game-snake > i { color:#344638; background:#d9e5d9; }
+.rr-world-game-snake.rr-play-world-1 { background-image:radial-gradient(circle at 90% 22%,#5e825926 0 1rem,transparent 1.1rem),linear-gradient(120deg,#e3eee0,#faf8ef); }
+.rr-world-game-snake.rr-play-world-2 { background-image:repeating-radial-gradient(circle at 90% 48%,transparent 0 .5rem,#4c868716 .54rem .58rem),linear-gradient(120deg,#dfecec,#f8f7ef); }
+.rr-world-game-snake.rr-play-world-3 { background-image:radial-gradient(circle at 86% 24%,#857ba62a 0 1rem,transparent 1.1rem),linear-gradient(120deg,#e5e6ef,#f8f6ef); }
+
+.rr-world-game-detektif-emosi > i { color:#465a69; background:#dde6ec; }
+.rr-world-game-detektif-emosi.rr-play-world-1 { background-image:repeating-linear-gradient(0deg,transparent 0 .9rem,#465a690d .93rem .97rem),linear-gradient(120deg,#e9eff2,#fcfaf2); }
+.rr-world-game-detektif-emosi.rr-play-world-2 { background-image:radial-gradient(circle at 90% 24%,#768e9920 0 1rem,transparent 1.1rem),linear-gradient(120deg,#eaece4,#fcfaf2); }
+.rr-world-game-detektif-emosi.rr-play-world-3 { background-image:radial-gradient(circle at 90% 26%,#6e897622 0 1.2rem,transparent 1.3rem),linear-gradient(120deg,#e4ece6,#faf8ef); }
+
+.rr-world-game-pattern-pulse > i { color:#496b52; background:#dce9dc; }
+.rr-world-game-memory-trail > i { color:#615b86; background:#e6e2f1; }
+.rr-world-game-star-route > i { color:#896e3b; background:#f2e8d0; }
+.rr-world-game-quick-catch > i { color:#a06247; background:#f5e3da; }
+.rr-world-game-balance-bridge > i { color:#4c7268; background:#dceae6; }
+.rr-world-game-breath-orbit > i { color:#3d7775; background:#d9ecea; }
+.rr-world-game-market-maker > i { color:#945b43; background:#f4e2d8; }
+
+/* Block Puzzle 3-world cells */
+.rr-bp-stage, .rr-nm-stage, .rr-ub-stage, .rr-ws-stage, .rr-snk-stage, .rr-pp-stage, .rr-mt-stage, .rr-sr-stage, .rr-qc-stage, .rr-bb-stage { display:grid; justify-items:center; gap:.55rem; width:100%; }
+.bp-grid { aspect-ratio:1; max-width:min(100%,24rem); width:100%; }
+.bp-grid .bp-cell { aspect-ratio:1; min-width:0; min-height:0; padding:0; }
+.bp-grid.bp-size-9 { max-width:min(100%,25.5rem); }
+.bp-cell.is-rock { background:#667067!important; color:#e4e9e3; display:grid; place-items:center; font-size:.75rem; border-color:#535c54!important; }
+.bp-cell.is-bonus { background:#f5ebd0!important; border-color:#d4b363!important; color:#9a7228; display:grid; place-items:center; font-size:.82rem; }
+.bp-cell.is-ice { border:2px solid #7aa6b0!important; background:#dff0f3!important; color:#2b5863; font-size:.7rem; font-weight:800; display:grid; place-items:center; }
+.bp-cell.is-ice-2 { background:#bde0e6!important; border-color:#578e9b!important; }
+
+/* Number Merge rocks & bump feedback */
+.nm-grid.nm-size-5 { max-width:min(100%,23.5rem); }
+.nm-cell.is-rock { background:#6d766e!important; color:#e5eae4!important; font-size:.9rem; }
+.nm-cell.is-target { box-shadow:0 0 0 2px #d8b55d,0 .35rem .8rem #4d3e1e26; }
+.nm-grid.is-bump { animation:rr-b5-bump .2s ease-out; }
+@keyframes rr-b5-bump { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+
+/* Unblock fixed stone pillars */
+.ub-block.is-fixed { background:#59635b!important; border-style:dashed; color:#dce4dc; cursor:not-allowed; opacity:.95; }
+.ub-exit-gate { display:grid; place-items:center; color:#426b49; font-weight:900; }
+
+/* Word Search clue chips & smooth drag */
+.ws-word.is-clue { background:#f4ecd8; border-color:#d7be83; color:#6d5522; font-size:.66rem; }
+.ws-cell { touch-action:none; user-select:none; }
+.ws-grid.ws-size-11 .ws-cell, .ws-grid.ws-size-12 .ws-cell { font-size:clamp(.62rem,2.6vw,.88rem); }
+
+/* Snake Canvas polish */
+.snk-canvas { display:block; margin:0 auto; border:2px solid #445b47; border-radius:.95rem; box-shadow:0 .65rem 1.8rem #1d2f2230; touch-action:none; }
+
+/* Detektif Emosi world header & notebook polish */
+.rr-detective-case-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; margin-bottom:.25rem; }
+.rr-detective-badge { color:#4a606f; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.rr-detective.rr-b5-world-2 .rr-detective-case { background:#faf5ea; border-color:#d6c8aa; }
+.rr-detective.rr-b5-world-3 .rr-detective-case { background:#f0f5f1; border-color:#b6cab9; }
+.rr-detective.is-boss .rr-detective-case { box-shadow:0 0 0 2px #c8aa5d55; }
+.rr-detective-clue, .rr-detective-options button { touch-action:manipulation; text-align:left; }
+
+/* Pattern Pulse pads */
+.rr-pp-pads { display:grid; grid-template-columns:repeat(3,minmax(3.4rem,4.6rem)); gap:.45rem; justify-content:center; }
+.rr-pp-pad { display:grid!important; place-items:center; aspect-ratio:1; margin:0!important; border:1px solid #c7d7c5!important; border-radius:.95rem!important; background:linear-gradient(150deg,#fffdf8,#ebf2e7)!important; color:#35523b!important; font-size:1.5rem!important; font-weight:800!important; touch-action:manipulation; transition:transform .12s ease,background .12s ease; }
+.rr-pp-pad.is-hit, .rr-pp-pad.is-hint { background:#d4e6d0!important; border-color:#698f6d!important; transform:scale(1.06); }
+.rr-sequence-display.is-distractor { color:#e07a6d!important; text-shadow:0 0 1rem #e07a6d88!important; border-color:#b56b60!important; }
+
+/* Memory Trail grid */
+.rr-trail-grid { display:grid; gap:.3rem; justify-content:center; width:min(100%,23.5rem); margin:0 auto; }
+.rr-trail-grid .rr-trail-cell { width:100%!important; min-width:0; min-height:0; padding:0!important; aspect-ratio:1; border-radius:.68rem!important; }
+.rr-trail-cell.is-rock { background:#6e776f!important; color:#e5eae4!important; border-color:#59635b!important; cursor:not-allowed; }
+.rr-trail-cell.is-decoy { background:#e2927d!important; color:#fff!important; border-color:#c66d5a!important; }
+
+/* Star Route SVG constellation overlay */
+.rr-star-wrap { position:relative; width:min(100%,24rem); margin:0 auto; }
+.rr-star-lines { position:absolute; inset:.65rem; width:calc(100% - 1.3rem); height:calc(100% - 1.3rem); pointer-events:none; z-index:2; }
+.rr-theme-star-route .rr-star-status, .rr-sr-stage .rr-star-status { color:#f5f0e2!important; background:rgba(255,253,248,0.12); border:1px solid rgba(255,253,248,0.22); padding:.32rem .8rem; border-radius:999px; font-weight:700; width:auto!important; }
+.rr-star-cell { position:relative; z-index:1; touch-action:manipulation; }
+.rr-star-cell.is-head { background:#344638!important; color:#f7e4a3!important; box-shadow:0 0 0 2px #d8b55d; }
+.rr-star-cell.is-charger { background:#e2f2ee!important; color:#2b756f!important; border-color:#74afa9!important; }
+
+/* Quick Catch target badge */
+.rr-qc-target-badge { padding:.35rem .85rem; border-radius:999px; background:#344638; color:#f7f2e3; font-size:.82rem; font-weight:700; }
+.rr-qc-target-badge strong { font-size:1.05rem; color:#f3d277; margin-left:.25rem; }
+.rr-catch-tile.is-power { background:#fff2cf!important; border-color:#d4b158!important; color:#8b641e!important; }
+.rr-catch-tile { touch-action:manipulation; }
+
+/* Balance Bridge layered SVG & Bamboo material */
+.rr-bridge-bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.rr-bridge-world-2 { background:linear-gradient(#dfe8ea 0 36%,#95bcc0 36% 100%); }
+.rr-bridge-world-3 { background:linear-gradient(#eadcc8 0 36%,#7d9ba3 36% 100%); }
+.rr-bridge-support.bamboo { height:1.65rem; border-inline:3.5px dashed #5d8c52; border-top:3.5px solid #5d8c52; color:transparent; }
+.rr-bridge-load { background:rgba(255,253,248,0.92); color:#2f4736; padding:.04rem .28rem; border-radius:.35rem; font-weight:750; box-shadow:0 1px 4px #1f33231c; }
+.rr-bridge-support:not(.wood):not(.bamboo):not(.steel) { color:#f5f2e6; text-shadow:0 1px 2px #1c2c20; }
+.rr-bridge-segment.is-fragile { border-bottom:3px dashed #c16b5b!important; }
+.rr-bridge-segment.is-weak { animation:rr-b5-bump .25s ease-out; background:#f2d4ce66!important; }
+
+/* Breath Orbit 3 layered SVG landscapes & concentric ring */
+.rr-breath-stage { position:relative; overflow:hidden; width:min(100%,26rem); padding:1.25rem 1rem 1.35rem; gap:.6rem; }
+.rr-breath-world-1 { background:linear-gradient(180deg,#eef5ea 0%,#dcead8 100%); color:#3e6547; }
+.rr-breath-world-2 { background:linear-gradient(180deg,#f5ece0 0%,#d7e8e8 100%); color:#3e6b73; }
+.rr-breath-world-3 { background:linear-gradient(180deg,#e4e8ee 0%,#cad3dd 100%); color:#354a5c; border-color:#9eadba; }
+.rr-breath-landscape { position:absolute; inset:auto 0 0 0; width:100%; height:42%; pointer-events:none; opacity:.72; }
+.rr-breath-orbit-wrap { position:relative; z-index:1; width:10.5rem; height:10.5rem; display:grid; place-items:center; }
+.rr-breath-svg { width:100%; height:100%; overflow:visible; }
+.rr-breath-ring-outer { transform-origin:90px 90px; transition:transform .22s linear; }
+.rr-breath-stage > :not(.rr-breath-landscape) { position:relative; z-index:1; }
+.rr-breath-pattern { font-size:.76rem; text-align:center; color:inherit; opacity:.9; }
+.rr-breath-stage > small.text-muted { background:rgba(255,253,248,0.9); color:#2f434e!important; padding:.3rem .65rem; border-radius:.6rem; border:1px solid rgba(53,74,92,0.14); }
+
+/* Market Maker trend banner */
+.rr-market-avatar { height:1.8rem; flex:0 0 1.8rem; }
+.rr-market-trend { display:grid; gap:.1rem; align-self:start; padding:.45rem .7rem; border-radius:.75rem; background:#fffdf7e8; color:#36543b; font-size:.72rem; box-shadow:0 3px 10px #24382914; }
+.rr-market-product.is-trend { background:linear-gradient(90deg,#f6efdc,#fffdf8); border-radius:.5rem; padding-inline:.4rem; }
+
+/* Mobile world banner layout polish */
+@media (max-width:420px) {
+  .rr-play-world { flex-wrap:wrap; gap:.4rem .55rem; }
+  .rr-play-world > div { flex:1 1 auto; min-width:0; }
+  .rr-play-world-boss { max-width:none; margin-left:auto; }
+}
+
+/* Story Choices touch-action polish (address prior CDP touch report) */
+.rr-story-choice { touch-action:manipulation; cursor:pointer; }
+
+/* Reduced motion safety for all Batch 5 polish */
+@media (prefers-reduced-motion: reduce) {
+  .nm-grid.is-bump, .rr-bridge-segment.is-weak { animation:none!important; }
+  .rr-breath-ring-outer, .rr-pp-pad { transition:none!important; }
+}

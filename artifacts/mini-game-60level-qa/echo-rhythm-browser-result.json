@@ -1,0 +1,171 @@
+{
+  "slug": "echo-rhythm",
+  "root": {
+    "slug": "echo-rhythm",
+    "max": 60,
+    "worlds": [
+      "Kebun Ketukan",
+      "Rimba Sinkop",
+      "Observatorium Ritme"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tests": [
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "world": "Kebun Ketukan",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "world": "Kebun Ketukan",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "world": "Rimba Sinkop",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "world": "Rimba Sinkop",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "world": "Observatorium Ritme",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "world": "Observatorium Ritme",
+      "boss": true,
+      "board": true
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-tutorial-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-map-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-map-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-gameplay-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-boss-20-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-boss-40-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-boss-60-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\echo-rhythm-boss-60-mobile-393.png"
+  ],
+  "tutorial": true,
+  "levelMap": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Kebun Ketukan",
+      "Rimba Sinkop",
+      "Observatorium Ritme"
+    ]
+  },
+  "mobileMap": {
+    "width": 393,
+    "scrollWidth": 393,
+    "height": 852
+  },
+  "initialBoard": {
+    "exists": true,
+    "hud": "1/60",
+    "text": "Kebun Ketukan · denyut teratur\nSiap mendengarkan\nPilih “Dengarkan pola” untuk mulai"
+  },
+  "pauseTitle": "Permainan Dijeda",
+  "resumed": true,
+  "audioControls": {
+    "toggle": true,
+    "mute": true,
+    "manager": true
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "board": 269
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360
+    },
+    {
+      "width": 393,
+      "scrollWidth": 393
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1351
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1905
+    }
+  ],
+  "checkpointPassed": true,
+  "difficultyPassed": true,
+  "passed": true
+}

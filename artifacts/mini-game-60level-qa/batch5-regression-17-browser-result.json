@@ -1,0 +1,321 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "generatedAt": "2026-12-26T01:09:31.540Z",
+  "regressionGames": [
+    {
+      "slug": "number-riddle",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "word-forge",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "cipher-cove",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "memory-cards",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "light-weaver",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "echo-rhythm",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "story-choices",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "storyTouch": {
+        "advanced": true,
+        "buttonsAfter": [
+          "Lanjutkan cerita"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "slug": "sudoku",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "minesweeper",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "flow-connect",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "maze-garden",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "color-sort",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": true,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "tile-tactician",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": false,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "signal-sleuth",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": false,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "logic-lock",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": false,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "treasure-map",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": false,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "wildlife-rescue",
+      "max": 60,
+      "worlds": 3,
+      "diffs": 4,
+      "audio": true,
+      "tutOpen": true,
+      "tutAfter": {
+        "practiceHidden": false,
+        "open": true
+      },
+      "mapInfo": {
+        "open": true,
+        "tiles": 60
+      },
+      "board": true,
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

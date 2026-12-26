@@ -3,8 +3,10 @@
   'use strict';
 
   const fallbackEngineUrl = new URL('minigames.js', document.currentScript?.src || window.location.href).href;
+  const fallbackCampaignsUrl = new URL('minigames-batch5.js', document.currentScript?.src || window.location.href).href;
   const fallbackAudioUrl = new URL('game-audio.js', document.currentScript?.src || window.location.href).href;
   let enginePromise = null;
+  let campaignsPromise = null;
   let audioPromise = null;
   let launcherPlaceholder = null;
 
@@ -53,9 +55,23 @@
       });
     }
 
-    enginePromise = Promise.resolve(audioPromise).catch(function () {
-      // Audio is optional; a blocked audio asset must not block gameplay.
-    }).then(function () { return new Promise(function (resolve, reject) {
+    if (!window.RRBatch5 && !campaignsPromise) {
+      campaignsPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = gameRoot?.dataset.campaignsModuleUrl || fallbackCampaignsUrl;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { campaignsPromise = null; reject(new Error('Data kampanye game gagal dimuat.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    enginePromise = Promise.all([
+      Promise.resolve(audioPromise).catch(function () {
+        // Audio is optional; a blocked audio asset must not block gameplay.
+      }),
+      Promise.resolve(campaignsPromise),
+    ]).then(function () { return new Promise(function (resolve, reject) {
       const script = document.createElement('script');
       const root = document.getElementById('rr-game-root');
       script.src = root?.dataset.moduleUrl || fallbackEngineUrl;

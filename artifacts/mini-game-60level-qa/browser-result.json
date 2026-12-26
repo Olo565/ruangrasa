@@ -1,0 +1,999 @@
+{
+  "browser": "Chrome Headless 159 via CDP",
+  "account": "synthetic",
+  "runMode": "Separate per-game browser runs to stay below the application game-submit throttle.",
+  "games": [
+    {
+      "slug": "sudoku",
+      "root": {
+        "slug": "sudoku",
+        "max": 60,
+        "worlds": [
+          "Kebun Angka",
+          "Perpustakaan Diagonal",
+          "Observatorium Ganda"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tests": [
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "world": "Kebun Angka",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "world": "Kebun Angka",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "world": "Perpustakaan Diagonal",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "world": "Perpustakaan Diagonal",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "world": "Observatorium Ganda",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "world": "Observatorium Ganda",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-tutorial-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-map-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-map-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-gameplay-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-boss-20-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-boss-40-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-boss-60-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-boss-60-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-result-win-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\sudoku-result-loss-desktop-1366.png"
+      ],
+      "tutorial": true,
+      "levelMap": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Kebun Angka",
+          "Perpustakaan Diagonal",
+          "Observatorium Ganda"
+        ]
+      },
+      "mobileMap": {
+        "width": 393,
+        "scrollWidth": 393,
+        "height": 852
+      },
+      "initialBoard": {
+        "exists": true,
+        "hud": "1/60",
+        "text": "3\n9\n1\n4\n2\n5\n9\n8\n3\n9\n4\n1\n6\n5\n7\n8\n1\n6\n5\n2\n7\n8\n3\n9\n8\n3\n6\n4\n1\n5\n2\n7\n2\n9\n8\n3\n6\n4\n1\n1\n6\n2\n9\n8\n3\n3\n9\n8\n1\n6\n4\n5\n2"
+      },
+      "pauseTitle": "Permainan Dijeda",
+      "resumed": true,
+      "audioControls": {
+        "toggle": true,
+        "mute": true,
+        "manager": true
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "board": 301
+      },
+      "viewports": [
+        {
+          "width": 320,
+          "scrollWidth": 320
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360
+        },
+        {
+          "width": 393,
+          "scrollWidth": 393
+        },
+        {
+          "width": 430,
+          "scrollWidth": 430
+        },
+        {
+          "width": 768,
+          "scrollWidth": 753
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1009
+        },
+        {
+          "width": 1366,
+          "scrollWidth": 1351
+        },
+        {
+          "width": 1920,
+          "scrollWidth": 1905
+        }
+      ],
+      "checkpointPassed": true,
+      "difficultyPassed": true,
+      "winResult": {
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "winPassed": true,
+      "lossApplicable": true,
+      "lossResult": {
+        "title": "Permainan Berakhir",
+        "save": "Menyimpan skor...",
+        "shown": true
+      },
+      "lossPassed": true,
+      "boss60Passed": null,
+      "passed": true
+    },
+    {
+      "slug": "minesweeper",
+      "root": {
+        "slug": "minesweeper",
+        "max": 60,
+        "worlds": [
+          "Lembah Survei",
+          "Tambang Kristal",
+          "Kawah Senja"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tests": [
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "world": "Lembah Survei",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "world": "Lembah Survei",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "world": "Tambang Kristal",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "world": "Tambang Kristal",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "world": "Kawah Senja",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "world": "Kawah Senja",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-tutorial-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-map-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-map-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-gameplay-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-boss-20-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-boss-40-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-boss-60-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-boss-60-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-result-win-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\minesweeper-result-loss-desktop-1366.png"
+      ],
+      "tutorial": true,
+      "levelMap": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Lembah Survei",
+          "Tambang Kristal",
+          "Kawah Senja"
+        ]
+      },
+      "mobileMap": {
+        "width": 393,
+        "scrollWidth": 393,
+        "height": 852
+      },
+      "initialBoard": {
+        "exists": true,
+        "hud": "1/60",
+        "text": ""
+      },
+      "pauseTitle": "Permainan Dijeda",
+      "resumed": true,
+      "audioControls": {
+        "toggle": true,
+        "mute": true,
+        "manager": true
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "board": 301
+      },
+      "viewports": [
+        {
+          "width": 320,
+          "scrollWidth": 320
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360
+        },
+        {
+          "width": 393,
+          "scrollWidth": 393
+        },
+        {
+          "width": 430,
+          "scrollWidth": 430
+        },
+        {
+          "width": 768,
+          "scrollWidth": 753
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1009
+        },
+        {
+          "width": 1366,
+          "scrollWidth": 1351
+        },
+        {
+          "width": 1920,
+          "scrollWidth": 1905
+        }
+      ],
+      "checkpointPassed": true,
+      "difficultyPassed": true,
+      "winResult": {
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "winPassed": true,
+      "lossApplicable": true,
+      "lossResult": {
+        "title": "Permainan Berakhir",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "lossPassed": true,
+      "boss60Passed": null,
+      "passed": true
+    },
+    {
+      "slug": "flow-connect",
+      "root": {
+        "slug": "flow-connect",
+        "max": 60,
+        "worlds": [
+          "Kebun Aliran",
+          "Akuaduk Batu",
+          "Delta Aurora"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tests": [
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "world": "Kebun Aliran",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "world": "Kebun Aliran",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "world": "Akuaduk Batu",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "world": "Akuaduk Batu",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "world": "Delta Aurora",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "world": "Delta Aurora",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-tutorial-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-map-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-map-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-gameplay-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-20-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-40-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-60-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-60-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-result-win-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-result-loss-desktop-1366.png"
+      ],
+      "tutorial": true,
+      "levelMap": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Kebun Aliran",
+          "Akuaduk Batu",
+          "Delta Aurora"
+        ]
+      },
+      "mobileMap": {
+        "width": 393,
+        "scrollWidth": 393,
+        "height": 852
+      },
+      "initialBoard": {
+        "exists": true,
+        "hud": "1/60",
+        "text": ""
+      },
+      "pauseTitle": "Permainan Dijeda",
+      "resumed": true,
+      "audioControls": {
+        "toggle": true,
+        "mute": true,
+        "manager": true
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "board": 301
+      },
+      "viewports": [
+        {
+          "width": 320,
+          "scrollWidth": 320
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360
+        },
+        {
+          "width": 393,
+          "scrollWidth": 393
+        },
+        {
+          "width": 430,
+          "scrollWidth": 430
+        },
+        {
+          "width": 768,
+          "scrollWidth": 753
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1009
+        },
+        {
+          "width": 1366,
+          "scrollWidth": 1351
+        },
+        {
+          "width": 1920,
+          "scrollWidth": 1905
+        }
+      ],
+      "checkpointPassed": true,
+      "difficultyPassed": true,
+      "winResult": {
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "winPassed": true,
+      "lossApplicable": true,
+      "lossActions": [
+        {
+          "life": "4/5",
+          "lines": 1
+        },
+        {
+          "life": "3/5",
+          "lines": 1
+        },
+        {
+          "life": "2/5",
+          "lines": 1
+        },
+        {
+          "life": "1/5",
+          "lines": 1
+        },
+        {
+          "life": "0/5",
+          "lines": 1
+        }
+      ],
+      "lossResult": {
+        "title": "Permainan Berakhir",
+        "save": "Menyimpan skor...",
+        "shown": true
+      },
+      "lossPassed": true,
+      "boss60Passed": null,
+      "passed": true
+    },
+    {
+      "slug": "maze-garden",
+      "root": {
+        "slug": "maze-garden",
+        "max": 60,
+        "worlds": [
+          "Taman Embun",
+          "Kebun Bertingkat",
+          "Rimba Lentera"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tests": [
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "world": "Taman Embun",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "world": "Taman Embun",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "world": "Kebun Bertingkat",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "world": "Kebun Bertingkat",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "world": "Rimba Lentera",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "world": "Rimba Lentera",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-tutorial-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-map-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-map-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-gameplay-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-20-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-40-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-60-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-60-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-result-win-desktop-1366.png"
+      ],
+      "tutorial": true,
+      "levelMap": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Taman Embun",
+          "Kebun Bertingkat",
+          "Rimba Lentera"
+        ]
+      },
+      "mobileMap": {
+        "width": 393,
+        "scrollWidth": 393,
+        "height": 852
+      },
+      "initialBoard": {
+        "exists": true,
+        "hud": "1/60",
+        "text": ""
+      },
+      "pauseTitle": "Permainan Dijeda",
+      "resumed": true,
+      "audioControls": {
+        "toggle": true,
+        "mute": true,
+        "manager": true
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "board": 269
+      },
+      "keyboardInput": true,
+      "viewports": [
+        {
+          "width": 320,
+          "scrollWidth": 320
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360
+        },
+        {
+          "width": 393,
+          "scrollWidth": 393
+        },
+        {
+          "width": 430,
+          "scrollWidth": 430
+        },
+        {
+          "width": 768,
+          "scrollWidth": 753
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1009
+        },
+        {
+          "width": 1366,
+          "scrollWidth": 1351
+        },
+        {
+          "width": 1920,
+          "scrollWidth": 1905
+        }
+      ],
+      "checkpointPassed": true,
+      "difficultyPassed": true,
+      "winResult": {
+        "title": "Hebat! Level Selesai",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "winPassed": true,
+      "lossApplicable": false,
+      "lossPassed": null,
+      "boss60Passed": null,
+      "passed": true
+    },
+    {
+      "slug": "color-sort",
+      "root": {
+        "slug": "color-sort",
+        "max": 60,
+        "worlds": [
+          "Rumah Kaca",
+          "Paviliun Prisma",
+          "Menara Aurora"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tests": [
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true,
+          "board": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "world": "Rumah Kaca",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "world": "Rumah Kaca",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "world": "Paviliun Prisma",
+          "boss": false,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "world": "Paviliun Prisma",
+          "boss": true,
+          "board": true,
+          "spectrum": false
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "world": "Menara Aurora",
+          "boss": false,
+          "board": true,
+          "spectrum": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "world": "Menara Aurora",
+          "boss": true,
+          "board": true,
+          "spectrum": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-tutorial-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-map-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-map-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-gameplay-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-boss-20-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-boss-40-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-boss-60-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-boss-60-mobile-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-result-win-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-result-loss-desktop-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\color-sort-world3-boss60-win-desktop-1366.png"
+      ],
+      "tutorial": true,
+      "levelMap": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Rumah Kaca",
+          "Paviliun Prisma",
+          "Menara Aurora"
+        ]
+      },
+      "mobileMap": {
+        "width": 393,
+        "scrollWidth": 393,
+        "height": 852
+      },
+      "initialBoard": {
+        "exists": true,
+        "hud": "1/60",
+        "text": ""
+      },
+      "pauseTitle": "Permainan Dijeda",
+      "resumed": true,
+      "audioControls": {
+        "toggle": true,
+        "mute": true,
+        "manager": true
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "board": 301
+      },
+      "touchInput": true,
+      "viewports": [
+        {
+          "width": 320,
+          "scrollWidth": 320
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360
+        },
+        {
+          "width": 393,
+          "scrollWidth": 393
+        },
+        {
+          "width": 430,
+          "scrollWidth": 430
+        },
+        {
+          "width": 768,
+          "scrollWidth": 753
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1009
+        },
+        {
+          "width": 1366,
+          "scrollWidth": 1351
+        },
+        {
+          "width": 1920,
+          "scrollWidth": 1905
+        }
+      ],
+      "checkpointPassed": true,
+      "difficultyPassed": true,
+      "winResult": {
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!",
+        "shown": true
+      },
+      "winPassed": true,
+      "lossApplicable": true,
+      "lossResult": {
+        "title": "Permainan Berakhir",
+        "save": "Skor tersimpan ke riwayatmu.",
+        "shown": true
+      },
+      "lossPassed": true,
+      "boss60Play": {
+        "title": "Hebat! Level Selesai",
+        "order": true,
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "boss60Passed": true,
+      "passed": true
+    }
+  ],
+  "browserErrors": [],
+  "failedRequests": [],
+  "httpFailures": []
+}

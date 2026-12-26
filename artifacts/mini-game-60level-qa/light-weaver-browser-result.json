@@ -1,0 +1,171 @@
+{
+  "slug": "light-weaver",
+  "root": {
+    "slug": "light-weaver",
+    "max": 60,
+    "worlds": [
+      "Hutan Pantulan",
+      "Teluk Prisma",
+      "Observatorium Cahaya"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tests": [
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "world": "Hutan Pantulan",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "world": "Hutan Pantulan",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "world": "Teluk Prisma",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "world": "Teluk Prisma",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "world": "Observatorium Cahaya",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "world": "Observatorium Cahaya",
+      "boss": true,
+      "board": true
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-tutorial-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-map-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-map-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-gameplay-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-boss-20-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-boss-40-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-boss-60-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\light-weaver-boss-60-mobile-393.png"
+  ],
+  "tutorial": true,
+  "levelMap": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Hutan Pantulan",
+      "Teluk Prisma",
+      "Observatorium Cahaya"
+    ]
+  },
+  "mobileMap": {
+    "width": 393,
+    "scrollWidth": 393,
+    "height": 852
+  },
+  "initialBoard": {
+    "exists": true,
+    "hud": "6/60",
+    "text": "·\n·\n·\n·\n·\n·\n·\n╲\n╱\n·\n◉\n·\n╲\n◎\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·"
+  },
+  "pauseTitle": "Permainan Dijeda",
+  "resumed": true,
+  "audioControls": {
+    "toggle": true,
+    "mute": true,
+    "manager": true
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "board": 269
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360
+    },
+    {
+      "width": 393,
+      "scrollWidth": 393
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1351
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1905
+    }
+  ],
+  "checkpointPassed": true,
+  "difficultyPassed": true,
+  "passed": true
+}

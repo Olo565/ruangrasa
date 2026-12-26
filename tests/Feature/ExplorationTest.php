@@ -194,10 +194,16 @@ class ExplorationTest extends TestCase
         $this->assertCount(19, $newGames);
         $this->assertCount(19, $newGames->pluck('mechanic')->unique());
         $sudoku = MiniGameCatalog::find('sudoku');
-        $this->assertSame(['pemula', 'mudah', 'sedang', 'sulit', 'ahli'], array_keys($sudoku['difficulties']));
+        $this->assertSame(['mudah', 'sedang', 'sulit', 'ahli'], array_keys($sudoku['difficulties']));
+        $numberRiddle = MiniGameCatalog::find('number-riddle');
+        $this->assertSame(['mudah', 'sedang', 'sulit', 'ahli'], array_keys($numberRiddle['difficulties']));
         foreach ($games as $game) {
-            $this->assertSame(30, $game['max_level'], $game['title'].' should retain its 30-level catalog target.');
+            $this->assertSame(60, $game['max_level'], $game['title'].' should expose sixty levels.');
+            $this->assertCount(3, $game['worlds'], $game['title'].' should define three worlds.');
+            $this->assertSame(['mudah', 'sedang', 'sulit', 'ahli'], array_keys($game['difficulties']), $game['title'].' should expose four difficulties.');
+            $this->assertTrue((bool) $game['has_pause'], $game['title'].' should support pause.');
         }
+        $this->assertContains('60 Level', $numberRiddle['tags']);
         foreach (collect($games)->where('new_game', true) as $game) {
             $this->actingAs($user)->get(route('exploration.games.show', $game['slug']))
                 ->assertOk()->assertSee('data-game-slug="'.$game['slug'].'"', false);
@@ -398,6 +404,108 @@ class ExplorationTest extends TestCase
             'level' => 1,
             'stars' => 2,
         ]);
+    }
+
+    public function test_number_riddle_expansion_preserves_an_existing_level_thirty_progress_record(): void
+    {
+        $user = User::factory()->create();
+        $user->miniGameProgress()->create([
+            'game_slug' => 'number-riddle',
+            'difficulty' => 'mudah',
+            'highest_unlocked_level' => 31,
+            'highest_completed_level' => 30,
+            'last_level' => 30,
+            'best_score' => 420,
+            'total_plays' => 18,
+            'total_wins' => 12,
+            'total_duration_seconds' => 900,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('exploration.games.start', 'number-riddle'), ['difficulty' => 'mudah', 'level' => 31])
+            ->assertOk()
+            ->assertJsonPath('level', 31);
+
+        $this->get(route('exploration.games.show', 'number-riddle'))
+            ->assertOk()
+            ->assertSee('data-max-level="60"', false);
+        $this->assertDatabaseHas('mini_game_progress', [
+            'user_id' => $user->id,
+            'game_slug' => 'number-riddle',
+            'highest_unlocked_level' => 31,
+            'highest_completed_level' => 30,
+            'best_score' => 420,
+            'total_plays' => 18,
+        ]);
+
+        $user->miniGameProgress()->where('game_slug', 'number-riddle')->where('difficulty', 'mudah')
+            ->update(['highest_unlocked_level' => 60]);
+        $this->postJson(route('exploration.games.start', 'number-riddle'), ['difficulty' => 'mudah', 'level' => 60])
+            ->assertOk()
+            ->assertJsonPath('level', 60);
+
+        $this->postJson(route('exploration.games.start', 'number-riddle'), ['difficulty' => 'mudah', 'level' => 61])
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('mini_game_progress', [
+            'user_id' => $user->id,
+            'game_slug' => 'number-riddle',
+            'highest_unlocked_level' => 60,
+            'highest_completed_level' => 30,
+            'best_score' => 420,
+            'total_plays' => 18,
+        ]);
+    }
+
+    public function test_expanded_games_accept_legacy_progress_and_level_sixty(): void
+    {
+        $user = User::factory()->create();
+        foreach ([
+            'word-forge', 'cipher-cove', 'memory-cards', 'light-weaver', 'echo-rhythm', 'story-choices',
+            'sudoku', 'minesweeper', 'flow-connect', 'maze-garden', 'color-sort',
+            'tile-tactician', 'signal-sleuth', 'logic-lock', 'treasure-map', 'wildlife-rescue',
+            'block-puzzle', 'number-merge', 'unblock-puzzle', 'word-search', 'snake', 'detektif-emosi',
+            'pattern-pulse', 'memory-trail', 'star-route', 'quick-catch', 'balance-bridge', 'breath-orbit', 'market-maker',
+        ] as $slug) {
+            // Clear only this synthetic test user's hashed game-submit window so
+            // the full compatibility matrix exercises routes without weakening limits.
+            \Illuminate\Support\Facades\RateLimiter::clear(md5('game-submitgame|'.$user->id));
+            $user->miniGameProgress()->create([
+                'game_slug' => $slug,
+                'difficulty' => 'mudah',
+                'highest_unlocked_level' => 31,
+                'highest_completed_level' => 30,
+                'last_level' => 30,
+                'best_score' => 875,
+                'total_plays' => 14,
+                'total_wins' => 10,
+                'total_duration_seconds' => 620,
+            ]);
+
+            $gamePage = $this->actingAs($user)->get(route('exploration.games.show', $slug));
+            $this->assertTrue($gamePage->isOk(), $slug.' redirected to '.($gamePage->headers->get('Location') ?? 'unknown'));
+            $gamePage->assertSee('data-max-level="60"', false);
+            $this->postJson(route('exploration.games.start', $slug), ['difficulty' => 'mudah', 'level' => 31])
+                ->assertOk()
+                ->assertJsonPath('level', 31);
+
+            $user->miniGameProgress()->where('game_slug', $slug)->where('difficulty', 'mudah')
+                ->update(['highest_unlocked_level' => 60]);
+            $this->postJson(route('exploration.games.start', $slug), ['difficulty' => 'mudah', 'level' => 60])
+                ->assertOk()
+                ->assertJsonPath('level', 60);
+            $this->postJson(route('exploration.games.start', $slug), ['difficulty' => 'mudah', 'level' => 61])
+                ->assertStatus(422);
+
+            $this->assertDatabaseHas('mini_game_progress', [
+                'user_id' => $user->id,
+                'game_slug' => $slug,
+                'highest_unlocked_level' => 60,
+                'highest_completed_level' => 30,
+                'best_score' => 875,
+                'total_plays' => 14,
+            ]);
+        }
     }
 
     public function test_five_game_lives_are_accepted_and_full_lives_award_three_stars(): void

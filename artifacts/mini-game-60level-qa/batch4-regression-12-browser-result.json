@@ -1,0 +1,116 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "regressionGames": [
+    {
+      "slug": "number-riddle",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "word-forge",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "cipher-cove",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "memory-cards",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "light-weaver",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "echo-rhythm",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "story-choices",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "sudoku",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "minesweeper",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "flow-connect",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "maze-garden",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    },
+    {
+      "slug": "color-sort",
+      "max": 60,
+      "mapOpen": true,
+      "tiles": 60,
+      "audio": true,
+      "board": true,
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

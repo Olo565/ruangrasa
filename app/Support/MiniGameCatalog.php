@@ -121,18 +121,20 @@ class MiniGameCatalog
                 'instructions' => [
                     'Ketuk dua kartu untuk mencari pasangan ikon yang sama.',
                     'Ingat posisi ikon yang sempat terbuka agar langkah lebih hemat.',
+                    'Dunia Arsip Awan menggeser kartu yang tersisa setelah tebakan meleset; Observatorium meminta pasangan ditemukan sesuai urutan rasi.',
                     'Cocokkan seluruh pasangan untuk meraih 1–3 bintang sesuai efisiensi langkah.',
                     'Jumlah pasangan meningkat bertahap dari 3 pasang hingga 12 pasang.',
                 ],
-                'difficulties' => ['mudah' => 'Santai', 'sedang' => 'Sedang', 'sulit' => 'Sulit'],
-                'max_level' => 30,
+                'difficulties' => ['mudah' => 'Santai', 'sedang' => 'Klasik', 'sulit' => 'Tantangan', 'ahli' => 'Ahli'],
+                'max_level' => 60,
+                'worlds' => ['Kebun Ingatan', 'Arsip Awan', 'Observatorium Memori'],
                 'has_pause' => true,
                 'audio_theme' => 'memory',
                 'max_score_per_sec' => 40,
                 'max_score_cap' => 8000,
                 'accent' => '#6E6396',
                 'soft' => '#ECE9F6',
-                'tags' => ['Memori', '30 Level', 'Visual'],
+                'tags' => ['Memori', '60 Level', 'Visual'],
             ],
             [
                 'slug' => 'flow-connect',
@@ -275,7 +277,94 @@ class MiniGameCatalog
             ],
         ];
 
-        return array_merge($games, MiniGameExpansionCatalog::all());
+        $games = array_merge($games, MiniGameExpansionCatalog::all());
+        $worlds = [
+            'sudoku' => ['Kebun Angka', 'Perpustakaan Diagonal', 'Observatorium Ganda'],
+            'minesweeper' => ['Lembah Survei', 'Tambang Kristal', 'Kawah Senja'],
+            'flow-connect' => ['Kebun Aliran', 'Akuaduk Batu', 'Delta Aurora'],
+            'maze-garden' => ['Taman Embun', 'Kebun Bertingkat', 'Rimba Lentera'],
+            'color-sort' => ['Rumah Kaca', 'Paviliun Prisma', 'Menara Aurora'],
+            'block-puzzle' => ['Hutan Kayu', 'Bengkel Batu', 'Menara Kristal'],
+            'number-merge' => ['Taman Angka', 'Ruang Batu', 'Puncak Gandakan'],
+            'unblock-puzzle' => ['Pelataran Kayu', 'Gudang Besi', 'Gerbang Menara'],
+            'word-search' => ['Lembah Alam', 'Hutan Arah', 'Arsip Cermin'],
+            'snake' => ['Kebun Hijau', 'Sungai Gerbang', 'Rimba Pergeseran'],
+            'detektif-emosi' => ['Ruang Pengamatan', 'Ruang Dialog', 'Ruang Empati'],
+        ];
+        $gameplayGuide = [
+            'sudoku' => [
+                'Pilih sel kosong lalu masukkan angka lewat keypad di layar atau tombol angka pada keyboard.',
+                'Pastikan angka unik pada baris, kolom, dan kotak 3×3. Mulai Dunia 2, diagonal utama ikut diperiksa; Dunia 3 memeriksa kedua diagonal.',
+                'Difficulty mengubah jumlah sel kosong, batas kesalahan, dan petunjuk yang tersedia. Level 20, 40, dan 60 memberi papan puncak dengan toleransi lebih ketat.',
+            ],
+            'minesweeper' => [
+                'Buka petak untuk membaca jumlah ranjau di sekitarnya. Klik petak pertama selalu membuka zona aman 3×3.',
+                'Gunakan Mode Bendera atau klik kanan untuk menandai ranjau; buka semua petak aman untuk menyelesaikan papan.',
+                'Dunia memperluas ukuran papan dan kerapatan ranjau. Pada boss level 20, 40, dan 60, semua ranjau juga harus ditandai tepat.',
+            ],
+            'flow-connect' => [
+                'Seret dari titik warna ke pasangannya; jalur maju satu sel pada satu waktu dan tidak dapat melintasi jalur lain.',
+                'Tarik kembali jalur sendiri untuk mengubah rute. Setiap dunia memakai bentuk aliran papan yang berbeda.',
+                'Difficulty menambah ukuran grid dan jumlah pasangan. Dunia Delta serta boss meminta seluruh sel tertutup oleh aliran tanpa silang.',
+            ],
+            'maze-garden' => [
+                'Mulai dari penjelajah di kiri atas. Ketuk sel lorong yang bersebelahan, atau gunakan tombol panah/WASD.',
+                'Ikuti dinding yang terbuka, kumpulkan lentera kunci, lalu kembali ke gerbang kanan bawah.',
+                'Ukuran labirin dan jumlah kunci tumbuh di tiga dunia; level puncak menambahkan satu kunci sebelum gerbang terbuka.',
+            ],
+            'color-sort' => [
+                'Ketuk tabung sumber lalu tabung tujuan. Satu kelompok warna teratas berpindah sekaligus.',
+                'Tuang hanya ke tabung kosong atau ke warna yang sama; gunakan dua tabung kosong untuk memisahkan kelompok.',
+                'Dunia 3 menuntut warna cocok dengan urutan spektrum bernomor. Difficulty mengubah jumlah warna, banyaknya scramble, dan batas tuangan.',
+            ],
+            'block-puzzle' => [
+                'Pilih lalu ketuk kotak, atau seret balok dari baki ke papan permainan.',
+                'Bersihkan baris atau kolom penuh untuk mencapai target garis. Bengkel Batu menambah batu penghalang dan daun emas; Menara Kristal memperluas papan ke 9×9 dengan petak beku 2-lapis.',
+                'Tingkat kesulitan mengubah variasi bentuk balok dan batas penempatan. Level 20, 40, dan 60 menghadirkan tantangan puncak tiap dunia.',
+            ],
+            'number-merge' => [
+                'Geser ubin dengan tombol panah, WASD, usap layar (swipe), atau D-pad virtual.',
+                'Gabungkan dua angka sama untuk menaikkan nilai menuju target level. Ruang Batu menambah penghalang tetap; Puncak Gandakan membuka papan 5×5 dengan target ganda.',
+                'Gunakan Undo jika ingin menata ulang strategi sebelum batas geseran atau ruang papan habis.',
+            ],
+            'unblock-puzzle' => [
+                'Seret balok searah jalurnya atau ketuk untuk menggeser satu petak. Balok mendatar bergerak kiri–kanan, balok tegak bergerak atas–bawah.',
+                'Buka lorong keluar untuk balok utama hijau di gerbang kanan. Gudang Besi dan Gerbang Menara menambahkan pilar tetap yang tidak dapat digeser.',
+                'Gunakan Undo atau Petunjuk langkah berikut untuk menyelesaikan puzzle dalam batas gerakan. Setiap konfigurasi level telah divalidasi memiliki solusi.',
+            ],
+            'word-search' => [
+                'Lihat daftar kata (atau petunjuk makna pada dunia lanjut), lalu tarik garis lurus dari huruf awal ke huruf akhir.',
+                'Lembah Alam memakai arah mendatar dan menurun; Hutan Arah membuka diagonal; Arsip Cermin mengaktifkan 8 arah termasuk terbalik.',
+                'Tingkat kesulitan mengubah ukuran grid, jumlah kata, serta batas waktu di Dunia 3. Semua kata target dipastikan ada di dalam grid.',
+            ],
+            'snake' => [
+                'Kendalikan ular dengan tombol panah, WASD, swipe, atau D-pad virtual. Spasi atau tombol Jeda menghentikan permainan sementara.',
+                'Kumpulkan buah emas sesuai target. Sungai Gerbang membuka portal tepi horizontal; Rimba Pergeseran menambahkan batu simetris dan buah berirama.',
+                'Hindari menabrak dinding tertutup, batu, atau tubuh ular sendiri.',
+            ],
+            'detektif-emosi' => [
+                'Jelajahi 60 kasus kehidupan sehari-hari yang dibagi dalam tiga dunia: Ruang Pengamatan, Ruang Dialog, dan Ruang Empati.',
+                'Buka petunjuk kasus, bedakan fakta dari asumsi, lalu pilih respons yang paling membantu dan realistis.',
+                'Level puncak 20, 40, dan 60 memiliki dua tahap refleksi. Permainan ini untuk belajar dan berefleksi, bukan diagnosis psikologis atau medis.',
+            ],
+        ];
+        foreach ($games as &$game) {
+            $game['has_pause'] = true;
+            if (! isset($worlds[$game['slug']])) {
+                continue;
+            }
+            $game['max_level'] = 60;
+            $game['worlds'] = $worlds[$game['slug']];
+            $game['difficulties'] = ['mudah' => 'Santai', 'sedang' => 'Klasik', 'sulit' => 'Tantangan', 'ahli' => 'Ahli'];
+            $game['instructions'] = $gameplayGuide[$game['slug']];
+            $game['tags'] = array_values(array_map(
+                static fn (string $tag): string => $tag === '30 Level' ? '60 Level' : $tag,
+                $game['tags'] ?? []
+            ));
+        }
+        unset($game);
+
+        return $games;
     }
 
     public static function find(string $slug): ?array

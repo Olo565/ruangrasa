@@ -1,0 +1,171 @@
+{
+  "slug": "story-choices",
+  "root": {
+    "slug": "story-choices",
+    "max": 60,
+    "worlds": [
+      "Ruang Mendengar",
+      "Ruang Batas",
+      "Ruang Menata Ulang"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tests": [
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "world": "Ruang Mendengar",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "world": "Ruang Mendengar",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "world": "Ruang Batas",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "world": "Ruang Batas",
+      "boss": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "world": "Ruang Menata Ulang",
+      "boss": false,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "world": "Ruang Menata Ulang",
+      "boss": true,
+      "board": true
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-tutorial-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-map-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-map-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-gameplay-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-boss-20-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-boss-40-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-boss-60-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\story-choices-boss-60-mobile-393.png"
+  ],
+  "tutorial": true,
+  "levelMap": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Ruang Mendengar",
+      "Ruang Batas",
+      "Ruang Menata Ulang"
+    ]
+  },
+  "mobileMap": {
+    "width": 393,
+    "scrollWidth": 393,
+    "height": 852
+  },
+  "initialBoard": {
+    "exists": true,
+    "hud": "6/60",
+    "text": "Ruang Mendengar · keputusan 1/2\nUndangan mendadak\n\nMira mendapat undangan berkumpul malam ini, tetapi ia sudah berjanji beristirahat setelah pekan yang padat.\n\nBagaimana membuka pe"
+  },
+  "pauseTitle": "Permainan Dijeda",
+  "resumed": true,
+  "audioControls": {
+    "toggle": true,
+    "mute": true,
+    "manager": true
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "board": 301
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360
+    },
+    {
+      "width": 393,
+      "scrollWidth": 393
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1351
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1905
+    }
+  ],
+  "checkpointPassed": true,
+  "difficultyPassed": true,
+  "passed": true
+}

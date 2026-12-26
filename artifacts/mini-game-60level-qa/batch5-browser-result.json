@@ -1,0 +1,2608 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "generatedAt": "2026-12-26T01:10:38.113Z",
+  "account": "synthetic",
+  "games": [
+    {
+      "slug": "block-puzzle",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Hutan Kayu",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Hutan Kayu",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Bengkel Batu",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Bengkel Batu",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Menara Kristal",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Menara Kristal",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-block-puzzle-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-block-puzzle-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-block-puzzle-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-block-puzzle-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-block-puzzle-boss-60-393.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "puzzle",
+        "worlds": [
+          "Hutan Kayu",
+          "Bengkel Batu",
+          "Menara Kristal"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Hutan Kayu",
+          "Bengkel Batu",
+          "Menara Kristal"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": false,
+        "title": "Block Puzzle · Level 1",
+        "save": ""
+      },
+      "interaction": "block-placed",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "number-merge",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Taman Angka",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Taman Angka",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Ruang Batu",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Ruang Batu",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Puncak Gandakan",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Puncak Gandakan",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-number-merge-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "merge",
+        "worlds": [
+          "Taman Angka",
+          "Ruang Batu",
+          "Puncak Gandakan"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Taman Angka",
+          "Ruang Batu",
+          "Puncak Gandakan"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Sesi Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "merge-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "unblock-puzzle",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Pelataran Kayu",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Pelataran Kayu",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Gudang Besi",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Gudang Besi",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Gerbang Menara",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Gerbang Menara",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "unblock",
+        "worlds": [
+          "Pelataran Kayu",
+          "Gudang Besi",
+          "Gerbang Menara"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Pelataran Kayu",
+          "Gudang Besi",
+          "Gerbang Menara"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "unblock-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "word-search",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Lembah Alam",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Lembah Alam",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Hutan Arah",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Hutan Arah",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Arsip Cermin",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Arsip Cermin",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-word-search-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "word",
+        "worlds": [
+          "Lembah Alam",
+          "Hutan Arah",
+          "Arsip Cermin"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Lembah Alam",
+          "Hutan Arah",
+          "Arsip Cermin"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan! Lencana baru: Kolektor Permainan!"
+      },
+      "interaction": "words-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "snake",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Kebun Hijau",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Kebun Hijau",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Sungai Gerbang",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Sungai Gerbang",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Rimba Pergeseran",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Rimba Pergeseran",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-snake-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-snake-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-snake-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-snake-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-snake-boss-60-393.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "snake",
+        "worlds": [
+          "Kebun Hijau",
+          "Sungai Gerbang",
+          "Rimba Pergeseran"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Kebun Hijau",
+          "Sungai Gerbang",
+          "Rimba Pergeseran"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": false,
+        "title": "Snake · Level 1",
+        "save": ""
+      },
+      "interaction": "canvas-hidpi-320px",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "detektif-emosi",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Ruang Pengamatan",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Ruang Pengamatan",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Ruang Dialog",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Ruang Dialog",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Ruang Empati",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Ruang Empati",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-detektif-emosi-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "detective",
+        "worlds": [
+          "Ruang Pengamatan",
+          "Ruang Dialog",
+          "Ruang Empati"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Ruang Pengamatan",
+          "Ruang Dialog",
+          "Ruang Empati"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "solved-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "pattern-pulse",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Lentera Rimba",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Lentera Rimba",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Cermin Gema",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Cermin Gema",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Orkestra Aurora",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Orkestra Aurora",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-pattern-pulse-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "pattern-pulse",
+        "worlds": [
+          "Lentera Rimba",
+          "Cermin Gema",
+          "Orkestra Aurora"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Lentera Rimba",
+          "Cermin Gema",
+          "Orkestra Aurora"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "pulse-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "memory-trail",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Jalur Setapak",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Jalur Setapak",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Taman Berbatu",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Taman Berbatu",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Rimba Lentera",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Rimba Lentera",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-memory-trail-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "memory-trail",
+        "worlds": [
+          "Jalur Setapak",
+          "Taman Berbatu",
+          "Rimba Lentera"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Jalur Setapak",
+          "Taman Berbatu",
+          "Rimba Lentera"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "trail-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "star-route",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Padang Bintang",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Padang Bintang",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Nebula Gerbang",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Nebula Gerbang",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Galaksi Energi",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Galaksi Energi",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-star-route-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "star-route",
+        "worlds": [
+          "Padang Bintang",
+          "Nebula Gerbang",
+          "Galaksi Energi"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Padang Bintang",
+          "Nebula Gerbang",
+          "Galaksi Energi"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan! Lencana baru: Pemain Santai!"
+      },
+      "interaction": "route-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "quick-catch",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Taman Cahaya",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Taman Cahaya",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Rimba Gerak",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Rimba Gerak",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Langit Senja",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Langit Senja",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-quick-catch-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "quick-catch",
+        "worlds": [
+          "Taman Cahaya",
+          "Rimba Gerak",
+          "Langit Senja"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Taman Cahaya",
+          "Rimba Gerak",
+          "Langit Senja"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "catch-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "balance-bridge",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Sungai Tenang",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Sungai Tenang",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Ngarai Berangin",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Ngarai Berangin",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Jembatan Senja",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Jembatan Senja",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-balance-bridge-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "balance-bridge",
+        "worlds": [
+          "Sungai Tenang",
+          "Ngarai Berangin",
+          "Jembatan Senja"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Sungai Tenang",
+          "Ngarai Berangin",
+          "Jembatan Senja"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan! Lencana baru: Penjelajah Level!"
+      },
+      "interaction": "bridge-crossed-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "breath-orbit",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Taman Tenang",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Taman Tenang",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Pantai Senja",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Pantai Senja",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Langit Malam",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Langit Malam",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-breath-orbit-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "breath-orbit",
+        "worlds": [
+          "Taman Tenang",
+          "Pantai Senja",
+          "Langit Malam"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Taman Tenang",
+          "Pantai Senja",
+          "Langit Malam"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 269
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Sesi Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "calm-exit-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    },
+    {
+      "slug": "market-maker",
+      "checks": [
+        {
+          "type": "viewport",
+          "width": 320,
+          "scrollWidth": 320,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 360,
+          "scrollWidth": 360,
+          "height": 640,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 393,
+          "scrollWidth": 393,
+          "height": 852,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 430,
+          "scrollWidth": 430,
+          "height": 932,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 768,
+          "scrollWidth": 753,
+          "height": 1024,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1024,
+          "scrollWidth": 1009,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1366,
+          "scrollWidth": 1351,
+          "height": 768,
+          "pass": true
+        },
+        {
+          "type": "viewport",
+          "width": 1920,
+          "scrollWidth": 1905,
+          "height": 1080,
+          "pass": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "mudah",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sedang",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "sulit",
+          "selected": true
+        },
+        {
+          "type": "difficulty",
+          "difficulty": "ahli",
+          "selected": true
+        },
+        {
+          "type": "level",
+          "level": 1,
+          "hud": "1/60",
+          "board": true,
+          "world": "Pasar Pagi",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 20,
+          "hud": "20/60",
+          "board": true,
+          "world": "Pasar Pagi",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 21,
+          "hud": "21/60",
+          "board": true,
+          "world": "Kios Musiman",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 40,
+          "hud": "40/60",
+          "board": true,
+          "world": "Kios Musiman",
+          "boss": true,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 41,
+          "hud": "41/60",
+          "board": true,
+          "world": "Pasar Nusantara",
+          "boss": false,
+          "pass": true
+        },
+        {
+          "type": "level",
+          "level": 60,
+          "hud": "60/60",
+          "board": true,
+          "world": "Pasar Nusantara",
+          "boss": true,
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-tutorial-practice.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-map-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-gameplay-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-boss-60-1366.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-boss-60-393.png",
+        "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-market-maker-result-1366.png"
+      ],
+      "root": {
+        "max": 60,
+        "hasPause": "1",
+        "audioTheme": "market-maker",
+        "worlds": [
+          "Pasar Pagi",
+          "Kios Musiman",
+          "Pasar Nusantara"
+        ],
+        "difficulty": [
+          "mudah",
+          "sedang",
+          "sulit",
+          "ahli"
+        ]
+      },
+      "tutorial": true,
+      "tutorialProgress": true,
+      "tutorialPracticeOpened": true,
+      "tutorialPractice": true,
+      "map": {
+        "open": true,
+        "count": 60,
+        "worlds": [
+          "Pasar Pagi",
+          "Kios Musiman",
+          "Pasar Nusantara"
+        ]
+      },
+      "mobileBoss": {
+        "width": 393,
+        "scrollWidth": 393,
+        "boardWidth": 301
+      },
+      "pause": {
+        "shown": true,
+        "title": "Permainan Dijeda"
+      },
+      "resume": true,
+      "audio": {
+        "manager": true,
+        "toggle": true,
+        "music": true,
+        "sfx": true
+      },
+      "restart": true,
+      "overlayResult": {
+        "shown": true,
+        "title": "Hebat! Level Selesai",
+        "save": "Rekor tertinggi baru tersimpan!"
+      },
+      "interaction": "market-won-saved",
+      "browserErrors": {
+        "exceptions": [],
+        "failedRequests": []
+      },
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

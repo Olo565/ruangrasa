@@ -1,0 +1,215 @@
+{
+  "slug": "flow-connect",
+  "root": {
+    "slug": "flow-connect",
+    "max": 60,
+    "worlds": [
+      "Kebun Aliran",
+      "Akuaduk Batu",
+      "Delta Aurora"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tests": [
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "world": "Kebun Aliran",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "world": "Kebun Aliran",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "world": "Akuaduk Batu",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "world": "Akuaduk Batu",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "world": "Delta Aurora",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "world": "Delta Aurora",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-tutorial-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-map-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-map-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-gameplay-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-20-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-40-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-60-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-boss-60-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-result-win-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\flow-connect-result-loss-desktop-1366.png"
+  ],
+  "tutorial": true,
+  "levelMap": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Kebun Aliran",
+      "Akuaduk Batu",
+      "Delta Aurora"
+    ]
+  },
+  "mobileMap": {
+    "width": 393,
+    "scrollWidth": 393,
+    "height": 852
+  },
+  "initialBoard": {
+    "exists": true,
+    "hud": "1/60",
+    "text": ""
+  },
+  "pauseTitle": "Permainan Dijeda",
+  "resumed": true,
+  "audioControls": {
+    "toggle": true,
+    "mute": true,
+    "manager": true
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "board": 301
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360
+    },
+    {
+      "width": 393,
+      "scrollWidth": 393
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1351
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1905
+    }
+  ],
+  "checkpointPassed": true,
+  "difficultyPassed": true,
+  "winResult": {
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "shown": true
+  },
+  "winPassed": true,
+  "lossApplicable": true,
+  "lossActions": [
+    {
+      "life": "4/5",
+      "lines": 1
+    },
+    {
+      "life": "3/5",
+      "lines": 1
+    },
+    {
+      "life": "2/5",
+      "lines": 1
+    },
+    {
+      "life": "1/5",
+      "lines": 1
+    },
+    {
+      "life": "0/5",
+      "lines": 1
+    }
+  ],
+  "lossResult": {
+    "title": "Permainan Berakhir",
+    "save": "Menyimpan skor...",
+    "shown": true
+  },
+  "lossPassed": true,
+  "boss60Passed": null,
+  "passed": true
+}

@@ -1,0 +1,244 @@
+{
+  "generatedAt": "2026-12-26T01:06:19.896Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "storyChoicesTouch": {
+    "diagInit": {
+      "cx": 197,
+      "cy": 470,
+      "rect": {
+        "left": 60.59375,
+        "top": 427.109375,
+        "width": 271.8125,
+        "height": 86.765625
+      },
+      "topIsButton": true,
+      "topContainedInButton": true,
+      "topElDesc": "BUTTON#.btn.btn-light.rr-story-choice",
+      "css": {
+        "pointerEvents": "auto",
+        "touchAction": "manipulation",
+        "position": "static",
+        "zIndex": "auto"
+      },
+      "overlayHidden": true,
+      "headerBefore": "Ruang Mendengar · keputusan 1/2",
+      "hasTouchPoints": 5,
+      "ontouchstartInWindow": false
+    },
+    "afterDispatchTouch": {
+      "trace": [
+        {
+          "type": "pointerdown",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": "touch",
+          "isTrusted": true
+        },
+        {
+          "type": "touchstart",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "pointerup",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": "touch",
+          "isTrusted": true
+        },
+        {
+          "type": "touchend",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "mousedown",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "mouseup",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "click",
+          "target": "BUTTON.btn.btn-light.rr-story-choice",
+          "defaultPrevented": false,
+          "pointerType": "touch",
+          "isTrusted": true
+        }
+      ],
+      "header": "Ruang Mendengar · keputusan 2/2",
+      "buttons": [
+        "Lanjutkan cerita"
+      ]
+    },
+    "afterSynthesizeTap": null,
+    "afterMouseClick": {
+      "clickedLabel": "Lanjutkan cerita",
+      "trace": [
+        {
+          "type": "pointerdown",
+          "target": "BUTTON.btn.btn-primary",
+          "defaultPrevented": false,
+          "pointerType": "mouse",
+          "isTrusted": true
+        },
+        {
+          "type": "mousedown",
+          "target": "BUTTON.btn.btn-primary",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "pointerup",
+          "target": "BUTTON.btn.btn-primary",
+          "defaultPrevented": false,
+          "pointerType": "mouse",
+          "isTrusted": true
+        },
+        {
+          "type": "mouseup",
+          "target": "BUTTON.btn.btn-primary",
+          "defaultPrevented": false,
+          "pointerType": null,
+          "isTrusted": true
+        },
+        {
+          "type": "click",
+          "target": "BUTTON.btn.btn-primary",
+          "defaultPrevented": false,
+          "pointerType": "mouse",
+          "isTrusted": true
+        }
+      ],
+      "header": "Ruang Mendengar · keputusan 2/2",
+      "buttons": [
+        "Rangkum yang kamu dengar dan tanyakan apakah pemahamanmu tepat.",
+        "Usulkan satu langkah yang dapat ditinjau bersama.",
+        "Putuskan sendiri agar percakapan cepat selesai."
+      ]
+    }
+  },
+  "blockPuzzleFullWin": {
+    "startState": {
+      "overlayHidden": true,
+      "score": "0",
+      "mission": "Garis 0/3Sisa penempatan: 34",
+      "filledCells": 4
+    },
+    "invalidMove": {
+      "beforeScore": "0",
+      "afterScore": "0",
+      "status": "Balok tidak muat di posisi itu atau terhalang batu."
+    },
+    "play": {
+      "steps": 13,
+      "lineClearsObserved": 3,
+      "maxClearedSeen": 3,
+      "targetLines": 3,
+      "sampleClears": [
+        {
+          "step": 3,
+          "idx": 2,
+          "r": 2,
+          "c": 7,
+          "shapeLen": 2,
+          "beforeFilled": 7,
+          "afterFilled": 1,
+          "deltaScore": 120,
+          "didClearLine": true,
+          "clearedTotal": 1,
+          "afterMission": "Garis 1/3Sisa penempatan: 31"
+        },
+        {
+          "step": 12,
+          "idx": 2,
+          "r": 2,
+          "c": 5,
+          "shapeLen": 4,
+          "beforeFilled": 16,
+          "afterFilled": 12,
+          "deltaScore": 140,
+          "didClearLine": true,
+          "clearedTotal": 2,
+          "afterMission": "Garis 2/3Sisa penempatan: 22"
+        },
+        {
+          "step": 13,
+          "idx": 2,
+          "r": 0,
+          "c": 3,
+          "shapeLen": 3,
+          "beforeFilled": 12,
+          "afterFilled": 5,
+          "deltaScore": 110,
+          "didClearLine": true,
+          "clearedTotal": 3,
+          "afterMission": "Garis 3/3Sisa penempatan: 21"
+        }
+      ],
+      "overlayShown": true,
+      "overlayTitle": "Hebat! Level Selesai",
+      "overlayDesc": "Misi Hutan Kayu tuntas! 3 garis dibersihkan dalam 13 penempatan.",
+      "scoreFinal": "550"
+    },
+    "saveStatus": "Rekor tertinggi baru tersimpan! Lencana baru: Waktunya Bermain, Rekor Pribadi Baru!"
+  },
+  "snakeFullWin": {
+    "result": {
+      "startHud": {
+        "collected": 0,
+        "target": 4,
+        "score": 0,
+        "lives": "5/5"
+      },
+      "endHud": {
+        "collected": 3,
+        "target": 4,
+        "score": 75,
+        "lives": "0/5"
+      },
+      "steps": 206,
+      "overlayShown": true,
+      "overlayTitle": "Permainan Berakhir",
+      "overlayDesc": "Nyawa habis. Ular menabrak dinding, batu, atau tubuh sendiri"
+    },
+    "saveStatus": "Rekor tertinggi baru tersimpan!"
+  },
+  "audioLifecycle": {
+    "keepAliveBefore": 1,
+    "totalAudioContextsCreated": 1,
+    "themesTested": 30,
+    "themeErrors": [],
+    "stateRunningOrResuming": [
+      {
+        "state": "suspended",
+        "stack": "    at new WrappedAC (<anonymous>:7:24) |     at ensureContext (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:68:13) |     at tone (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:77:16) |     at Object.sfx (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:159:9)"
+      }
+    ],
+    "stateAfterStopAll": [
+      "suspended"
+    ],
+    "prefAfter": {
+      "muted": false,
+      "music_volume": 65,
+      "sfx_volume": 0
+    },
+    "audioCtxStacks": [
+      "    at new WrappedAC (<anonymous>:7:24) |     at ensureContext (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:68:13) |     at tone (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:77:16) |     at Object.sfx (http://127.0.0.1:8777/js/game-audio.js?v=1798244404:159:9)"
+    ]
+  },
+  "exceptions": [],
+  "failedRequests": []
+}

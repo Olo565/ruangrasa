@@ -1,0 +1,188 @@
+{
+  "slug": "maze-garden",
+  "root": {
+    "slug": "maze-garden",
+    "max": 60,
+    "worlds": [
+      "Taman Embun",
+      "Kebun Bertingkat",
+      "Rimba Lentera"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tests": [
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true,
+      "board": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "world": "Taman Embun",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "world": "Taman Embun",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "world": "Kebun Bertingkat",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "world": "Kebun Bertingkat",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "world": "Rimba Lentera",
+      "boss": false,
+      "board": true,
+      "spectrum": false
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "world": "Rimba Lentera",
+      "boss": true,
+      "board": true,
+      "spectrum": false
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-tutorial-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-map-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-map-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-gameplay-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-20-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-40-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-60-desktop-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-boss-60-mobile-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\maze-garden-result-win-desktop-1366.png"
+  ],
+  "tutorial": true,
+  "levelMap": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Taman Embun",
+      "Kebun Bertingkat",
+      "Rimba Lentera"
+    ]
+  },
+  "mobileMap": {
+    "width": 393,
+    "scrollWidth": 393,
+    "height": 852
+  },
+  "initialBoard": {
+    "exists": true,
+    "hud": "1/60",
+    "text": ""
+  },
+  "pauseTitle": "Permainan Dijeda",
+  "resumed": true,
+  "audioControls": {
+    "toggle": true,
+    "mute": true,
+    "manager": true
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "board": 269
+  },
+  "keyboardInput": true,
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360
+    },
+    {
+      "width": 393,
+      "scrollWidth": 393
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1351
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1905
+    }
+  ],
+  "checkpointPassed": true,
+  "difficultyPassed": true,
+  "winResult": {
+    "title": "Hebat! Level Selesai",
+    "save": "Skor tersimpan ke riwayatmu.",
+    "shown": true
+  },
+  "winPassed": true,
+  "lossApplicable": false,
+  "lossPassed": null,
+  "boss60Passed": null,
+  "passed": true
+}

@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-26T01:08:37.530Z",
+  "snakeWin": {
+    "endHud": {
+      "collected": 4,
+      "target": 4,
+      "score": 100,
+      "lives": "5/5"
+    },
+    "maxBodyObserved": 6,
+    "steps": 281,
+    "overlayShown": true,
+    "overlayTitle": "Hebat! Level Selesai",
+    "overlayDesc": "Misi Kebun Hijau selesai: 4 buah dikumpulkan!"
+  },
+  "saveStatus": "Rekor tertinggi baru tersimpan!",
+  "afterRestart": {
+    "score": "0",
+    "lives": "5/5",
+    "mission": "Buah 0/4Kecepatan: 5 tick/dtk"
+  },
+  "audioSfxZeroFix": {
+    "muted": false,
+    "music_volume": 65,
+    "sfx_volume": 0
+  },
+  "exceptions": [],
+  "failedRequests": []
+}

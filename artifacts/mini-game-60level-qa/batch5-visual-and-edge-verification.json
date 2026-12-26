@@ -1,0 +1,33 @@
+{
+  "results": {
+    "storyChoicesTouch": {
+      "before": "Tanyakan apakah ia ingin didengar atau mencari pilihan bersama.",
+      "choicesText": [
+        "Tanyakan apakah ia ingin didengar atau mencari pilihan bersama.",
+        "Ceritakan kebutuhanmu lalu sepakati waktu bicara.",
+        "Tebak maksudnya dan tutup obrolan tanpa mengecek."
+      ],
+      "header": "Ruang Mendengar · keputusan 1/2"
+    },
+    "memoryTrailOverflow": {
+      "width": 393,
+      "scrollWidth": 393,
+      "gridWidth": 269,
+      "cellWidth": 40.828125
+    },
+    "snakeCollision": {
+      "lives": "4/5",
+      "status": "Ular menabrak dinding, batu, atau tubuh sendiri Nyawa tersisa: 4/5."
+    },
+    "balanceBridgeLoss": {
+      "title": "Permainan Berakhir",
+      "save": "Skor tersimpan ke riwayatmu."
+    },
+    "blockPuzzlePlace": {
+      "score": "10",
+      "status": "Lanjutkan membersihkan target misi Hutan Kayu."
+    }
+  },
+  "exceptions": [],
+  "failedRequests": []
+}

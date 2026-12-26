@@ -10,7 +10,7 @@
         <div class="rr-gc-hero-content">
             <span class="rr-eyebrow" style="color: #d6e2d0">Game Center RuangRasa</span>
             <h1 class="rr-h h2 mb-2 text-white">{{ count($allGames) }} Mini Games dengan level berjenjang, musik, dan progres tersimpan.</h1>
-            <p class="mb-0" style="color: #dce5d8; max-width: 58ch;">Mainkan dari smartphone, tablet, laptop, maupun desktop—termasuk petualangan khas <strong>Detektif Emosi</strong> dengan 30 level kasus interaktif.</p>
+            <p class="mb-0" style="color: #dce5d8; max-width: 58ch;">Mainkan dari smartphone, tablet, laptop, maupun desktop—seluruh 30 game kini hadir dengan 60 level dalam 3 dunia, termasuk petualangan khas <strong>Detektif Emosi</strong>.</p>
         </div>
         <div class="rr-gc-hero-meta">
             <div class="rr-gc-meta-box">
@@ -36,12 +36,12 @@
             <div class="rr-gc-spotlight-grid">
                 <div class="min-w-0">
                     <h2 class="rr-h h3 mb-2" id="spotlight-title">Detektif Emosi — Emotional Mystery Adventure</h2>
-                    <p class="small mb-3" style="color: #dce6ec; max-width: 60ch;">Pecahkan 30 level kasus dalam 6 bab: mengenali emosi, memahami pemicu, membedakan fakta &amp; asumsi, menghadapi konflik, berempati, dan mengambil keputusan konstruktif.</p>
+                    <p class="small mb-3" style="color: #dce6ec; max-width: 60ch;">Pecahkan 60 level kasus dalam 3 dunia: Ruang Pengamatan, Ruang Dialog, dan Ruang Empati—mengenali emosi, membedakan fakta &amp; asumsi, menetapkan batas sehat, dan memilih respons reflektif.</p>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <a href="{{ route('exploration.games.show', 'detektif-emosi') }}" class="btn btn-light-on-dark btn-sm">
                             <i class="bi bi-search-heart me-1"></i>{{ $detProg && $detProg->highest_completed_level > 0 ? 'Lanjutkan Level '.$detProg->highest_unlocked_level : 'Mulai Investigasi' }}
                         </a>
-                        <span class="small" style="color: #c8d8e2">{{ $detProg ? $detProg->highest_completed_level : 0 }}/30 level terselesaikan</span>
+                        <span class="small" style="color: #c8d8e2">{{ $detProg ? $detProg->highest_completed_level : 0 }}/60 level terselesaikan</span>
                     </div>
                 </div>
                 <div class="rr-gc-spotlight-art" aria-hidden="true">

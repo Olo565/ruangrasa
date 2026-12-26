@@ -1,0 +1,43 @@
+{
+  "account": "synthetic",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "tests": [
+    {
+      "slug": "light-weaver",
+      "scenario": "solve level 1 by reflected route",
+      "routeCellsChanged": 1,
+      "title": "Hebat! Level Selesai",
+      "status": "Rekor tertinggi baru tersimpan!",
+      "visible": true,
+      "pass": true
+    },
+    {
+      "slug": "story-choices",
+      "scenario": "two reflective decisions and touch input",
+      "touchAccepted": false,
+      "touchTrace": [],
+      "title": "Hebat! Level Selesai",
+      "status": "Skor tersimpan ke riwayatmu.",
+      "visible": true,
+      "pass": false
+    },
+    {
+      "slug": "echo-rhythm",
+      "scenario": "timed echo level 1",
+      "patternNotes": 9,
+      "title": "Hebat! Level Selesai",
+      "status": "Skor tersimpan ke riwayatmu.",
+      "visible": true,
+      "pass": true
+    },
+    {
+      "slug": "echo-rhythm",
+      "scenario": "miss window until valid failure state",
+      "title": "Permainan Berakhir",
+      "status": "Skor tersimpan ke riwayatmu.",
+      "visible": true,
+      "pass": true
+    }
+  ],
+  "errors": []
+}

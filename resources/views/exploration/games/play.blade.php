@@ -14,8 +14,10 @@
      data-game-instructions='@json($game['instructions'])'
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
      data-audio-module-url="{{ asset('js/game-audio.js') }}?v={{ filemtime(public_path('js/game-audio.js')) }}"
+     data-campaigns-module-url="{{ asset('js/minigames-batch5.js') }}?v={{ filemtime(public_path('js/minigames-batch5.js')) }}"
      data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
      data-max-level="{{ $maxLevel }}"
+     data-level-worlds='@json($game["worlds"] ?? [])'
      data-initial-difficulty="{{ $activeDifficulty }}"
      data-initial-level="{{ $initialLevel }}"
      data-highest-unlocked="{{ (int) $progress->highest_unlocked_level }}"
@@ -28,7 +30,7 @@
      data-save-url="{{ $saveUrl }}"
      data-audio-url="{{ $audioPrefUrl }}"
      data-audio-pref='@json(['muted' => (bool) $audioPref->muted, 'music_volume' => (int) $audioPref->music_volume, 'sfx_volume' => (int) $audioPref->sfx_volume])'
-     data-has-pause="1"
+     data-has-pause="{{ !empty($game['has_pause']) ? '1' : '0' }}"
      style="--gc: {{ $game['accent'] }}; --gs: {{ $game['soft'] }}">
 
     <div class="rr-game-topbar mb-3">
@@ -217,6 +219,7 @@
                         <button type="button" class="rr-game-icon-btn ms-auto" data-tutorial-close aria-label="Tutup panduan"><i class="bi bi-x-lg"></i></button>
                     </div>
                     <div class="rr-game-tutorial-demo" id="game-tutorial-demo" aria-label="Demo langkah bermain"><div class="rr-tutorial-demo-track" id="game-tutorial-track"></div><p class="small mb-0" id="game-tutorial-demo-caption" aria-live="polite"></p><button type="button" class="btn btn-soft btn-sm mt-2" id="game-tutorial-demo-next"><i class="bi bi-play-circle me-1"></i>Lihat langkah</button></div>
+                    <section class="rr-tutorial-practice" id="game-tutorial-practice" aria-label="Latihan langsung" hidden></section>
                     <ol class="rr-game-tutorial-steps">
                         @foreach ($game['instructions'] as $step)<li>{{ $step }}</li>@endforeach
                     </ol>

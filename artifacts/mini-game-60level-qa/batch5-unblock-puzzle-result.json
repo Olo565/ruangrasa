@@ -1,0 +1,200 @@
+{
+  "slug": "unblock-puzzle",
+  "checks": [
+    {
+      "type": "viewport",
+      "width": 320,
+      "scrollWidth": 320,
+      "height": 640,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 360,
+      "scrollWidth": 360,
+      "height": 640,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 393,
+      "scrollWidth": 393,
+      "height": 852,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 430,
+      "scrollWidth": 430,
+      "height": 932,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 768,
+      "scrollWidth": 753,
+      "height": 1024,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "height": 768,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "height": 768,
+      "pass": true
+    },
+    {
+      "type": "viewport",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "height": 1080,
+      "pass": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "mudah",
+      "selected": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sedang",
+      "selected": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "sulit",
+      "selected": true
+    },
+    {
+      "type": "difficulty",
+      "difficulty": "ahli",
+      "selected": true
+    },
+    {
+      "type": "level",
+      "level": 1,
+      "hud": "1/60",
+      "board": true,
+      "world": "Pelataran Kayu",
+      "boss": false,
+      "pass": true
+    },
+    {
+      "type": "level",
+      "level": 20,
+      "hud": "20/60",
+      "board": true,
+      "world": "Pelataran Kayu",
+      "boss": true,
+      "pass": true
+    },
+    {
+      "type": "level",
+      "level": 21,
+      "hud": "21/60",
+      "board": true,
+      "world": "Gudang Besi",
+      "boss": false,
+      "pass": true
+    },
+    {
+      "type": "level",
+      "level": 40,
+      "hud": "40/60",
+      "board": true,
+      "world": "Gudang Besi",
+      "boss": true,
+      "pass": true
+    },
+    {
+      "type": "level",
+      "level": 41,
+      "hud": "41/60",
+      "board": true,
+      "world": "Gerbang Menara",
+      "boss": false,
+      "pass": true
+    },
+    {
+      "type": "level",
+      "level": 60,
+      "hud": "60/60",
+      "board": true,
+      "world": "Gerbang Menara",
+      "boss": true,
+      "pass": true
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-tutorial-practice.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-map-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-gameplay-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-boss-60-1366.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-boss-60-393.png",
+    "C:\\laragon\\www\\ruangrasa\\artifacts\\mini-game-60level-qa\\batch5-unblock-puzzle-result-1366.png"
+  ],
+  "root": {
+    "max": 60,
+    "hasPause": "1",
+    "audioTheme": "unblock",
+    "worlds": [
+      "Pelataran Kayu",
+      "Gudang Besi",
+      "Gerbang Menara"
+    ],
+    "difficulty": [
+      "mudah",
+      "sedang",
+      "sulit",
+      "ahli"
+    ]
+  },
+  "tutorial": true,
+  "tutorialProgress": true,
+  "tutorialPracticeOpened": true,
+  "tutorialPractice": true,
+  "map": {
+    "open": true,
+    "count": 60,
+    "worlds": [
+      "Pelataran Kayu",
+      "Gudang Besi",
+      "Gerbang Menara"
+    ]
+  },
+  "mobileBoss": {
+    "width": 393,
+    "scrollWidth": 393,
+    "boardWidth": 301
+  },
+  "pause": {
+    "shown": true,
+    "title": "Permainan Dijeda"
+  },
+  "resume": true,
+  "audio": {
+    "manager": true,
+    "toggle": true,
+    "music": true,
+    "sfx": true
+  },
+  "restart": true,
+  "overlayResult": {
+    "shown": true,
+    "title": "Hebat! Level Selesai",
+    "save": "Rekor tertinggi baru tersimpan!"
+  },
+  "interaction": "unblock-won-saved",
+  "browserErrors": {
+    "exceptions": [],
+    "failedRequests": []
+  },
+  "passed": true
+}

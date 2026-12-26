@@ -41,6 +41,7 @@
     if (!active) { return; }
     try { active.destroy(); } catch (_) {}
     active = null;
+    window.RRGameAudio?.stopAll?.();
     window.RRGameAudio?.stopMusic();
   }
 
@@ -114,6 +115,8 @@
     try { completions = JSON.parse(root.dataset.completions || '{}') || {}; } catch (_) { completions = {}; }
     let bestMap = {};
     try { bestMap = JSON.parse(hudBest?.dataset.bestMap || '{}') || {}; } catch (_) { bestMap = {}; }
+    let levelWorlds = [];
+    try { levelWorlds = JSON.parse(root.dataset.levelWorlds || '[]') || []; } catch (_) { levelWorlds = []; }
 
     const ac = new AbortController();
     const sig = ac.signal;
@@ -188,6 +191,15 @@
       }
       levelGrid.innerHTML = '';
       for (let lv = 1; lv <= state.maxLevel; lv++) {
+        if (state.maxLevel === 60 && (lv === 1 || lv === 21 || lv === 41)) {
+          const world = Math.ceil(lv / 20);
+          const label = document.createElement('div');
+          label.className = 'rr-level-world-label rr-level-world-' + world;
+          const fallbackWorlds = state.slug === 'number-riddle' ? ['Kebun Pola', 'Observatorium Angka', 'Arsip Runtut'] : [];
+          const worldName = levelWorlds[world - 1] || fallbackWorlds[world - 1] || 'Dunia ' + world;
+          label.innerHTML = '<span>Dunia ' + world + '</span><strong>' + worldName + '</strong><small>Level ' + lv + '–' + (lv + 19) + '</small>';
+          levelGrid.appendChild(label);
+        }
         const unlocked = lv <= state.highestUnlocked;
         const comp = completions[String(lv)] || completions[lv] || null;
         const btn = document.createElement('button');
@@ -346,6 +358,7 @@
       state.running = false;
       state.paused = false;
       stopTimer();
+      window.RRGameAudio?.stopAll?.();
       window.RRGameAudio?.stopMusic();
       if (pauseBtn) { pauseBtn.disabled = true; }
 
@@ -573,6 +586,7 @@
       ac.abort();
       if (audioSaveTimer) { window.clearTimeout(audioSaveTimer); }
       cleanupGame();
+      window.RRGameAudio?.stopAll?.();
       window.RRGameAudio?.stopMusic();
     }
 
