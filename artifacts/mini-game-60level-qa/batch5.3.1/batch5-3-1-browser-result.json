@@ -1,0 +1,499 @@
+{
+  "generatedAt": "2026-12-26T07:32:00.625Z",
+  "echoRhythm": {
+    "checks": [
+      {
+        "w": 320,
+        "h": 640,
+        "viewportW": 320,
+        "pageScrollW": 320,
+        "noPageOverflow": true,
+        "stepsScrollW": 189,
+        "stepsClientW": 189,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 77.578125,
+            "h": 22.96875
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 82.90625,
+            "h": 22.96875
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 56.875,
+            "h": 22.96875
+          },
+          {
+            "text": "4. Hasil",
+            "w": 49.515625,
+            "h": 22.96875
+          }
+        ],
+        "pass": true
+      },
+      {
+        "w": 360,
+        "h": 640,
+        "viewportW": 360,
+        "pageScrollW": 360,
+        "noPageOverflow": true,
+        "stepsScrollW": 221,
+        "stepsClientW": 221,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 77.578125,
+            "h": 22.96875
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 82.90625,
+            "h": 22.96875
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 56.875,
+            "h": 22.96875
+          },
+          {
+            "text": "4. Hasil",
+            "w": 49.515625,
+            "h": 22.96875
+          }
+        ],
+        "pass": true
+      },
+      {
+        "w": 393,
+        "h": 852,
+        "viewportW": 393,
+        "pageScrollW": 393,
+        "noPageOverflow": true,
+        "stepsScrollW": 238,
+        "stepsClientW": 238,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 84.140625,
+            "h": 25.265625
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 89.8125,
+            "h": 25.265625
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 62.109375,
+            "h": 25.265625
+          },
+          {
+            "text": "4. Hasil",
+            "w": 54.28125,
+            "h": 25.265625
+          }
+        ],
+        "pass": true
+      },
+      {
+        "w": 430,
+        "h": 932,
+        "viewportW": 430,
+        "pageScrollW": 430,
+        "noPageOverflow": true,
+        "stepsScrollW": 275,
+        "stepsClientW": 275,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 84.140625,
+            "h": 25.265625
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 89.8125,
+            "h": 25.265625
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 62.109375,
+            "h": 25.265625
+          },
+          {
+            "text": "4. Hasil",
+            "w": 54.28125,
+            "h": 25.265625
+          }
+        ],
+        "pass": true
+      },
+      {
+        "w": 768,
+        "h": 1024,
+        "viewportW": 768,
+        "pageScrollW": 753,
+        "noPageOverflow": true,
+        "stepsScrollW": 353,
+        "stepsClientW": 353,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 84.140625,
+            "h": 25.265625
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 89.8125,
+            "h": 25.265625
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 62.109375,
+            "h": 25.265625
+          },
+          {
+            "text": "4. Hasil",
+            "w": 54.28125,
+            "h": 25.265625
+          }
+        ],
+        "pass": true
+      },
+      {
+        "w": 1366,
+        "h": 900,
+        "viewportW": 1366,
+        "pageScrollW": 1351,
+        "noPageOverflow": true,
+        "stepsScrollW": 353,
+        "stepsClientW": 353,
+        "noStepsScrollbar": true,
+        "stepsOverflowCss": "visible",
+        "coreText": "Menunggu",
+        "centerDeltaX": 0,
+        "centerDeltaY": 0.01,
+        "centered": true,
+        "ringLocked": true,
+        "stepPills": [
+          {
+            "text": "1. Dengarkan",
+            "w": 84.140625,
+            "h": 25.265625
+          },
+          {
+            "text": "2. Mulai Ketuk",
+            "w": 89.8125,
+            "h": 25.265625
+          },
+          {
+            "text": "3. Ulangi",
+            "w": 62.109375,
+            "h": 25.265625
+          },
+          {
+            "text": "4. Hasil",
+            "w": 54.28125,
+            "h": 25.265625
+          }
+        ],
+        "pass": true
+      }
+    ],
+    "echoStage3Active": true,
+    "passed": true
+  },
+  "wildlifeRescue": {
+    "checks": [
+      {
+        "w": 320,
+        "h": 640,
+        "viewportW": 320,
+        "pageScrollW": 320,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 7,
+            "r": 49,
+            "w": 42
+          },
+          {
+            "label": "Satwa",
+            "l": 53,
+            "r": 109,
+            "w": 56
+          },
+          {
+            "label": "Wadah",
+            "l": 112,
+            "r": 150,
+            "w": 38
+          },
+          {
+            "label": "Petugas",
+            "l": 154,
+            "r": 198,
+            "w": 44
+          }
+        ],
+        "vpWidth": 205,
+        "pass": true
+      },
+      {
+        "w": 360,
+        "h": 640,
+        "viewportW": 360,
+        "pageScrollW": 360,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 7,
+            "r": 49,
+            "w": 42
+          },
+          {
+            "label": "Satwa",
+            "l": 63,
+            "r": 119,
+            "w": 56
+          },
+          {
+            "label": "Wadah",
+            "l": 132,
+            "r": 170,
+            "w": 38
+          },
+          {
+            "label": "Petugas",
+            "l": 173,
+            "r": 217,
+            "w": 44
+          }
+        ],
+        "vpWidth": 224,
+        "pass": true
+      },
+      {
+        "w": 393,
+        "h": 852,
+        "viewportW": 393,
+        "pageScrollW": 393,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 9,
+            "r": 55,
+            "w": 46
+          },
+          {
+            "label": "Satwa",
+            "l": 62,
+            "r": 128,
+            "w": 66
+          },
+          {
+            "label": "Wadah",
+            "l": 135,
+            "r": 177,
+            "w": 42
+          },
+          {
+            "label": "Petugas",
+            "l": 182,
+            "r": 232,
+            "w": 50
+          }
+        ],
+        "vpWidth": 241,
+        "pass": true
+      },
+      {
+        "w": 430,
+        "h": 932,
+        "viewportW": 430,
+        "pageScrollW": 430,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 9,
+            "r": 55,
+            "w": 46
+          },
+          {
+            "label": "Satwa",
+            "l": 81,
+            "r": 147,
+            "w": 66
+          },
+          {
+            "label": "Wadah",
+            "l": 172,
+            "r": 214,
+            "w": 42
+          },
+          {
+            "label": "Petugas",
+            "l": 219,
+            "r": 269,
+            "w": 50
+          }
+        ],
+        "vpWidth": 278,
+        "pass": true
+      },
+      {
+        "w": 768,
+        "h": 1024,
+        "viewportW": 768,
+        "pageScrollW": 753,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 14,
+            "r": 67,
+            "w": 53
+          },
+          {
+            "label": "Satwa",
+            "l": 183,
+            "r": 271,
+            "w": 88
+          },
+          {
+            "label": "Wadah",
+            "l": 387,
+            "r": 441,
+            "w": 54
+          },
+          {
+            "label": "Petugas",
+            "l": 450,
+            "r": 518,
+            "w": 68
+          }
+        ],
+        "vpWidth": 532,
+        "pass": true
+      },
+      {
+        "w": 1366,
+        "h": 900,
+        "viewportW": 1366,
+        "pageScrollW": 1351,
+        "noPageOverflow": true,
+        "itemCount": 4,
+        "allInside": true,
+        "overlaps": [],
+        "hasDuplicateCarrierInBg": false,
+        "boxes": [
+          {
+            "label": "Relawan",
+            "l": 14,
+            "r": 67,
+            "w": 53
+          },
+          {
+            "label": "Satwa",
+            "l": 228,
+            "r": 316,
+            "w": 88
+          },
+          {
+            "label": "Wadah",
+            "l": 477,
+            "r": 531,
+            "w": 54
+          },
+          {
+            "label": "Petugas",
+            "l": 540,
+            "r": 608,
+            "w": 68
+          }
+        ],
+        "vpWidth": 622,
+        "pass": true
+      }
+    ],
+    "passed": true
+  },
+  "regressionSmoke": [
+    {
+      "slug": "minesweeper",
+      "ok": true
+    },
+    {
+      "slug": "balance-bridge",
+      "ok": true
+    },
+    {
+      "slug": "market-maker",
+      "ok": true
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

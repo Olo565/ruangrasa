@@ -644,6 +644,7 @@
     'breath-orbit', 'treasure-map', 'logic-lock', 'wildlife-rescue', 'market-maker',
   ]);
   const art = window.RRGameArt || null;
+  const sim = window.RRGameSim || null;
   function attachSceneBackdrop(world) {
     if (!boardEl || !art?.sceneBackdrop) return;
     const old = boardEl.querySelector(':scope > .rr-art-backdrop');
@@ -1449,6 +1450,7 @@
       state.cleanupFn = null;
     }
     state.pauseHandler = null;
+    document.getElementById('game-viewport')?.classList.remove('is-paused');
     stopTimer();
     if (extraControlsEl) { extraControlsEl.innerHTML = ''; }
     if (boardEl) { boardEl.innerHTML = ''; }
@@ -1574,6 +1576,7 @@
   function togglePause() {
     if (!hasPause || !state.running || state.finished) { return; }
     state.paused = !state.paused;
+    document.getElementById('game-viewport')?.classList.toggle('is-paused', state.paused);
     if (typeof state.pauseHandler === 'function') {
       state.pauseHandler(state.paused);
     }
@@ -2498,8 +2501,9 @@
       : 'Dunia ' + challenge.worldName + ' · ' + challenge.rule));
 
     const gridEl = document.createElement('div');
-    gridEl.className = 'ms-grid rr-mines-world-' + challenge.world;
-    gridEl.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    gridEl.className = 'ms-grid rr-mines-world-' + challenge.world + ' ms-size-' + N;
+    gridEl.style.gridTemplateColumns = 'repeat(' + N + ', minmax(0, 1fr))';
+    gridEl.style.gridTemplateRows = 'repeat(' + N + ', minmax(0, 1fr))';
     boardEl.appendChild(gridEl);
 
     const flagBtn = addControlButton('Mode: Buka', 'bi-flag', function () {
@@ -2888,14 +2892,18 @@
     svg.setAttribute('viewBox', '0 0 ' + (N * 100) + ' ' + (N * 100));
     const gridEl = document.createElement('div');
     gridEl.className = 'fc-grid';
-    gridEl.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    gridEl.style.gridTemplateColumns = 'repeat(' + N + ', minmax(0, 1fr))';
+    gridEl.style.gridTemplateRows = 'repeat(' + N + ', minmax(0, 1fr))';
     wrap.appendChild(gridEl);
     wrap.appendChild(svg);
     const emptyBadge = document.createElement('div');
     emptyBadge.className = 'rr-fc-empty-badge';
+    const objectiveText = lv.fullCoverage
+      ? 'Wajib isi penuh: hubungkan ' + lv.pairCount + ' pasangan dan seluruh ' + (N * N) + ' sel'
+      : 'Hubungkan ' + lv.pairCount + ' pasangan tanpa silang (sel kosong opsional di dunia ini)';
     boardEl.appendChild(createLevelWorldBanner(state.level, lv.boss
-      ? 'Tantangan puncak · seluruh papan wajib penuh tanpa sel kosong'
-      : 'Hubungkan ' + lv.pairCount + ' pasangan dan isi seluruh ' + (N * N) + ' sel'));
+      ? 'Tantangan puncak · ' + lv.pairCount + ' pasangan · seluruh papan wajib penuh'
+      : objectiveText));
     boardEl.appendChild(emptyBadge);
     boardEl.appendChild(wrap);
 
@@ -2940,6 +2948,11 @@
 
       const occ = occupant(r, c);
       if (occ !== null && occ !== activeColorIdx) {
+        wrap.classList.remove('is-shake');
+        void wrap.offsetWidth;
+        wrap.classList.add('is-shake');
+        sfx('error');
+        setStatus('Jalur tidak boleh menabrak warna lain! Putar lewat petak kosong atau tekan Reset Jalur.');
         if (!collisionPenaltyApplied) {
           collisionPenaltyApplied = true;
           loseLife('Jalur bertabrakan dengan warna lain');
@@ -2948,6 +2961,8 @@
       }
       path.push([r, c]);
       if (isConnected(activeColorIdx)) {
+        sfx('score');
+        art?.burst?.(wrap, 'sparkle', 6);
         activeColorIdx = null;
         drawing = false;
       }
@@ -2964,18 +2979,35 @@
       const usedCells = new Set();
       Object.values(paths).forEach((path) => path.forEach(([pr, pc]) => usedCells.add(pr + ',' + pc)));
       const emptyLeft = Math.max(0, N * N - usedCells.size);
-      emptyBadge.textContent = 'Terhubung ' + done + '/' + lv.pairs.length + ' · Sel kosong: ' + emptyLeft;
-      emptyBadge.classList.toggle('is-complete', emptyLeft === 0 && done === lv.pairs.length);
-      if (done === lv.pairs.length && emptyLeft > 0) {
-        setStatus('Semua pasangan terhubung, tetapi masih ada ' + emptyLeft + ' sel kosong. Perpanjang jalur untuk memenuhi papan!');
+      const isWin = lv.fullCoverage
+        ? (done === lv.pairs.length && emptyLeft === 0)
+        : (done === lv.pairs.length);
+      if (lv.fullCoverage) {
+        emptyBadge.textContent = 'Terhubung ' + done + '/' + lv.pairs.length + ' · Wajib penuh, sel kosong: ' + emptyLeft;
+      } else {
+        emptyBadge.textContent = 'Terhubung ' + done + '/' + lv.pairs.length + ' · Mode sambung (sel sisa: ' + emptyLeft + ' opsional)';
+      }
+      emptyBadge.classList.toggle('is-complete', isWin);
+      if (lv.fullCoverage && done === lv.pairs.length && emptyLeft > 0) {
+        setStatus('Semua pasangan terhubung, tetapi mode papan penuh masih menyisakan ' + emptyLeft + ' sel kosong. Perpanjang jalur untuk memenuhi papan!');
         sfx('hint');
         return;
       }
-      if (done === lv.pairs.length && emptyLeft === 0) {
-        state.score += Math.max(0, 400 - state.seconds * 2);
+      if (isWin) {
+        const bonusFull = (!lv.fullCoverage && emptyLeft === 0) ? 150 : 0;
+        state.score += Math.max(0, 400 - state.seconds * 2) + bonusFull;
         art?.burst?.(wrap, 'clear', 10);
         sfx('clear');
-        finishGame('won', { message: 'Sempurna! Semua pasangan terhubung dan 100% sel papan terisi tanpa silang!' });
+        const msg = lv.fullCoverage
+          ? 'Sempurna! Semua pasangan terhubung dan 100% sel papan terisi tanpa silang!'
+          : (emptyLeft === 0
+            ? 'Luar biasa! Semua pasangan terhubung dan seluruh papan terisi penuh (+150 bonus)!'
+            : 'Berhasil! Semua ' + lv.pairs.length + ' pasangan warna terhubung rapi tanpa saling silang.');
+        finishGame('won', { message: msg });
+      } else if (done > 0 && done < lv.pairs.length) {
+        setStatus(lv.fullCoverage
+          ? 'Bagus! ' + done + '/' + lv.pairs.length + ' pasangan terhubung · sisa ' + emptyLeft + ' sel wajib terisi.'
+          : 'Bagus! ' + done + '/' + lv.pairs.length + ' pasangan terhubung · lanjutkan pasangan berikutnya.');
       }
     }
 
@@ -3016,7 +3048,9 @@
         poly.setAttribute('stroke-width', '28');
         poly.setAttribute('stroke-linecap', 'round');
         poly.setAttribute('stroke-linejoin', 'round');
-        poly.setAttribute('opacity', '0.88');
+        poly.setAttribute('opacity', isConnected(idx) ? '0.96' : '0.84');
+        if (isConnected(idx)) poly.setAttribute('class', 'fc-path is-connected');
+        else poly.setAttribute('class', 'fc-path');
         svg.appendChild(poly);
       });
     }
@@ -3065,7 +3099,9 @@
 
     render();
     checkWin();
-    setStatus('Seret dari titik warna ke pasangannya hingga seluruh ' + (N * N) + ' sel terisi.');
+    setStatus(lv.fullCoverage
+      ? 'Seret dari titik warna ke pasangannya hingga seluruh ' + (N * N) + ' sel terisi tanpa silang.'
+      : 'Seret dari titik warna ke pasangannya hingga semua ' + lv.pairCount + ' pasangan terhubung tanpa silang.');
     return function () { window.removeEventListener('pointerup', stopDrawing); };
   }
 
@@ -3074,31 +3110,43 @@
      ========================================================================= */
   function initUnblockPuzzle() {
     const cfg = batch5Config('unblock-puzzle', state.level, state.difficulty);
+    const theme = sim?.getUnblockTheme ? sim.getUnblockTheme(cfg.world) : { key: ['wood', 'metal', 'crystal'][cfg.world - 1] || 'wood', name: cfg.worldName, matLabel: 'Balok', gateLabel: 'Gerbang' };
     if (hudExtraLabel) { hudExtraLabel.textContent = 'Gerakan'; }
     const N = cfg.size;
     let blocks = cfg.blocks.map((b) => ({ ...b }));
     const initialBlocks = cfg.blocks.map((b) => ({ ...b }));
     const history = [];
     let hintBlockId = null;
+    let bumpId = null;
     const ac = new AbortController(), sig = ac.signal;
 
     const stage = document.createElement('div');
-    stage.className = 'rr-ub-stage rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
+    stage.className = 'rr-ub-stage rr-b5-world-' + cfg.world + ' ub-theme-' + theme.key + (cfg.boss ? ' is-boss' : '');
     const mission = document.createElement('div');
     mission.className = 'rr-b5-mission';
     const wrap = document.createElement('div');
-    wrap.className = 'ub-board-wrap';
-    wrap.innerHTML = '<div class="ub-exit-gate" aria-hidden="true"><i class="bi bi-chevron-right"></i></div><div class="ub-inner"></div>';
+    wrap.className = 'ub-board-wrap ub-theme-' + theme.key;
+    wrap.innerHTML = '<div class="ub-exit-gate" aria-label="' + theme.gateLabel + '"><i class="bi bi-chevron-right"></i></div><div class="ub-inner"></div>';
     const inner = wrap.querySelector('.ub-inner');
     stage.append(mission, wrap);
     boardEl.replaceChildren(
-      createLevelWorldBanner(state.level, cfg.boss ? 'Boss · target ' + cfg.moveLimit + ' langkah' : cfg.rule),
+      createLevelWorldBanner(state.level, cfg.boss ? 'Boss · ' + theme.matLabel + ' · target ' + cfg.moveLimit + ' langkah' : theme.matLabel + ' · ' + cfg.rule),
       stage
     );
 
     const canSlide = (b, nr, nc) => window.RRBatch5.ubCanSlide(blocks, b, nr, nc, N);
+    const isExitPathClear = () => {
+      const target = blocks.find((x) => x.target);
+      if (!target) return false;
+      for (let c = target.c + target.len; c < N; c++) {
+        if (blocks.some((b) => b.id !== target.id && (b.dir === 'h' ? (b.r === target.r && c >= b.c && c < b.c + b.len) : (b.c === c && target.r >= b.r && target.r < b.r + b.len)))) return false;
+      }
+      return true;
+    };
     function updateMission() {
-      mission.innerHTML = '<span>Sisa gerak: <strong>' + Math.max(0, cfg.moveLimit - state.moves) + '/' + cfg.moveLimit + '</strong></span><span>Min. jalur: <strong>' + cfg.minMoves + '</strong>' + (cfg.fixedCount ? ' · Pilar: ' + cfg.fixedCount : '') + '</span>';
+      const open = isExitPathClear();
+      wrap.classList.toggle('is-exit-open', open);
+      mission.innerHTML = '<span>Sisa gerak: <strong>' + Math.max(0, cfg.moveLimit - state.moves) + '/' + cfg.moveLimit + '</strong></span><span>Min. jalur: <strong>' + cfg.minMoves + '</strong>' + (cfg.fixedCount ? ' · Pilar: ' + cfg.fixedCount : '') + (open ? ' · <em class="ub-open-tag">Jalur terbuka!</em>' : '') + '</span>';
     }
     function moveBlock(b, delta) {
       if (!state.running || state.paused || state.finished || b.fixed) return;
@@ -3111,14 +3159,20 @@
         if (canSlide(b, nr, nc)) { b.r = nr; b.c = nc; moved = true; }
         else break;
       }
-      if (!moved) { sfx('error'); setStatus('Balok terhalang di arah itu.'); return; }
+      if (!moved) {
+        bumpId = b.id; render();
+        window.setTimeout(() => { if (bumpId === b.id) { bumpId = null; render(); } }, 240);
+        sfx('error'); setStatus('Balok terhalang di arah itu.'); return;
+      }
       history.push(snap);
       state.moves++; sfx('move');
       updateHud(); updateMission(); render();
       const target = blocks.find((x) => x.target);
       if (target && target.c + target.len === N) {
+        art?.burst?.(wrap, 'clear', 10);
+        sfx('unlock');
         state.score = Math.max(200, 1400 - state.moves * 25 - state.seconds * 2);
-        finishGame('won', { message: 'Gerbang terbuka! Balok hijau keluar dalam ' + state.moves + ' gerakan.' });
+        finishGame('won', { message: theme.gateLabel + ' terbuka! Balok utama keluar dalam ' + state.moves + ' gerakan.' });
       } else if (state.moves >= cfg.moveLimit) {
         finishGame('lost', { message: 'Batas ' + cfg.moveLimit + ' gerakan tercapai. Gunakan Undo atau Reset untuk mencoba jalur lebih ringkas.' });
       }
@@ -3126,18 +3180,20 @@
     function render() {
       inner.replaceChildren();
       const pct = 100 / N;
-      blocks.forEach((b) => {
+      blocks.forEach((b, idx) => {
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = 'ub-block' + (b.target ? ' is-target' : '') + (b.fixed ? ' is-fixed' : '') + (b.id === hintBlockId ? ' is-hint' : '');
-        el.style.backgroundColor = b.color;
+        el.className = 'ub-block ub-mat-' + theme.key + ' ub-var-' + (idx % 4) + (b.target ? ' is-target' : '') + (b.fixed ? ' is-fixed' : '') + (b.id === hintBlockId ? ' is-hint' : '') + (b.id === bumpId ? ' is-shake' : '') + ' is-' + b.dir;
+        if (!b.target && !b.fixed) el.style.backgroundColor = b.color;
         el.style.left = (b.c * pct + 0.6) + '%';
         el.style.top = (b.r * pct + 0.6) + '%';
         el.style.width = ((b.dir === 'h' ? b.len : 1) * pct - 1.2) + '%';
         el.style.height = ((b.dir === 'v' ? b.len : 1) * pct - 1.2) + '%';
-        el.innerHTML = b.target ? '<i class="bi bi-arrow-right-circle-fill"></i>' : (b.fixed ? '<i class="bi bi-lock-fill"></i>' : '');
+        el.innerHTML = b.target
+          ? '<span class="ub-hero-mark"><i class="bi bi-arrow-right-circle-fill"></i></span>'
+          : (b.fixed ? '<i class="bi bi-lock-fill"></i>' : '<span class="ub-grain" aria-hidden="true">' + (b.dir === 'h' ? '↔' : '↕') + '</span>');
         el.disabled = Boolean(b.fixed);
-        el.setAttribute('aria-label', b.target ? 'Balok utama hijau' : (b.fixed ? 'Pilar batu tetap' : 'Balok ' + (b.dir === 'h' ? 'mendatar' : 'tegak')));
+        el.setAttribute('aria-label', b.target ? 'Balok utama menuju gerbang' : (b.fixed ? 'Pilar batu tetap' : 'Balok ' + theme.matLabel + ' ' + (b.dir === 'h' ? 'mendatar' : 'tegak')));
         if (!b.fixed) {
           let sx = 0, sy = 0, active = false;
           el.addEventListener('pointerdown', (e) => { if (state.paused) return; sx = e.clientX; sy = e.clientY; active = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} }, { signal: sig });
@@ -3551,9 +3607,13 @@
     function isHazardCell(x, y) {
       return hazardActive() && y === cfg.hazardRow && x >= 5 && x <= 10;
     }
+    const snakeSim = window.RRGameSim || null;
+    const species = snakeSim?.getSnakeSpecies ? snakeSim.getSnakeSpecies(state.level, state.difficulty, cfg.world) : { id: 'hutan', name: 'Ular Hutan' };
+    let hitFlash = 0;
+
     function updateMission() {
       const feature = cfg.wrapHorizontal ? (cfg.movingHazard ? ' · Portal + Gerbang' : ' · Portal tepi') : '';
-      mission.innerHTML = '<span>Buah <strong>' + collected + '/' + cfg.targetFoods + '</strong>' + feature + '</span><span>Kecepatan: <strong>' + Math.round(1000 / cfg.speedMs) + ' tick/dtk</strong></span>';
+      mission.innerHTML = '<span><strong>' + species.name + '</strong> · Buah <strong>' + collected + '/' + cfg.targetFoods + '</strong>' + feature + '</span><span>Kecepatan: <strong>' + Math.round(1000 / cfg.speedMs) + ' tick/dtk</strong></span>';
     }
     function spawnFood() {
       for (let attempt = 0; attempt < 250; attempt++) {
@@ -3576,68 +3636,34 @@
     }
 
     function draw() {
+      if (snakeSim?.drawSnakeArena) {
+        snakeSim.drawSnakeArena(ctx, {
+          baseSize, N, cell, cfg, species, snake, obstacles, food, isBonus, dir, tickCount,
+          hazardActive: hazardActive(), hazardWarning: hazardWarning(), hitFlash: hitFlash > 0,
+        });
+        return;
+      }
       const bg = cfg.world === 1 ? '#223326' : (cfg.world === 2 ? '#1e3236' : '#252936');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, baseSize, baseSize);
-      // Soft checkerboard + environmental world details (grass tufts / water ripples / night motes)
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if ((r + c) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(c * cell, r * cell, cell, cell); }
-        if ((r * 7 + c * 11) % 19 === 0) {
-          ctx.fillStyle = cfg.world === 1 ? 'rgba(138,184,122,0.16)' : (cfg.world === 2 ? 'rgba(130,212,198,0.14)' : 'rgba(242,216,138,0.22)');
-          ctx.beginPath(); ctx.arc(c * cell + cell * 0.5, r * cell + cell * 0.5, cfg.world === 3 ? 2 : 3.5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      // World 2/3 horizontal wrap portal markings
-      if (cfg.wrapHorizontal) {
-        ctx.fillStyle = 'rgba(130, 212, 198, 0.35)';
-        ctx.fillRect(0, 0, 3, baseSize);
-        ctx.fillRect(baseSize - 3, 0, 3, baseSize);
-      }
-      // World 3 moving gate hazard with clear warning telegraph
-      if (cfg.movingHazard && (hazardActive() || hazardWarning())) {
-        ctx.fillStyle = hazardActive() ? 'rgba(224, 130, 92, 0.85)' : 'rgba(224, 178, 92, 0.35)';
-        ctx.beginPath();
-        ctx.roundRect(5 * cell + 2, cfg.hazardRow * cell + 3, 6 * cell - 4, cell - 6, 6);
-        ctx.fill();
-      }
-      // Mossy stone obstacles with shadow
       obstacles.forEach((rock) => {
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.beginPath(); ctx.roundRect(rock.x * cell + 3, rock.y * cell + 4, cell - 4, cell - 4, 4); ctx.fill();
         ctx.fillStyle = '#9a8068';
         ctx.beginPath(); ctx.roundRect(rock.x * cell + 2, rock.y * cell + 2, cell - 4, cell - 4, 4); ctx.fill();
-        ctx.fillStyle = '#73916e';
-        ctx.beginPath(); ctx.arc(rock.x * cell + cell * 0.35, rock.y * cell + cell * 0.32, cell * 0.16, 0, Math.PI * 2); ctx.fill();
       });
-      // Fruit with leaf and glossy highlight
       const fx = food.x * cell + cell / 2, fy = food.y * cell + cell / 2;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(fx, fy + cell * 0.3, cell * 0.3, cell * 0.12, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = isBonus ? '#f2c94c' : '#e09a43';
       ctx.beginPath(); ctx.arc(fx, fy, cell * (isBonus ? 0.4 : 0.34), 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff3c4';
-      ctx.beginPath(); ctx.arc(fx - cell * 0.1, fy - cell * 0.12, cell * 0.09, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#7db073';
-      ctx.beginPath(); ctx.ellipse(fx + cell * 0.08, fy - cell * 0.34, cell * 0.14, cell * 0.08, -0.5, 0, Math.PI * 2); ctx.fill();
-      // Segmented snake with eyes on head
       snake.forEach((seg, i) => {
         ctx.fillStyle = i === 0 ? '#dcecd3' : (i % 2 ? '#8ca684' : '#73916b');
         ctx.beginPath();
         ctx.roundRect(seg.x * cell + 1.5, seg.y * cell + 1.5, cell - 3, cell - 3, i === 0 ? 6 : 5);
         ctx.fill();
-        if (i === 0) {
-          ctx.fillStyle = '#1f2e22';
-          const ex = seg.x * cell + cell / 2 + dir.x * cell * 0.16;
-          const ey = seg.y * cell + cell / 2 + dir.y * cell * 0.16;
-          const px = -dir.y * cell * 0.15, py = dir.x * cell * 0.15;
-          ctx.beginPath(); ctx.arc(ex + px, ey + py, 1.9, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(ex - px, ey - py, 1.9, 0, Math.PI * 2); ctx.fill();
-        }
       });
     }
 
     function tick() {
       if (!state.running || state.paused || state.finished) return;
       tickCount++;
+      if (hitFlash > 0) hitFlash--;
       if (dirQueue.length) dir = dirQueue.shift();
       let nx = snake[0].x + dir.x, ny = snake[0].y + dir.y;
       if (cfg.wrapHorizontal) {
@@ -3649,8 +3675,9 @@
           snake.some((s) => s.x === head.x && s.y === head.y) ||
           obstacles.some((rock) => rock.x === head.x && rock.y === head.y) ||
           isHazardCell(head.x, head.y)) {
+        hitFlash = 2;
         sfx('error');
-        if (!loseLife('Ular menabrak dinding, batu, atau tubuh sendiri')) { window.clearInterval(intervalId); return; }
+        if (!loseLife('Ular menabrak dinding, batu, atau tubuh sendiri')) { draw(); window.clearInterval(intervalId); return; }
         snake = cfg.startSnake.map((s) => ({ ...s })); dir = { x: 1, y: 0 }; dirQueue = [];
         spawnFood(); draw(); return;
       }
@@ -3969,12 +3996,72 @@
       state.maxLives = cfg.lives; state.lives = cfg.lives; updateHud();
       const stage = document.createElement('div');
       stage.className = 'rr-pp-stage rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
+      const worldColors = [
+        ['#d9822b', '#4d8a5e', '#3e7ca6', '#9b5a78', '#c49b2d', '#5c6b73'],
+        ['#2f8a88', '#8d62a8', '#d67452', '#4c72a8', '#5b9459', '#c29234'],
+        ['#5bc0be', '#e09f3e', '#9b72cf', '#69b578', '#e26d5c', '#5b85c2'],
+      ][cfg.world - 1];
       const badge = document.createElement('div'); badge.className = 'rr-b5-mission';
       badge.innerHTML = '<span>' + (cfg.reverse ? 'Arah: <strong>TERBALIK</strong>' : 'Arah: <strong>MAJU</strong>') + '</span><span>Panjang: <strong>' + cfg.pattern.length + '</strong>' + (cfg.distractorCount ? ' · Abaikan kilat merah!' : '') + '</span>';
-      const display = document.createElement('strong'); display.className = 'rr-sequence-display'; display.setAttribute('aria-live', 'polite'); display.textContent = '·';
+      const display = document.createElement('div');
+      display.className = 'rr-sequence-display is-idle';
+      display.setAttribute('aria-live', 'polite');
+      display.dataset.phase = 'ready';
+      display.innerHTML = '<span class="rr-pp-ready-label">Siap mengamati</span>';
+      const slotTrack = document.createElement('div');
+      slotTrack.className = 'rr-pp-slots';
+      slotTrack.setAttribute('aria-label', 'Progres urutan simbol');
       const padGrid = document.createElement('div'); padGrid.className = 'rr-pp-pads';
       const ctrlRow = document.createElement('div'); ctrlRow.className = 'd-flex justify-content-center gap-2 w-100';
-      let pos = 0, input = [], accept = false, replays = cfg.replays;
+      let pos = 0, input = [], accept = false, replays = cfg.replays, realShown = 0, playbackToken = 0;
+
+      const renderSlots = (activePlayIdx, wrongSlotIdx) => {
+        slotTrack.replaceChildren();
+        for (let i = 0; i < cfg.expected.length; i++) {
+          const s = document.createElement('span');
+          s.className = 'rr-pp-slot';
+          if (i < input.length) {
+            s.classList.add('is-filled');
+            s.textContent = cfg.symbols[input[i]];
+            s.style.setProperty('--pp-c', worldColors[input[i]]);
+          } else if (activePlayIdx === i) {
+            s.classList.add('is-showing');
+          } else if (wrongSlotIdx === i) {
+            s.classList.add('is-wrong');
+          } else if (accept && i === input.length) {
+            s.classList.add('is-next');
+          }
+          s.setAttribute('aria-label', 'Slot ' + (i + 1));
+          slotTrack.append(s);
+        }
+      };
+
+      const renderSymbolStage = (symIdx, isDistractor, labelText) => {
+        display.classList.remove('is-idle', 'is-gap', 'is-text', 'is-distractor');
+        if (labelText) {
+          display.classList.add('is-text');
+          display.textContent = labelText;
+          display.style.removeProperty('--pp-c');
+          return;
+        }
+        if (symIdx === null) {
+          // Clean empty breathing frame between symbols — no misleading dot placeholder!
+          display.classList.add('is-gap');
+          display.innerHTML = '';
+          display.style.removeProperty('--pp-c');
+          return;
+        }
+        display.style.setProperty('--pp-c', isDistractor ? '#c94c42' : worldColors[symIdx]);
+        if (isDistractor) display.classList.add('is-distractor');
+        const glyph = document.createElement('span');
+        glyph.className = 'rr-pp-glyph';
+        glyph.textContent = cfg.symbols[symIdx];
+        const tag = document.createElement('small');
+        tag.className = 'rr-pp-glyph-tag';
+        tag.textContent = isDistractor ? 'Abaikan' : ('#' + realShown);
+        display.replaceChildren(glyph, tag);
+      };
+
       const playTone = (idx) => {
         const audioCtx = window.RRGameAudio;
         audioCtx?.sfx?.(idx % 2 === 0 ? 'click' : 'move');
@@ -3982,23 +4069,35 @@
       const padButtons = cfg.symbols.map((sym, idx) => {
         const b = makeButton(sym, () => {
           if (!accept || state.paused || state.finished) return;
-          b.classList.add('is-hit'); later(() => b.classList.remove('is-hit'), 160);
+          b.classList.add('is-hit'); later(() => b.classList.remove('is-hit'), 180);
           playTone(idx);
           state.moves++;
           if (idx !== cfg.expected[input.length]) {
+            const badIdx = input.length;
+            renderSlots(-1, badIdx);
+            stage.classList.remove('is-shake'); void stage.offsetWidth; stage.classList.add('is-shake');
             input = []; updateHud();
-            if (!loseLife('Urutan lentera belum cocok')) { accept = false; return; }
-            setStatus('Urutan meleset. Tekan Lihat ulang atau ulangi dari awal.');
+            sfx('error');
+            if (!loseLife('Urutan lentera belum cocok')) { accept = false; padButtons.forEach((p) => { p.disabled = true; }); return; }
+            setStatus('Simbol ' + sym + ' belum cocok pada posisi ' + (badIdx + 1) + '. Ulangi dari langkah 1 atau tekan Lihat ulang.');
+            later(() => { if (accept) renderSlots(-1, -1); }, 380);
             return;
           }
           input.push(idx); updateHud();
-          setStatus('Langkah ' + input.length + '/' + cfg.expected.length + ' tepat.');
+          renderSlots(-1, -1);
+          setStatus('Langkah ' + input.length + '/' + cfg.expected.length + ' tepat (' + sym + ').');
           if (input.length === cfg.expected.length) {
             accept = false;
+            padButtons.forEach((p) => { p.disabled = true; });
+            art?.burst?.(stage, 'clear', 10);
+            sfx('clear');
             win('Pola ' + cfg.worldName + (cfg.reverse ? ' (terbalik)' : '') + ' berhasil diingat!', cfg.pattern.length * 45 + (cfg.boss ? 80 : 0));
           }
         });
         b.className = 'rr-pp-pad'; b.dataset.sym = String(idx);
+        b.style.setProperty('--pp-c', worldColors[idx]);
+        b.disabled = true;
+        b.setAttribute('aria-label', 'Simbol ' + sym);
         padGrid.append(b);
         return b;
       });
@@ -4006,31 +4105,45 @@
         if (state.paused || state.finished || replays <= 0) return;
         replays--; replayBtn.textContent = 'Lihat ulang (' + replays + ')';
         replayBtn.disabled = replays <= 0;
-        accept = false; pos = 0; input = []; display.classList.remove('is-text'); show();
+        playbackToken++;
+        accept = false; pos = 0; realShown = 0; input = [];
+        display.dataset.phase = 'show';
+        renderSlots(-1, -1);
+        show(playbackToken);
       });
       replayBtn.disabled = replays <= 0;
       ctrlRow.append(replayBtn);
-      stage.append(badge, display, padGrid, ctrlRow);
+      stage.append(badge, display, slotTrack, padGrid, ctrlRow);
       box.replaceChildren(createLevelWorldBanner(state.level, cfg.boss ? 'Boss · panjang ' + cfg.pattern.length : cfg.rule), stage);
-      prompt.textContent = 'PATTERN PULSE · ' + cfg.worldName + '. ' + (cfg.reverse ? 'Ulangi urutan simbol dari BELAKANG ke depan.' : 'Amati lalu ulangi urutan simbol.');
-      const show = () => {
-        if (!state.running || state.paused || state.finished) return;
+      prompt.textContent = 'PATTERN PULSE · ' + cfg.worldName + '. ' + (cfg.reverse ? 'Amati seluruh simbol, lalu ulangi dari BELAKANG ke depan.' : 'Amati setiap simbol secara utuh, lalu ulangi urutannya.');
+      const show = (token) => {
+        if (token !== playbackToken || !state.running || state.paused || state.finished) return;
         padButtons.forEach((b) => { b.disabled = true; });
         if (pos < cfg.displaySequence.length) {
           const item = cfg.displaySequence[pos++];
-          display.classList.remove('is-text');
-          display.textContent = cfg.symbols[item.symIdx];
-          display.classList.toggle('is-distractor', item.isDistractor);
+          if (!item.isDistractor) realShown++;
+          display.dataset.phase = item.isDistractor ? 'distractor' : 'show';
+          renderSymbolStage(item.symIdx, item.isDistractor, null);
+          renderSlots(item.isDistractor ? -1 : realShown - 1, -1);
           if (!item.isDistractor) playTone(item.symIdx);
           later(() => {
-            display.textContent = '·'; display.classList.remove('is-distractor');
-            later(show, cfg.gapMs);
+            if (token !== playbackToken) return;
+            display.dataset.phase = 'gap';
+            renderSymbolStage(null, false, null);
+            renderSlots(-1, -1);
+            later(() => show(token), cfg.gapMs);
           }, cfg.showMs);
         } else {
-          accept = true;
-          padButtons.forEach((b) => { b.disabled = false; });
-          display.classList.add('is-text');
-          display.textContent = cfg.reverse ? 'BALIK!' : 'GILIRANMU';
+          // Unlock input ONLY after final symbol + settle buffer completes
+          later(() => {
+            if (token !== playbackToken) return;
+            accept = true;
+            display.dataset.phase = 'turn';
+            renderSymbolStage(null, false, cfg.reverse ? 'BALIK!' : 'GILIRANMU');
+            renderSlots(-1, -1);
+            padButtons.forEach((b) => { b.disabled = false; });
+            setStatus(cfg.reverse ? 'Sekarang giliranmu — tekan simbol dari urutan TERAKHIR ke awal.' : 'Sekarang giliranmu — tekan simbol sesuai urutan yang baru tampil.');
+          }, 180);
         }
       };
       addHintControl(() => {
@@ -4041,7 +4154,9 @@
         scheduleHintClear(() => padButtons[nextSym]?.classList.remove('is-hint'), 1200);
         return true;
       });
-      later(show, 420);
+      renderSlots(-1, -1);
+      playbackToken++;
+      later(() => show(playbackToken), 480);
     } else if(mechanic==='trail'){
       const cfg = batch5Config('memory-trail', state.level, state.difficulty);
       state.maxLives = cfg.lives; state.lives = cfg.lives; updateHud();
@@ -4113,34 +4228,134 @@
       });
       playPreview();
     } else if(mechanic==='rhythm'){
-      const challenge=buildEchoRhythmLevel(state.level,state.difficulty),grade= document.createElement('strong');let mode='ready',playIndex=0,eventIndex=0,hits=0,misses=0,combo=0,bestCombo=0,epoch=0,echoStart=0,pauseAt=0,finished=false,startedOnce=false,replayRemaining=challenge.replays;
-      const stage=document.createElement('div');stage.className='rr-rhythm-stage rr-rhythm-world-'+challenge.world;const ring=document.createElement('div');ring.className='rr-rhythm-ring';ring.innerHTML='<span></span>';grade.className='rr-rhythm-grade';const counter=document.createElement('small');counter.className='rr-rhythm-counter';const patternLabel=document.createElement('strong');patternLabel.className='rr-rhythm-pattern-label';patternLabel.textContent=challenge.worldName+' · '+challenge.rule;stage.append(patternLabel,ring,grade,counter);box.append(createLevelWorldBanner(state.level,challenge.boss?'Ulangi pola puncak dengan jeda, aksen, dan ketukan sela.':'Dengarkan pola sekali, lalu ulangi pada denyut yang sama.'),stage);
-      prompt.textContent='ECHO RHYTHM · Dengarkan '+challenge.eventUnits.length+' ketukan pada pola '+challenge.rule+'. Setelah contoh selesai, ulangi jaraknya. '+(challenge.boss?'Tantangan puncak menggabungkan jeda dan aksen tak terduga.':'');
-      const replayButton=makeButton('Dengarkan pola',()=>startPlayback());let inputButton;
+      const challenge=buildEchoRhythmLevel(state.level,state.difficulty);
+      const voicesByWorld=[['wood','bamboo','clap','softDrum'],['bell','metal','waterDrop'],['crystal','electro','ambient']];
+      const voiceList=voicesByWorld[challenge.world-1];
+      const voiceId=voiceList[(challenge.worldLevel-1)%voiceList.length];
+      const accentVoiceId=voiceList[challenge.worldLevel%voiceList.length];
+      const voiceMeta=(audio?.RHYTHM_VOICES||[]).find(v=>v.id===voiceId)||{id:voiceId,label:'Ketukan '+challenge.worldName};
+      let mode='idle',playIndex=0,eventIndex=0,hits=0,misses=0,earlyTaps=0,combo=0,bestCombo=0,epoch=0,echoStart=0,pauseAt=0,finished=false,startedOnce=false,replayRemaining=challenge.replays;
+      const offsetErrors=[];
+      const stage=document.createElement('div');stage.className='rr-rhythm-stage rr-rhythm-world-'+challenge.world;
+      const stepTabs=document.createElement('div');stepTabs.className='rr-rhythm-steps';
+      stepTabs.innerHTML='<span data-step="listen">1. Dengarkan</span><span data-step="ready">2. Mulai Ketuk</span><span data-step="echo">3. Ulangi</span><span data-step="done">4. Hasil</span>';
+      const voicePill=document.createElement('div');voicePill.className='rr-rhythm-voice-pill';
+      voicePill.innerHTML='<i class="bi bi-music-note-beamed"></i> Instrumen: <strong>'+voiceMeta.label+'</strong>';
+      const ring=document.createElement('button');ring.type='button';ring.className='rr-rhythm-ring rr-rhythm-pad';ring.disabled=true;ring.setAttribute('aria-label','Ketuk lingkaran ritme');ring.innerHTML='<span class="rr-rhythm-ring-core">Siap</span>';
+      const beatDots=document.createElement('div');beatDots.className='rr-rhythm-dots';
+      const dotEls=challenge.eventUnits.map((_,i)=>{const d=document.createElement('span');d.className='rr-rhythm-dot';d.textContent=String(i+1);beatDots.append(d);return d;});
+      const grade=document.createElement('strong');grade.className='rr-rhythm-grade';
+      const accBar=document.createElement('div');accBar.className='rr-rhythm-acc-bar';accBar.innerHTML='<i></i>';
+      const counter=document.createElement('small');counter.className='rr-rhythm-counter';
+      const summaryCard=document.createElement('div');summaryCard.className='rr-rhythm-summary';summaryCard.hidden=true;
+      const patternLabel=document.createElement('strong');patternLabel.className='rr-rhythm-pattern-label';patternLabel.textContent=challenge.worldName+' · '+challenge.rule;
+      const ctrlWrap=document.createElement('div');ctrlWrap.className='d-flex flex-wrap justify-content-center gap-2 w-100 mt-1';
+      const replayButton=makeButton('Dengarkan Pola',()=>startPlayback());replayButton.className='btn btn-primary btn-sm';
+      const startTapBtn=makeButton('Mulai Ketuk Pola',()=>beginEchoStage());startTapBtn.className='btn btn-success btn-sm';startTapBtn.disabled=true;startTapBtn.hidden=true;
+      ctrlWrap.append(replayButton,startTapBtn);
+      stage.append(stepTabs,voicePill,patternLabel,ring,beatDots,grade,accBar,counter,summaryCard,ctrlWrap);
+      box.replaceChildren(createLevelWorldBanner(state.level,challenge.boss?'Boss ritme · aksen, jeda & sinkopasi':'Dunia '+challenge.worldName+' · '+voiceMeta.label),stage);
+      prompt.textContent='ECHO RHYTHM · 4 tahap: Dengarkan pola ('+challenge.eventUnits.length+' ketukan), tekan Mulai Ketuk Pola, ulangi ritme di lingkaran besar, lalu lihat ketepatanmu.';
+
+      const setStepHighlight=(active)=>{stepTabs.querySelectorAll('span').forEach(el=>el.classList.toggle('is-active',el.dataset.step===active));};
       const noteAt=index=>challenge.eventUnits[index]*challenge.unitMs;
-      const finishEcho=()=>{if(finished)return;finished=true;mode='done';clearInterval(timer);if(misses<=challenge.allowedMisses)win('Pola '+challenge.worldName+' berhasil diulang · '+hits+'/'+challenge.eventUnits.length+' ketukan tepat · combo terbaik '+bestCombo+'.',Math.max(160,150+hits*42-bestCombo));else finishGame('lost',{message:'Pola selesai dengan '+hits+' ketukan tepat dan '+misses+' miss. Dengarkan jeda sebelum mencoba lagi.'});};
-      const countMiss=()=>{misses++;combo=0;state.moves++;state.score=Math.max(0,state.score-10);grade.textContent='MISS';grade.dataset.grade='miss';sfx('hint');updateHud();if(misses>challenge.allowedMisses){finishEcho();}};
+      const playVoice=(accent)=>{if(audio?.playRhythmVoice)audio.playRhythmVoice(accent?accentVoiceId:voiceId,accent,1);else sfx(accent?'rhythmAccent':'rhythmBeat');};
+      const syncAccBar=()=>{const totalDone=hits+misses;const pct=totalDone?Math.round((hits/totalDone)*100):0;const bar=accBar.querySelector('i');if(bar)bar.style.width=pct+'%';};
+      const finishEcho=()=>{
+        if(finished)return;finished=true;mode='done';clearInterval(timer);ring.disabled=true;startTapBtn.disabled=true;replayButton.disabled=true;audio?.setMusicDuck?.(false);setStepHighlight('done');
+        const total=challenge.eventUnits.length,accuracy=Math.round((hits/total)*100);
+        const avgOff=offsetErrors.length?Math.round(offsetErrors.reduce((a,b)=>a+b,0)/offsetErrors.length):0;
+        const tip=misses===0?'Jarak antarketukan sangat selaras dengan pola contoh.':(earlyTaps>misses/2?'Sebagian ketukan masuk agak cepat; dengarkan jeda penuh sebelum mengetuk.':'Beberapa ketukan sedikit terlambat dari denyut pola; coba fokus pada ketukan pertama.');
+        summaryCard.hidden=false;
+        summaryCard.innerHTML='<strong>Hasil Ritme · Akurasi '+accuracy+'%</strong><p>'+hits+'/'+total+' ketukan tepat · Miss '+misses+'/'+challenge.allowedMisses+' · Combo terbaik '+bestCombo+(avgOff?' · Rata-rata deviasi '+avgOff+' ms':'')+'</p><small>'+tip+'</small>';
+        if(misses<=challenge.allowedMisses){art?.burst?.(stage,'clear',10);sfx('clear');win('Pola '+challenge.worldName+' selesai · akurasi '+accuracy+'% ('+hits+'/'+total+' tepat).',Math.max(160,150+hits*42+bestCombo*10),[{label:'Akurasi',value:accuracy+'%'},{label:'Instrumen',value:voiceMeta.label},{label:'Combo',value:String(bestCombo)}]);}
+        else finishGame('lost',{message:'Akurasi '+accuracy+'% ('+hits+'/'+total+' tepat, '+misses+' miss). '+tip});
+      };
+      const countMiss=(idx)=>{
+        misses++;combo=0;state.moves++;state.score=Math.max(0,state.score-10);
+        if(dotEls[idx])dotEls[idx].classList.add('is-miss');
+        grade.textContent='MISS';grade.dataset.grade='miss';ring.querySelector('.rr-rhythm-ring-core').textContent='Miss';sfx('error');syncAccBar();updateHud();
+        if(misses>challenge.allowedMisses)finishEcho();
+      };
       const timer=setInterval(()=>{
-        if(!state.running||state.paused||state.finished||mode==='ready'||mode==='done')return;
+        if(!state.running||state.paused||state.finished||mode==='idle'||mode==='ready_echo'||mode==='done')return;
         const now=performance.now();
         if(mode==='listen'){
           const elapsed=now-epoch;
-          while(playIndex<challenge.eventUnits.length&&elapsed>=noteAt(playIndex)){ring.classList.remove('is-pulse');void ring.offsetWidth;ring.classList.add('is-pulse');grade.textContent=playIndex%3===0?'AKSEN':'DENGAR';sfx(playIndex%3===0?'rhythmAccent':'rhythmBeat');playIndex++;}
-          if(playIndex>=challenge.eventUnits.length&&elapsed>=challenge.durationMs){mode='echo';echoStart=now+550;grade.textContent='Giliranmu';grade.dataset.grade='good';counter.textContent='Pola selesai · ketuk sendiri mengikuti jaraknya!';replayButton.disabled=replayRemaining<=0;replayButton.textContent=replayRemaining>0?'Dengarkan ulang · '+replayRemaining+' tersisa':'Contoh selesai';inputButton.disabled=false;}
+          while(playIndex<challenge.eventUnits.length&&elapsed>=noteAt(playIndex)){
+            const accent=playIndex%3===0||challenge.boss&&playIndex%2===1;
+            ring.classList.remove('is-pulse');void ring.offsetWidth;ring.classList.add('is-pulse');
+            ring.querySelector('.rr-rhythm-ring-core').textContent=accent?'AKSEN':'DENYUT';
+            if(dotEls[playIndex])dotEls[playIndex].classList.add('is-listen');
+            grade.textContent=accent?'AKSEN':'DENGAR';grade.dataset.grade='listen';
+            playVoice(accent);playIndex++;
+          }
+          if(playIndex>=challenge.eventUnits.length&&elapsed>=challenge.durationMs){
+            mode='ready_echo';setStepHighlight('ready');
+            ring.disabled=true;ring.classList.remove('is-pulse');
+            ring.querySelector('.rr-rhythm-ring-core').textContent='Menunggu';
+            grade.textContent='Sekarang giliranmu';grade.dataset.grade='good';
+            counter.textContent='Contoh selesai · tekan “Mulai Ketuk Pola” saat siap!';
+            startTapBtn.hidden=false;startTapBtn.disabled=false;
+            replayButton.disabled=replayRemaining<=0;
+            replayButton.textContent=replayRemaining>0?'Dengarkan Ulang ('+replayRemaining+')':'Ulang Habis';
+            setStatus('Sekarang giliranmu! Tekan “Mulai Ketuk Pola” untuk membuka lingkaran ketukan.');
+          }
         } else if(mode==='echo'){
           const elapsed=now-echoStart,until=eventIndex<challenge.eventUnits.length?noteAt(eventIndex):challenge.durationMs;
-          ring.classList.toggle('is-pulse',eventIndex<challenge.eventUnits.length&&Math.abs(elapsed-until)<90);
-          ring.style.setProperty('--pulse',String(.72+Math.max(0,1-Math.abs(elapsed-until)/challenge.unitMs)*.42));
-          while(eventIndex<challenge.eventUnits.length&&elapsed>noteAt(eventIndex)+challenge.timingWindow){countMiss();eventIndex++;if(finished)return;}
-          counter.textContent='Ketukan '+Math.min(eventIndex+1,challenge.eventUnits.length)+'/'+challenge.eventUnits.length+' · tepat '+hits+' · miss '+misses+'/'+challenge.allowedMisses+' · toleransi ±'+challenge.timingWindow+' ms';
+          ring.classList.toggle('is-pulse',eventIndex<challenge.eventUnits.length&&Math.abs(elapsed-until)<95);
+          ring.style.setProperty('--pulse',String(.78+Math.max(0,1-Math.abs(elapsed-until)/challenge.unitMs)*.36));
+          while(eventIndex<challenge.eventUnits.length&&elapsed>noteAt(eventIndex)+challenge.timingWindow){countMiss(eventIndex);eventIndex++;if(finished)return;}
+          counter.textContent='Ketukan '+Math.min(eventIndex+1,challenge.eventUnits.length)+'/'+challenge.eventUnits.length+' · Tepat '+hits+' · Miss '+misses+'/'+challenge.allowedMisses+' · Toleransi ±'+challenge.timingWindow+' ms';
           if(eventIndex>=challenge.eventUnits.length&&elapsed>challenge.durationMs)finishEcho();
         }
       },20);
-      const startPlayback=()=>{if(state.paused||state.finished||mode==='listen'||mode==='done')return;if(startedOnce){if(replayRemaining<=0)return;replayRemaining--;}startedOnce=true;audio?.setMusicDuck?.(true);mode='listen';playIndex=0;eventIndex=0;hits=0;misses=0;combo=0;finished=false;epoch=performance.now();replayButton.disabled=true;inputButton.disabled=true;grade.textContent='DENGARKAN';counter.textContent='Musik diredam · '+challenge.eventUnits.length+' ketukan contoh';setStatus('Dengarkan jarak antar ketukan dengan jelas; tombol ketuk terbuka setelah contoh selesai.');};
-      inputButton=makeButton('Ketuk pola',()=>{if(mode!=='echo'||state.paused||finished||eventIndex>=challenge.eventUnits.length)return;const now=performance.now(),elapsed=now-echoStart,target=noteAt(eventIndex),offset=Math.abs(elapsed-target);if(elapsed<target-challenge.timingWindow){grade.textContent='TERLALU AWAL';grade.dataset.grade='early';setStatus('Tunggu sampai ketukan pola mendekat.');return;}if(offset>challenge.timingWindow){countMiss();if(finished)return;eventIndex++;return;}eventIndex++;hits++;combo++;bestCombo=Math.max(bestCombo,combo);state.moves++;state.score+=offset<challenge.timingWindow*.4?100+combo*5:65+combo*3;grade.textContent=offset<challenge.timingWindow*.4?'PERFECT':'GREAT';grade.dataset.grade='good';sfx('rhythmTap');art?.burst?.(stage,'sparkle',5);updateHud();counter.textContent='Ketukan '+eventIndex+'/'+challenge.eventUnits.length+' · tepat '+hits+' · miss '+misses;setStatus('Ketukan masuk pada jarak yang tepat.');});
-      replayButton.disabled=false;inputButton.disabled=true;box.append(replayButton,inputButton);
+      const startPlayback=()=>{
+        if(state.paused||state.finished||mode==='listen'||mode==='done')return;
+        if(startedOnce){if(replayRemaining<=0)return;replayRemaining--;}
+        startedOnce=true;summaryCard.hidden=true;audio?.setMusicDuck?.(true);
+        mode='listen';setStepHighlight('listen');playIndex=0;eventIndex=0;hits=0;misses=0;earlyTaps=0;combo=0;bestCombo=0;offsetErrors.length=0;finished=false;
+        dotEls.forEach(d=>{d.className='rr-rhythm-dot';});syncAccBar();
+        epoch=performance.now();replayButton.disabled=true;startTapBtn.disabled=true;startTapBtn.hidden=true;ring.disabled=true;
+        ring.querySelector('.rr-rhythm-ring-core').textContent='Dengar';
+        grade.textContent='Dengarkan Pola';grade.dataset.grade='listen';
+        counter.textContent='Musik diredam · memutar '+challenge.eventUnits.length+' ketukan ('+voiceMeta.label+')';
+        setStatus('Dengarkan jarak antarketukan dengan tenang; lingkaran terkunci selama contoh diputar.');
+      };
+      const beginEchoStage=()=>{
+        if(mode!=='ready_echo'||state.paused||finished)return;
+        mode='echo';setStepHighlight('echo');echoStart=performance.now()+350;
+        eventIndex=0;hits=0;misses=0;earlyTaps=0;combo=0;bestCombo=0;offsetErrors.length=0;
+        dotEls.forEach(d=>{d.className='rr-rhythm-dot';});syncAccBar();
+        startTapBtn.disabled=true;startTapBtn.hidden=true;replayButton.disabled=true;
+        ring.disabled=false;ring.querySelector('.rr-rhythm-ring-core').textContent='KETUK';
+        grade.textContent='Ulangi Ritme!';grade.dataset.grade='good';
+        counter.textContent='Ketuk lingkaran besar (atau tombol Space) mengikuti jeda contoh';
+        setStatus('Tahap ketuk aktif! Ikuti jarak antarketukan yang kamu dengar.');
+      };
+      const handleTap=()=>{
+        if(mode!=='echo'||state.paused||finished||eventIndex>=challenge.eventUnits.length)return;
+        const now=performance.now(),elapsed=now-echoStart,target=noteAt(eventIndex),offset=Math.abs(elapsed-target);
+        if(elapsed<target-challenge.timingWindow){earlyTaps++;grade.textContent='TERLALU AWAL';grade.dataset.grade='early';ring.querySelector('.rr-rhythm-ring-core').textContent='Tunggu';setStatus('Ketukan sedikit terlalu cepat — tunggu denyut pola berikutnya.');return;}
+        if(offset>challenge.timingWindow){countMiss(eventIndex);if(finished)return;eventIndex++;return;}
+        const accent=eventIndex%3===0;
+        if(dotEls[eventIndex])dotEls[eventIndex].classList.add(offset<challenge.timingWindow*.42?'is-perfect':'is-great');
+        offsetErrors.push(offset);eventIndex++;hits++;combo++;bestCombo=Math.max(bestCombo,combo);state.moves++;
+        const perfect=offset<challenge.timingWindow*.42;
+        state.score+=perfect?100+combo*5:65+combo*3;
+        grade.textContent=perfect?'PERFECT':'GREAT';grade.dataset.grade='good';
+        ring.querySelector('.rr-rhythm-ring-core').textContent=perfect?'Tepat!':'Bagus';
+        playVoice(accent);art?.burst?.(stage,'sparkle',5);syncAccBar();updateHud();
+        counter.textContent='Ketukan '+eventIndex+'/'+challenge.eventUnits.length+' · Tepat '+hits+' · Miss '+misses;
+        setStatus(perfect?'Sangat tepat pada denyut!':'Masuk dalam toleransi ritme.');
+      };
+      listen(ring,'click',handleTap);
+      listen(window,'keydown',e=>{if(mode==='echo'&&!isTypingTarget(e)&&(e.key===' '||e.key==='Enter')){e.preventDefault();handleTap();}});
       state.pauseHandler=paused=>{if(paused){pauseAt=performance.now();audio?.setMusicDuck?.(true);}else if(pauseAt){if(mode==='listen')epoch+=performance.now()-pauseAt;if(mode==='echo')echoStart+=performance.now()-pauseAt;pauseAt=0;}};
-      cleanup.push(()=>{clearInterval(timer);finished=true;audio?.setMusicDuck?.(false);});grade.textContent='Siap mendengarkan';counter.textContent='Pilih “Dengarkan pola” · musik diredam otomatis saat pola diputar';
+      cleanup.push(()=>{clearInterval(timer);finished=true;audio?.setMusicDuck?.(false);});
+      setStepHighlight('listen');
+      grade.textContent='Siap mendengarkan';
+      counter.textContent='Tekan “Dengarkan Pola” · musik latar otomatis diredam selama contoh';
     } else if(mechanic==='word'){
       const entries = [
         ['JEDA', 'Berhenti sejenak sebelum melanjutkan.'],
@@ -4491,243 +4706,395 @@
     } else if(mechanic==='balance'){
       const cfg = batch5Config('balance-bridge', state.level, state.difficulty);
       const count = cfg.spanCount, loads = cfg.loads, fragile = new Set(cfg.fragileIndices), supports = Array(count).fill(null);
+      const bridgeMeta = sim?.getBridgeMeta ? sim.getBridgeMeta(cfg) : { deckY: 148, bankXLeft: 78, bankXRight: 562, spanW: 484 / count, totalW: 640, totalH: 268, vehicle: { label: 'Truk Uji' }, windLabel: 'Aliran tenang' };
       const costOf = { wood: 2, bamboo: 3, steel: 4 };
       const selfOf = { wood: 3, bamboo: 3, steel: 5 };
       const adjOf = { wood: 1, bamboo: 2, steel: 2 };
-      let material = 'wood', spent = 0, testsLeft = cfg.maxTests;
+      let material = 'wood', spent = 0, testsLeft = cfg.maxTests, testing = false, simTimer = null;
+      let simState = { activeSpan: -1, brokenSpan: -1, truckX: 42, truckRot: 0, wheelRot: 0, truckFlex: 0 };
+
       const stage = document.createElement('div');
       stage.className = 'rr-bb-stage rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
-      const construction = document.createElement('div'); construction.className = 'rr-bridge rr-bridge-world-' + cfg.world;
-      construction.innerHTML =
-        '<svg class="rr-bridge-bg" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">' +
-        '<path d="M0 95 Q120 45 260 88 T600 72 V180 H0 Z" fill="rgba(96,128,99,0.28)"/>' +
-        '<path d="M0 112 Q180 86 340 112 T600 105 V180 H0 Z" fill="rgba(70,115,122,0.42)"/>' +
-        '<path d="M0 138 Q90 128 180 138 T360 138 T540 138 T600 138" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>' +
-        '</svg>';
-      const span = document.createElement('div'); span.className = 'rr-bridge-span';
-      span.style.gridTemplateColumns = 'repeat(' + count + ', minmax(0, 1fr))';
-      const bank = document.createElement('div'); bank.className = 'rr-bridge-bank';
-      bank.innerHTML = '<span class="rr-bridge-flag is-start"><i class="bi bi-flag-fill"></i> Mulai</span><span class="rr-bridge-flag is-end"><i class="bi bi-flag-checkered"></i> Tujuan</span>';
-      const truck = document.createElement('i'); truck.className = 'bi bi-truck rr-bridge-truck'; truck.setAttribute('aria-hidden', 'true');
-      construction.append(span, bank, truck);
+      const econBar = document.createElement('div'); econBar.className = 'rr-bb-econ';
+      const canvasWrap = document.createElement('div'); canvasWrap.className = 'rr-bb-canvas-wrap';
+      const spanRow = document.createElement('div'); spanRow.className = 'rr-bb-slot-row';
+      spanRow.style.gridTemplateColumns = 'repeat(' + count + ', minmax(0, 1fr))';
+      const matCards = document.createElement('div'); matCards.className = 'rr-bb-materials';
+      const legend = document.createElement('div'); legend.className = 'rr-bb-legend';
+      legend.innerHTML = '<span><strong>Beban:</strong> berat ' + bridgeMeta.vehicle.label + ' di ruas itu</span><span><strong>Kuat:</strong> daya tahan sendiri + transfer penyangga kiri/kanan</span><span><strong>Koin:</strong> modal konstruksi dari anggaran level</span>' + (cfg.fragileIndices.length ? '<span><strong>! Rapuh:</strong> −1 daya tahan ruas</span>' : '');
       const statusLine = document.createElement('strong'); statusLine.className = 'rr-bridge-status';
-      const controls = document.createElement('div'); controls.className = 'rr-bridge-controls';
-      stage.append(construction, statusLine, controls);
-      box.replaceChildren(createLevelWorldBanner(state.level, cfg.boss ? 'Boss · ' + count + ' bentang, ' + cfg.budget + ' koin' : cfg.rule), stage);
-      prompt.textContent = 'BALANCE BRIDGE · ' + cfg.worldName + '. Rancang penyangga dalam anggaran agar kendaraan melintas aman.';
+      const actionsRow = document.createElement('div'); actionsRow.className = 'rr-bridge-controls';
+      stage.append(econBar, canvasWrap, spanRow, matCards, legend, statusLine, actionsRow);
+      box.replaceChildren(createLevelWorldBanner(state.level, cfg.boss ? 'Boss · ' + count + ' bentang · ' + bridgeMeta.vehicle.label : cfg.rule + ' · ' + bridgeMeta.windLabel), stage);
+      prompt.textContent = 'BALANCE BRIDGE · ' + cfg.worldName + '. Pilih material lalu ketuk bentang jembatan di atas sungai agar ' + bridgeMeta.vehicle.label + ' melintas di atas jalan dengan aman.';
 
-      const render = () => {
-        span.replaceChildren();
-        for (let i = 0; i < count; i++) {
-          const section = document.createElement('button');
-          section.type = 'button';
-          section.className = 'rr-bridge-segment' + (fragile.has(i) ? ' is-fragile' : '');
-          section.innerHTML = '<span class="rr-bridge-load"><i class="bi bi-box-seam"></i> ' + loads[i] + (fragile.has(i) ? ' !' : '') + '</span><span class="rr-bridge-support ' + (supports[i] || '') + '">' + (art?.bridgeMaterialSvg ? art.bridgeMaterialSvg(supports[i] || 'none') : (supports[i] ? '▥' : '＋')) + '</span>';
-          section.setAttribute('aria-label', 'Bentang ' + (i + 1) + ', beban ' + loads[i] + (fragile.has(i) ? ', rapuh' : '') + ', ' + (supports[i] || 'kosong'));
-          listen(section, 'click', () => {
-            if (state.paused || state.finished) return;
-            if (supports[i]) { spent -= costOf[supports[i]]; supports[i] = null; }
-            else {
-              const c = costOf[material];
-              if (spent + c > cfg.budget) { setStatus('Anggaran tidak cukup. Pilih material lebih hemat atau lepas satu penyangga.'); sfx('error'); return; }
-              supports[i] = material; spent += c;
-            }
-            state.moves++; sfx('click'); updateHud(); render();
-          });
-          span.append(section);
-        }
-        statusLine.textContent = 'Anggaran ' + spent + '/' + cfg.budget + ' koin · Sisa uji ' + testsLeft + '/' + cfg.maxTests + (cfg.fragileIndices.length ? ' · Ruas bertanda ! rapuh (−1 kapasitas)' : '');
-      };
-      const matSpec = document.createElement('div'); matSpec.className = 'rr-bridge-spec';
-      matSpec.innerHTML = '<span><strong>Kayu</strong> 2 koin (kuat 3, +1 kiri/kanan)</span>' + (cfg.allowArch ? '<span><strong>Bambu</strong> 3 koin (kuat 3, +2 kiri/kanan)</span>' : '') + '<span><strong>Baja</strong> 4 koin (kuat 5, +2 kiri/kanan)</span>';
-      stage.insertBefore(matSpec, controls);
-      const syncMatButtons = () => {
-        wood.classList.toggle('is-active-mat', material === 'wood');
-        steel.classList.toggle('is-active-mat', material === 'steel');
-        if (bambooBtn) bambooBtn.classList.toggle('is-active-mat', material === 'bamboo');
-      };
-      let bambooBtn = null;
-      const wood = makeButton('Kayu · 2 koin', () => { material = 'wood'; syncMatButtons(); render(); }); wood.className = 'btn btn-soft btn-sm';
-      const steel = makeButton('Baja · 4 koin', () => { material = 'steel'; syncMatButtons(); render(); }); steel.className = 'btn btn-soft btn-sm';
-      controls.append(wood);
-      if (cfg.allowArch) {
-        bambooBtn = makeButton('Bambu · 3 koin', () => { material = 'bamboo'; syncMatButtons(); render(); }); bambooBtn.className = 'btn btn-soft btn-sm';
-        controls.append(bambooBtn);
-      }
-      syncMatButtons();
-      controls.append(steel, makeButton('Uji kendaraan', () => {
-        if (state.paused || state.finished) return;
-        state.moves++; testsLeft--;
-        const caps = loads.map((_, i) => {
+      const evaluate = () => sim?.evaluateBridge ? sim.evaluateBridge(cfg, supports) : {
+        caps: loads.map((_, i) => {
           let s = supports[i] ? selfOf[supports[i]] : 0;
           if (i > 0 && supports[i - 1]) s += adjOf[supports[i - 1]];
           if (i < count - 1 && supports[i + 1]) s += adjOf[supports[i + 1]];
           if (fragile.has(i)) s -= 1;
           return s;
-        });
-        const weak = caps.findIndex((v, i) => v < loads[i]);
-        updateHud(); render();
-        if (weak >= 0) {
-          span.children[weak]?.classList.add('is-weak');
-          sfx('error');
-          if (testsLeft <= 0) {
-            finishGame('lost', { message: 'Batas uji jembatan habis. Bentang ' + (weak + 1) + ' belum menahan beban ' + loads[weak] + '.' });
-          } else {
-            setStatus('Bentang ' + (weak + 1) + ' kurang kuat (' + caps[weak] + '/' + loads[weak] + '). Perkuat atau geser penyangga!');
-          }
-        } else {
-          truck.classList.add('is-crossing'); sfx('win');
-          later(() => win('Kendaraan melintas aman di ' + cfg.worldName + '! Biaya ' + spent + '/' + cfg.budget + ' koin.', Math.max(180, 560 - spent * 12 + testsLeft * 25)), 850);
+        }),
+        spent,
+      };
+      const toggleSpan = (i) => {
+        if (testing || state.paused || state.finished) return;
+        simState = { activeSpan: -1, brokenSpan: -1, truckX: 42, truckRot: 0, wheelRot: 0, truckFlex: 0 };
+        if (supports[i]) { spent -= costOf[supports[i]]; supports[i] = null; }
+        else {
+          const c = costOf[material];
+          if (spent + c > cfg.budget) { setStatus('Anggaran kurang! Butuh ' + c + ' koin, sisa ' + (cfg.budget - spent) + ' koin. Pilih Kayu atau lepas satu penyangga.'); sfx('error'); return; }
+          supports[i] = material; spent += c;
         }
-      }));
-      state.pauseHandler = (paused) => truck.classList.toggle('is-paused', paused);
+        state.moves++; sfx('click'); updateHud(); render();
+      };
+      const render = () => {
+        const res = evaluate();
+        const remain = cfg.budget - spent;
+        const pct = Math.min(100, Math.round((spent / Math.max(1, cfg.budget)) * 100));
+        econBar.innerHTML = '<div><small>Anggaran terpakai</small><strong>' + spent + '/' + cfg.budget + ' koin</strong></div><div><small>Sisa koin</small><strong>' + remain + '</strong></div><div><small>Sisa uji</small><strong>' + testsLeft + '/' + cfg.maxTests + '</strong></div><div><small>Kendaraan</small><strong>' + bridgeMeta.vehicle.label + '</strong></div><div class="rr-bb-budget-track"><i style="width:' + pct + '%"></i></div>';
+        if (sim?.renderBridgeSvg) {
+          canvasWrap.innerHTML = sim.renderBridgeSvg(cfg, supports, bridgeMeta, simState);
+          canvasWrap.querySelectorAll('.rr-bb-span').forEach((g) => {
+            listen(g, 'click', () => toggleSpan(Number(g.dataset.span)));
+          });
+        }
+        spanRow.replaceChildren();
+        for (let i = 0; i < count; i++) {
+          const ok = res.caps[i] >= loads[i];
+          const sf = loads[i] > 0 ? (res.caps[i] / loads[i]).toFixed(1) : '1.0';
+          const btn = makeButton('', () => toggleSpan(i));
+          btn.className = 'rr-bb-slot-btn' + (supports[i] ? ' is-built mat-' + supports[i] : '') + (ok ? ' is-safe' : '') + (simState.brokenSpan === i ? ' is-broken' : '');
+          btn.innerHTML = '<strong>Ruas ' + (i + 1) + '</strong><span>' + (supports[i] ? ({ wood: 'Kayu', bamboo: 'Bambu', steel: 'Baja' }[supports[i]]) : 'Kosong') + '</span><small>' + res.caps[i] + '/' + loads[i] + ' · SF ' + sf + '</small>';
+          btn.setAttribute('aria-label', 'Bentang ' + (i + 1) + ', beban ' + loads[i] + ', kuat ' + res.caps[i] + ', ' + (supports[i] || 'kosong'));
+          spanRow.append(btn);
+        }
+        statusLine.textContent = simState.brokenSpan >= 0
+          ? 'Bentang ' + (simState.brokenSpan + 1) + ' patah saat dilintasi! Perkuat dengan material lebih kuat atau penyangga di sebelahnya.'
+          : ('Sisa koin: ' + remain + ' · Klik langsung ruas di jembatan atau tombol Ruas 1–' + count + ' untuk memasang/melepas material.');
+      };
+
+      const matList = cfg.allowArch ? ['wood', 'bamboo', 'steel'] : ['wood', 'steel'];
+      const matButtons = matList.map((id) => {
+        const info = { wood: ['Kayu', 2, 'Kuat 3 · +1 tetangga'], bamboo: ['Bambu', 3, 'Kuat 3 · +2 tetangga'], steel: ['Baja', 4, 'Kuat 5 · +2 tetangga'] }[id];
+        const b = makeButton('', () => { if (!testing) { material = id; syncMat(); } });
+        b.className = 'rr-bb-mat-btn mat-' + id;
+        b.innerHTML = '<strong>' + info[0] + ' · ' + info[1] + ' koin</strong><small>' + info[2] + '</small>';
+        b.dataset.mat = id;
+        matCards.append(b);
+        return b;
+      });
+      const syncMat = () => matButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.mat === material));
+      syncMat();
+
+      const clearBtn = makeButton('Bersihkan', () => {
+        if (testing || state.paused || state.finished) return;
+        supports.fill(null); spent = 0; simState = { activeSpan: -1, brokenSpan: -1, truckX: 42, truckRot: 0, wheelRot: 0, truckFlex: 0 }; render();
+      }); clearBtn.className = 'btn btn-soft btn-sm';
+      const testBtn = makeButton('Uji Kendaraan', () => {
+        if (testing || state.paused || state.finished) return;
+        testing = true; state.moves++; testsLeft--;
+        testBtn.disabled = true; clearBtn.disabled = true;
+        const res = evaluate();
+        const weak = res.caps.findIndex((v, i) => v < loads[i]);
+        const targetSpan = weak >= 0 ? weak : count;
+        let step = 0;
+        const totalSteps = 26;
+        const endX = weak >= 0 ? (bridgeMeta.bankXLeft + (weak + 0.5) * bridgeMeta.spanW) : 596;
+        updateHud();
+        simTimer = window.setInterval(() => {
+          if (state.paused) return;
+          step++;
+          const t = Math.min(1, step / totalSteps);
+          const x = 42 + (endX - 42) * t;
+          const onSpan = x >= bridgeMeta.bankXLeft && x < bridgeMeta.bankXRight
+            ? Math.min(count - 1, Math.floor((x - bridgeMeta.bankXLeft) / bridgeMeta.spanW))
+            : -1;
+          const flex = (onSpan >= 0 && res.caps[onSpan] >= loads[onSpan])
+            ? Math.min(6, Math.max(1.5, (loads[onSpan] / Math.max(1, res.caps[onSpan])) * 4.5))
+            : 0;
+          simState = { activeSpan: onSpan, brokenSpan: -1, truckX: x, truckRot: 0, wheelRot: step * 28, truckFlex: flex };
+          render();
+          if (step >= totalSteps) {
+            window.clearInterval(simTimer); simTimer = null;
+            if (weak >= 0) {
+              simState = { activeSpan: weak, brokenSpan: weak, truckX: x, truckRot: 14, wheelRot: step * 28, truckFlex: 22 };
+              testing = false; testBtn.disabled = false; clearBtn.disabled = false;
+              sfx('error'); art?.burst?.(canvasWrap, 'error', 8); render();
+              if (testsLeft <= 0) {
+                finishGame('lost', { message: 'Batas uji habis! Bentang ' + (weak + 1) + ' hanya menahan ' + res.caps[weak] + ' dari beban ' + loads[weak] + '.' });
+              } else {
+                setStatus('Bentang ' + (weak + 1) + ' patah (' + res.caps[weak] + '/' + loads[weak] + '). Perkuat lalu uji lagi!');
+              }
+            } else {
+              simState = { activeSpan: -1, brokenSpan: -1, truckX: 598, truckRot: 0, wheelRot: step * 28, truckFlex: 0 };
+              render(); sfx('win'); art?.burst?.(canvasWrap, 'clear', 12);
+              later(() => win(bridgeMeta.vehicle.label + ' melintas aman di ' + cfg.worldName + '! Biaya ' + spent + '/' + cfg.budget + ' koin.', Math.max(180, 560 - spent * 12 + testsLeft * 25), [{ label: 'Anggaran', value: spent + '/' + cfg.budget + ' koin' }, { label: 'Kendaraan', value: bridgeMeta.vehicle.label }]), 520);
+            }
+          }
+        }, 42);
+      }); testBtn.className = 'btn btn-primary btn-sm';
+      actionsRow.append(clearBtn, testBtn);
+      cleanup.push(() => { if (simTimer) { window.clearInterval(simTimer); simTimer = null; } });
       addHintControl(() => {
         const idx = cfg.solution.findIndex((t, i) => t !== 'none' && supports[i] !== t);
-        if (idx === -1) { setStatus('Rancangan sudah kuat! Tekan Uji kendaraan.'); return true; }
-        setStatus('Petunjuk: bentang ' + (idx + 1) + ' disarankan memakai penyangga ' + ({ wood: 'Kayu', bamboo: 'Bambu', steel: 'Baja' }[cfg.solution[idx]]) + '.');
+        if (idx === -1) { setStatus('Rancangan sudah kuat! Tekan Uji Kendaraan.'); return true; }
+        setStatus('Petunjuk: ruas ' + (idx + 1) + ' disarankan memakai ' + ({ wood: 'Kayu', bamboo: 'Bambu', steel: 'Baja' }[cfg.solution[idx]]) + '.');
         return true;
       });
       render();
     } else if(mechanic==='market'){
       const cfg = batch5Config('market-maker', state.level, state.difficulty);
-      const products = cfg.products.map((p) => ({ ...p }));
-      const refPrices = products.map((p) => p.price);
-      const sales = Array(products.length).fill(0);
-      let cash = cfg.startingCash, revenue = 0, costs = cfg.upkeepCost, served = 0, satisfied = 0, queue = [], phaseTwo = false;
+      const ms = sim?.createMarketState ? sim.createMarketState(cfg) : null;
+      if (!ms) { setStatus('Modul simulasi toko belum tersedia.'); return; }
+      let activeTab = 'supplier';
+      let spawnCooldown = 2.6;
+      let cashInput = 0;
 
-      const wrap = document.createElement('div'); wrap.className = 'rr-market rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
-      const bannerHost = document.createElement('div'); bannerHost.style.gridColumn = '1 / -1';
-      bannerHost.append(createLevelWorldBanner(state.level, cfg.boss ? 'Festival · laba ' + cfg.targetProfit + ' koin' : cfg.rule));
-      const shop = document.createElement('div'); shop.className = 'rr-market-scene';
-      shop.innerHTML = '<div class="rr-market-sign"><i class="bi bi-shop-window"></i><span>' + cfg.worldName + '</span><small>Simulasi koin virtual (tanpa uang nyata)</small></div><div class="rr-market-trend"></div><div class="rr-market-shelves"></div><div class="rr-market-customers" aria-live="polite"></div>';
-      const kpis = document.createElement('div'); kpis.className = 'rr-market-kpis';
-      const productsEl = document.createElement('section'); productsEl.className = 'rr-market-products';
-      const side = document.createElement('aside'); side.className = 'rr-market-side';
-      const orders = document.createElement('section'); orders.className = 'rr-market-orders';
-      const supplier = document.createElement('section'); supplier.className = 'rr-market-supplier';
-      const footer = document.createElement('div'); footer.className = 'rr-market-goal';
-      wrap.append(bannerHost, shop, kpis, productsEl, side); side.append(orders, supplier, footer);
+      const wrap = document.createElement('div');
+      wrap.className = 'rr-mm-wrap rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
+      const bannerHost = document.createElement('div');
+      bannerHost.append(createLevelWorldBanner(state.level, cfg.boss ? 'Festival Minimarket · laba ' + ms.targetProfit + ' koin' : cfg.rule));
+
+      const signBar = document.createElement('div'); signBar.className = 'rr-mm-signbar';
+      signBar.innerHTML = '<div class="rr-mm-brand"><i class="bi bi-shop-window"></i><div><strong>RUANGRASA MART · ' + cfg.worldName + '</strong><small>Simulasi koin virtual (tanpa uang nyata & tanpa taruhan)</small></div></div><div class="rr-mm-trend"><i class="bi bi-cloud-sun"></i> <strong>' + ms.eventLabel + '</strong><small>' + ms.eventNote + '</small></div>';
+
+      const kpiBar = document.createElement('div'); kpiBar.className = 'rr-mm-kpis';
+      const floor = document.createElement('section'); floor.className = 'rr-mm-floor';
+      floor.setAttribute('aria-label', 'Denah toko minimarket interaktif');
+      const bottomGrid = document.createElement('div'); bottomGrid.className = 'rr-mm-grid';
+      const dockCol = document.createElement('section'); dockCol.className = 'rr-mm-card rr-mm-warehouse';
+      const cashierCol = document.createElement('section'); cashierCol.className = 'rr-mm-card rr-mm-cashier';
+      const manageCol = document.createElement('section'); manageCol.className = 'rr-mm-card rr-mm-manage';
+      bottomGrid.append(dockCol, cashierCol, manageCol);
+      wrap.append(bannerHost, signBar, kpiBar, floor, bottomGrid);
       box.replaceWith(wrap);
-      prompt.textContent = cfg.worldName + ': kelola stok dari pemasok dan harga rak, lalu layani pelanggan di kasir hingga target laba koin tercapai.';
+      prompt.textContent = 'Minimarket ' + cfg.worldName + ': pesan stok → terima di gudang → susun ke rak kategori → layani pelanggan di kasir hingga laba ' + ms.targetProfit + ' koin!';
 
-      const kpi = (label) => {
-        const el = document.createElement('div'); el.className = 'rr-market-kpi';
-        const a = document.createElement('span'); a.textContent = label;
-        const b = document.createElement('strong'); el.append(a, b); kpis.append(el); return b;
+      const renderKpis = () => {
+        const profit = ms.revenue - ms.costs;
+        const pct = Math.min(100, Math.max(0, Math.round((profit / Math.max(1, ms.targetProfit)) * 100)));
+        const leftSec = Math.max(0, ms.timeLimit - state.seconds);
+        kpiBar.innerHTML =
+          '<div class="rr-mm-kpi"><span>Modal</span><strong>' + ms.cash + '</strong></div>' +
+          '<div class="rr-mm-kpi"><span>Omzet</span><strong>' + ms.revenue + '</strong></div>' +
+          '<div class="rr-mm-kpi"><span>Biaya' + (ms.upkeepCost ? '+Sewa' : '') + '</span><strong>' + ms.costs + '</strong></div>' +
+          '<div class="rr-mm-kpi is-profit"><span>Laba</span><strong>' + (profit >= 0 ? '+' : '') + profit + '/' + ms.targetProfit + '</strong></div>' +
+          '<div class="rr-mm-kpi"><span>Pelanggan</span><strong>' + ms.served + '/' + ms.customerGoal + ' · ' + leftSec + 'd</strong></div>' +
+          '<div class="rr-mm-goalbar"><i style="width:' + pct + '%"></i></div>';
       };
-      const cashEl = kpi('Modal koin'), revEl = kpi('Omzet'), costEl = kpi(cfg.upkeepCost ? 'Biaya + sewa' : 'Biaya stok'), profitEl = kpi('Laba bersih');
-      const shelf = shop.querySelector('.rr-market-shelves'), people = shop.querySelector('.rr-market-customers'), trendEl = shop.querySelector('.rr-market-trend');
-      const currentEvent = () => (phaseTwo && cfg.eventTwo ? cfg.eventTwo : cfg.eventOne);
 
-      productsEl.innerHTML = '<h3><i class="bi bi-box-seam"></i> Rak &amp; harga</h3><p class="small text-muted">Atur harga sebelum melayani. Harga terlalu tinggi dapat membuat pelanggan pergi.</p>';
-      const cards = products.map((p) => {
-        const card = document.createElement('article'); card.className = 'rr-market-product';
-        const pSvg = art?.productSvg ? art.productSvg(p.name) : '<i class="bi ' + p.icon + '"></i>';
-        card.innerHTML = '<div class="rr-market-product-art">' + pSvg + '</div><div class="rr-market-product-copy"><h4></h4><p></p><div class="rr-market-price"></div><input aria-label="Harga jual ' + p.name + '" type="range" min="' + (p.cost + 1) + '" max="' + (p.cost + 9) + '" value="' + p.price + '"><div class="rr-market-stock"></div><div class="rr-market-stock-bar"><i></i></div></div>';
-        card.querySelector('h4').textContent = p.name; card.querySelector('p').textContent = 'Modal/unit: ' + p.cost + ' koin';
-        const price = card.querySelector('.rr-market-price'), stock = card.querySelector('.rr-market-stock'), stockFill = card.querySelector('.rr-market-stock-bar i'), range = card.querySelector('input');
-        listen(range, 'input', () => { p.price = Number(range.value); price.textContent = 'Harga jual · ' + p.price + ' koin'; });
-        shelf.append(Object.assign(document.createElement('span'), { className: 'rr-market-shelf-item', innerHTML: '<span class="rr-shelf-svg">' + pSvg + '</span><small>' + p.name + '</small>' }));
-        productsEl.append(card);
-        return { card, price, stock, stockFill };
-      });
-      const update = () => {
-        const profit = revenue - costs, ev = currentEvent();
-        trendEl.innerHTML = '<i class="bi bi-cloud-sun"></i> <strong>' + ev.label + '</strong><small>' + ev.note + '</small>';
-        cashEl.textContent = cash + ' koin'; revEl.textContent = revenue + ' koin'; costEl.textContent = costs + ' koin';
-        profitEl.textContent = (profit >= 0 ? '+' : '') + profit + ' koin';
-        products.forEach((p, i) => {
-          cards[i].price.textContent = 'Harga jual · ' + p.price + ' koin';
-          cards[i].stock.textContent = 'Stok: ' + p.stock + ' unit';
-          if (cards[i].stockFill) cards[i].stockFill.style.width = Math.min(100, p.stock * 16) + '%';
-          cards[i].card.classList.toggle('is-low', p.stock <= 1);
-          cards[i].card.classList.toggle('is-trend', ev.boostIndex === i);
+      const renderFloor = () => {
+        floor.replaceChildren();
+        const topRow = document.createElement('div'); topRow.className = 'rr-mm-aisles';
+        ms.zones.forEach((zone) => {
+          const zProds = ms.products.filter((p) => p.zone === zone.id);
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          const lowAny = zProds.some((p) => p.shelfStock === 0);
+          const selMatch = ms.selectedWarehouseId && zProds.some((p) => p.id === ms.selectedWarehouseId);
+          slot.className = 'rr-mm-zone zone-' + zone.id + (lowAny ? ' is-empty' : '') + (selMatch ? ' is-stock-target' : '');
+          slot.dataset.zone = zone.id;
+          slot.innerHTML = '<div class="rr-mm-zone-head"><i class="bi ' + zone.icon + '"></i><span>' + zone.label + '</span>' + (selMatch ? '<em class="rr-mm-drop-pill">+ Susun</em>' : '') + '</div>' +
+            '<div class="rr-mm-shelf-items">' + zProds.map((p) => {
+              const svg = art?.productSvg ? art.productSvg(p.name) : '<i class="bi ' + p.icon + '"></i>';
+              return '<span class="rr-mm-item' + (p.shelfStock === 0 ? ' is-out' : (p.shelfStock <= 1 ? ' is-low' : '')) + '"><span class="rr-mm-item-art">' + svg + '</span><small>' + p.name.split(' ')[0] + '</small><b>' + p.shelfStock + '</b></span>';
+            }).join('') + '</div>';
+          listen(slot, 'click', () => {
+            if (state.paused || state.finished) return;
+            const res = sim.stockShelf(ms, ms.selectedWarehouseId, zone.id, 2);
+            if (!res.ok) { sfx('error'); setStatus(res.reason); return; }
+            state.moves++; sfx('move'); art?.burst?.(slot, 'sparkle', 5);
+            setStatus('Menyusun ' + res.moved + '× ' + res.product.name + ' ke ' + zone.label + '.');
+            updateHud(); renderAll();
+          });
+          topRow.append(slot);
         });
-        footer.innerHTML = 'Target <strong>' + cfg.targetProfit + ' koin laba</strong><span>' + served + '/' + cfg.customerGoal + ' pelanggan · ' + Math.max(0, cfg.timeLimit - state.seconds) + ' dtk</span><div class="rr-market-progress"><i style="width:' + Math.min(100, Math.max(0, (profit / cfg.targetProfit) * 100)) + '%"></i></div>';
+
+        const lane = document.createElement('div'); lane.className = 'rr-mm-lane';
+        lane.innerHTML = '<div class="rr-mm-door"><i class="bi bi-door-open-fill"></i><small>Masuk</small></div><div class="rr-mm-actors"></div><div class="rr-mm-counter-mark"><i class="bi bi-receipt"></i><small>Kasir</small></div>';
+        const actors = lane.querySelector('.rr-mm-actors');
+        if (!ms.customers.length) {
+          actors.innerHTML = '<span class="rr-mm-idle-note">Menunggu pelanggan berikutnya masuk…</span>';
+        } else {
+          ms.customers.forEach((c) => {
+            const pctLeft = c.phase === 'entering' ? Math.round(4 + c.progress * 28)
+              : c.phase === 'picking' ? Math.round(32 + c.progress * 24)
+              : c.phase === 'queueing' ? 68
+              : Math.round(78 + c.progress * 18);
+            const actor = document.createElement('div');
+            actor.className = 'rr-mm-actor is-' + c.phase + (c.id === ms.activeCheckoutId ? ' is-front' : '');
+            actor.style.left = Math.min(84, Math.max(2, pctLeft)) + '%';
+            const wish = c.cart.map((it) => it.qty + '× ' + it.name.split(' ')[0]).join(', ');
+            actor.innerHTML = '<span class="rr-mm-bubble">' + (c.phase === 'leaving' ? c.note : wish) + '</span>' +
+              (art?.customerFigure ? art.customerFigure(c.variant, c.mood) : '<i class="bi bi-person-fill"></i>') +
+              '<small>' + c.name + '</small>';
+            if (c.phase === 'queueing') {
+              listen(actor, 'click', () => { ms.activeCheckoutId = c.id; cashInput = sim.getCartTotal(c); renderCashier(); });
+            }
+            actors.append(actor);
+          });
+        }
+        floor.append(topRow, lane);
       };
-      const makeCustomers = () => {
-        const ev = currentEvent(), count = Math.min(3, 2 + Math.floor(cfg.level / 12));
-        return Array.from({ length: count }, (_, idx) => {
-          const pi = ev.boostIndex >= 0 && idx === 0 ? ev.boostIndex : (cfg.level + served + idx) % products.length;
-          const qty = 1 + ((cfg.level + served + idx) % 2);
-          const budget = refPrices[pi] + (ev.boostIndex === pi ? ev.bonusBudget : 0) + cfg.budgetJitter + ((served + idx) % 2);
-          return { product: pi, qty, budget: Math.max(products[pi].cost + 2, budget), name: ['Ayu', 'Bima', 'Nara', 'Dina', 'Raka'][((served + idx) % 5)] };
+
+      const renderWarehouse = () => {
+        dockCol.replaceChildren();
+        const h = document.createElement('h3'); h.innerHTML = '<i class="bi bi-box-seam"></i> Gudang &amp; Penerimaan';
+        dockCol.append(h);
+        if (ms.shipments.length) {
+          const shipWrap = document.createElement('div'); shipWrap.className = 'rr-mm-shipments';
+          ms.shipments.forEach((sh) => {
+            const row = document.createElement('div'); row.className = 'rr-mm-ship' + (sh.arrived ? ' is-arrived' : '');
+            row.innerHTML = '<span><strong>' + sh.qty + '× ' + sh.name + '</strong><small>' + (sh.arrived ? 'Tiba di pintu gudang' : 'Dikirim · tiba ' + Math.ceil(sh.etaSec) + ' dtk') + '</small></span>';
+            if (sh.arrived) {
+              const recv = makeButton('Terima', () => {
+                const res = sim.receiveShipment(ms, sh.id);
+                if (res.ok) { sfx('coin'); state.moves++; updateHud(); setStatus(res.shipment.qty + '× ' + res.shipment.name + ' masuk ke Gudang. Klik rak yang menyala untuk menyusun!'); renderAll(); }
+              }); recv.className = 'btn btn-primary btn-sm';
+              row.append(recv);
+            }
+            shipWrap.append(row);
+          });
+          dockCol.append(shipWrap);
+        }
+        const tip = document.createElement('p'); tip.className = 'small text-muted mb-1'; tip.textContent = 'Pilih barang gudang lalu klik rak kategorinya di atas:';
+        const list = document.createElement('div'); list.className = 'rr-mm-wh-list';
+        ms.products.forEach((p) => {
+          const pill = makeButton('', () => { ms.selectedWarehouseId = p.id; renderAll(); });
+          pill.className = 'rr-mm-wh-pill' + (ms.selectedWarehouseId === p.id ? ' is-selected' : '') + (p.warehouseStock <= 0 ? ' is-zero' : '');
+          pill.innerHTML = (art?.productSvg ? '<span class="rr-mm-mini-svg">' + art.productSvg(p.name) + '</span>' : '') + '<span>' + p.name.split(' ')[0] + ' <b>' + p.warehouseStock + '</b></span>';
+          list.append(pill);
         });
+        dockCol.append(tip, list);
       };
-      const drawOrders = () => {
-        orders.replaceChildren();
-        const h = document.createElement('h3'); h.innerHTML = '<i class="bi bi-person-walking"></i> Pelanggan &amp; kasir'; orders.append(h);
-        if (!queue.length) {
-          const note = document.createElement('p'); note.className = 'rr-market-empty'; note.textContent = 'Antrean berikutnya sedang menuju toko…'; orders.append(note); return;
+
+      const renderCashier = () => {
+        cashierCol.replaceChildren();
+        const h = document.createElement('h3'); h.innerHTML = '<i class="bi bi-receipt"></i> Meja Kasir';
+        cashierCol.append(h);
+        const queued = ms.customers.filter((c) => c.phase === 'queueing');
+        const active = queued.find((c) => c.id === ms.activeCheckoutId) || queued[0] || null;
+        if (!active) {
+          const empty = document.createElement('p'); empty.className = 'small text-muted mb-2';
+          empty.textContent = 'Antrean kasir kosong. Pelanggan sedang menuju rak belanja.';
+          cashierCol.append(empty);
+          const invite = makeButton('Undang pelanggan', () => {
+            if (ms.customers.length < 4) { sim.spawnCustomer(ms); renderAll(); }
+          }); invite.className = 'btn btn-soft btn-sm';
+          cashierCol.append(invite);
+        } else {
+          ms.activeCheckoutId = active.id;
+          const total = sim.getCartTotal(active);
+          if (!cashInput || cashInput < total) cashInput = total;
+          const cartBox = document.createElement('div'); cartBox.className = 'rr-mm-cart';
+          cartBox.innerHTML = '<div class="rr-mm-cart-head"><strong>' + active.name + '</strong><span>' + (active.paymentMethod === 'QR Virtual' ? '<i class="bi bi-qr-code-scan"></i> QR Virtual' : '<i class="bi bi-cash-coin"></i> Tunai') + '</span></div>' +
+            '<ul>' + active.cart.map((it) => '<li><span>' + it.qty + '× ' + it.name + '</span><b>' + (it.qty * it.unitPrice) + ' koin</b></li>').join('') + '</ul>' +
+            '<div class="rr-mm-total"><span>Total Belanja</span><strong>' + total + ' koin</strong></div>';
+          if (active.paymentMethod === 'Tunai') {
+            const changeRow = document.createElement('div'); changeRow.className = 'rr-mm-cash-row';
+            changeRow.innerHTML = '<small>Bayar: <strong>' + cashInput + '</strong> · Kembali: <strong>' + (cashInput - total) + ' koin</strong></small>';
+            const presets = document.createElement('div'); presets.className = 'd-flex flex-wrap gap-1 mt-1';
+            [total, total + 5, total + 10].forEach((amt) => {
+              const b = makeButton(amt + ' k', () => { cashInput = amt; renderCashier(); });
+              b.className = 'btn btn-sm ' + (cashInput === amt ? 'btn-primary' : 'btn-soft');
+              presets.append(b);
+            });
+            changeRow.append(presets);
+            cartBox.append(changeRow);
+          }
+          const payBtn = makeButton('Selesaikan Transaksi', () => {
+            if (state.paused || state.finished) return;
+            const res = sim.completeCheckout(ms, active.id, active.paymentMethod, cashInput);
+            if (!res.ok) { sfx('error'); setStatus(res.reason); return; }
+            cashInput = 0; state.moves++;
+            state.score += res.receipt.total * 12 + 40;
+            sfx('coin'); art?.burst?.(cashierCol, 'coin', 8); art?.floatText?.(floor, '+' + res.receipt.total + ' koin', 'gold');
+            updateHud(); renderAll();
+            const profit = ms.revenue - ms.costs;
+            if (profit >= ms.targetProfit && ms.served >= ms.customerGoal) {
+              win(cfg.worldName + ' mencapai target laba +' + profit + ' koin dengan ' + ms.satisfied + ' struk!', Math.round(state.score), [
+                { label: 'Omzet', value: ms.revenue + ' koin' },
+                { label: 'Biaya', value: ms.costs + ' koin' },
+                { label: 'Laba bersih', value: profit + ' koin' },
+              ]);
+            }
+          }); payBtn.className = 'btn btn-primary btn-sm w-100 mt-2';
+          cartBox.append(payBtn);
+          cashierCol.append(cartBox);
         }
-        queue.forEach((o, index) => {
-          const p = products[o.product], card = document.createElement('article'); card.className = 'rr-market-order';
-          const mood = p.price <= o.budget ? 'happy' : 'sad';
-          card.innerHTML = '<div class="rr-market-customer"><span class="rr-market-avatar">' + (art?.customerFigure ? art.customerFigure(index + served, mood) : '<i class="bi bi-person-fill"></i>') + '</span><div><strong></strong><span></span></div></div>';
-          card.querySelector('.rr-market-customer > div > strong').textContent = o.name;
-          card.querySelector('.rr-market-customer > div > span').textContent = o.qty + '× ' + p.name + ' · budget ' + o.budget + ' koin/unit';
-          const serve = makeButton('Layani di kasir', () => checkout(index)); serve.className = 'btn btn-primary btn-sm';
-          card.append(serve); orders.append(card);
+        if (ms.lastReceipt) {
+          const r = ms.lastReceipt;
+          const slip = document.createElement('div'); slip.className = 'rr-mm-receipt';
+          slip.innerHTML = '<strong>Struk ' + r.no + ' · ' + r.customer + '</strong><small>' + r.items.map((i) => i.qty + '×' + i.name).join(', ') + '</small><span>Total ' + r.total + ' · ' + r.method + (r.change ? ' · Kembali ' + r.change : '') + '</span>';
+          cashierCol.append(slip);
+        }
+      };
+
+      const renderManage = () => {
+        manageCol.replaceChildren();
+        const tabs = document.createElement('div'); tabs.className = 'rr-mm-tabs';
+        const supTab = makeButton('Pemasok', () => { activeTab = 'supplier'; renderManage(); });
+        const prcTab = makeButton('Harga Jual', () => { activeTab = 'price'; renderManage(); });
+        supTab.className = 'rr-mm-tab' + (activeTab === 'supplier' ? ' is-active' : '');
+        prcTab.className = 'rr-mm-tab' + (activeTab === 'price' ? ' is-active' : '');
+        tabs.append(supTab, prcTab);
+        manageCol.append(tabs);
+
+        const body = document.createElement('div'); body.className = 'rr-mm-manage-list';
+        ms.products.forEach((p) => {
+          const row = document.createElement('div'); row.className = 'rr-mm-manage-row';
+          const iconHtml = art?.productSvg ? '<span class="rr-mm-mini-svg">' + art.productSvg(p.name) + '</span>' : '<i class="bi ' + p.icon + '"></i>';
+          if (activeTab === 'supplier') {
+            const bill = p.buyCost * 3;
+            row.innerHTML = iconHtml + '<div class="rr-mm-meta"><strong>' + p.name + '</strong><small>Beli ' + p.buyCost + '/u · Rak ' + p.shelfStock + ' · Gdg ' + p.warehouseStock + '</small></div>';
+            const btn = makeButton('Pesan 3 (' + bill + 'k)', () => {
+              if (state.paused || state.finished) return;
+              const res = sim.orderFromSupplier(ms, p.id, 3);
+              if (!res.ok) { sfx('error'); setStatus(res.reason); return; }
+              sfx('click'); state.moves++; updateHud(); setStatus('Pesanan 3× ' + p.name + ' sedang dikirim ke pintu gudang.'); renderAll();
+            });
+            btn.className = 'btn btn-soft btn-sm';
+            row.append(btn);
+          } else {
+            row.innerHTML = iconHtml + '<div class="rr-mm-meta"><strong>' + p.name + '</strong><small>Jual ' + p.price + 'k (laba ' + (p.price - p.buyCost) + 'k/u)</small></div>';
+            const slider = document.createElement('input');
+            slider.type = 'range'; slider.min = String(p.buyCost + 1); slider.max = String(p.buyCost + 7); slider.value = String(p.price);
+            slider.className = 'rr-mm-slider'; slider.setAttribute('aria-label', 'Harga jual ' + p.name);
+            listen(slider, 'input', () => { p.price = Number(slider.value); row.querySelector('small').textContent = 'Jual ' + p.price + 'k (laba ' + (p.price - p.buyCost) + 'k/u)'; });
+            row.append(slider);
+          }
+          body.append(row);
         });
-        if (people && art?.customerFigure) {
-          people.innerHTML = queue.slice(0, 3).map((o, idx) => {
-            const p = products[o.product];
-            return '<div class="rr-shop-customer is-arriving"><span class="rr-shop-bubble">' + o.qty + '× ' + p.name + '</span>' + art.customerFigure(idx + served, p.price <= o.budget ? 'happy' : 'sad') + '<small>' + o.name + '</small></div>';
-          }).join('');
-        }
+        manageCol.append(body);
       };
-      const checkout = (index) => {
-        if (state.paused || state.finished) return;
-        const o = queue[index], p = products[o.product];
-        state.moves++;
-        if (p.stock < o.qty) { setStatus('Stok ' + p.name + ' kurang. Pesan dari pemasok dulu.'); sfx('error'); updateHud(); return; }
-        if (p.price > o.budget) {
-          queue.splice(index, 1);
-          art?.floatText?.(shop, o.name + ' batal (mahal)', 'error');
-          setStatus(o.name + ' batal membeli karena harga di atas budget.'); sfx('error'); drawOrders(); updateHud(); return;
-        }
-        const saleTotal = o.qty * p.price;
-        p.stock -= o.qty; cash += saleTotal; revenue += saleTotal; costs += o.qty * p.cost; sales[o.product] += o.qty;
-        served++; satisfied++; state.score += o.qty * (p.price - p.cost) * 20 + 50;
-        if (cfg.eventTwo && !phaseTwo && served >= Math.floor(cfg.customerGoal / 2)) { phaseTwo = true; setStatus('Tren berubah menjadi: ' + cfg.eventTwo.label + '!'); }
-        art?.burst?.(shop, 'coin', 8);
-        art?.floatText?.(shop, '+' + saleTotal + ' koin (' + o.name + ')', 'gold');
-        sfx('coin'); queue.splice(index, 1);
-        if (queue.length < 2) queue.push(...makeCustomers());
-        update(); drawOrders(); updateHud();
-        if (revenue - costs >= cfg.targetProfit && served >= cfg.customerGoal) {
-          win(cfg.worldName + ' mencapai target laba koin dengan ' + satisfied + ' transaksi!', Math.round(state.score), [
-            { label: 'Omzet', value: revenue + ' koin' },
-            { label: 'Biaya', value: costs + ' koin' },
-            { label: 'Laba bersih', value: (revenue - costs) + ' koin' },
-          ]);
-        }
-      };
-      supplier.innerHTML = '<h3><i class="bi bi-truck"></i> Pasokan barang</h3><p class="small text-muted">Pesan stok dari pemasok memakai modal koin toko.</p>';
-      products.forEach((p) => {
-        const row = document.createElement('div'); row.className = 'rr-market-supply-row';
-        const name = document.createElement('span'); name.textContent = p.name + ' (' + p.cost + '/unit)';
-        const order = makeButton('Terima 3 unit', () => {
-          if (state.paused || state.finished) return;
-          const bill = p.cost * 3;
-          if (cash < bill) { setStatus('Modal koin belum cukup untuk stok ' + p.name + '.'); sfx('error'); return; }
-          cash -= bill; p.stock += 3; state.moves++; sfx('click'); updateHud(); update();
-        });
-        order.className = 'btn btn-soft btn-sm'; row.append(name, order); supplier.append(row);
-      });
-      const settings = document.createElement('div'); settings.className = 'rr-market-controls';
-      settings.append(makeButton('Undang pelanggan', () => { if (queue.length < 3) { queue.push(...makeCustomers().slice(0, 3 - queue.length)); drawOrders(); update(); } }));
-      side.append(settings);
-      queue = makeCustomers(); update(); drawOrders();
-      const deadline = window.setInterval(() => {
+
+      const renderAll = () => { renderKpis(); renderFloor(); renderWarehouse(); renderCashier(); renderManage(); };
+      sim.spawnCustomer(ms);
+      renderAll();
+
+      const simLoop = window.setInterval(() => {
         if (!state.running || state.paused || state.finished) return;
-        update();
-        if (state.seconds >= cfg.timeLimit && !state.finished) {
+        const arrived = sim.tickShipments(ms, 0.5);
+        const events = sim.advanceCustomers(ms, 0.5);
+        spawnCooldown -= 0.5;
+        if (spawnCooldown <= 0 && ms.customers.length < 3) {
+          sim.spawnCustomer(ms);
+          spawnCooldown = Math.max(4.2, 7.2 - ms.world * 0.9);
+        }
+        if (arrived > 0) { sfx('hint'); setStatus('Kiriman barang tiba di gudang! Klik “Terima” untuk memasukkan stok.'); }
+        events.forEach((ev) => {
+          if (ev.type === 'left_sad') { sfx('error'); setStatus(ev.customer + ' pergi: ' + ev.reason + '.'); }
+          else if (ev.type === 'queued') { sfx('click'); }
+        });
+        renderKpis(); renderFloor(); renderWarehouse(); renderCashier();
+        if (state.seconds >= ms.timeLimit && !state.finished) {
           cleanup.splice(0).forEach((fn) => fn());
-          finishGame('lost', { message: 'Waktu toko hari ini berakhir. Laba bersih: ' + (revenue - costs) + ' koin.' });
+          finishGame('lost', { message: 'Jam operasional berakhir. Laba akhir: ' + (ms.revenue - ms.costs) + '/' + ms.targetProfit + ' koin.' });
         }
       }, 500);
-      cleanup.push(() => window.clearInterval(deadline));
+      cleanup.push(() => window.clearInterval(simLoop));
     } else if(mechanic==='maze'){
       const challenge=buildMazeGardenLevel(state.level,state.difficulty),size=challenge.size,goal=challenge.goal,passages=new Set(challenge.passages),keyCells=new Set(challenge.keyCells),collected=new Set();let pos=0;
       const edge=(a,b)=>a<b?a+':'+b:b+':'+a;
@@ -4763,34 +5130,117 @@
       addHintControl(()=>{const target=challenge.clueCells.find(cell=>!opened.has(cell))??treasure;if(opened.has(target))return false;search(target);return true;});
       render();
     } else if(mechanic==='rescue'){
-      const challenge=buildRuangRasaCampaignLevel(slug,state.level,state.difficulty),incident={animal:challenge.animal,place:challenge.place,stress:challenge.stress,quiet:challenge.quiet,budget:challenge.budget,scene:challenge.rule+'; setiap pilihan harus menjaga jarak dan mengurangi risiko.'};let actions=incident.budget,stress=incident.stress,called=false,secured=false,quiet=0,carrier=false,observed=false,habitatReady=false,done=false;
-      prompt.textContent='WILDLIFE RESCUE \u00b7 '+challenge.rule+'. Susun respons aman sesuai arahan penolong.';
-      const scene=document.createElement('section');scene.className='rr-rescue-scene';
-      const animalKind=/kura-kura/i.test(incident.animal)?'turtle':/burung|bangau|elang/i.test(incident.animal)?'bird':/air|berang-berang/i.test(incident.animal)?'water':/biawak|trenggiling/i.test(incident.animal)?'scaled':'mammal';
-      const animalArt={
-        bird:'<svg viewBox="0 0 64 64" focusable="false"><path d="M12 37c8-13 22-17 33-8l8 9-8 7H27l-9 6-3-9Z" fill="currentColor"/><circle cx="43" cy="25" r="9" fill="currentColor"/><path d="m50 24 10 4-10 4M18 40l-8-6 3 11m17 4-1 8m13-8 2 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="23" r="1.5" fill="#fffdf5"/></svg>',
-        turtle:'<svg viewBox="0 0 64 64" focusable="false"><ellipse cx="30" cy="36" rx="19" ry="14" fill="currentColor"/><path d="M18 28c6-7 19-7 25 0v16c-7 7-19 7-25 0Zm7 0 6 7 7-7m-13 16 6-9 7 9M46 34c7-4 12 0 11 5-1 4-6 5-11 2M16 30l-7-5m7 20-7 5m12-25-1-7m16 7 2-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        water:'<svg viewBox="0 0 64 64" focusable="false"><path d="M10 39c9-14 25-19 39-10l8 7-8 9H27l-8 7-4-9Z" fill="currentColor"/><circle cx="45" cy="27" r="9" fill="currentColor"/><path d="M12 40c-8 2-9 9-4 11m42-25 9 3-9 4M22 47l-2 8m16-8 1 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="25" r="1.5" fill="#fffdf5"/></svg>',
-        scaled:'<svg viewBox="0 0 64 64" focusable="false"><path d="M11 39c7-13 22-18 36-10l7 8-8 9H27l-9 7-3-9Z" fill="currentColor"/><path d="m18 34 5-5m2 10 6-7m1 12 6-8m1 12 5-7m2-16 8-5 2 10m-35 19-3 7m15-8-1 8" fill="none" stroke="#fffdf5" stroke-opacity=".65" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="27" r="1.5" fill="#fffdf5"/></svg>',
-        mammal:'<svg viewBox="0 0 64 64" focusable="false"><path d="M13 39c7-14 22-18 36-9l5 8-8 9H27l-9 7-3-9Z" fill="currentColor"/><circle cx="45" cy="28" r="9" fill="currentColor"/><path d="m41 20 1-8 7 7m6 10 7 3-7 4M20 48l-2 8m17-8 1 8m8-10 4 8M13 39c-7 1-9 6-8 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="26" r="1.5" fill="#fffdf5"/></svg>'
-      }[animalKind];
-      scene.innerHTML='<div class="rr-rescue-scene-top"><span class="rr-rescue-weather"><i class="bi bi-tree-fill"></i> '+incident.place+'</span><span class="rr-rescue-case">'+(art?.explorerFigure?art.explorerFigure():'')+' KASUS '+String(state.level).padStart(2,'0')+'</span></div><div class="rr-rescue-animal"><span class="rr-rescue-animal-art" aria-hidden="true">'+animalArt+'</span><div><small>Satwa ditemukan</small><strong>'+incident.animal+'</strong><span>'+incident.scene+'</span></div><span class="rr-rescue-stress" aria-live="polite"></span></div><div class="rr-rescue-gauges"></div><div class="rr-rescue-operations"></div><p class="rr-rescue-ethics">Jaga jarak, kurangi gangguan, dan hubungi penolong satwa yang kompeten. Simulasi ini tidak menggantikan arahan profesional.</p>';
-      const gauges=scene.querySelector('.rr-rescue-gauges'),operations=scene.querySelector('.rr-rescue-operations'),stressLabel=scene.querySelector('.rr-rescue-stress'),cards=[];box.replaceChildren(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 rangkaian evakuasi khusus':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),scene);
+      const challenge=buildRuangRasaCampaignLevel(slug,state.level,state.difficulty),incident={animal:challenge.animal,place:challenge.place,stress:challenge.stress,quiet:challenge.quiet,budget:challenge.budget,scene:challenge.rule+'; setiap pilihan harus menjaga jarak dan mengurangi risiko.'};
+      let actions=incident.budget,stress=incident.stress,called=false,secured=false,quiet=0,carrier=false,observed=false,habitatReady=false,done=false;
+      const habKind=sim?.getHabitatKind?sim.getHabitatKind(incident.place,challenge.world):'tropical-forest';
+      const habLabel=(sim?.WILDLIFE_HABITATS||[]).find(h=>h.id===habKind)?.label||incident.place;
+      const spKind=sim?.getSpeciesKind?sim.getSpeciesKind(incident.animal):'deer';
+      prompt.textContent='WILDLIFE RESCUE · '+habLabel+'. '+challenge.rule+'.';
+
+      const scene=document.createElement('section');scene.className='rr-rescue-scene rr-wr-hab-'+habKind;
+      const topBar=document.createElement('div');topBar.className='rr-rescue-scene-top';
+      topBar.innerHTML='<span class="rr-rescue-weather"><i class="bi bi-tree-fill"></i> '+habLabel+' · '+incident.place+'</span><span class="rr-rescue-case">KASUS '+String(state.level).padStart(2,'0')+'</span>';
+      const viewport=document.createElement('div');viewport.className='rr-wr-viewport';
+      const habLayer=document.createElement('div');habLayer.className='rr-wr-hab-layer';
+      const actorRow=document.createElement('div');actorRow.className='rr-wr-actor-row';
+      const rangerBox=document.createElement('div');rangerBox.className='rr-wr-ranger';
+      rangerBox.innerHTML=(art?.explorerFigure?art.explorerFigure():'')+'<small>Relawan</small>';
+      const animalBox=document.createElement('div');animalBox.className='rr-wr-animal-spot';
+      const supportLane=document.createElement('div');supportLane.className='rr-wr-support-lane';
+      const stressBadge=document.createElement('span');stressBadge.className='rr-rescue-stress';stressBadge.setAttribute('aria-live','polite');
+      actorRow.append(rangerBox,animalBox,supportLane);
+      viewport.append(habLayer,actorRow,stressBadge);
+
+      const report=document.createElement('div');report.className='rr-wr-report';
+      report.innerHTML='<div><small>Satwa dilaporkan</small><strong>'+incident.animal+'</strong><span>'+incident.scene+'</span></div>';
+      const gauges=document.createElement('div');gauges.className='rr-rescue-gauges';
+      const operations=document.createElement('div');operations.className='rr-rescue-operations';
+      const ethics=document.createElement('p');ethics.className='rr-rescue-ethics';
+      ethics.textContent='Simulasi edukatif — bukan panduan penanganan satwa liar profesional. Jangan mendekati atau menyentuh satwa liar secara langsung; selalu jaga jarak dan hubungi petugas berwenang.';
+      scene.append(topBar,viewport,report,gauges,operations,ethics);
+      const cards=[];
+      box.replaceChildren(createLevelWorldBanner(state.level,challenge.boss?'Boss · rangkaian evakuasi habitat khusus':'Dunia '+challenge.worldName+' · '+habLabel),scene);
+
       const definitions=[
-        {id:'call',icon:'bi-telephone-inbound',title:'Hubungi penolong',desc:'Minta arahan dari petugas atau organisasi satwa setempat.'},
-        {id:'secure',icon:'bi-shield-check',title:'Amankan area',desc:'Minta orang menjaga jarak dan hentikan gangguan di sekitar.'},
-        {id:'quiet',icon:'bi-volume-mute',title:'Redakan gangguan',desc:'Kurangi suara dan gerakan perlahan di area sekitar.'},
-        {id:'carrier',icon:'bi-box2-heart',title:'Siapkan wadah aman',desc:'Siapkan tempat tenang hanya sesuai arahan penolong.'},
-      ];if(challenge.observe)definitions.splice(3,0,{id:'observe',icon:'bi-binoculars',title:'Amati dari jauh',desc:'Periksa kondisi dan jalur tanpa mendekati satwa.'});if(challenge.restore)definitions.push({id:'restore',icon:'bi-tree',title:'Pulihkan jalur habitat',desc:'Singkirkan gangguan dari jalur sesuai arahan penolong.'});
+        {id:'call',icon:'bi-telephone-inbound',title:'Hubungi penolong',desc:'Minta arahan petugas atau balai konservasi setempat.'},
+        {id:'secure',icon:'bi-shield-check',title:'Amankan area',desc:'Pasang batas jarak aman agar warga tidak mendekat.'},
+        {id:'quiet',icon:'bi-volume-mute',title:'Redakan gangguan',desc:'Kecilkan suara & gerak perlahan di sekitar satwa.'},
+        {id:'carrier',icon:'bi-box2-heart',title:'Siapkan wadah aman',desc:'Siapkan wadah tenang hanya sesuai arahan petugas.'},
+      ];
+      if(challenge.observe)definitions.splice(3,0,{id:'observe',icon:'bi-binoculars',title:'Amati dari jauh',desc:'Pantau kondisi dan jalur tanpa memasuki zona satwa.'});
+      if(challenge.restore)definitions.push({id:'restore',icon:'bi-tree',title:'Pulihkan jalur habitat',desc:'Buka jalur aman menuju perlindungan sesuai arahan.'});
+
       const render=()=>{
-        gauges.replaceChildren();[['Waktu tersisa',actions+'/ '+incident.budget],['Area',secured?'Aman':'Perlu diamankan'],['Gangguan',quiet+'/'+incident.quiet],['Bantuan',called?'Dihubungi':'Belum dihubungi'],['Pengamatan',challenge.observe?(observed?'Selesai':'Diperlukan'):'Tidak diperlukan'],['Jalur habitat',challenge.restore?(habitatReady?'Pulih':'Perlu dipulihkan'):'Aman']].forEach(([label,value])=>{const item=document.createElement('div');item.className='rr-rescue-gauge';item.innerHTML='<span>'+label+'</span><strong>'+value+'</strong>';gauges.append(item);});
-        stressLabel.textContent='Tekanan '+stress+'/'+incident.stress;
-        cards.forEach(({button,definition})=>{const complete=definition.id==='call'?called:definition.id==='secure'?secured:definition.id==='quiet'?quiet>=incident.quiet:definition.id==='carrier'?carrier:definition.id==='observe'?observed:habitatReady;button.classList.toggle('is-complete',complete);button.disabled=done||complete||actions<=0;button.querySelector('.rr-rescue-action-state').textContent=complete?'Selesai':'Pakai 1 giliran';});
+        const mood=done&&carrier?'rescued':(quiet>=incident.quiet&&secured?'calm':(stress>=incident.stress?'stressed':'wary'));
+        if(sim?.renderHabitatSvg){
+          habLayer.innerHTML=sim.renderHabitatSvg(habKind,challenge.world,{secured,called,quieted:quiet>=incident.quiet,observed,restored:habitatReady,carrierReady:carrier,inlineProps:false});
+        }
+        if(sim?.renderSpeciesSvg){
+          animalBox.innerHTML=sim.renderSpeciesSvg(spKind,mood)+'<small>'+incident.animal+'</small>';
+        }
+        const propParts=[];
+        if(carrier){
+          propParts.push('<div class="rr-wr-prop-item"><svg class="rr-wr-prop-svg rr-wr-prop-carrier" viewBox="0 0 58 42" role="img" aria-label="Wadah evakuasi berventilasi"><rect x="2" y="2" width="54" height="38" rx="6" fill="#c9a574" stroke="#5e4324" stroke-width="2.2"/><rect x="8" y="9" width="30" height="24" rx="3" fill="#3a4d3c"/><line x1="18" y1="9" x2="18" y2="33" stroke="#dce5dc" stroke-width="2"/><line x1="28" y1="9" x2="28" y2="33" stroke="#dce5dc" stroke-width="2"/><circle cx="47" cy="21" r="3" fill="#5e4324"/></svg><small>Wadah</small></div>');
+        }
+        if(called){
+          propParts.push('<div class="rr-wr-prop-item"><svg class="rr-wr-prop-svg rr-wr-prop-van" viewBox="0 0 74 44" role="img" aria-label="Kendaraan tim penyelamat"><rect x="2" y="4" width="68" height="30" rx="6" fill="#eef4ea" stroke="#365c3e" stroke-width="2"/><circle cx="17" cy="35" r="6.5" fill="#2c352f"/><circle cx="55" cy="35" r="6.5" fill="#2c352f"/><circle cx="17" cy="35" r="2.6" fill="#dce5dc"/><circle cx="55" cy="35" r="2.6" fill="#dce5dc"/><rect x="27" y="11" width="16" height="16" rx="2" fill="#4f8558"/><path d="M35 14 V24 M30 19 H40" stroke="#fff" stroke-width="2.4"/></svg><small>Petugas</small></div>');
+        }
+        supportLane.innerHTML=propParts.join('');
+        scene.classList.toggle('is-secured',secured);
+        scene.classList.toggle('is-rescued',done&&carrier);
+        gauges.replaceChildren();
+        [
+          ['Giliran',actions+'/'+incident.budget],
+          ['Keamanan',secured?'Terjaga':'Perlu batas'],
+          ['Gangguan',quiet+'/'+incident.quiet],
+          ['Bantuan',called?'Dihubungi':'Belum'],
+          ['Pengamatan',challenge.observe?(observed?'Selesai':'Wajib'):'Opsional'],
+          ['Jalur habitat',challenge.restore?(habitatReady?'Pulih':'Terhalang'):'Terbuka'],
+        ].forEach(([label,value])=>{
+          const item=document.createElement('div');item.className='rr-rescue-gauge';
+          item.innerHTML='<span>'+label+'</span><strong>'+value+'</strong>';gauges.append(item);
+        });
+        stressBadge.textContent='Kondisi: '+(mood==='rescued'?'Terevakuasi aman':(mood==='calm'?'Lebih tenang':'Waspada · tekanan '+stress+'/'+incident.stress));
+        cards.forEach(({button,definition})=>{
+          const complete=definition.id==='call'?called:definition.id==='secure'?secured:definition.id==='quiet'?quiet>=incident.quiet:definition.id==='carrier'?carrier:definition.id==='observe'?observed:habitatReady;
+          button.classList.toggle('is-complete',complete);
+          button.disabled=done||complete||actions<=0;
+          button.querySelector('.rr-rescue-action-state').textContent=complete?'Selesai':'Pakai 1 giliran';
+        });
       };
       const spend=()=>{actions--;state.moves++;updateHud();};
-      definitions.forEach(definition=>{const button=makeButton('',()=>{if(done||button.disabled)return;if(definition.id==='observe'){observed=true;spend();setStatus('Pengamatan jarak aman selesai. Jalur dan respons satwa lebih mudah dipahami.');}else if(definition.id==='restore'){habitatReady=true;spend();setStatus('Jalur habitat dipulihkan sesuai arahan; ruang aman untuk evakuasi tersedia.');}else if(definition.id==='call'){called=true;spend();setStatus('Bantuan dihubungi. Lanjutkan dengan menjaga area dan mengikuti arahan.');}else if(definition.id==='secure'){secured=true;spend();setStatus('Area diamankan. Jaga jarak dan hindari gerakan mendadak.');}else if(definition.id==='quiet'){if(!secured){spend();stress=Math.min(incident.stress,stress+1);setStatus('Amankan area terlebih dahulu. Gerakan di sekitar masih membuat satwa waspada.');}else{spend();quiet++;stress=Math.max(0,stress-1);setStatus('Gangguan berkurang. Amati kondisinya sebelum mengambil langkah berikutnya.');}}else if(definition.id==='carrier'){if(!called||!secured||quiet<incident.quiet||(challenge.observe&&!observed)||(challenge.restore&&!habitatReady)){spend();setStatus('Wadah baru dapat disiapkan setelah bantuan dihubungi, area aman, dan gangguan cukup reda.');}else{carrier=true;spend();setStatus('Wadah disiapkan mengikuti arahan penolong. Kamu dapat melanjutkan pemeriksaan.');}}render();if(actions<=0&&!carrier){done=true;finishGame('lost',{message:'Waktu respons habis sebelum kondisi evakuasi siap. Coba urutan tindakan yang lebih aman.'});}});button.className='rr-rescue-action';button.innerHTML='<span class="rr-rescue-action-icon"><i class="bi '+definition.icon+'"></i></span><span class="rr-rescue-action-copy"><strong>'+definition.title+'</strong><small>'+definition.desc+'</small><em class="rr-rescue-action-state"></em></span>';cards.push({button,definition});operations.append(button);});
-      const evacuate=makeButton('Evakuasi sesuai arahan',()=>{if(done)return;if(!called||!secured||quiet<incident.quiet||!carrier||(challenge.observe&&!observed)||(challenge.restore&&!habitatReady)){setStatus('Evakuasi belum aman. Lengkapi bantuan, pengamanan area, kondisi tenang, dan wadah sesuai arahan.');sfx('hint');return;}done=true;win('Respons aman disusun dan satwa dievakuasi bersama penolong.',Math.max(160,420+actions*35-state.moves*12),[{label:'Satwa',value:incident.animal},{label:'Area diamankan',value:'Ya'},{label:'Gangguan dikurangi',value:quiet+'/'+incident.quiet},{label:'Giliran tersisa',value:String(actions)}]);});evacuate.className='btn btn-primary rr-rescue-evacuate';operations.append(evacuate);
-      addHintControl(()=>{setStatus(!called?'Mulai dengan menghubungi penolong satwa.':challenge.observe&&!observed?'Amati satwa dari jarak aman sebelum menata evakuasi.':!secured?'Jaga jarak dan amankan area sebelum tindakan lain.':quiet<incident.quiet?'Kurangi gangguan '+incident.quiet+' kali setelah area aman.':challenge.restore&&!habitatReady?'Pulihkan jalur habitat setelah koordinasi dengan penolong.':!carrier?'Siapkan wadah mengikuti arahan penolong.':'Semua syarat terpenuhi; pilih Evakuasi sesuai arahan.');return true;});render();
+      definitions.forEach(definition=>{
+        const button=makeButton('',()=>{
+          if(done||button.disabled)return;
+          if(definition.id==='observe'){observed=true;spend();sfx('clue');setStatus('Pengamatan jarak aman selesai! Kondisi satwa dan jalur keluar terbaca jelas.');}
+          else if(definition.id==='restore'){habitatReady=true;spend();sfx('move');art?.burst?.(viewport,'sparkle',6);setStatus('Jalur habitat dibuka sesuai arahan; ruang aman untuk evakuasi tersedia.');}
+          else if(definition.id==='call'){called=true;spend();sfx('score');setStatus('Petugas konservasi dihubungi dan kendaraan penolong siaga di peta habitat!');}
+          else if(definition.id==='secure'){secured=true;spend();sfx('score');setStatus('Tali pembatas & penanda jarak aman terpasang di sekeliling satwa.');}
+          else if(definition.id==='quiet'){
+            if(!secured){spend();stress=Math.min(incident.stress,stress+1);sfx('error');setStatus('Amankan area terlebih dahulu agar kerumunan tidak membuat satwa semakin waspada.');}
+            else{spend();quiet++;stress=Math.max(0,stress-1);sfx('move');setStatus('Lingkungan lebih tenang ('+quiet+'/'+incident.quiet+'). Satwa terlihat lebih rileks.');}
+          } else if(definition.id==='carrier'){
+            if(!called||!secured||quiet<incident.quiet||(challenge.observe&&!observed)||(challenge.restore&&!habitatReady)){
+              spend();sfx('error');setStatus('Wadah evakuasi baru dapat diletakkan setelah bantuan dihubungi, area aman, dan gangguan reda.');
+            } else {carrier=true;spend();sfx('unlock');art?.burst?.(viewport,'sparkle',6);setStatus('Wadah berventilasi ditempatkan dengan tenang sesuai arahan petugas.');}
+          }
+          render();
+          if(actions<=0&&!carrier){done=true;finishGame('lost',{message:'Waktu respons habis sebelum kondisi evakuasi siap. Ikuti urutan jarak aman yang terencana.'});}
+        });
+        button.className='rr-rescue-action';
+        button.innerHTML='<span class="rr-rescue-action-icon"><i class="bi '+definition.icon+'"></i></span><span class="rr-rescue-action-copy"><strong>'+definition.title+'</strong><small>'+definition.desc+'</small><em class="rr-rescue-action-state"></em></span>';
+        cards.push({button,definition});operations.append(button);
+      });
+      const evacuate=makeButton('Evakuasi sesuai arahan',()=>{
+        if(done)return;
+        if(!called||!secured||quiet<incident.quiet||!carrier||(challenge.observe&&!observed)||(challenge.restore&&!habitatReady)){
+          setStatus('Evakuasi belum aman. Lengkapi bantuan, batas area, kondisi tenang, dan wadah sesuai arahan.');sfx('hint');return;
+        }
+        done=true;render();sfx('clear');art?.burst?.(viewport,'clear',12);
+        win('Respons aman disusun dan '+incident.animal+' dievakuasi tenang bersama petugas.',Math.max(160,420+actions*35-state.moves*12),[{label:'Satwa',value:incident.animal},{label:'Habitat',value:habLabel},{label:'Gangguan reda',value:quiet+'/'+incident.quiet},{label:'Sisa giliran',value:String(actions)}]);
+      });evacuate.className='btn btn-primary rr-rescue-evacuate';operations.append(evacuate);
+      addHintControl(()=>{setStatus(!called?'Mulai dengan menghubungi penolong satwa.':challenge.observe&&!observed?'Amati satwa dari jarak aman terlebih dahulu.':!secured?'Pasang batas area aman sebelum menenangkan.':quiet<incident.quiet?'Kurangi gangguan '+incident.quiet+' kali setelah area aman.':challenge.restore&&!habitatReady?'Pulihkan jalur habitat sebelum menyiapkan wadah.':!carrier?'Siapkan wadah aman sesuai arahan petugas.':'Semua syarat terpenuhi; pilih Evakuasi sesuai arahan.');return true;});
+      render();
     } else if(mechanic==='route'){
       const cfg = batch5Config('star-route', state.level, state.difficulty);
       const size = cfg.size, goal = cfg.goal, rocks = new Set(cfg.rocks), chargers = new Set(cfg.chargers);

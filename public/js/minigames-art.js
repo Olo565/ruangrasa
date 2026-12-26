@@ -213,6 +213,33 @@
 
   function productSvg(name) {
     const k = String(name || '').toLowerCase();
+    if (k.includes('air mineral') || k.includes('air')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="5" rx="2" fill="#3f7c9e"/><path d="M16 11 H32 L34 19 V40 C34 42 32 43 24 43 C16 43 14 42 14 40 V19 Z" fill="#cdeaf5" stroke="#4782a3" stroke-width="2"/><rect x="14.5" y="23" width="19" height="10" rx="1" fill="#4f94bd"/><path d="M19 28 Q24 25 29 28" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="18" y="14" width="3" height="7" rx="1.5" fill="#fff" opacity=".7"/></svg>';
+    }
+    if (k.includes('susu')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14 L24 6 L34 14 V41 H14 Z" fill="#f7f9fb" stroke="#4c789e" stroke-width="2" stroke-linejoin="round"/><path d="M14 14 H34 L29 6 H19 Z" fill="#b7d4ed" stroke="#4c789e" stroke-width="1.5"/><rect x="15" y="23" width="18" height="11" fill="#528ab8"/><circle cx="24" cy="28.5" r="3.6" fill="#fff"/></svg>';
+    }
+    if (k.includes('mi instan') || k.includes('mie')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="14" width="32" height="24" rx="4" fill="#d97b38" stroke="#8f4318" stroke-width="2"/><rect x="12" y="18" width="24" height="16" rx="2" fill="#f7e3b2"/><path d="M15 24 Q19 20 23 24 T33 24 M15 29 Q19 25 23 29 T33 29" stroke="#c96b27" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (k.includes('ringan') || k.includes('snack')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 H34 L36 14 V34 L34 40 H14 L12 34 V14 Z" fill="#e0b248" stroke="#996e18" stroke-width="2" stroke-linejoin="round"/><rect x="14" y="18" width="20" height="12" rx="3" fill="#fff5d4"/><circle cx="21" cy="24" r="3.5" fill="#d48c28"/><circle cx="27" cy="24" r="3.2" fill="#e0a93a"/><path d="M14 10 L17 13 L21 10 L25 13 L29 10 L34 10" stroke="#996e18" stroke-width="1.3" fill="none"/></svg>';
+    }
+    if (k.includes('kopi')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="6" width="12" height="5" rx="2" fill="#4f3524"/><path d="M16 12 H32 L34 21 V39 C34 41.5 31 43 24 43 C17 43 14 41.5 14 39 V21 Z" fill="#6b452d" stroke="#3d2415" stroke-width="2"/><rect x="14.5" y="23" width="19" height="11" fill="#e8cfa8"/><ellipse cx="24" cy="28.5" rx="4.5" ry="3" fill="#4f311c"/><path d="M23 26 Q25 28.5 23 31" stroke="#e8cfa8" stroke-width="1" fill="none"/></svg>';
+    }
+    if (k.includes('sampo')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="5" width="8" height="6" rx="1.5" fill="#3a6b52"/><path d="M15 12 H33 C35 12 36 16 35 39 C35 41.5 31 43 24 43 C17 43 13 41.5 13 39 C12 16 13 12 15 12 Z" fill="#5e9675" stroke="#2d543e" stroke-width="2"/><rect x="16" y="21" width="16" height="13" rx="3" fill="#eef6ee"/><path d="M24 23 C20 27 20 31 24 32 C28 31 28 27 24 23 Z" fill="#5e9675"/></svg>';
+    }
+    if (k.includes('cuci') || k.includes('rumah')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 9 H30 V14 L36 19 V39 C36 41 34 42 24 42 C14 42 12 41 12 39 V19 L18 14 Z" fill="#5b889e" stroke="#2d4d5e" stroke-width="2"/><rect x="16" y="6" width="16" height="4" rx="2" fill="#e0a448"/><rect x="16" y="23" width="16" height="11" rx="2" fill="#edf6fa"/><circle cx="21" cy="28" r="3" fill="#7ec2d9"/><circle cx="27" cy="29" r="2.2" fill="#9cd6e8"/></svg>';
+    }
+    if (k.includes('sabun')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="16" width="28" height="20" rx="8" fill="#88b89a" stroke="#3f6e52" stroke-width="2"/><rect x="14" y="20" width="20" height="12" rx="5" fill="#e4f2e8" opacity=".6"/><circle cx="16" cy="12" r="3" fill="#d9eef5" stroke="#7fb3c4" stroke-width="1"/><circle cx="24" cy="9" r="4" fill="#d9eef5" stroke="#7fb3c4" stroke-width="1"/></svg>';
+    }
+    if (k.includes('tisu')) {
+      return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 16 L22 7 L28 11 L30 16 Z" fill="#fffdf8" stroke="#9ab0b8" stroke-width="1.5"/><rect x="9" y="16" width="30" height="22" rx="4" fill="#d4e6eb" stroke="#5c7e8c" stroke-width="2"/><rect x="16" y="17" width="16" height="4" rx="2" fill="#fffdf8"/><path d="M14 28 H34 M18 33 H30" stroke="#7fa1b0" stroke-width="2" stroke-linecap="round"/></svg>';
+    }
     if (k.includes('roti')) {
       return '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="34" rx="18" ry="6" fill="#000" opacity=".08"/><path d="M8 29 C8 16 15 12 24 12 C33 12 40 16 40 29 C40 34 35 35 24 35 C13 35 8 34 8 29 Z" fill="#c98e4e" stroke="#8d5c2a" stroke-width="2"/><path d="M16 17 L20 24 M24 15 L27 23 M32 17 L34 24" stroke="#f5d5a3" stroke-width="2.4" stroke-linecap="round"/></svg>';
     }

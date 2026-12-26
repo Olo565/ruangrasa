@@ -100,6 +100,157 @@
     } catch (_) {}
   }
 
+  /* 10-voice original procedural percussion bank for Echo Rhythm */
+  const RHYTHM_VOICES = [
+    { id: 'wood',      label: 'Ketukan kayu',        world: 1 },
+    { id: 'bamboo',    label: 'Ketukan bambu',       world: 1 },
+    { id: 'clap',      label: 'Tepukan tangan',      world: 1 },
+    { id: 'softDrum',  label: 'Drum lembut',         world: 1 },
+    { id: 'bell',      label: 'Bunyi lonceng',       world: 2 },
+    { id: 'metal',     label: 'Ketukan logam',       world: 2 },
+    { id: 'waterDrop', label: 'Tetesan air',         world: 2 },
+    { id: 'crystal',   label: 'Bunyi kristal',       world: 3 },
+    { id: 'electro',   label: 'Perkusi elektronik',  world: 3 },
+    { id: 'ambient',   label: 'Ritme ambient',       world: 3 },
+  ];
+
+  let noiseBuffer = null;
+  function getNoiseBuffer(ac) {
+    if (noiseBuffer || typeof ac.createBuffer !== 'function') { return noiseBuffer; }
+    try {
+      const len = Math.max(1024, Math.floor((ac.sampleRate || 44100) * 0.22));
+      const buf = ac.createBuffer(1, len, ac.sampleRate || 44100);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) { data[i] = Math.random() * 2 - 1; }
+      noiseBuffer = buf;
+    } catch (_) {}
+    return noiseBuffer;
+  }
+
+  function sweepTone(fStart, fEnd, duration, wave, gainPeak) {
+    if (pref.muted || pref.sfx_volume <= 0 || gainPeak <= 0.0005) { return; }
+    const ac = ensureContext();
+    if (!ac) { return; }
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = wave || 'triangle';
+      osc.frequency.setValueAtTime(Math.max(40, fStart), now);
+      if (osc.frequency.exponentialRampToValueAtTime) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      voices.sfx.add(osc);
+      osc.addEventListener('ended', function () {
+        voices.sfx.delete(osc);
+        try { osc.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      }, { once: true });
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    } catch (_) {}
+  }
+
+  function noiseBurst(duration, freq, gainPeak) {
+    if (pref.muted || pref.sfx_volume <= 0 || gainPeak <= 0.0005) { return; }
+    const ac = ensureContext();
+    if (!ac || typeof ac.createBufferSource !== 'function') {
+      sweepTone(freq * 1.4, freq * 0.6, duration, 'triangle', gainPeak * 0.8);
+      return;
+    }
+    const buf = getNoiseBuffer(ac);
+    if (!buf) {
+      sweepTone(freq * 1.4, freq * 0.6, duration, 'triangle', gainPeak * 0.8);
+      return;
+    }
+    try {
+      const now = ac.currentTime;
+      const src = ac.createBufferSource();
+      const filter = typeof ac.createBiquadFilter === 'function' ? ac.createBiquadFilter() : null;
+      const gain = ac.createGain();
+      src.buffer = buf;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      if (filter) {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq, now);
+        filter.Q.setValueAtTime(2.4, now);
+        src.connect(filter);
+        filter.connect(gain);
+      } else {
+        src.connect(gain);
+      }
+      gain.connect(ac.destination);
+      voices.sfx.add(src);
+      src.addEventListener('ended', function () {
+        voices.sfx.delete(src);
+        try { src.disconnect(); } catch (_) {}
+        try { filter?.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      }, { once: true });
+      src.start(now);
+      src.stop(now + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function playRhythmVoice(voiceId, isAccent, scale) {
+    if (pref.muted || pref.sfx_volume <= 0) { return; }
+    const base = Math.min(0.46, (pref.sfx_volume / 100) * 0.28 * (Number(scale) || 1) * (isAccent ? 1.25 : 0.92));
+    const acc = isAccent ? 1.18 : 1;
+    switch (voiceId) {
+      case 'wood':
+        sweepTone(760 * acc, 410 * acc, 0.085, 'triangle', base);
+        tone(1120 * acc, 0.045, 'sine', base * 0.35, 0);
+        break;
+      case 'bamboo':
+        sweepTone(980 * acc, 620 * acc, 0.11, 'sine', base * 1.05);
+        tone(1470 * acc, 0.06, 'triangle', base * 0.28, 0.005);
+        break;
+      case 'clap':
+        noiseBurst(0.11, 1450 * acc, base * 0.95);
+        noiseBurst(0.08, 2200 * acc, base * 0.55);
+        break;
+      case 'softDrum':
+        sweepTone(190 * acc, 76, 0.18, 'sine', base * 1.15);
+        noiseBurst(0.06, 420, base * 0.28);
+        break;
+      case 'bell':
+        tone(659.25 * acc, 0.32, 'sine', base * 0.85, 0);
+        tone(1318.5 * acc, 0.24, 'triangle', base * 0.42, 0);
+        tone(1975.5 * acc, 0.14, 'sine', base * 0.22, 0.01);
+        break;
+      case 'metal':
+        tone(840 * acc, 0.17, 'square', base * 0.26, 0);
+        tone(1520 * acc, 0.15, 'triangle', base * 0.48, 0);
+        noiseBurst(0.04, 3400, base * 0.3);
+        break;
+      case 'waterDrop':
+        sweepTone(430 * acc, 1180 * acc, 0.13, 'sine', base * 0.95);
+        break;
+      case 'crystal':
+        tone(1046.5 * acc, 0.26, 'sine', base * 0.78, 0);
+        tone(1567.98 * acc, 0.2, 'sine', base * 0.46, 0.012);
+        tone(2093 * acc, 0.12, 'triangle', base * 0.2, 0.02);
+        break;
+      case 'electro':
+        sweepTone(520 * acc, 160, 0.11, 'sawtooth', base * 0.38);
+        tone(780 * acc, 0.06, 'square', base * 0.22, 0);
+        break;
+      case 'ambient':
+        tone(392 * acc, 0.34, 'sine', base * 0.82, 0);
+        tone(587.33 * acc, 0.3, 'triangle', base * 0.44, 0.02);
+        break;
+      default:
+        tone(isAccent ? 880 : 587.33, 0.11, 'triangle', base, 0);
+    }
+  }
+
   function stopVoices(group) {
     group.forEach(function (osc) {
       try { osc.stop(); } catch (_) {}
@@ -273,12 +424,14 @@
   });
 
   window.RRGameAudio = {
+    RHYTHM_VOICES,
     getPreferences: function () { return Object.assign({}, pref); },
     applyPreferences,
     startMusic,
     stopMusic,
     stopAll,
     setMusicDuck,
+    playRhythmVoice,
     sfx,
     unlock: ensureContext,
   };

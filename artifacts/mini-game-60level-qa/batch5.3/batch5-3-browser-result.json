@@ -1,0 +1,616 @@
+{
+  "generatedAt": "2026-12-26T07:15:54.511Z",
+  "checks": {
+    "minesweeper": {
+      "msInit": {
+        "count": 64,
+        "maxDeltaW": 0,
+        "maxDeltaH": 0,
+        "minW": 45,
+        "maxW": 45,
+        "minH": 45,
+        "maxH": 45
+      },
+      "msOpen": {
+        "count": 64,
+        "maxDeltaW": 0,
+        "maxDeltaH": 0,
+        "minW": 45,
+        "maxW": 45,
+        "minH": 45,
+        "maxH": 45
+      },
+      "msFlag": {
+        "count": 64,
+        "maxDeltaW": 0,
+        "maxDeltaH": 0,
+        "minW": 45,
+        "maxW": 45,
+        "minH": 45,
+        "maxH": 45
+      },
+      "msEnd": {
+        "count": 64,
+        "maxDeltaW": 0,
+        "maxDeltaH": 0,
+        "minW": 45,
+        "maxW": 45,
+        "minH": 45,
+        "maxH": 45
+      },
+      "ms10": {
+        "count": 100,
+        "maxDeltaW": 0.015625,
+        "maxDeltaH": 0,
+        "minW": 35.59375,
+        "maxW": 35.609375,
+        "minH": 35.609375,
+        "maxH": 35.609375
+      },
+      "ms12": {
+        "count": 144,
+        "maxDeltaW": 0.015625,
+        "maxDeltaH": 0,
+        "minW": 29.328125,
+        "maxW": 29.34375,
+        "minH": 29.34375,
+        "maxH": 29.34375
+      },
+      "passed": true
+    },
+    "flowConnect": {
+      "fcW1": "Terhubung 0/3 · Mode sambung (sel sisa: 25 opsional)",
+      "fcW3": "Terhubung 0/3 · Wajib penuh, sel kosong: 49",
+      "passed": true
+    },
+    "patternPulse": {
+      "dotSeen": false,
+      "display": "GILIRANMU",
+      "slots": 3,
+      "padsEnabled": true,
+      "passed": true
+    },
+    "echoRhythm": {
+      "erVoice": "Instrumen: Ketukan kayu",
+      "erDuringListen": {
+        "ducked": true,
+        "ringDisabled": true
+      },
+      "erStage2": {
+        "grade": "Sekarang giliranmu",
+        "ringStillLocked": true,
+        "btnVisible": true
+      },
+      "erStage3": true,
+      "unducked": true,
+      "passed": true
+    },
+    "unblockPuzzle": {
+      "ubW1": "ub-board-wrap ub-theme-wood",
+      "ubW2": "ub-board-wrap ub-theme-metal",
+      "ubW3": "ub-board-wrap ub-theme-crystal is-exit-open",
+      "passed": true
+    },
+    "snake": {
+      "snk1": "Ular Hutan · Buah 0/4Kecepatan: 3 tick/dtk",
+      "snk2": "Ular Kristal · Buah 0/6 · Portal tepiKecepatan: 3 tick/dtk",
+      "snk3": "Ular Api · Buah 0/8 · Portal + GerbangKecepatan: 3 tick/dtk",
+      "passed": true
+    },
+    "balanceBridge": {
+      "bbCollapsed": true,
+      "bbWinTitle": "Hebat! Level Selesai",
+      "passed": true
+    },
+    "wildlifeRescue": {
+      "wrBefore": {
+        "hab": true,
+        "animal": true,
+        "noise": true
+      },
+      "wrAfter": {
+        "rope": true,
+        "carrier": true,
+        "calm": true
+      },
+      "passed": true
+    },
+    "marketMaker": {
+      "mmArrived": true,
+      "mmReceipt": "Struk RR-001 · Bima2×Susu KotakTotal 18 · Tunai",
+      "mmOmzet": "18",
+      "passed": true
+    }
+  },
+  "responsiveMatrix": [
+    {
+      "slug": "minesweeper",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "flow-connect",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "pattern-pulse",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "echo-rhythm",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "unblock-puzzle",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "snake",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "balance-bridge",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "wildlife-rescue",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "market-maker",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

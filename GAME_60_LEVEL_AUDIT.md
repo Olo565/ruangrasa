@@ -203,3 +203,29 @@ Verifikasi akhir dijalankan langsung terhadap kode sumber, suite otomatis, dan C
 - **Hasil QA:** Node **41/41 lulus**, Laravel **222 passed (2.522 assertions)**, Chrome CDP `batch5-2-browser-result.json` **30/30 game + 10/10 halaman UTF-8 lulus**, `batch5-2-mechanics-and-responsive.json` **Minesweeper klasik, Echo Rhythm ducking, dan 8 game × 8 viewport (64/64) lulus**, `0` exception, `0` failed request.
 - **Keterbatasan:** perangkat fisik, speaker/headphone fisik, Safari/Firefox, uji live Jamendo/Spotify paralel, dan playthrough manual seluruh 1.800 level belum dilakukan.
 - **Artefak:** `artifacts/mini-game-60level-qa/b52-*.png` (31), `batch5-2-browser-result.json`, dan `batch5-2-mechanics-and-responsive.json`.
+
+## Batch 5.3 — Audit, Rekonstruksi Gameplay & Simulasi Mendalam (26 Desember 2026)
+
+| Game / slug | Perubahan utama Batch 5.3 | Automated | Chrome CDP & Viewport |
+|---|---|---|---|
+| Minesweeper / `minesweeper` | Lock grid tracks (`minmax(0,1fr)`) + `aspect-ratio: 1` + `overflow: hidden` agar dimensi sel tak berubah saat reveal/flood/flag/bom (8×8, 10×10, 12×12) | PASS | PASS (`maxDeltaW=0, maxDeltaH=0` pada 8×8; 8/8 VP) |
+| Flow Connect / `flow-connect` | Paritas objektif/copy/menang ketat per `lv.fullCoverage` (D1/D2 opsional, D3/boss wajib penuh) + animasi & shake tabrak | PASS | PASS (W1 `"opsional"` & W3 `"Wajib penuh"`; 8/8 VP) |
+| Pattern Pulse / `pattern-pulse` | Hapus placeholder `'·'`, frame kosong `.is-gap`, simbol utuh berwarna dunia `#N`, tracker slot `.rr-pp-slots`, `playbackToken` | PASS | PASS (`dotSeen: false`, `padsEnabled: true`; 8/8 VP) |
+| Echo Rhythm / `echo-rhythm` | Alur 4 tahap (`Dengarkan Pola` → `Mulai Ketuk Pola` → Lingkaran ketuk → Ringkasan akurasi) + **10 suara perkusi prosedural** di `game-audio.js` | PASS (10/10 voice) | PASS (ducking, lock tahap 2, unlock tahap 3; 8/8 VP) |
+| Unblock Puzzle / `unblock-puzzle` | 3 tema material dunia (`wood`, `metal`, `crystal`), arah blok, efek tabrak, indikator gerbang terbuka | PASS | PASS (3 kelas tema aktif; 8/8 VP) |
+| Snake / `snake` | **10 spesies ular berbeda** (hutan, daun, gurun, kristal, listrik, malam, api, air, mekanik, aurora) + arena detail 3 dunia + hit flash | PASS (10/10 spesies) | PASS (variasi spesies/arena; 8/8 VP) |
+| Balance Bridge / `balance-bridge` | Simulasi SVG jembatan (sungai, tebing, jalan `deckY`, pilar, 4 kendaraan roda di jalan, ekonomi koin, SF, lenturan/patah/splash) | PASS (240/240 solver) | PASS (runtuh kosong & menang solusi; 8/8 VP) |
+| Wildlife Rescue / `wildlife-rescue` | **7 habitat SVG berlapis** + **8 satwa SVG animasi**, relawan jarak aman, overlay reaktif, 6 gauge, disclaimer edukatif non-profesional | PASS (7 hab / 8 sp) | PASS (overlay aktif/tenang/wadah; 8/8 VP) |
+| Market Maker / `market-maker` | Simulator minimarket **RuangRasa Mart** (10 produk SVG, 4 zona rak, pemasok→gudang→rak→pelanggan berjalan→kasir Tunai/QR+struk `RR-001`) | PASS (accounting loop) | PASS (pesan→terima→susun→transaksi `RR-001` omzet `18`; 8/8 VP) |
+
+- **Stage 4 (30 game):** animasi ambien ringan (`rr-breathe`, `rr-sway`, `rr-wave-drift`, `rr-hop-gentle`), berhenti saat jeda (`.rr-game-viewport.is-paused *`), dan ramah `prefers-reduced-motion`.
+- **Hasil akhir:** Node **51/51 lulus**, Laravel **222 passed (2.522 assertions, 163,04 dtk)**, CDP Batch 5.3 **9/9 game + 72/72 matriks viewport + 3 smoke game lama lulus**, `0` JS exception, `0` failed request.
+- **Polish minor terbuka:** scrollbar horizontal tipis di `.rr-rhythm-steps` & perataan vertikal `"Menunggu"` di lingkaran Echo Rhythm; jarak tepi kura-kura dan wadah evakuasi di `393px` Wildlife Rescue.
+- **Artefak:** `artifacts/mini-game-60level-qa/batch5.3/` (`batch5-3-browser-result.json` + 12 screenshot PNG).
+
+## Batch 5.3.1 — Penutupan 2 Temuan Visual Minor (26 Desember 2026)
+
+- **Echo Rhythm:** `centerDeltaX: 0, centerDeltaY: 0.01 px`, `noStepsScrollbar: true`, `stepsOverflowCss: "visible"`, `echoStage3Active: true` pada `320/360/393/430/768/1366 px`.
+- **Wildlife Rescue:** `Relawan`, `Satwa`, `Wadah`, dan `Petugas` diposisikan dalam satu lane Flexbox responsif (`inlineProps: false` pada `renderHabitatSvg()` tanpa duplikasi); `overlaps: []`, `allInside: true`, `noPageOverflow: true` pada `320/360/393/430/768/1366 px`.
+- **Regresi & Pengujian:** Node **51/51**, Laravel **222 passed (2.522 assertions, 115,96 dtk)**, sintaks JS/PHP & `git diff --check` lulus, smoke `minesweeper`/`balance-bridge`/`market-maker` **3/3 lulus** (`0` exception, `0` failed request).
+- **Artefak:** `artifacts/mini-game-60level-qa/batch5.3.1/` (`batch5-3-1-browser-result.json` + 9 screenshot PNG).

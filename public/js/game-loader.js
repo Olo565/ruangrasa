@@ -5,10 +5,12 @@
   const fallbackEngineUrl = new URL('minigames.js', document.currentScript?.src || window.location.href).href;
   const fallbackCampaignsUrl = new URL('minigames-batch5.js', document.currentScript?.src || window.location.href).href;
   const fallbackArtUrl = new URL('minigames-art.js', document.currentScript?.src || window.location.href).href;
+  const fallbackSimUrl = new URL('minigames-sim.js', document.currentScript?.src || window.location.href).href;
   const fallbackAudioUrl = new URL('game-audio.js', document.currentScript?.src || window.location.href).href;
   let enginePromise = null;
   let campaignsPromise = null;
   let artPromise = null;
+  let simPromise = null;
   let audioPromise = null;
   let launcherPlaceholder = null;
 
@@ -79,12 +81,26 @@
       });
     }
 
+    if (!window.RRGameSim && !simPromise) {
+      simPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = gameRoot?.dataset.simModuleUrl || fallbackSimUrl;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { simPromise = null; reject(new Error('Modul simulasi game gagal dimuat.')); };
+        document.head.appendChild(script);
+      });
+    }
+
     enginePromise = Promise.all([
       Promise.resolve(audioPromise).catch(function () {
         // Audio is optional; a blocked audio asset must not block gameplay.
       }),
       Promise.resolve(artPromise).catch(function () {
         // Visual art helper is optional; fallback keeps core gameplay functional.
+      }),
+      Promise.resolve(simPromise).catch(function () {
+        // Simulation helper is optional; fallback keeps core gameplay functional.
       }),
       Promise.resolve(campaignsPromise),
     ]).then(function () { return new Promise(function (resolve, reject) {
