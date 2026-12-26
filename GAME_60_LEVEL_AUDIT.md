@@ -177,3 +177,29 @@ Verifikasi akhir dijalankan langsung terhadap kode sumber, suite otomatis, dan C
   - Chrome CDP 13 game Batch 5: **13/13 lulus** (`0` exception, `0` failed request).
 - **Keterbatasan:** perangkat sentuh fisik, speaker/headphone fisik, Safari/Firefox, uji live Jamendo/Spotify bersamaan dengan game, serta playtest manual seluruh 1.800 level belum dilakukan. Validasi konfigurasi/solver tidak diklaim sebagai playthrough manual 1.800 level.
 - **Bukti:** `artifacts/mini-game-60level-qa/batch5-1-focused-verification.json`, `batch5-1-snake-win-verification.json`, `batch5-regression-17-browser-result.json`, dan `batch5-browser-result.json`.
+
+
+## Batch 5.2 — Pembaruan Visual, Mekanik, Encoding & Sign-Off (26 Desember 2026)
+
+- **Encoding UTF-8:** 16 baris mojibake diperbaiki pada `ExplorationCatalog.php`, `exploration/index.blade.php`, `app.js`, dan `minigames.js`. Dijaga oleh tes otomatis Node (`batch5-2-verification.test.cjs`) dan diverifikasi pada 10 halaman browser (`10/10` lulus `utf-8`, 0 mojibake).
+- **Art direction & aset orisinal (`public/js/minigames-art.js`, tercatat di `ASET.md`):** 30/30 mini-game kini memuat latar SVG berlapis 3 dunia via `game-loader.js`, figur SVG (detektif, saksi ekspresif, penjelajah, pelanggan toko, 6 produk toko), objek tematik (truss Balance Bridge, cermin/emitter/prisma Light Weaver, dial brankas Logic Lock, kompas/peti Treasure Map/Cipher Cove), serta FX `burst()`/`floatText()` ramah `prefers-reduced-motion`.
+- **Perbaikan mekanik utama:**
+  - Block Puzzle: bentuk unik diperluas (dasar 10, menengah 20, lanjut 26), preview 2 balok, refill anti-deadlock.
+  - Sudoku: angka lebih terbaca, mode `Angka Utama` vs `Catatan Kandidat`, penghitung sisa angka 1–9.
+  - Minesweeper: mode klasik 1 bom langsung kalah & membuka seluruh bom, penanda bom meledak/bendera benar/bendera salah.
+  - Memory Cards: flip 3D + ikon belakang `bi-flower2` + tata letak dek sedang/besar.
+  - Flow Connect: wajib 100% sel terisi + indikator `Sel kosong`.
+  - Word Search: rotasi arah campuran (H/V/diagonal/terbalik) + legenda arah.
+  - Snake & Pattern Pulse: mode Santai diperlambat nyata (`>= 320 ms` / `>= 760 ms`, urutan kecepatan ketat di seluruh 60 level) + fix overflow `GILIRANMU` (`.is-text`).
+  - Echo Rhythm: `RRGameAudio.setMusicDuck(true/false)` meredam BGM saat pola diputar; tombol ketuk nonaktif selama contoh.
+  - Word Forge: slot huruf `_`, tile terpilih berwarna, badge urutan pilih.
+  - Light Weaver: cermin reflektif SVG, emitter, prisma, sinar SVG live, legenda.
+  - Treasure Map: `totalClues` dinamis (hapus `/2` hardcoded), slot fragmen, crosshair perpotongan, peti SVG.
+  - Balance Bridge: truss kayu/bambu/baja SVG, flag Mulai/Tujuan, kartu spek material.
+  - Logic Lock: dial brankas SVG, pill `● tepat` / `◐ geser`, tombol hapus penuh.
+  - Signal Sleuth: chip perbandingan `✓`/`×`.
+  - Market Maker: etalase toko SVG, 3 figur pelanggan + gelembung pesanan tanpa overlap, bar stok, burst koin.
+- **Tutorial mini-practice:** kini aktif pada **30/30 mini-game**.
+- **Hasil QA:** Node **41/41 lulus**, Laravel **222 passed (2.522 assertions)**, Chrome CDP `batch5-2-browser-result.json` **30/30 game + 10/10 halaman UTF-8 lulus**, `batch5-2-mechanics-and-responsive.json` **Minesweeper klasik, Echo Rhythm ducking, dan 8 game × 8 viewport (64/64) lulus**, `0` exception, `0` failed request.
+- **Keterbatasan:** perangkat fisik, speaker/headphone fisik, Safari/Firefox, uji live Jamendo/Spotify paralel, dan playthrough manual seluruh 1.800 level belum dilakukan.
+- **Artefak:** `artifacts/mini-game-60level-qa/b52-*.png` (31), `batch5-2-browser-result.json`, dan `batch5-2-mechanics-and-responsive.json`.

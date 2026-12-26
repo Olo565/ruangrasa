@@ -1,0 +1,465 @@
+{
+  "generatedAt": "2026-12-26T05:43:50.420Z",
+  "minesweeperClassic": {
+    "before": {
+      "lives": "1/1"
+    },
+    "after": {
+      "overlayShown": true,
+      "overlayTitle": "Permainan Berakhir",
+      "lives": "0/1",
+      "exploded": 1,
+      "minesShown": 8
+    },
+    "passed": true
+  },
+  "echoDucking": {
+    "duckCalls": [
+      true
+    ],
+    "tapDisabledDuringPlayback": true,
+    "grade": "DENGARKAN",
+    "afterRestart": [
+      true,
+      false
+    ],
+    "passed": true
+  },
+  "responsiveMatrix": [
+    {
+      "slug": "market-maker",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "balance-bridge",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "light-weaver",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "detektif-emosi",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "sudoku",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "memory-cards",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "pattern-pulse",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "slug": "treasure-map",
+      "passed": true,
+      "checks": [
+        {
+          "w": 320,
+          "h": 640,
+          "sw": 320,
+          "pass": true
+        },
+        {
+          "w": 360,
+          "h": 640,
+          "sw": 360,
+          "pass": true
+        },
+        {
+          "w": 393,
+          "h": 852,
+          "sw": 393,
+          "pass": true
+        },
+        {
+          "w": 430,
+          "h": 932,
+          "sw": 430,
+          "pass": true
+        },
+        {
+          "w": 768,
+          "h": 1024,
+          "sw": 753,
+          "pass": true
+        },
+        {
+          "w": 1024,
+          "h": 768,
+          "sw": 1009,
+          "pass": true
+        },
+        {
+          "w": 1366,
+          "h": 768,
+          "sw": 1351,
+          "pass": true
+        },
+        {
+          "w": 1920,
+          "h": 1080,
+          "sw": 1905,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "failedRequests": [],
+  "passed": true
+}

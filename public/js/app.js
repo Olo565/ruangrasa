@@ -149,7 +149,7 @@
     if (label) { label.hidden = true; }
     const empty = document.getElementById('music-player-empty');
     if (empty) { empty.hidden = true; }
-    if (heading) { heading.title = title + (track.artist ? ' â€” ' + track.artist : ''); }
+    if (heading) { heading.title = title + (track.artist ? ' — ' + track.artist : ''); }
   }
 
   function setJamendoTrack(track) {

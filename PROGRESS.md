@@ -241,3 +241,43 @@ Unggah ulang `RuangRasa-Laravel.zip` (tanpa `.env`), tempel pesan error yang mun
   - `node --check` pada `public/js/game-audio.js` dan `scripts/qa-mini-game-regression-17.mjs` serta `git diff --check`: lulus (exit 0).
 - **Keterbatasan yang jujur (belum diuji):** perangkat sentuh fisik (iOS/Android), output audio fisik via speaker/headphone, browser Safari/Firefox, koeksistensi pemutaran live Jamendo/Spotify bersampingan dengan mini-game, dan playtest manual penuh seluruh 1.800 level (30×60).
 - **Artefak baru Batch 5.1:** `artifacts/mini-game-60level-qa/batch5-1-focused-verification.json`, `artifacts/mini-game-60level-qa/batch5-1-snake-win-verification.json`, plus pembaruan `batch5-regression-17-browser-result.json` dan `batch5-browser-result.json`.
+
+
+## Batch 5.2 — Gameplay Refinement, Premium Art Direction, Encoding Fix & QA Sign-Off (26 Desember 2026)
+
+- **Standar & skill yang diterapkan:** seluruh 9 skill dibaca ulang sebelum implementasi (`ruangrasa-game-studio`, `ruangrasa-premium-ui`, `ruangrasa-quality-engineer`, `ruangrasa-illustration-art-direction`, `develop-web-game`, `frontend-design`, serta konsep adaptasi non-Phaser dari `scale-and-responsive`, `input-keyboard-mouse-touch`, dan `audio-and-sound`). Arsitektur tetap Laravel 12 + Blade + Bootstrap 5.3.3 lokal + Vanilla JS + CSS + SVG + Canvas 2D + Web Audio API (tanpa Phaser, tanpa perubahan `.env`, tanpa migrasi destruktif, tanpa commit/push Git).
+- **Perbaikan encoding UTF-8 di sumber (16 baris di 4 berkas):**
+  - `app/Support/ExplorationCatalog.php` (baris 29: em-dash `—`).
+  - `resources/views/exploration/index.blade.php` (13 baris mojibake `Â·`, `â€”`, `Â±` diperbaiki + copy jumlah game diperbarui dinamis `{{ $games->count() }}`).
+  - `public/js/app.js` (baris 152: em-dash `—` pada judul pemutar musik).
+  - `public/js/minigames.js` (baris 1: komentar header `—`).
+  - Dijaga oleh automated test di `tests/js/batch5-2-verification.test.cjs` (`zero UTF-8 mojibake exists across application source directories`) dan verifikasi browser pada **10 halaman** (`/dashboard`, `/curhat`, `/eksplorasi`, `/eksplorasi/games`, `/jurnal`, `/musik`, `/perasaan`, `/kalender`, `/riwayat`, `/pengaturan`) — **10/10 lulus** (`charset: utf-8`, 0 mojibake).
+- **Arsitektur ilustrasi & FX baru (`public/js/minigames-art.js`, didokumentasikan di `ASET.md`):**
+  - Dimuat lazy oleh `public/js/game-loader.js` melalui `data-art-module-url` di `resources/views/exploration/games/play.blade.php` (karya SVG orisinal lokal tanpa URL/aset eksternal).
+  - Latar berlapis SVG (langit/kejauhan/lapisan depan) untuk **30/30 mini-game × 3 dunia** dipasang otomatis di `startGame()` dengan feather-fade bawah agar tetap kontras.
+  - Figur & objek SVG khusus: detektif pengamat, potret saksi/karakter ekspresif (`calm`/`thought`/`worry`), figur penjelajah, 5 variasi pelanggan toko, 6 ilustrasi produk toko, truss kayu/bambu/baja Balance Bridge, cermin reflektif + emitter matahari + prisma Light Weaver, dial brankas Logic Lock, kompas & peti terbuka/tertutup Treasure Map/Cipher Cove, plus FX `burst()` & `floatText()` ramah `prefers-reduced-motion`.
+- **Perbaikan gameplay, kecepatan, audio, dan ikon yang terbukti:**
+  - **Block Puzzle:** pool polyomino unik diperluas (dasar ≥10, menengah ≥20, lanjut ≥26), antrean **pratinjau 2 balok berikutnya**, anti-deadlock refill (menjamin minimal 1 bentuk muat), FX kilat + partikel garis bersih + SFX `clear`.
+  - **Number Merge:** FX pop + sparkle + angka mengambang & SFX `merge`.
+  - **Sudoku:** angka lebih besar & jelas, label mode `Angka Utama` vs `Catatan Kandidat`, penghitung **sisa angka 1–9** di keypad dengan status selesai (`✓`), shake + SFX `error`.
+  - **Minesweeper:** mekanisme **klasik** (`lives: 1/1`), 1 bom langsung kalah & membuka **seluruh bom**, penanda bom meledak (`is-exploded`), bendera benar (`is-flag-ok`), dan bendera salah (`is-flag-wrong`).
+  - **Memory Cards:** flip 3D CSS (`backface-visibility`), lambang belakang kartu diperbaiki ke `bi-flower2` (Bootstrap Icons 1.11.3), penyesuaian ukuran dek sedang/besar, efek sparkle saat cocok.
+  - **Flow Connect:** wajib **100% sel terisi** di semua dunia + indikator real-time `Sel kosong` (`rr-fc-empty-badge`).
+  - **Word Search:** rotasi arah campuran (horizontal, vertikal, diagonal, dan terbalik sesuai tingkat kesulitan/dunia) + legenda arah + sparkle saat kata ditemukan.
+  - **Color Sort:** SFX `pour`, shake penolakan langkah ilegal, sparkle & pop `Tabung selesai!`.
+  - **Snake:** kecepatan **Santai** diperlambat nyata (`>= 320 ms`, urutan ketat `mudah > sedang > sulit > ahli` di seluruh 60 level), tekstur arena & partikel/kunang-kunang, burst & float skor saat makan, SFX `coin`.
+  - **Detektif Emosi:** ruang meja investigasi, figur detektif, potret saksi ekspresif yang bereaksi terhadap jawaban benar/salah, header berkas bukti (tetap non-diagnostik).
+  - **Pattern Pulse:** kecepatan **Santai** diperlambat (`showMs >= 760 ms`, `gapMs >= 280 ms`, urutan ketat di 60 level) dan class `.is-text` memperbaiki overflow teks `GILIRANMU`/`BALIK!`.
+  - **Echo Rhythm:** `RRGameAudio.setMusicDuck(true/false)` di `public/js/game-audio.js` meredam musik latar otomatis selama pola diputar, SFX `rhythmAccent`/`rhythmBeat`/`rhythmTap` lebih jelas, tombol ketuk terkunci saat contoh diputar, dan duck dipulihkan saat selesai/restart/cleanup.
+  - **Word Forge:** slot huruf `_`, warna tile terpilih (`.is-selected`), dan badge urutan pilih (`1, 2, ...`).
+  - **Light Weaver:** papan optik gelap dengan cermin SVG reflektif, emitter matahari, prisma tujuan, sinar laser SVG live polyline, dan legenda singkat.
+  - **Quick Catch:** bar legenda warna target aktif / hindari umpan / bonus `+1 nyawa` + FX tangkapan.
+  - **Cipher Cove, Story Choices, Maze Garden, Star Route, Tile Tactician, Signal Sleuth, Breath Orbit, Logic Lock, Treasure Map, Wildlife Rescue, Market Maker:** diperkaya figur/SVG kontekstual (termasuk **fix Treasure Map** hapus hardcoded `/2` menjadi `totalClues` + 3 slot fragmen + crosshair perpotongan baris/kolom; **fix Logic Lock** tombol hapus penuh + dial brankas + pill `● tepat`/`◐ geser`; **fix Balance Bridge** truss SVG + flag Mulai/Tujuan + kartu spek material; **fix Signal Sleuth** chip perbandingan `✓`/`×`; **Market Maker** etalase toko SVG penuh + **3 figur pelanggan terlihat** dengan gelembung pesanan di jalurnya sendiri tanpa overlap + bar stok + burst koin transaksi; **fix ikon Bootstrap Icons 1.11.3** `bi-leaf`→`bi-flower2`/`bi-flower1`, `bi-prism`→`bi-gem`, `bi-jar`→`bi-cup-straw`).
+- **Tutorial & mini-practice: 30/30 game** (ditambah 12 mini-practice tersisa untuk `number-riddle`, `sudoku`, `minesweeper`, `memory-cards`, `flow-connect`, `color-sort`, `cipher-cove`, `word-forge`, `light-weaver`, `echo-rhythm`, `story-choices`, `maze-garden`).
+- **Hasil pengujian & QA aktual Batch 5.2:**
+  - `node --test tests/js/*.test.cjs`: **41/41 lulus** (`tests/js/batch5-2-verification.test.cjs` + seluruh test lama; 12,4 dtk).
+  - `php artisan test --compact` (SQLite `:memory:`, override key AI/musik kosong): **222 passed (2.522 assertions)** dalam 125,40 dtk. *(Dijalankan sebelum patch akhir 3 ikon fallback & static customers CSS; seluruh tes JS & browser pass akhir dijalankan sesudahnya.)*
+  - `php -l`, `node --check` (6 file JS), dan `git diff --check`: lulus (exit 0).
+  - Chrome Headless 159 CDP (`artifacts/mini-game-60level-qa/batch5-2-browser-result.json`): **30/30 game lulus** + **10/10 halaman UTF-8 lulus**, `practiceOpened: true` pada seluruh 30 game, `hasBackdrop: true` pada seluruh 30 game, **0 overflow** desktop/393px, **0 exception**, **0 failed request**, dan **31 screenshot `b52-*.png`** telah ditinjau visual (termasuk perbaikan ulang `market-maker`, `memory-cards`, `balance-bridge`, `wildlife-rescue`, `logic-lock`).
+  - Chrome Headless 159 CDP (`artifacts/mini-game-60level-qa/batch5-2-mechanics-and-responsive.json`): **Minesweeper klasik** (`1/1` → `0/1`, `exploded: 1`, `minesShown: 8`, `"Permainan Berakhir"`), **Echo Rhythm ducking** (`duckCalls: [true]`, `tapDisabledDuringPlayback: true`, `afterRestart: [true, false]`), dan **8 game unggulan × 8 viewport (`320×640`–`1920×1080`) = 64/64 tanpa overflow**, `0` exception, `0` failed request.
+- **Keterbatasan yang jujur:** perangkat sentuh fisik (iOS/Android), output audio fisik (speaker/headphone), browser Safari/Firefox, koeksistensi pemutaran live Jamendo/Spotify saat bermain Echo Rhythm, serta playthrough manual seluruh 1.800 level (30×60) tetap belum diuji.

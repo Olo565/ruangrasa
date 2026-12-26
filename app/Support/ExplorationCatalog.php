@@ -26,7 +26,7 @@ class ExplorationCatalog
             ['key' => 'perbaiki-besok', 'text' => 'Hal apa yang ingin kamu perbaiki besok?', 'hint' => 'Pilih satu niat sederhana yang terasa mungkin dilakukan.'],
             ['key' => 'energi-hari-ini', 'text' => 'Apa yang paling menguras atau mengisi ulang energimu hari ini?', 'hint' => 'Mengenali pola energi membantu kamu menjaga batasan lebih nyaman.'],
             ['key' => 'belajar-pekan-ini', 'text' => 'Pelajaran kecil apa yang kamu temukan dari dirimu akhir-akhir ini?', 'hint' => 'Bisa tentang kebutuhanmu, kebiasaanmu, atau cara kamu merespons situasi.'],
-            ['key' => 'terima-kasih-siapa', 'text' => 'Siapa atau hal apa yang ingin kamu ucapkan terima kasih hari ini?', 'hint' => 'Tidak harus hal besarâ€”bahkan hal rutin layak mendapat apresiasi.'],
+            ['key' => 'terima-kasih-siapa', 'text' => 'Siapa atau hal apa yang ingin kamu ucapkan terima kasih hari ini?', 'hint' => 'Tidak harus hal besar—bahkan hal rutin layak mendapat apresiasi.'],
             ['key' => 'kebutuhan-sekarang', 'text' => 'Apa yang paling kamu butuhkan saat ini?', 'hint' => 'Mungkin istirahat, ditemani, keheningan, atau sedikit waktu bermain.'],
             ['key' => 'momen-tenang', 'text' => 'Kapan momen paling tenang yang kamu rasakan hari ini?', 'hint' => 'Perhatikan suasana di sekitar momen tersebut.'],
             ['key' => 'batasan-sehat', 'text' => 'Batasan kecil apa yang ingin kamu jaga agar tetap nyaman?', 'hint' => 'Kamu berhak berkata "nanti" atau "belum bisa" saat tenaga sedang terbatas.'],

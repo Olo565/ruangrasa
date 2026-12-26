@@ -1,4 +1,4 @@
-/* RuangRasa â€” 11 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
+/* RuangRasa — 30 Mini Games Engine (Original Vanilla JS, Zero External Deps) */
 (function () {
   'use strict';
 
@@ -636,11 +636,21 @@
     'market-maker':[['bi-shop','Atur rak dan harga'],['bi-truck','Terima stok'],['bi-cash-coin','Layani pelanggan']],
   };
   const campaignTutorialSlugs = new Set([
-    'tile-tactician', 'signal-sleuth', 'logic-lock', 'treasure-map', 'wildlife-rescue',
-    'block-puzzle', 'number-merge', 'unblock-puzzle', 'word-search', 'snake',
-    'detektif-emosi', 'pattern-pulse', 'memory-trail', 'star-route', 'quick-catch',
-    'balance-bridge', 'breath-orbit', 'market-maker',
+    'block-puzzle', 'number-merge', 'sudoku', 'minesweeper', 'memory-cards',
+    'flow-connect', 'unblock-puzzle', 'word-search', 'color-sort', 'snake',
+    'detektif-emosi', 'pattern-pulse', 'cipher-cove', 'word-forge', 'memory-trail',
+    'maze-garden', 'star-route', 'light-weaver', 'quick-catch', 'echo-rhythm',
+    'story-choices', 'balance-bridge', 'number-riddle', 'tile-tactician', 'signal-sleuth',
+    'breath-orbit', 'treasure-map', 'logic-lock', 'wildlife-rescue', 'market-maker',
   ]);
+  const art = window.RRGameArt || null;
+  function attachSceneBackdrop(world) {
+    if (!boardEl || !art?.sceneBackdrop) return;
+    const old = boardEl.querySelector(':scope > .rr-art-backdrop');
+    if (old) old.remove();
+    boardEl.insertAdjacentHTML('afterbegin', art.sceneBackdrop(slug, world));
+    boardEl.classList.add('rr-has-art-scene');
+  }
   let tutorialStep = 0;
   function renderTutorialDemo() {
     if (!tutorialTrack || !tutorialCaption) { return; }
@@ -789,6 +799,132 @@
       const sup = button('Pesan stok (pemasok)', () => { stocked = true; sup.classList.add('is-selected'); status.textContent = 'Stok masuk! Sekarang layani pesanan di kasir.'; }, 'practiceMmSupply', 1);
       const pay = button('Layani di kasir', () => { if (!stocked) { status.textContent = 'Stok masih kosong. Pesan dari pemasok dulu.'; return; } pay.classList.add('is-selected'); complete('Transaksi berhasil! Keseimbangan stok dan harga menjaga laba.'); }, 'practiceMmPay', 1);
       area.append(sup, pay);
+    } else if (slug === 'number-riddle') {
+      status.textContent = 'Lanjutkan deret: 2, 4, 6, ...';
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      [7, 8, 9].forEach((n) => row.append(button(String(n), () => {
+        if (n === 8) complete('Tepat! Setiap langkah bertambah +2, jadi angka berikutnya 8.');
+        else status.textContent = 'Bandingkan selisih antarangka: 4−2 = 2, 6−4 = 2.';
+      }, 'practiceNr', n)));
+      area.append(row);
+    } else if (slug === 'sudoku') {
+      status.textContent = 'Baris sudah berisi 1, 2, 3. Pilih angka yang kurang.';
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      [2, 4].forEach((n) => row.append(button(String(n), () => {
+        if (n === 4) complete('Benar! Satu sel hanya berisi satu angka tanpa duplikat di baris/kolom/kotak.');
+        else status.textContent = 'Angka 2 sudah ada di baris itu. Pilih angka lain.';
+      }, 'practiceSdk', n)));
+      area.append(row);
+    } else if (slug === 'minesweeper') {
+      status.textContent = 'Angka 1 artinya ada 1 bom di sekitarnya. Tandai sel bom dengan Mode Bendera.';
+      let flagOn = false;
+      const modeBtn = button('Mode: Buka', () => { flagOn = !flagOn; modeBtn.textContent = flagOn ? 'Mode: Bendera' : 'Mode: Buka'; modeBtn.classList.toggle('is-selected', flagOn); }, 'practiceMsMode', 1);
+      const cellBtn = button('Sel dicurigai', () => {
+        if (!flagOn) { status.textContent = 'Aktifkan Mode: Bendera terlebih dahulu agar tidak memicu bom!'; return; }
+        cellBtn.textContent = 'Bendera terpasang'; cellBtn.classList.add('is-selected');
+        complete('Bagus! Di permainan nyata, membuka 1 bom langsung mengakhiri ronde.');
+      }, 'practiceMsCell', 1);
+      area.append(modeBtn, cellBtn);
+    } else if (slug === 'memory-cards') {
+      status.textContent = 'Buka dua kartu berlambang bintang yang sama.';
+      let picked = [];
+      const icons = ['★', '☀', '★'];
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      icons.forEach((sym, i) => {
+        const b = button('?', () => {
+          b.textContent = sym; b.classList.add('is-selected');
+          picked.push({ i, sym, b });
+          if (picked.length === 2) {
+            if (picked[0].sym === picked[1].sym && picked[0].i !== picked[1].i) complete('Cocok! Temukan semua pasangan ikon yang sama.');
+            else { status.textContent = 'Belum sama. Coba kartu pertama dan ketiga.'; picked.forEach((p) => { p.b.textContent = '?'; p.b.classList.remove('is-selected'); }); picked = []; }
+          }
+        }, 'practiceMc', i);
+        row.append(b);
+      });
+      area.append(row);
+    } else if (slug === 'flow-connect') {
+      status.textContent = 'Hubungkan kedua titik hijau melewati kotak tengah (semua sel terisi!).';
+      let midDone = false;
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      const a = button('● Mulai', () => { a.classList.add('is-selected'); status.textContent = 'Sekarang lewati kotak tengah kosong.'; }, 'practiceFc', 0);
+      const mid = button('· Kosong', () => { midDone = true; mid.textContent = '━ Jalur'; mid.classList.add('is-selected'); status.textContent = 'Bagus! Akhiri di titik tujuan.'; }, 'practiceFc', 1);
+      const end = button('● Tujuan', () => {
+        if (!midDone) { status.textContent = 'Semua sel papan harus dilewati jalur! Ketuk kotak tengah dulu.'; return; }
+        end.classList.add('is-selected'); complete('Sempurna! Papan penuh tanpa sel kosong dan warna tidak bertabrakan.');
+      }, 'practiceFc', 2);
+      row.append(a, mid, end); area.append(row);
+    } else if (slug === 'color-sort') {
+      status.textContent = 'Tuang lapisan hijau dari Tabung 1 ke Tabung 2 kosong.';
+      let picked = false;
+      const t1 = button('Tabung 1 (Hijau)', () => { picked = true; t1.classList.add('is-selected'); status.textContent = 'Bagus! Sekarang ketuk Tabung 2 untuk menuang.'; }, 'practiceCs', 1);
+      const t2 = button('Tabung 2 (Kosong)', () => {
+        if (!picked) { status.textContent = 'Pilih tabung sumber (Tabung 1) terlebih dahulu.'; return; }
+        t2.textContent = 'Tabung 2 (Hijau)'; t2.classList.add('is-selected');
+        complete('Tepat! Cairan hanya bisa dituang ke tabung kosong atau warna teratas yang sama.');
+      }, 'practiceCs', 2);
+      area.append(t1, t2);
+    } else if (slug === 'cipher-cove') {
+      status.textContent = 'Pergeseran +1: B berarti A. Huruf tersandi C berarti…';
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      ['B', 'D'].forEach((ch) => row.append(button(ch, () => {
+        if (ch === 'B') complete('Tepat! Mundurkan 1 huruf dari C untuk mendapat B.');
+        else status.textContent = 'Arah geseran mundur 1 huruf dari C.';
+      }, 'practiceCc', ch)));
+      area.append(row);
+    } else if (slug === 'word-forge') {
+      status.textContent = 'Susun kata "RASA" dari huruf di rak.';
+      let built = '';
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      ['R', 'A', 'S', 'A'].forEach((ch, i) => {
+        const b = button(ch, () => {
+          b.disabled = true; b.classList.add('is-selected'); built += ch;
+          status.textContent = 'Susunan: ' + built;
+          if (built === 'RASA') complete('Kata RASA terbentuk! Huruf yang dipilih berubah warna agar mudah dilacak.');
+        }, 'practiceWf', i);
+        row.append(b);
+      });
+      area.append(row);
+    } else if (slug === 'light-weaver') {
+      status.textContent = 'Sinar datang dari kiri (→). Putar cermin menjadi ╱ agar memantul ke atas (↑) menuju prisma.';
+      let angle = '\\';
+      const mBtn = button('Cermin: ╲ (pantul bawah)', () => {
+        angle = angle === '/' ? '\\' : '/';
+        mBtn.textContent = angle === '/' ? 'Cermin: ╱ (pantul ke atas!)' : 'Cermin: ╲ (pantul bawah)';
+        mBtn.classList.toggle('is-selected', angle === '/');
+        if (angle === '/') complete('Tepat! Sinar memantul 90° mengikuti sudut cermin menuju prisma.');
+      }, 'practiceLw', 1);
+      area.append(mBtn);
+    } else if (slug === 'echo-rhythm') {
+      status.textContent = 'Dengarkan contoh nada, lalu tunggu label "Giliranmu" sebelum mengetuk.';
+      let ready = false;
+      const play = button('Dengar contoh', () => {
+        audio?.sfx?.('rhythmAccent');
+        play.classList.add('is-selected'); ready = true;
+        status.textContent = 'Giliranmu! Tekan tombol Ketuk di kanan.';
+      }, 'practiceErPlay', 1);
+      const tap = button('Ketuk!', () => {
+        if (!ready) { status.textContent = 'Dengarkan contoh dulu sampai selesai.'; return; }
+        audio?.sfx?.('rhythmTap'); tap.classList.add('is-selected');
+        complete('Sip! Saat bermain, musik latar diredam otomatis agar pola ketukan jelas.');
+      }, 'practiceErTap', 1);
+      area.append(play, tap);
+    } else if (slug === 'story-choices') {
+      status.textContent = 'Pilih respons yang mendengar sudut pandang teman tanpa menghakimi.';
+      const row = document.createElement('div'); row.className = 'rr-tutorial-practice-choices';
+      row.append(
+        button('Tanya kebutuhannya', () => complete('Mantap! Cerita bercabang menyesuaikan empati dan batasmu.'), 'practiceSc', 1),
+        button('Langsung menyalahkan', () => { status.textContent = 'Respons ini membuat tokoh menutup diri. Coba tanyakan kebutuhannya.'; }, 'practiceSc', 2)
+      );
+      area.append(row);
+    } else if (slug === 'maze-garden') {
+      status.textContent = 'Ambil lentera kunci sebelum menuju gerbang taman.';
+      let key = false;
+      const kb = button('Ambil Kunci', () => { key = true; kb.classList.add('is-selected'); status.textContent = 'Kunci didapat! Sekarang buka gerbang.'; }, 'practiceMgKey', 1);
+      const gb = button('Buka Gerbang', () => {
+        if (!key) { status.textContent = 'Gerbang terkunci! Ambil kunci terlebih dahulu.'; return; }
+        gb.classList.add('is-selected'); complete('Gerbang terbuka! Jelajahi lorong mengikuti panah atau klik petak.');
+      }, 'practiceMgGate', 1);
+      area.append(kb, gb);
     }
   }
   const diffButtons = Array.from(document.querySelectorAll('[data-difficulty]'));
@@ -985,7 +1121,7 @@
       minesweeper: ['bi-binoculars', 'bi-gem', 'bi-moon-stars'],
       'flow-connect': ['bi-water', 'bi-bricks', 'bi-sunset'],
       'maze-garden': ['bi-flower1', 'bi-layers', 'bi-lamp'],
-      'color-sort': ['bi-flower2', 'bi-droplet-half', 'bi-prism'],
+      'color-sort': ['bi-flower2', 'bi-droplet-half', 'bi-gem'],
       'tile-tactician': ['bi-grid-3x3', 'bi-arrow-repeat', 'bi-stars'],
       'signal-sleuth': ['bi-broadcast-pin', 'bi-soundwave', 'bi-reception-4'],
       'logic-lock': ['bi-lock', 'bi-key', 'bi-safe'],
@@ -1400,6 +1536,7 @@
       audio?.startMusic?.(audioTheme);
       sfx('start');
       state.cleanupFn = launcher() || null;
+      attachSceneBackdrop(Math.ceil(Math.max(1, Math.min(60, Number(state.level) || 1)) / 20));
       if (!boardEl || boardEl.childElementCount === 0) {
         throw new Error('Renderer tidak menambahkan objek permainan ke papan.');
       }
@@ -1619,6 +1756,7 @@
     cfg.prefilled.forEach(([r, c, color]) => { if (!blocked.has(r + ',' + c)) grid[r][c] = color; });
 
     let tray = cfg.openingTray.map((p) => ({ cells: p.cells.map((c) => c.slice()), color: p.color, used: false }));
+    let nextTray = (cfg.nextPreview || []).map((p) => ({ cells: p.cells.map((c) => c.slice()), color: p.color }));
     let selectedIdx = 0, draggingIdx = null, linesCleared = 0, placements = 0, bonusHit = 0, iceCleared = 0;
     let rngState = cfg.seed + 503;
     const rand = () => { rngState = (rngState * 48271) % 2147483647; return rngState / 2147483647; };
@@ -1633,7 +1771,10 @@
     gridEl.style.gridTemplateColumns = 'repeat(' + N + ', minmax(0, 1fr))';
     const trayEl = document.createElement('div');
     trayEl.className = 'bp-tray';
-    wrap.append(metaBar, gridEl, trayEl);
+    const previewEl = document.createElement('div');
+    previewEl.className = 'bp-preview-bar';
+    previewEl.setAttribute('aria-label', 'Pratinjau balok berikutnya');
+    wrap.append(metaBar, gridEl, trayEl, previewEl);
     boardEl.replaceChildren(
       createLevelWorldBanner(state.level, cfg.boss ? 'Boss · target ' + cfg.targetLines + ' garis' : cfg.rule),
       wrap
@@ -1644,12 +1785,22 @@
       const color = COLORS[Math.floor(rand() * COLORS.length)];
       return { cells: shape, color, used: false };
     }
+    function pieceFitsAnywhere(piece) {
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (canPlace(piece, r, c)) return true;
+      return false;
+    }
     function refillTray() {
-      tray = [
-        { cells: pool[0], color: COLORS[Math.floor(rand() * COLORS.length)], used: false },
-        randomPiece(),
-        randomPiece(),
-      ];
+      const incoming = [];
+      while (nextTray.length) {
+        const nxt = nextTray.shift();
+        incoming.push({ cells: nxt.cells, color: nxt.color, used: false });
+      }
+      while (incoming.length < 3) incoming.push(randomPiece());
+      if (!incoming.some((p) => pieceFitsAnywhere(p))) {
+        incoming[0] = { cells: pool[0], color: COLORS[Math.floor(rand() * COLORS.length)], used: false };
+      }
+      tray = incoming.slice(0, 3);
+      nextTray = [randomPiece(), randomPiece()];
       selectedIdx = 0;
     }
     function canPlace(piece, r0, c0) {
@@ -1735,7 +1886,10 @@
         state.moves += cleared;
         linesCleared += cleared;
         state.score += cleared * 100 + (cleared > 1 ? cleared * 60 : 0);
-        sfx('score');
+        gridEl.classList.remove('is-clear-flash'); void gridEl.offsetWidth; gridEl.classList.add('is-clear-flash');
+        art?.burst?.(wrap, 'clear', 10);
+        art?.floatText?.(wrap, '+' + (cleared * 100) + ' (' + cleared + ' garis)', 'gold');
+        sfx('clear');
       }
       if (tray.every((p) => p.used)) refillTray();
       else selectedIdx = tray.findIndex((p) => !p.used);
@@ -1769,7 +1923,7 @@
           cell.className = 'bp-cell' + (grid[r][c] ? ' is-filled' : '') + (blocked.has(k) ? ' is-rock' : '') + (bonus.has(k) ? ' is-bonus' : '') + (ice.has(k) ? ' is-ice is-ice-' + ice.get(k) : '');
           if (grid[r][c]) cell.style.backgroundColor = grid[r][c];
           if (blocked.has(k)) cell.innerHTML = '<i class="bi bi-hexagon-fill" aria-hidden="true"></i>';
-          else if (bonus.has(k) && !grid[r][c]) cell.innerHTML = '<i class="bi bi-leaf" aria-hidden="true"></i>';
+          else if (bonus.has(k) && !grid[r][c]) cell.innerHTML = '<i class="bi bi-flower1" aria-hidden="true"></i>';
           else if (ice.has(k) && !grid[r][c]) cell.textContent = String(ice.get(k));
           cell.setAttribute('aria-label', blocked.has(k) ? 'Batu penghalang' : 'Kotak ' + (r + 1) + ',' + (c + 1));
           cell.addEventListener('pointerenter', () => { if (selectedIdx !== null && !state.paused) showPreview(selectedIdx, r, c); }, { signal: sig });
@@ -1822,6 +1976,22 @@
         slot.addEventListener('pointerup', finishDrag, { signal: sig });
         slot.addEventListener('pointercancel', () => { draggingIdx = null; clearPreview(); }, { signal: sig });
         trayEl.append(slot);
+      });
+      previewEl.replaceChildren();
+      const lbl = document.createElement('small'); lbl.textContent = 'Berikutnya:';
+      previewEl.append(lbl);
+      nextTray.slice(0, 2).forEach((piece) => {
+        const chip = document.createElement('span'); chip.className = 'bp-preview-chip';
+        const maxR = Math.max(...piece.cells.map((p) => p[0])) + 1;
+        const maxC = Math.max(...piece.cells.map((p) => p[1])) + 1;
+        const mini = document.createElement('div'); mini.className = 'bp-mini-grid';
+        mini.style.gridTemplateColumns = 'repeat(' + maxC + ', 8px)';
+        for (let r = 0; r < maxR; r++) for (let c = 0; c < maxC; c++) {
+          const b = document.createElement('div'); b.className = 'bp-mini-block is-sm';
+          b.style.backgroundColor = piece.cells.some(([dr, dc]) => dr === r && dc === c) ? piece.color : 'transparent';
+          mini.append(b);
+        }
+        chip.append(mini); previewEl.append(chip);
       });
     }
 
@@ -1968,7 +2138,14 @@
       moveHistory.push(previous);
       if (moveHistory.length > 25) moveHistory.shift();
       state.moves++; state.score += totalGain;
-      sfx(totalGain > 0 ? 'score' : 'move');
+      if (totalGain > 0) {
+        sfx('merge');
+        gridEl.classList.remove('is-merge-pop'); void gridEl.offsetWidth; gridEl.classList.add('is-merge-pop');
+        art?.burst?.(wrap, 'sparkle', 6);
+        art?.floatText?.(wrap, '+' + totalGain, 'good');
+      } else {
+        sfx('move');
+      }
       spawn(); updateHud(); updateMission(); render();
 
       if (targetCount() >= cfg.requiredTargetCount) {
@@ -2080,13 +2257,18 @@
     }
     const gridEl = document.createElement('div');
     gridEl.className = 'sdk-grid';
+    const modeHint = document.createElement('div');
+    modeHint.className = 'sdk-mode-hint';
+    modeHint.innerHTML = '<span>Mode: <strong>Angka Utama</strong> (1 angka per sel)</span>';
     const padEl = document.createElement('div');
     padEl.className = 'sdk-keypad';
+    const keyButtons = [];
     boardEl.appendChild(createLevelWorldBanner(state.level, challenge.boss
       ? 'Tantangan puncak · selesaikan pola diagonal sebelum seluruh papan'
       : challenge.rule === 'classic' ? 'Aturan klasik · baris, kolom, dan kotak 3×3'
         : challenge.rule === 'main-diagonal' ? 'Aturan diagonal · garis dari kiri atas juga unik'
           : 'Aturan ganda · kedua diagonal juga harus unik'));
+    boardEl.appendChild(modeHint);
     boardEl.appendChild(gridEl);
     boardEl.appendChild(padEl);
 
@@ -2154,9 +2336,12 @@
         if (val !== solution[r][c]) {
           state.moves++;
           mistakes++;
+          gridEl.classList.remove('is-shake'); void gridEl.offsetWidth; gridEl.classList.add('is-shake');
+          sfx('error');
           if (!loseLife('Angka ' + val + ' kurang tepat pada kotak ini')) { return; }
         } else {
           state.score += 20;
+          sfx('score');
           setStatus('Tepat! Lanjutkan mengisi kotak berikutnya.');
         }
       }
@@ -2215,13 +2400,30 @@
           gridEl.appendChild(cell);
         }
       }
+      if (keyButtons.length) {
+        const used = Array(10).fill(0);
+        for (let rr = 0; rr < 9; rr++) for (let cc = 0; cc < 9; cc++) {
+          const v = puzzle[rr][cc];
+          if (v >= 1 && v <= 9) used[v]++;
+        }
+        keyButtons.forEach(({ btn, digit, remEl }) => {
+          const left = Math.max(0, 9 - used[digit]);
+          remEl.textContent = left === 0 ? '✓' : String(left);
+          btn.classList.toggle('is-complete', left === 0);
+          btn.classList.toggle('is-active-digit', selectedDigit === digit && left > 0);
+          btn.setAttribute('aria-label', 'Angka ' + digit + ', tersisa ' + left);
+        });
+      }
     }
 
     for (let n = 1; n <= 9; n++) {
       const k = document.createElement('button');
       k.type = 'button';
       k.className = 'sdk-key';
-      k.textContent = String(n);
+      const numEl = document.createElement('strong'); numEl.textContent = String(n);
+      const remEl = document.createElement('small'); remEl.className = 'sdk-key-rem'; remEl.textContent = '9';
+      k.append(numEl, remEl);
+      keyButtons.push({ btn: k, digit: n, remEl });
       let holdTimer = null;
       let longPressed = false;
       k.addEventListener('click', function () { selectedDigit = n; setValue(n); render(); });
@@ -2257,7 +2459,9 @@
       button.innerHTML = '<i class="bi bi-pencil me-1"></i>Catatan: ' + (notesMode ? 'Aktif' : 'Mati');
       button.classList.toggle('is-active', notesMode);
       button.setAttribute('aria-pressed', String(notesMode));
-      setStatus(notesMode ? 'Mode catatan aktif. Pilih kotak kosong lalu tambahkan kandidat.' : 'Mode angka utama aktif.');
+      modeHint.classList.toggle('is-notes', notesMode);
+      modeHint.innerHTML = notesMode ? '<span>Mode: <strong>Catatan Kandidat</strong> (bukan jawaban akhir)</span>' : '<span>Mode: <strong>Angka Utama</strong> (1 angka per sel)</span>';
+      setStatus(notesMode ? 'Mode catatan aktif. Pilih kotak kosong lalu tambahkan kandidat kecil.' : 'Mode angka utama aktif.');
     });
     notesBtn.setAttribute('aria-pressed', 'false');
     addControlButton('Undo', 'bi-arrow-counterclockwise', undo);
@@ -2276,8 +2480,9 @@
     let challenge = buildMinesweeperLevel(state.level, state.difficulty);
     const N = challenge.size;
     const MINES = challenge.mineCount;
-    state.maxLives = challenge.lives;
-    state.lives = challenge.lives;
+    state.maxLives = 1;
+    state.lives = 1;
+    updateHud();
     let firstClick = true;
     let flagMode = false;
     let flags = 0;
@@ -2362,16 +2567,33 @@
           btn.className = 'ms-cell';
           if (open[r][c] || exploded[r][c] || (showAll && mines[r][c])) {
             btn.classList.add('is-open');
-            if (mines[r][c]) {
-              btn.classList.add('is-mine');
-              btn.innerHTML = '<i class="bi bi-asterisk"></i>';
+            if (exploded[r][c]) {
+              btn.classList.add('is-mine', 'is-exploded');
+              btn.innerHTML = '<i class="bi bi-brightness-high-fill" aria-hidden="true"></i>';
+              btn.setAttribute('aria-label', 'Bom yang terkena');
+            } else if (mines[r][c]) {
+              if (flagged[r][c]) {
+                btn.classList.add('is-flag-ok');
+                btn.innerHTML = '<i class="bi bi-flag-fill" aria-hidden="true"></i>';
+                btn.setAttribute('aria-label', 'Bendera tepat pada bom');
+              } else {
+                btn.classList.add('is-mine');
+                btn.innerHTML = '<i class="bi bi-asterisk" aria-hidden="true"></i>';
+                btn.setAttribute('aria-label', 'Bom tersembunyi');
+              }
             } else if (counts[r][c] > 0) {
               btn.textContent = String(counts[r][c]);
               btn.style.color = NUM_COLORS[counts[r][c]] || '#344638';
             }
           } else if (flagged[r][c]) {
             btn.classList.add('is-flagged');
-            btn.innerHTML = '<i class="bi bi-flag-fill"></i>';
+            if (showAll && !mines[r][c]) {
+              btn.classList.add('is-flag-wrong');
+              btn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+              btn.setAttribute('aria-label', 'Bendera salah');
+            } else {
+              btn.innerHTML = '<i class="bi bi-flag-fill" aria-hidden="true"></i>';
+            }
           }
 
           btn.addEventListener('click', function () {
@@ -2389,8 +2611,12 @@
             }
             if (mines[r][c]) {
               exploded[r][c] = true;
-              render(false);
-              loseLife('Ups, kamu menyentuh ranjau');
+              state.lives = 0;
+              updateHud();
+              sfx('lose');
+              art?.burst?.(gridEl, 'error', 10);
+              render(true);
+              finishGame('lost', { message: 'Bom tersentuh! Seluruh posisi bom dan ketepatan bendera telah ditampilkan.' });
               return;
             }
             reveal(r, c);
@@ -2437,7 +2663,7 @@
     });
 
     render(false);
-    setStatus('Dunia ' + challenge.worldName + ' · ' + N + '×' + N + ' · ' + MINES + ' ranjau · ' + challenge.lives + ' kesempatan. Langkah pertama membuka zona aman 3×3.');
+    setStatus('Minesweeper klasik · ' + N + '×' + N + ' · ' + MINES + ' bom. Langkah pertama aman 3×3; 1 bom langsung mengakhiri ronde.');
     return null;
   }
 
@@ -2490,8 +2716,8 @@
     }[challenge.rule];
 
     const gridEl = document.createElement('div');
-    gridEl.className = 'mem-grid';
-    gridEl.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+    gridEl.className = 'mem-grid' + (pairs >= 10 ? ' is-large' : (pairs >= 7 ? ' is-medium' : ''));
+    gridEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
     const sequenceGuide = document.createElement('div');
     sequenceGuide.className = 'mem-sequence-guide';
     sequenceGuide.setAttribute('aria-label', 'Urutan pasangan rasi');
@@ -2515,9 +2741,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'mem-card' + (card.flipped ? ' is-flipped' : '') + (card.matched ? ' is-matched' : '');
-        btn.innerHTML = (card.flipped || card.matched)
-          ? '<i class="bi ' + card.icon + '" aria-hidden="true"></i>'
-          : '<i class="bi bi-leaf mem-back-mark" aria-hidden="true"></i>';
+        btn.setAttribute('aria-label', (card.flipped || card.matched) ? 'Kartu terbuka' : 'Kartu tertutup ' + (idx + 1));
+        btn.innerHTML = '<span class="mem-card-inner"><span class="mem-face mem-back"><i class="bi bi-flower2 mem-back-mark" aria-hidden="true"></i></span><span class="mem-face mem-front"><i class="bi ' + card.icon + '" aria-hidden="true"></i></span></span>';
         btn.addEventListener('click', function () {
           if (locked || state.paused || state.finished || card.flipped || card.matched) { return; }
           card.flipped = true;
@@ -2534,6 +2759,8 @@
               matchedCount++;
               state.score += 120;
               openIdx = [];
+              sfx('score');
+              art?.burst?.(gridEl, 'sparkle', 8);
               updateHud();
               render();
               setStatus('Cocok! ' + matchedCount + ' dari ' + pairs + ' pasangan ditemukan.');
@@ -2664,10 +2891,12 @@
     gridEl.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
     wrap.appendChild(gridEl);
     wrap.appendChild(svg);
+    const emptyBadge = document.createElement('div');
+    emptyBadge.className = 'rr-fc-empty-badge';
     boardEl.appendChild(createLevelWorldBanner(state.level, lv.boss
-      ? 'Tantangan puncak · pasangkan aliran dan isi setiap sel tanpa silang'
-      : lv.fullCoverage ? 'Selesaikan semua pasangan untuk menutup seluruh delta'
-        : 'Hubungkan ' + lv.pairCount + ' pasangan tanpa menyilang · jalur solusi mencakup ' + lv.routeCells + ' sel'));
+      ? 'Tantangan puncak · seluruh papan wajib penuh tanpa sel kosong'
+      : 'Hubungkan ' + lv.pairCount + ' pasangan dan isi seluruh ' + (N * N) + ' sel'));
+    boardEl.appendChild(emptyBadge);
     boardEl.appendChild(wrap);
 
     addControlButton('Reset Jalur', 'bi-eraser', function () {
@@ -2732,12 +2961,21 @@
       state.moves = done;
       state.score = done * 150;
       updateHud();
-      const usedCells = Object.values(paths).reduce((sum, path) => sum + path.length, 0);
-      if (done === lv.pairs.length && (!lv.fullCoverage || usedCells === N * N)) {
+      const usedCells = new Set();
+      Object.values(paths).forEach((path) => path.forEach(([pr, pc]) => usedCells.add(pr + ',' + pc)));
+      const emptyLeft = Math.max(0, N * N - usedCells.size);
+      emptyBadge.textContent = 'Terhubung ' + done + '/' + lv.pairs.length + ' · Sel kosong: ' + emptyLeft;
+      emptyBadge.classList.toggle('is-complete', emptyLeft === 0 && done === lv.pairs.length);
+      if (done === lv.pairs.length && emptyLeft > 0) {
+        setStatus('Semua pasangan terhubung, tetapi masih ada ' + emptyLeft + ' sel kosong. Perpanjang jalur untuk memenuhi papan!');
+        sfx('hint');
+        return;
+      }
+      if (done === lv.pairs.length && emptyLeft === 0) {
         state.score += Math.max(0, 400 - state.seconds * 2);
-        finishGame('won', { message: lv.fullCoverage
-          ? 'Semua pasangan terhubung dan setiap sel delta terisi tanpa silang!'
-          : 'Semua pasangan warna terhubung tanpa bertabrakan!' });
+        art?.burst?.(wrap, 'clear', 10);
+        sfx('clear');
+        finishGame('won', { message: 'Sempurna! Semua pasangan terhubung dan 100% sel papan terisi tanpa silang!' });
       }
     }
 
@@ -2826,7 +3064,8 @@
     window.addEventListener('pointerup', stopDrawing);
 
     render();
-    setStatus('Seret dari titik berwarna menuju pasangannya (' + lv.pairs.length + ' pasangan).');
+    checkWin();
+    setStatus('Seret dari titik warna ke pasangannya hingga seluruh ' + (N * N) + ' sel terisi.');
     return function () { window.removeEventListener('pointerup', stopDrawing); };
   }
 
@@ -3006,8 +3245,9 @@
     }
     function updateMission() {
       const done = placedWords.filter((w) => w.found).length;
+      const dirText = cfg.world === 3 ? '8 arah & terbalik' : (['Mendatar/Menurun/Diagonal', 'Mendatar/Menurun/2 Diagonal', 'Diagonal & Terbalik', '8 arah & terbalik'][cfg.rank] || 'Multi-arah');
       const timeNote = cfg.timeLimit ? ' · Sisa waktu: <strong>' + Math.max(0, cfg.timeLimit - state.seconds) + ' dtk</strong>' : '';
-      mission.innerHTML = '<span>Tema: <strong>' + cfg.themeLabel + '</strong></span><span>Kata ' + done + '/' + placedWords.length + timeNote + '</span>';
+      mission.innerHTML = '<span>Tema: <strong>' + cfg.themeLabel + '</strong> · <small>' + dirText + '</small></span><span>Kata ' + done + '/' + placedWords.length + timeNote + '</span>';
     }
     function buildGridOnce() {
       gridEl.replaceChildren(); cellNodes.length = 0;
@@ -3033,7 +3273,9 @@
         match.found = true;
         match.coords.forEach(([r, c]) => foundKeys.add(r + ',' + c));
         state.moves++; state.score += match.word.length * 45;
-        sfx('score'); updateHud(); renderWords(); updateMission(); syncCellClasses();
+        art?.burst?.(stage, 'sparkle', 8);
+        art?.floatText?.(stage, match.word + ' +' + (match.word.length * 45), 'good');
+        sfx('clear'); updateHud(); renderWords(); updateMission(); syncCellClasses();
         setStatus('Kata <strong>' + match.word + '</strong> ditemukan! ' + match.clue + '.');
         if (placedWords.every((w) => w.found)) {
           state.score += Math.max(0, 420 - state.seconds * 2);
@@ -3186,6 +3428,8 @@
       }
       state.moves++;
       state.score += 15;
+      sfx('pour');
+      if (isTubeDone(tubes[to])) { art?.burst?.(rack, 'sparkle', 8); art?.floatText?.(rack, 'Tabung selesai!', 'good'); }
       updateHud();
       const won = isBoardSolved();
       if (won) {
@@ -3221,6 +3465,8 @@
             selected = null;
           } else {
             if (!pour(selected, idx)) {
+              sfx('error');
+              rack.classList.remove('is-shake'); void rack.offsetWidth; rack.classList.add('is-shake');
               loseLife('Cairan hanya bisa dituang ke tabung kosong atau warna yang sama');
             }
             selected = null;
@@ -3332,9 +3578,13 @@
     function draw() {
       const bg = cfg.world === 1 ? '#223326' : (cfg.world === 2 ? '#1e3236' : '#252936');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, baseSize, baseSize);
-      // Soft checkerboard grass/water/night tile texture
+      // Soft checkerboard + environmental world details (grass tufts / water ripples / night motes)
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if ((r + c) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fillRect(c * cell, r * cell, cell, cell); }
+        if ((r + c) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(c * cell, r * cell, cell, cell); }
+        if ((r * 7 + c * 11) % 19 === 0) {
+          ctx.fillStyle = cfg.world === 1 ? 'rgba(138,184,122,0.16)' : (cfg.world === 2 ? 'rgba(130,212,198,0.14)' : 'rgba(242,216,138,0.22)');
+          ctx.beginPath(); ctx.arc(c * cell + cell * 0.5, r * cell + cell * 0.5, cfg.world === 3 ? 2 : 3.5, 0, Math.PI * 2); ctx.fill();
+        }
       }
       // World 2/3 horizontal wrap portal markings
       if (cfg.wrapHorizontal) {
@@ -3406,9 +3656,12 @@
       }
       snake.unshift(head);
       if (head.x === food.x && head.y === food.y) {
+        const gained = (isBonus ? 50 : 20) + cfg.rank * 8 + cfg.world * 5;
         collected++; state.moves = collected;
-        state.score += (isBonus ? 50 : 20) + cfg.rank * 8 + cfg.world * 5;
-        sfx('score'); updateHud(); updateMission();
+        state.score += gained;
+        art?.burst?.(stage, isBonus ? 'coin' : 'sparkle', 7);
+        art?.floatText?.(stage, '+' + gained, isBonus ? 'gold' : 'good');
+        sfx(isBonus ? 'coin' : 'score'); updateHud(); updateMission();
         if (collected >= cfg.targetFoods) {
           draw(); window.clearInterval(intervalId);
           finishGame('won', { message: 'Misi ' + cfg.worldName + ' selesai: ' + cfg.targetFoods + ' buah dikumpulkan!' });
@@ -3469,12 +3722,14 @@
     const wrap = document.createElement('div');
     wrap.className = 'rr-detective rr-b5-world-' + cfg.world + (cfg.boss ? ' is-boss' : '');
     wrap.innerHTML =
-      '<div class="rr-detective-case"><div class="rr-detective-case-head"><span class="rr-detective-badge">' + cfg.worldName + ' · Bab ' + cfg.chapter + ' · ' + cfg.chapterLabel + '</span>' + (cfg.boss ? '<strong class="rr-play-world-boss">2 Tahap</strong>' : '') + '</div><h3></h3><p></p></div>' +
-      '<div class="rr-detective-clues"><strong>Petunjuk kasus <small class="text-muted">(buka minimal ' + cfg.requiredClues + ')</small></strong><div></div></div>' +
+      '<div class="rr-detective-scene"><div class="rr-detective-fig">' + (art?.detectiveFigure ? art.detectiveFigure() : '') + '</div>' +
+      '<div class="rr-detective-case"><div class="rr-detective-case-head"><span class="rr-detective-badge">' + cfg.worldName + ' · Bab ' + cfg.chapter + ' · ' + cfg.chapterLabel + '</span>' + (cfg.boss ? '<strong class="rr-play-world-boss">2 Tahap</strong>' : '') + '</div><div class="rr-detective-story-row"><span class="rr-detective-portrait">' + (art?.witnessPortrait ? art.witnessPortrait('thought') : '') + '</span><div><h3></h3><p></p></div></div></div></div>' +
+      '<div class="rr-detective-clues"><strong><i class="bi bi-folder2-open me-1"></i>Berkas bukti kasus <small class="text-muted">(buka minimal ' + cfg.requiredClues + ')</small></strong><div></div></div>' +
       '<div class="rr-detective-question"><strong></strong><p></p><div class="rr-detective-options"></div></div>' +
       '<div class="rr-detective-feedback" aria-live="polite"></div>';
     wrap.querySelector('.rr-detective-case h3').textContent = cfg.title;
     wrap.querySelector('.rr-detective-case p').textContent = cfg.story;
+    const detPortrait = wrap.querySelector('.rr-detective-portrait');
     const clueGrid = wrap.querySelector('.rr-detective-clues > div');
     const qHead = wrap.querySelector('.rr-detective-question strong');
     const qText = wrap.querySelector('.rr-detective-question p');
@@ -3525,14 +3780,17 @@
               return;
             }
             solved = true;
+            if (detPortrait && art?.witnessPortrait) detPortrait.innerHTML = art.witnessPortrait('calm');
+            art?.burst?.(wrap, 'sparkle', 9);
             const note = isBossTwo ? cfg.bossStage2.note : cfg.reflection;
-            feedback.innerHTML = '<strong>Refleksi:</strong> ' + note + ' <span>Permainan ini untuk belajar dan berefleksi, bukan diagnosis psikologis.</span>';
+            feedback.innerHTML = '<strong><i class="bi bi-patch-check-fill me-1"></i>Refleksi:</strong> ' + note + ' <span>Permainan ini untuk belajar dan berefleksi, bukan diagnosis psikologis.</span>';
             state.score += 150 + opened * 25 + (cfg.boss ? 80 : 0);
             updateHud(); sfx('win');
             const tid = window.setTimeout(() => { timers.delete(tid); if (state.running && !state.finished) finishGame('won', { message: 'Kasus “' + cfg.title + '” selesai dianalisis.' }); }, 800);
             timers.add(tid);
           } else {
             b.classList.add('is-wrong');
+            if (detPortrait && art?.witnessPortrait) detPortrait.innerHTML = art.witnessPortrait('worry');
             feedback.textContent = 'Coba periksa kembali petunjuk. Pisahkan fakta yang diketahui dari dugaan.';
             state.score = Math.max(0, state.score - 10); updateHud(); sfx('error');
             loseLife('Pilihan itu belum selaras dengan petunjuk kasus');
@@ -3570,7 +3828,7 @@
     const worldNames = ['Ruang Mendengar', 'Ruang Batas', 'Ruang Menata Ulang'];
     const dialog = document.createElement('article'); dialog.className = 'rr-story-card rr-story-world-' + challenge.world + (challenge.boss ? ' is-boss' : '');
     const portrait = document.createElement('div'); portrait.className = 'rr-story-portrait';
-    const portraitIcon = document.createElement('i'); portraitIcon.className = 'bi ' + ['bi-chat-heart', 'bi-shield-heart', 'bi-signpost-split'][challenge.world - 1]; portraitIcon.setAttribute('aria-hidden', 'true'); portrait.append(portraitIcon);
+    const syncPortrait = () => { if (art?.witnessPortrait) portrait.innerHTML = art.witnessPortrait(care >= 2 ? 'calm' : (care >= 0 ? 'thought' : 'worry')); }; syncPortrait();
     const header = document.createElement('small'); header.className = 'rr-story-chapter';
     const title = document.createElement('h3'); title.className = 'rr-story-title'; title.textContent = challenge.title;
     const text = document.createElement('p'); text.className = 'rr-story-dialogue';
@@ -3597,6 +3855,7 @@
     ];
     const render = () => {
       choices.replaceChildren();
+      syncPortrait();
       header.textContent = worldNames[challenge.world - 1] + ' · keputusan ' + Math.min(decision + 1, challenge.decisions) + '/' + challenge.decisions + (challenge.boss ? ' · KONVERGENSI PUNCAK' : '');
       if (awaitingNext) {
         const branch = care >= 3 ? 'Kalian merawat komunikasi sambil menjaga ruang pribadi.' : care >= 0 ? 'Kalian mencoba kesepakatan kecil dan membiarkan hasilnya dievaluasi.' : 'Kalian mengambil jeda dan dapat membuka percakapan lagi ketika siap.';
@@ -3747,7 +4006,7 @@
         if (state.paused || state.finished || replays <= 0) return;
         replays--; replayBtn.textContent = 'Lihat ulang (' + replays + ')';
         replayBtn.disabled = replays <= 0;
-        accept = false; pos = 0; input = []; show();
+        accept = false; pos = 0; input = []; display.classList.remove('is-text'); show();
       });
       replayBtn.disabled = replays <= 0;
       ctrlRow.append(replayBtn);
@@ -3759,6 +4018,7 @@
         padButtons.forEach((b) => { b.disabled = true; });
         if (pos < cfg.displaySequence.length) {
           const item = cfg.displaySequence[pos++];
+          display.classList.remove('is-text');
           display.textContent = cfg.symbols[item.symIdx];
           display.classList.toggle('is-distractor', item.isDistractor);
           if (!item.isDistractor) playTone(item.symIdx);
@@ -3769,6 +4029,7 @@
         } else {
           accept = true;
           padButtons.forEach((b) => { b.disabled = false; });
+          display.classList.add('is-text');
           display.textContent = cfg.reverse ? 'BALIK!' : 'GILIRANMU';
         }
       };
@@ -3864,8 +4125,8 @@
         const now=performance.now();
         if(mode==='listen'){
           const elapsed=now-epoch;
-          while(playIndex<challenge.eventUnits.length&&elapsed>=noteAt(playIndex)){ring.classList.remove('is-pulse');void ring.offsetWidth;ring.classList.add('is-pulse');grade.textContent=playIndex%3===0?'AKSEN':'DENGAR';sfx(playIndex%3===0?'win':'click');playIndex++;}
-          if(playIndex>=challenge.eventUnits.length&&elapsed>=challenge.durationMs){mode='echo';echoStart=now+350;grade.textContent='Giliranmu';counter.textContent='Pola selesai · tirukan jarak ketukannya';replayButton.disabled=replayRemaining<=0;replayButton.textContent=replayRemaining>0?'Dengarkan ulang · '+replayRemaining+' tersisa':'Contoh selesai';inputButton.disabled=false;}
+          while(playIndex<challenge.eventUnits.length&&elapsed>=noteAt(playIndex)){ring.classList.remove('is-pulse');void ring.offsetWidth;ring.classList.add('is-pulse');grade.textContent=playIndex%3===0?'AKSEN':'DENGAR';sfx(playIndex%3===0?'rhythmAccent':'rhythmBeat');playIndex++;}
+          if(playIndex>=challenge.eventUnits.length&&elapsed>=challenge.durationMs){mode='echo';echoStart=now+550;grade.textContent='Giliranmu';grade.dataset.grade='good';counter.textContent='Pola selesai · ketuk sendiri mengikuti jaraknya!';replayButton.disabled=replayRemaining<=0;replayButton.textContent=replayRemaining>0?'Dengarkan ulang · '+replayRemaining+' tersisa':'Contoh selesai';inputButton.disabled=false;}
         } else if(mode==='echo'){
           const elapsed=now-echoStart,until=eventIndex<challenge.eventUnits.length?noteAt(eventIndex):challenge.durationMs;
           ring.classList.toggle('is-pulse',eventIndex<challenge.eventUnits.length&&Math.abs(elapsed-until)<90);
@@ -3875,11 +4136,11 @@
           if(eventIndex>=challenge.eventUnits.length&&elapsed>challenge.durationMs)finishEcho();
         }
       },20);
-      const startPlayback=()=>{if(state.paused||state.finished||mode==='listen'||mode==='done')return;if(startedOnce){if(replayRemaining<=0)return;replayRemaining--;}startedOnce=true;mode='listen';playIndex=0;eventIndex=0;hits=0;misses=0;combo=0;finished=false;epoch=performance.now();replayButton.disabled=true;inputButton.disabled=true;grade.textContent='DENGARKAN';counter.textContent='Contoh pola · '+challenge.eventUnits.length+' ketukan';setStatus('Dengarkan jarak antar ketukan; ketukan sela dapat datang di luar denyut utama.');};
-      inputButton=makeButton('Ketuk pola',()=>{if(mode!=='echo'||state.paused||finished||eventIndex>=challenge.eventUnits.length)return;const now=performance.now(),elapsed=now-echoStart,target=noteAt(eventIndex),offset=Math.abs(elapsed-target);if(elapsed<target-challenge.timingWindow){grade.textContent='TERLALU AWAL';grade.dataset.grade='early';setStatus('Tunggu sampai ketukan pola mendekat.');return;}if(offset>challenge.timingWindow){countMiss();if(finished)return;eventIndex++;return;}eventIndex++;hits++;combo++;bestCombo=Math.max(bestCombo,combo);state.moves++;state.score+=offset<challenge.timingWindow*.4?100+combo*5:65+combo*3;grade.textContent=offset<challenge.timingWindow*.4?'PERFECT':'GREAT';grade.dataset.grade='good';sfx('click');updateHud();counter.textContent='Ketukan '+eventIndex+'/'+challenge.eventUnits.length+' · tepat '+hits+' · miss '+misses;setStatus('Ketukan masuk pada jarak yang tepat.');});
+      const startPlayback=()=>{if(state.paused||state.finished||mode==='listen'||mode==='done')return;if(startedOnce){if(replayRemaining<=0)return;replayRemaining--;}startedOnce=true;audio?.setMusicDuck?.(true);mode='listen';playIndex=0;eventIndex=0;hits=0;misses=0;combo=0;finished=false;epoch=performance.now();replayButton.disabled=true;inputButton.disabled=true;grade.textContent='DENGARKAN';counter.textContent='Musik diredam · '+challenge.eventUnits.length+' ketukan contoh';setStatus('Dengarkan jarak antar ketukan dengan jelas; tombol ketuk terbuka setelah contoh selesai.');};
+      inputButton=makeButton('Ketuk pola',()=>{if(mode!=='echo'||state.paused||finished||eventIndex>=challenge.eventUnits.length)return;const now=performance.now(),elapsed=now-echoStart,target=noteAt(eventIndex),offset=Math.abs(elapsed-target);if(elapsed<target-challenge.timingWindow){grade.textContent='TERLALU AWAL';grade.dataset.grade='early';setStatus('Tunggu sampai ketukan pola mendekat.');return;}if(offset>challenge.timingWindow){countMiss();if(finished)return;eventIndex++;return;}eventIndex++;hits++;combo++;bestCombo=Math.max(bestCombo,combo);state.moves++;state.score+=offset<challenge.timingWindow*.4?100+combo*5:65+combo*3;grade.textContent=offset<challenge.timingWindow*.4?'PERFECT':'GREAT';grade.dataset.grade='good';sfx('rhythmTap');art?.burst?.(stage,'sparkle',5);updateHud();counter.textContent='Ketukan '+eventIndex+'/'+challenge.eventUnits.length+' · tepat '+hits+' · miss '+misses;setStatus('Ketukan masuk pada jarak yang tepat.');});
       replayButton.disabled=false;inputButton.disabled=true;box.append(replayButton,inputButton);
-      state.pauseHandler=paused=>{if(paused)pauseAt=performance.now();else if(pauseAt){if(mode==='listen')epoch+=performance.now()-pauseAt;if(mode==='echo')echoStart+=performance.now()-pauseAt;pauseAt=0;}};
-      cleanup.push(()=>{clearInterval(timer);finished=true;});grade.textContent='Siap mendengarkan';counter.textContent='Pilih “Dengarkan pola” untuk mulai';
+      state.pauseHandler=paused=>{if(paused){pauseAt=performance.now();audio?.setMusicDuck?.(true);}else if(pauseAt){if(mode==='listen')epoch+=performance.now()-pauseAt;if(mode==='echo')echoStart+=performance.now()-pauseAt;pauseAt=0;}};
+      cleanup.push(()=>{clearInterval(timer);finished=true;audio?.setMusicDuck?.(false);});grade.textContent='Siap mendengarkan';counter.textContent='Pilih “Dengarkan pola” · musik diredam otomatis saat pola diputar';
     } else if(mechanic==='word'){
       const entries = [
         ['JEDA', 'Berhenti sejenak sebelum melanjutkan.'],
@@ -3948,7 +4209,8 @@
       const wordRank = { mudah: 0, sedang: 1, sulit: 2, ahli: 3 }[state.difficulty] || 0;
       let failedForms = 0, shuffleCount = 0, answer = '', tiles = [], selected = [];
       prompt.textContent='WORD FORGE · Rangkai huruf sesuai makna. '+(decoyCount?'Pilih huruf jawaban di antara huruf pengalih.':'Semua huruf rak menjadi bagian jawaban.')+' Gunakan Undo untuk memperbaiki susunan.';const meaningCard=document.createElement('div');meaningCard.className='rr-word-clue';meaningCard.textContent=meaning;const output=document.createElement('strong');output.className='rr-word-answer';output.setAttribute('aria-live','polite');const rack=document.createElement('div');rack.className='rr-word-rack';const controls=document.createElement('div');controls.className='d-flex justify-content-center gap-2 w-100';box.append(createLevelWorldBanner(state.level,'Rangkai kata panjang dengan huruf pengalih'),meaningCard,output,rack,controls);
-      const render=()=>{output.textContent=answer||'Pilih huruf untuk menyusun kata';rack.replaceChildren();tiles.forEach((tile,index)=>{const b=makeButton(tile.letter,()=>{if(tile.used||answer.length>=word.length)return;selected.push(index);tile.used=true;answer=selected.map(i=>tiles[i].letter).join('');state.moves++;updateHud();renderAnswer();if(answer.length===word.length){if(answer===word)win('Kata “'+word+'” berhasil dirangkai.',Math.max(180,420-state.moves*8));else{failedForms++;if(failedForms>=attemptLimit)finishGame('lost',{message:'Batas susunan keliru tercapai. Kata yang dicari: “'+word+'”.'});else setStatus('Susunan belum cocok · '+failedForms+'/'+attemptLimit+' percobaan. Gunakan Undo lalu susun ulang.');}}});b.className='rr-word-tile';b.disabled=tile.used;rack.append(b);});};const renderAnswer=()=>{output.textContent=answer||'Pilih huruf untuk menyusun kata';};
+      const renderAnswer=()=>{const slots=Array.from({length:word.length},(_,i)=>answer[i]?'<span class="rr-word-slot is-filled">'+answer[i]+'</span>':'<span class="rr-word-slot">_</span>').join('');output.innerHTML=slots;};
+      const render=()=>{renderAnswer();rack.replaceChildren();tiles.forEach((tile,index)=>{const pickOrder=selected.indexOf(index);const isPicked=pickOrder>=0;const b=makeButton(tile.letter,()=>{if(tile.used||answer.length>=word.length)return;selected.push(index);tile.used=true;answer=selected.map(i=>tiles[i].letter).join('');state.moves++;sfx('click');updateHud();render();if(answer.length===word.length){if(answer===word){art?.burst?.(rack,'sparkle',9);sfx('clear');win('Kata “'+word+'” berhasil dirangkai.',Math.max(180,420-state.moves*8));}else{failedForms++;sfx('error');rack.classList.remove('is-shake');void rack.offsetWidth;rack.classList.add('is-shake');if(failedForms>=attemptLimit)finishGame('lost',{message:'Batas susunan keliru tercapai. Kata yang dicari: “'+word+'”.'});else setStatus('Susunan belum cocok · '+failedForms+'/'+attemptLimit+' percobaan. Gunakan Undo lalu susun ulang.');}}});b.className='rr-word-tile'+(isPicked?' is-selected':'');b.disabled=tile.used;b.setAttribute('aria-pressed',String(isPicked));if(isPicked){const badge=document.createElement('small');badge.className='rr-word-pick-num';badge.textContent=String(pickOrder+1);b.append(badge);}rack.append(b);});};
       const shuffle=()=>{const alphabet='BCDFGHJKLMNPQRSTVWXYZ',decoys=[];for(let offset=0;decoys.length<decoyCount&&offset<alphabet.length*2;offset++){const letter=alphabet[(state.level*7+offset*11)%alphabet.length];if(!word.includes(letter)&&!decoys.includes(letter))decoys.push(letter);}tiles=word.split('').map(letter=>({letter,used:false})).concat(decoys.map(letter=>({letter,used:false})));selected=[];answer='';let seed=challenge.seed+failedForms*17+(shuffleCount++*65537);for(let i=tiles.length-1;i>0;i--){seed=(seed*16807)%2147483647;const j=Math.floor(seed/2147483647*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}if(tiles.map(t=>t.letter).join('')===word)tiles.reverse();render();};
       controls.append(makeButton('Undo huruf',()=>{const index=selected.pop();if(index===undefined)return;tiles[index].used=false;answer=selected.map(i=>tiles[i].letter).join('');render();}),makeButton('Acak ulang',shuffle));
       addHintControl(()=>{setStatus('Petunjuk: kata ini terdiri dari '+word.length+' huruf dan diawali “'+word[0]+'”.');return true;});shuffle();
@@ -3956,18 +4218,24 @@
       const challenge=buildLightWeaverLevel(state.level,state.difficulty),size=challenge.size,cells=[],mirrorByIndex=new Map(challenge.mirrors.map(mirror=>[mirror.index,mirror])),blocked=new Set(challenge.obstacles),targetIndex=challenge.target;let solved=false;
       const worldNames=['Hutan Pantulan','Teluk Prisma','Observatorium Cahaya'];
       prompt.textContent='LIGHT WEAVER · '+worldNames[challenge.world-1]+'. Rute membutuhkan '+challenge.minTurns+' pantulan. Putar cermin hingga berkas cahaya mencapai prisma tujuan.'+(challenge.boss?' Tantangan puncak menggabungkan beberapa belokan dan penghalang.':'');
+      const lwWrap=document.createElement('div');lwWrap.className='rr-lw-wrap';
+      const beamSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');beamSvg.setAttribute('class','rr-lw-beam');beamSvg.setAttribute('viewBox','0 0 '+(size*100)+' '+(size*100));beamSvg.setAttribute('aria-hidden','true');
       const board=document.createElement('div');board.className='rr-light-board';board.setAttribute('role','group');board.setAttribute('aria-label','Papan optik dunia '+challenge.world+', level '+challenge.worldLevel+(challenge.boss?', tantangan puncak':''));
-      for(let i=0;i<size*size;i++){const cell=makeButton('·',()=>{});cell.className='rr-light-cell';cell.dataset.index=String(i);cells.push(cell);board.append(cell);}
-      const paintMirror=(cell)=>{cell.textContent=cell.dataset.angle==='/'?'╱':'╲';cell.setAttribute('aria-label','Cermin putar '+cell.dataset.angle+'; ketuk untuk memutar');};
+      for(let i=0;i<size*size;i++){const cell=makeButton('',()=>{});cell.className='rr-light-cell';cell.dataset.index=String(i);cells.push(cell);board.append(cell);}
+      const paintMirror=(cell)=>{const lit=cell.classList.contains('is-lit');cell.innerHTML=art?.mirrorSvg?art.mirrorSvg(cell.dataset.angle,lit):(cell.dataset.angle==='/'?'╱':'╲');cell.setAttribute('aria-label','Cermin putar '+cell.dataset.angle+'; ketuk untuk memutar');};
       cells.forEach((cell,index)=>{
-        if(index===challenge.source){cell.textContent='◉';cell.classList.add('is-source');cell.setAttribute('aria-label','Sumber cahaya');}
-        else if(mirrorByIndex.has(index)){const mirror=mirrorByIndex.get(index);cell.classList.add('is-mirror');cell.dataset.angle=mirror.angle;paintMirror(cell);listen(cell,'click',()=>{if(solved||state.paused)return;cell.dataset.angle=cell.dataset.angle==='/'?'\\':'/';paintMirror(cell);state.moves++;updateHud();trace();});}
-        else if(blocked.has(index)){cell.textContent='▪';cell.classList.add('is-obstacle');cell.setAttribute('aria-label','Batu prisma menghalangi cahaya');}
-        else cell.setAttribute('aria-label','Ruang optik');
+        if(index===challenge.source){cell.innerHTML=art?.sunEmitterSvg?art.sunEmitterSvg():'◉';cell.classList.add('is-source');cell.setAttribute('aria-label','Sumber cahaya mengarah ke kanan');}
+        else if(mirrorByIndex.has(index)){const mirror=mirrorByIndex.get(index);cell.classList.add('is-mirror');cell.dataset.angle=mirror.angle;paintMirror(cell);listen(cell,'click',()=>{if(solved||state.paused)return;cell.dataset.angle=cell.dataset.angle==='/'?'\\':'/';state.moves++;sfx('click');updateHud();trace();});}
+        else if(blocked.has(index)){cell.innerHTML='<i class="bi bi-hexagon-fill" aria-hidden="true"></i>';cell.classList.add('is-obstacle');cell.setAttribute('aria-label','Batu penghalang cahaya');}
+        else {cell.innerHTML='<span class="rr-lw-dot"></span>';cell.setAttribute('aria-label','Ruang optik');}
       });
-      cells[targetIndex].textContent='◎';cells[targetIndex].classList.add('is-target');cells[targetIndex].setAttribute('aria-label','Prisma tujuan');
-      const trace=()=>{cells.forEach(cell=>cell.classList.remove('is-lit'));let x=challenge.source%size,y=Math.floor(challenge.source/size),dir='E',steps=0;const seen=new Set();while(steps++<size*size*4){const key=x+','+y+','+dir;if(seen.has(key))break;seen.add(key);const index=y*size+x;if(index===targetIndex){cells[index].classList.add('is-lit');if(!solved){solved=true;cells.forEach(cell=>{if(cell.classList.contains('is-mirror'))cell.disabled=true;});later(()=>win('Sinar menempuh '+challenge.turns+' pantulan dan mencapai prisma.',Math.max(150,500-state.moves*12)),450);}break;}if(blocked.has(index))break;const mirror=mirrorByIndex.get(index);if(mirror){cells[index].classList.add('is-lit');const slash=cells[index].dataset.angle;if(slash==='/')dir=dir==='E'?'N':dir==='W'?'S':dir==='N'?'E':'W';else dir=dir==='E'?'S':dir==='W'?'N':dir==='N'?'W':'E';}else cells[index].classList.add('is-lit');if(dir==='E')x++;else if(dir==='W')x--;else if(dir==='N')y--;else y++;if(x<0||x>=size||y<0||y>=size)break;}};
-      box.append(createLevelWorldBanner(state.level,'Rute optik · '+challenge.turns+' belokan'+(challenge.boss?' · konvergensi puncak':'')),board);
+      cells[targetIndex].innerHTML=art?.prismTargetSvg?art.prismTargetSvg(false):'◎';cells[targetIndex].classList.add('is-target');cells[targetIndex].setAttribute('aria-label','Prisma tujuan');
+      const trace=()=>{cells.forEach(cell=>{cell.classList.remove('is-lit');if(cell.classList.contains('is-mirror'))paintMirror(cell);});let x=challenge.source%size,y=Math.floor(challenge.source/size),dir='E',steps=0;const seen=new Set(),pts=[];while(steps++<size*size*4){const key=x+','+y+','+dir;if(seen.has(key))break;seen.add(key);pts.push((x*100+50)+','+(y*100+50));const index=y*size+x;if(index===targetIndex){cells[index].classList.add('is-lit');cells[index].innerHTML=art?.prismTargetSvg?art.prismTargetSvg(true):'◎';if(!solved){solved=true;art?.burst?.(lwWrap,'sparkle',10);sfx('clear');cells.forEach(cell=>{if(cell.classList.contains('is-mirror'))cell.disabled=true;});later(()=>win('Sinar menempuh '+challenge.turns+' pantulan dan mencapai prisma.',Math.max(150,500-state.moves*12)),480);}break;}if(blocked.has(index))break;const mirror=mirrorByIndex.get(index);if(mirror){cells[index].classList.add('is-lit');paintMirror(cellRef(index));const slash=cells[index].dataset.angle;if(slash==='/')dir=dir==='E'?'N':dir==='W'?'S':dir==='N'?'E':'W';else dir=dir==='E'?'S':dir==='W'?'N':dir==='N'?'W':'E';}else cells[index].classList.add('is-lit');if(dir==='E')x++;else if(dir==='W')x--;else if(dir==='N')y--;else y++;if(x<0||x>=size||y<0||y>=size)break;}beamSvg.innerHTML=pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="rgba(247,208,96,0.45)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#fff2a8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>':'';};
+      const cellRef=(i)=>cells[i];
+      addHintControl(()=>{const wrong=challenge.mirrors.find(m=>m.solution&&cells[m.index]?.dataset.angle!==m.solution);if(!wrong)return false;cells[wrong.index].classList.add('is-hint');setStatus('Petunjuk: ketuk cermin yang disorot untuk mengubah sudut pantulan cahayanya.');scheduleHintClear(()=>cells[wrong.index]?.classList.remove('is-hint'),2000);return true;});
+      const legend=document.createElement('div');legend.className='rr-lw-legend';legend.innerHTML='<span><i class="bi bi-sun-fill text-warning"></i> Sumber</span><span><i class="bi bi-slash-lg"></i> Ketuk cermin untuk memutar</span><span><i class="bi bi-triangle-fill text-info"></i> Prisma tujuan</span>';
+      lwWrap.append(board,beamSvg);
+      box.append(createLevelWorldBanner(state.level,'Pantulkan cahaya · '+challenge.turns+' belokan'+(challenge.boss?' · konvergensi puncak':'')),legend,lwWrap);
       trace();
     } else if(mechanic==='catch'){
       const cfg = batch5Config('quick-catch', state.level, state.difficulty);
@@ -3980,11 +4248,13 @@
       const counter = document.createElement('strong');
       const reaction = document.createElement('span');
       const targetBadge = document.createElement('div'); targetBadge.className = 'rr-qc-target-badge';
+      const legendBar = document.createElement('div'); legendBar.className = 'rr-qc-legend';
+      legendBar.innerHTML = '<span class="is-ok">Tangkap target aktif</span><span class="is-bad">Hindari ◆▲◉■</span><span class="is-bonus">⚡ +1 nyawa</span>';
       header.append(counter, reaction);
       const arena = document.createElement('div'); arena.className = 'rr-catch-arena';
       arena.style.gridTemplateColumns = 'repeat(' + cfg.cols + ', minmax(2.8rem, 4.1rem))';
       const modes = document.createElement('div'); modes.className = 'd-flex justify-content-center gap-2 w-100';
-      stage.append(header, targetBadge, arena, modes);
+      stage.append(header, targetBadge, legendBar, arena, modes);
       box.replaceChildren(createLevelWorldBanner(state.level, cfg.boss ? 'Boss · target ' + cfg.goal + ' tangkapan' : cfg.rule), stage);
       prompt.textContent = 'QUICK CATCH · ' + cfg.worldName + '. Tangkap simbol target aktif sebelum berpindah; abaikan umpan.';
 
@@ -4053,6 +4323,8 @@
               hits++; combo++;
               state.score += 50 + combo * 10 + cfg.world * 10;
               reaction.textContent = 'Tepat! +' + (50 + combo * 10);
+              art?.burst?.(arena, 'sparkle', 6);
+              art?.floatText?.(stage, '+' + (50 + combo * 10), 'good');
               sfx('score');
             } else if (isPower) {
               lives = Math.min(cfg.lives, lives + 1); state.score += 35;
@@ -4091,7 +4363,7 @@
       [['Spektrum',frequency+' MHz'],['Arah',direction],['Kekuatan','≥ '+minStrength],['Stabilitas','Drift 0']].forEach(([label,value])=>{const item=document.createElement('div');item.className='rr-signal-rule';item.innerHTML='<span>'+label+'</span><strong>'+value+'</strong>';criteria.append(item);});
       const properties=[['Spektrum','frequency',value=>value+' MHz'],['Arah','direction',value=>value],['Kekuatan','strength',value=>value+'%'],['Drift','drift',value=>'+'+value]];if(challenge.world>1)properties.push(['Fase','phase',value=>'F'+value]);
       const recordScan=()=>{if(scans>=sourceCount||confirmed)return;const [label,key,format]=properties[scans];scans++;state.moves++;updateHud();const rows=channels.map(c=>'<span>K'+String(c.index+1).padStart(2,'0')+' <strong>'+format(c[key])+'</strong></span>').join('');evidence.innerHTML='<div class="rr-signal-scan"><i class="bi bi-broadcast-pin"></i><span><strong>Scan '+scans+' · '+label+'</strong><small>'+rows+'</small></span></div>'+evidence.innerHTML;render();setStatus('Pindaian '+label.toLowerCase()+' membuka data untuk seluruh kanal. Cocokkan dengan kriteria sumber.');};
-      const render=()=>{channelList.replaceChildren();cardButtons.length=0;channels.forEach(c=>{const button=makeButton('',()=>{selected=c.index;cardButtons.forEach(item=>{const active=Number(item.dataset.channel)===selected;item.classList.toggle('is-selected',active);item.querySelector('.rr-signal-channel-state').textContent=active?'Dipilih':'Tandai';});actions.querySelector('[data-confirm]').disabled=confirmed;});button.className='rr-signal-channel';button.dataset.channel=String(c.index);const known=properties.slice(0,scans).map(([,key,format])=>format(c[key])).join(' · ');button.innerHTML='<span class="rr-signal-channel-icon"><i class="bi bi-reception-4"></i></span><span class="rr-signal-channel-copy"><strong>Kanal '+String(c.index+1).padStart(2,'0')+'</strong><small>'+(known||'Data pengukuran terkunci')+'</small></span><span class="rr-signal-channel-state">'+(selected===c.index?'Dipilih':'Tandai')+'</span>';if(selected===c.index)button.classList.add('is-selected');cardButtons.push(button);channelList.append(button);});const scanButton=actions.querySelector('[data-scan]'),confirmButton=actions.querySelector('[data-confirm]');scanButton.disabled=scans>=sourceCount||confirmed;scanButton.querySelector('span').textContent='Pindai data · '+Math.max(0,sourceCount-scans)+' tersisa';confirmButton.disabled=selected<0||confirmed;};
+      const render=()=>{channelList.replaceChildren();cardButtons.length=0;channels.forEach(c=>{const button=makeButton('',()=>{selected=c.index;cardButtons.forEach(item=>{const active=Number(item.dataset.channel)===selected;item.classList.toggle('is-selected',active);item.querySelector('.rr-signal-channel-state').textContent=active?'Dipilih':'Tandai';});actions.querySelector('[data-confirm]').disabled=confirmed;});button.className='rr-signal-channel';button.dataset.channel=String(c.index);const known=properties.slice(0,scans).map(([,key,format])=>format(c[key])).join(' · ');const matches=(key)=>{if(key==='frequency')return c.frequency===frequency;if(key==='direction')return c.direction===direction;if(key==='strength')return c.strength>=minStrength;if(key==='drift')return c.drift===0;return c.phase===challenge.phase;};const chips=properties.slice(0,scans).map(([,key,format])=>'<em class="rr-sig-chip '+(matches(key)?'is-match':'is-miss')+'">'+(matches(key)?'✓ ':'× ')+format(c[key])+'</em>').join('');button.innerHTML='<span class="rr-signal-channel-icon"><i class="bi bi-reception-4"></i></span><span class="rr-signal-channel-copy"><strong>Kanal '+String(c.index+1).padStart(2,'0')+'</strong><small class="rr-sig-chips">'+(chips||'Data terkunci — tekan Pindai')+'</small></span><span class="rr-signal-channel-state">'+(selected===c.index?'Dipilih':'Tandai')+'</span>';if(selected===c.index)button.classList.add('is-selected');cardButtons.push(button);channelList.append(button);});const scanButton=actions.querySelector('[data-scan]'),confirmButton=actions.querySelector('[data-confirm]');scanButton.disabled=scans>=sourceCount||confirmed;scanButton.querySelector('span').textContent='Pindai data · '+Math.max(0,sourceCount-scans)+' tersisa';confirmButton.disabled=selected<0||confirmed;};
       const scan=makeButton('',recordScan);scan.className='btn btn-soft';scan.dataset.scan='1';scan.innerHTML='<i class="bi bi-radar me-1"></i><span></span>';const confirm=makeButton('Konfirmasi sumber',()=>{if(selected<0||confirmed)return;confirmed=true;state.moves++;updateHud();const c=channels[selected],valid=c.index===target&&c.frequency===frequency&&c.direction===direction&&c.strength>=minStrength&&c.drift===0&&(challenge.world===1||c.phase===challenge.phase);cardButtons[selected].classList.add(valid?'is-correct':'is-incorrect');if(valid){state.score+=Math.max(160,470-state.moves*22+scans*15);win('Sumber terverifikasi dari hasil pengukuran seluruh ciri.',state.score,[{label:'Kanal',value:'Kanal '+String(selected+1).padStart(2,'0')},{label:'Pemindaian',value:scans+'/'+sourceCount},{label:'Akurasi',value:(challenge.world>1?'5':'4')+' ciri cocok'}]);}else{const found=[c.frequency===frequency,c.direction===direction,c.strength>=minStrength,c.drift===0,challenge.world===1||c.phase===challenge.phase].filter(Boolean).length;finishGame('lost',{message:'Kanal itu hanya memenuhi '+found+'/4 ciri. Sumber tetap tersembunyi; gunakan data scan untuk menyaring kandidat sebelum konfirmasi.'});}});confirm.dataset.confirm='1';actions.append(scan,confirm);render();
     } else if(mechanic==='story'){
       const names=['Rani','Damar','Sita','Arga','Naya','Bima'],name=names[(state.level-1)%names.length],stories=[
@@ -4212,10 +4484,10 @@
       const unique = [...new Set(cipher)], freePairs = [3, 2, 1, 0][rank];
       const revealed = new Set(unique.slice(0, freePairs));
       const worldCipherMode = ['pergeseran huruf', 'substitusi satu-ke-satu', 'pemetaan affine'][world - 1];
-      prompt.textContent='CIPHER COVE · Dunia ini memakai '+worldCipherMode+'. Pecahkan pesan dari pola huruf dan petunjuk makna.';const card=document.createElement('div');card.className='rr-cipher-card rr-cipher-vault';const label=document.createElement('small');label.className='rr-cipher-label';label.textContent='PESAN TERSANDI · '+worldCipherMode.toUpperCase();const encoded=document.createElement('strong');encoded.className='rr-cipher-encrypted';encoded.textContent=cipher;const clue=document.createElement('p');clue.className='rr-cipher-meaning';clue.textContent='Makna: '+meaning;const pattern=document.createElement('div');pattern.className='rr-cipher-pattern';pattern.setAttribute('aria-label','Pola huruf sandi');const mapping=document.createElement('div');mapping.className='rr-cipher-mapping';const input=document.createElement('input');input.className='form-control rr-cipher-input';input.maxLength=plain.length;input.autocomplete='off';input.spellcheck=false;input.placeholder='Ketik kata yang berhasil dipecahkan';input.setAttribute('aria-label','Jawaban kata sandi');const feedback=document.createElement('p');feedback.className='rr-cipher-feedback';const controls=document.createElement('div');controls.className='rr-cipher-controls';const render=()=>{pattern.replaceChildren();cipher.split('').forEach(letter=>{const slot=document.createElement('span');slot.innerHTML='<strong>'+letter+'</strong><small>'+(revealed.has(letter)?plainMap[letter]:'_')+'</small>';pattern.append(slot);});mapping.replaceChildren();unique.forEach(letter=>{const pair=document.createElement('span');pair.className='rr-cipher-pair'+(revealed.has(letter)?' is-known':'');pair.textContent=letter+' → '+(revealed.has(letter)?plainMap[letter]:'?');mapping.append(pair);});feedback.textContent='Percobaan '+tries+'/'+triesMax+' · Pasangan terbuka '+revealed.size+'/'+unique.length+' · Petunjuk dipakai '+hints;};const submit=makeButton('Buka pesan',()=>{if(solved)return;const guess=input.value.toLocaleUpperCase('id-ID').replace(/[^A-Z]/g,'');if(!guess){setStatus('Masukkan dugaan kata terlebih dahulu.');input.focus();return;}state.moves++;tries--;updateHud();if(guess===plain){solved=true;render();win('Substitusi berhasil dipecahkan: “'+plain+'”.',Math.max(160,440-state.moves*18-hints*25));return;}setStatus('Dugaan belum cocok. Bandingkan pola huruf yang berulang.');render();if(tries<=0){solved=true;finishGame('lost',{message:'Percobaan habis. Kata yang dicari adalah “'+plain+'”.'});}});const hint=makeButton('Buka satu pasangan',()=>{const next=unique.find(letter=>!revealed.has(letter));if(!next){setStatus('Semua pasangan huruf sudah terbuka.');return;}revealed.add(next);hints++;state.moves++;state.score=Math.max(0,state.score-20);updateHud();render();setStatus('Satu pasangan substitusi ditambahkan ke papan sandi.');});controls.append(submit,hint);card.append(label,encoded,clue,pattern,mapping,input,controls,feedback);box.append(createLevelWorldBanner(state.level,'Pecahkan pesan di bawah batas percobaan'),card);render();listen(input,'keydown',event=>{if(event.key==='Enter')submit.click();});
+      prompt.textContent='CIPHER COVE · Dunia ini memakai '+worldCipherMode+'. Pecahkan pesan dari pola huruf dan petunjuk makna.';const card=document.createElement('div');card.className='rr-cipher-card rr-cipher-vault';const artRow=document.createElement('div');artRow.className='rr-cipher-art-row';artRow.innerHTML=(art?.compassRoseSvg?art.compassRoseSvg():'')+(art?.treasureChestSvg?art.treasureChestSvg(false):'');card.append(artRow);const label=document.createElement('small');label.className='rr-cipher-label';label.textContent='PESAN TERSANDI · '+worldCipherMode.toUpperCase();const encoded=document.createElement('strong');encoded.className='rr-cipher-encrypted';encoded.textContent=cipher;const clue=document.createElement('p');clue.className='rr-cipher-meaning';clue.textContent='Makna: '+meaning;const pattern=document.createElement('div');pattern.className='rr-cipher-pattern';pattern.setAttribute('aria-label','Pola huruf sandi');const mapping=document.createElement('div');mapping.className='rr-cipher-mapping';const input=document.createElement('input');input.className='form-control rr-cipher-input';input.maxLength=plain.length;input.autocomplete='off';input.spellcheck=false;input.placeholder='Ketik kata yang berhasil dipecahkan';input.setAttribute('aria-label','Jawaban kata sandi');const feedback=document.createElement('p');feedback.className='rr-cipher-feedback';const controls=document.createElement('div');controls.className='rr-cipher-controls';const render=()=>{pattern.replaceChildren();cipher.split('').forEach(letter=>{const slot=document.createElement('span');slot.innerHTML='<strong>'+letter+'</strong><small>'+(revealed.has(letter)?plainMap[letter]:'_')+'</small>';pattern.append(slot);});mapping.replaceChildren();unique.forEach(letter=>{const pair=document.createElement('span');pair.className='rr-cipher-pair'+(revealed.has(letter)?' is-known':'');pair.textContent=letter+' → '+(revealed.has(letter)?plainMap[letter]:'?');mapping.append(pair);});feedback.textContent='Percobaan '+tries+'/'+triesMax+' · Pasangan terbuka '+revealed.size+'/'+unique.length+' · Petunjuk dipakai '+hints;};const submit=makeButton('Buka pesan',()=>{if(solved)return;const guess=input.value.toLocaleUpperCase('id-ID').replace(/[^A-Z]/g,'');if(!guess){setStatus('Masukkan dugaan kata terlebih dahulu.');input.focus();return;}state.moves++;tries--;updateHud();if(guess===plain){solved=true;if(art?.treasureChestSvg)artRow.innerHTML=(art?.compassRoseSvg?art.compassRoseSvg():'')+art.treasureChestSvg(true);art?.burst?.(card,'coin',9);sfx('unlock');render();win('Substitusi berhasil dipecahkan: “'+plain+'”.',Math.max(160,440-state.moves*18-hints*25));return;}setStatus('Dugaan belum cocok. Bandingkan pola huruf yang berulang.');render();if(tries<=0){solved=true;finishGame('lost',{message:'Percobaan habis. Kata yang dicari adalah “'+plain+'”.'});}});const hint=makeButton('Buka satu pasangan',()=>{const next=unique.find(letter=>!revealed.has(letter));if(!next){setStatus('Semua pasangan huruf sudah terbuka.');return;}revealed.add(next);hints++;state.moves++;state.score=Math.max(0,state.score-20);updateHud();render();setStatus('Satu pasangan substitusi ditambahkan ke papan sandi.');});controls.append(submit,hint);card.append(label,encoded,clue,pattern,mapping,input,controls,feedback);box.append(createLevelWorldBanner(state.level,'Pecahkan pesan di bawah batas percobaan'),card);render();listen(input,'keydown',event=>{if(event.key==='Enter')submit.click();});
     } else if(mechanic==='lock'){
       const challenge=buildRuangRasaCampaignLevel(slug,state.level,state.difficulty),code=challenge.code,digits=challenge.digits;let guess='',attempt=0,locked=false;
-      prompt.textContent='LOGIC LOCK \u00b7 '+challenge.rule+'. Cocokkan digit tepat posisi dan digit benar yang berpindah.';const vault=document.createElement('div');vault.className='rr-lock-vault rr-lock-world-'+challenge.world+(challenge.boss?' is-boss':'');const dial=document.createElement('div');dial.className='rr-lock-dial';dial.innerHTML='<i class="bi bi-lock-fill"></i>';const display=document.createElement('strong');display.className='rr-lock-display';display.textContent='\u00b7'.repeat(digits);const keypad=document.createElement('div');keypad.className='rr-lock-keypad';const history=document.createElement('ol');history.className='rr-lock-history';const confirm=makeButton('Uji kombinasi',()=>{if(locked||guess.length!==digits)return;attempt++;const exact=guess.split('').filter((d,i)=>d===code[i]).length,unmatched=code.split('').filter((d,i)=>guess[i]!==d);let present=0;guess.split('').forEach((d,i)=>{if(d!==code[i]){const hit=unmatched.indexOf(d);if(hit>=0){present++;unmatched.splice(hit,1);}}});const line=document.createElement('li');line.textContent=guess+' · '+exact+' tepat posisi, '+present+' ada di posisi lain';history.prepend(line);state.moves++;updateHud();if(exact===digits){locked=true;dial.innerHTML='<i class="bi bi-unlock-fill"></i>';dial.classList.add('is-open');win('Kunci terbuka setelah '+attempt+' percobaan.',Math.max(150,500-attempt*45));}else if(attempt>=challenge.attempts){locked=true;finishGame('lost',{message:'Jatah '+challenge.attempts+' uji kombinasi habis. Susun kembali bukti posisi dan digit.'});}else{guess='';display.textContent='\u00b7'.repeat(digits);setStatus('Gunakan umpan balik untuk mengurangi kemungkinan digit berikutnya.');}});vault.append(dial,display,keypad,confirm,history);box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 '+digits+' roda, '+challenge.attempts+' uji':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),vault);for(let d=0;d<10;d++)keypad.append(makeButton(String(d),()=>{if(locked||guess.length>=digits)return;guess+=String(d);display.textContent=guess.padEnd(digits,'\u00b7');}));keypad.append(makeButton('⌫',()=>{if(locked)return;guess=guess.slice(0,-1);display.textContent=guess.padEnd(digits,'\u00b7');}));
+      prompt.textContent='LOGIC LOCK \u00b7 '+challenge.rule+'. Cocokkan digit tepat posisi dan digit benar yang berpindah.';const vault=document.createElement('div');vault.className='rr-lock-vault rr-lock-world-'+challenge.world+(challenge.boss?' is-boss':'');const dial=document.createElement('div');dial.className='rr-lock-dial';dial.innerHTML=art?.vaultDialSvg?art.vaultDialSvg(false):'<i class="bi bi-lock-fill"></i>';const legend=document.createElement('div');legend.className='rr-lock-legend';legend.innerHTML='<span><i class="rr-dot is-ok"></i> Tepat posisi</span><span><i class="rr-dot is-near"></i> Beda posisi</span><span>Sisa uji: <strong class="rr-lock-tries">'+challenge.attempts+'</strong></span>';const display=document.createElement('strong');display.className='rr-lock-display';display.textContent='\u00b7'.repeat(digits);const helper=document.createElement('small');helper.className='rr-lock-helper text-muted';helper.textContent='Ketik '+digits+' angka lalu tekan "Uji kombinasi" untuk memeriksa petunjuk.';const keypad=document.createElement('div');keypad.className='rr-lock-keypad';const history=document.createElement('ol');history.className='rr-lock-history';const confirm=makeButton('Uji kombinasi',()=>{if(locked||guess.length!==digits){setStatus('Masukkan '+digits+' angka terlebih dahulu sebelum menekan Uji kombinasi.');return;}attempt++;const exact=guess.split('').filter((d,i)=>d===code[i]).length,unmatched=code.split('').filter((d,i)=>guess[i]!==d);let present=0;guess.split('').forEach((d,i)=>{if(d!==code[i]){const hit=unmatched.indexOf(d);if(hit>=0){present++;unmatched.splice(hit,1);}}});const line=document.createElement('li');line.innerHTML='<strong>'+guess+'</strong> <span class="rr-lock-pill is-ok">● '+exact+' tepat</span> <span class="rr-lock-pill is-near">◐ '+present+' geser</span>';history.prepend(line);const triesLeft=Math.max(0,challenge.attempts-attempt);const triesEl=legend.querySelector('.rr-lock-tries');if(triesEl)triesEl.textContent=String(triesLeft);state.moves++;updateHud();if(exact===digits){locked=true;dial.innerHTML=art?.vaultDialSvg?art.vaultDialSvg(true):'<i class="bi bi-unlock-fill"></i>';dial.classList.add('is-open');art?.burst?.(vault,'coin',10);sfx('unlock');win('Kunci terbuka setelah '+attempt+' percobaan.',Math.max(150,500-attempt*45));}else if(attempt>=challenge.attempts){locked=true;sfx('lose');finishGame('lost',{message:'Jatah '+challenge.attempts+' uji kombinasi habis. Susun kembali bukti posisi dan digit.'});}else{guess='';display.textContent='\u00b7'.repeat(digits);sfx('click');setStatus('Cek hasil pill ● tepat / ◐ geser untuk menyusun tebakan berikutnya.');}});vault.append(dial,legend,display,helper,keypad,confirm,history);box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 '+digits+' roda, '+challenge.attempts+' uji':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),vault);for(let d=0;d<10;d++)keypad.append(makeButton(String(d),()=>{if(locked||guess.length>=digits)return;guess+=String(d);display.textContent=guess.padEnd(digits,'\u00b7');}));keypad.append(makeButton('⌫',()=>{if(locked)return;guess=guess.slice(0,-1);display.textContent=guess.padEnd(digits,'\u00b7');}));
     } else if(mechanic==='balance'){
       const cfg = batch5Config('balance-bridge', state.level, state.difficulty);
       const count = cfg.spanCount, loads = cfg.loads, fragile = new Set(cfg.fragileIndices), supports = Array(count).fill(null);
@@ -4235,6 +4507,7 @@
       const span = document.createElement('div'); span.className = 'rr-bridge-span';
       span.style.gridTemplateColumns = 'repeat(' + count + ', minmax(0, 1fr))';
       const bank = document.createElement('div'); bank.className = 'rr-bridge-bank';
+      bank.innerHTML = '<span class="rr-bridge-flag is-start"><i class="bi bi-flag-fill"></i> Mulai</span><span class="rr-bridge-flag is-end"><i class="bi bi-flag-checkered"></i> Tujuan</span>';
       const truck = document.createElement('i'); truck.className = 'bi bi-truck rr-bridge-truck'; truck.setAttribute('aria-hidden', 'true');
       construction.append(span, bank, truck);
       const statusLine = document.createElement('strong'); statusLine.className = 'rr-bridge-status';
@@ -4249,7 +4522,7 @@
           const section = document.createElement('button');
           section.type = 'button';
           section.className = 'rr-bridge-segment' + (fragile.has(i) ? ' is-fragile' : '');
-          section.innerHTML = '<span class="rr-bridge-load"><i class="bi bi-box-seam"></i>' + loads[i] + (fragile.has(i) ? '!' : '') + '</span><span class="rr-bridge-support ' + (supports[i] || '') + '">' + (supports[i] ? '▥' : '＋') + '</span>';
+          section.innerHTML = '<span class="rr-bridge-load"><i class="bi bi-box-seam"></i> ' + loads[i] + (fragile.has(i) ? ' !' : '') + '</span><span class="rr-bridge-support ' + (supports[i] || '') + '">' + (art?.bridgeMaterialSvg ? art.bridgeMaterialSvg(supports[i] || 'none') : (supports[i] ? '▥' : '＋')) + '</span>';
           section.setAttribute('aria-label', 'Bentang ' + (i + 1) + ', beban ' + loads[i] + (fragile.has(i) ? ', rapuh' : '') + ', ' + (supports[i] || 'kosong'));
           listen(section, 'click', () => {
             if (state.paused || state.finished) return;
@@ -4265,13 +4538,23 @@
         }
         statusLine.textContent = 'Anggaran ' + spent + '/' + cfg.budget + ' koin · Sisa uji ' + testsLeft + '/' + cfg.maxTests + (cfg.fragileIndices.length ? ' · Ruas bertanda ! rapuh (−1 kapasitas)' : '');
       };
-      const wood = makeButton('Kayu · 2 koin', () => { material = 'wood'; render(); }); wood.className = 'btn btn-soft btn-sm';
-      const steel = makeButton('Baja · 4 koin', () => { material = 'steel'; render(); }); steel.className = 'btn btn-soft btn-sm';
+      const matSpec = document.createElement('div'); matSpec.className = 'rr-bridge-spec';
+      matSpec.innerHTML = '<span><strong>Kayu</strong> 2 koin (kuat 3, +1 kiri/kanan)</span>' + (cfg.allowArch ? '<span><strong>Bambu</strong> 3 koin (kuat 3, +2 kiri/kanan)</span>' : '') + '<span><strong>Baja</strong> 4 koin (kuat 5, +2 kiri/kanan)</span>';
+      stage.insertBefore(matSpec, controls);
+      const syncMatButtons = () => {
+        wood.classList.toggle('is-active-mat', material === 'wood');
+        steel.classList.toggle('is-active-mat', material === 'steel');
+        if (bambooBtn) bambooBtn.classList.toggle('is-active-mat', material === 'bamboo');
+      };
+      let bambooBtn = null;
+      const wood = makeButton('Kayu · 2 koin', () => { material = 'wood'; syncMatButtons(); render(); }); wood.className = 'btn btn-soft btn-sm';
+      const steel = makeButton('Baja · 4 koin', () => { material = 'steel'; syncMatButtons(); render(); }); steel.className = 'btn btn-soft btn-sm';
       controls.append(wood);
       if (cfg.allowArch) {
-        const bamboo = makeButton('Bambu · 3 koin', () => { material = 'bamboo'; render(); }); bamboo.className = 'btn btn-soft btn-sm';
-        controls.append(bamboo);
+        bambooBtn = makeButton('Bambu · 3 koin', () => { material = 'bamboo'; syncMatButtons(); render(); }); bambooBtn.className = 'btn btn-soft btn-sm';
+        controls.append(bambooBtn);
       }
+      syncMatButtons();
       controls.append(steel, makeButton('Uji kendaraan', () => {
         if (state.paused || state.finished) return;
         state.moves++; testsLeft--;
@@ -4339,13 +4622,14 @@
       productsEl.innerHTML = '<h3><i class="bi bi-box-seam"></i> Rak &amp; harga</h3><p class="small text-muted">Atur harga sebelum melayani. Harga terlalu tinggi dapat membuat pelanggan pergi.</p>';
       const cards = products.map((p) => {
         const card = document.createElement('article'); card.className = 'rr-market-product';
-        card.innerHTML = '<div class="rr-market-product-art"><i class="bi ' + p.icon + '"></i></div><div class="rr-market-product-copy"><h4></h4><p></p><div class="rr-market-price"></div><input aria-label="Harga jual ' + p.name + '" type="range" min="' + (p.cost + 1) + '" max="' + (p.cost + 9) + '" value="' + p.price + '"><div class="rr-market-stock"></div></div>';
+        const pSvg = art?.productSvg ? art.productSvg(p.name) : '<i class="bi ' + p.icon + '"></i>';
+        card.innerHTML = '<div class="rr-market-product-art">' + pSvg + '</div><div class="rr-market-product-copy"><h4></h4><p></p><div class="rr-market-price"></div><input aria-label="Harga jual ' + p.name + '" type="range" min="' + (p.cost + 1) + '" max="' + (p.cost + 9) + '" value="' + p.price + '"><div class="rr-market-stock"></div><div class="rr-market-stock-bar"><i></i></div></div>';
         card.querySelector('h4').textContent = p.name; card.querySelector('p').textContent = 'Modal/unit: ' + p.cost + ' koin';
-        const price = card.querySelector('.rr-market-price'), stock = card.querySelector('.rr-market-stock'), range = card.querySelector('input');
+        const price = card.querySelector('.rr-market-price'), stock = card.querySelector('.rr-market-stock'), stockFill = card.querySelector('.rr-market-stock-bar i'), range = card.querySelector('input');
         listen(range, 'input', () => { p.price = Number(range.value); price.textContent = 'Harga jual · ' + p.price + ' koin'; });
-        shelf.append(Object.assign(document.createElement('span'), { className: 'rr-market-shelf-item', innerHTML: '<i class="bi ' + p.icon + '"></i> ' + p.name }));
+        shelf.append(Object.assign(document.createElement('span'), { className: 'rr-market-shelf-item', innerHTML: '<span class="rr-shelf-svg">' + pSvg + '</span><small>' + p.name + '</small>' }));
         productsEl.append(card);
-        return { card, price, stock };
+        return { card, price, stock, stockFill };
       });
       const update = () => {
         const profit = revenue - costs, ev = currentEvent();
@@ -4355,6 +4639,7 @@
         products.forEach((p, i) => {
           cards[i].price.textContent = 'Harga jual · ' + p.price + ' koin';
           cards[i].stock.textContent = 'Stok: ' + p.stock + ' unit';
+          if (cards[i].stockFill) cards[i].stockFill.style.width = Math.min(100, p.stock * 16) + '%';
           cards[i].card.classList.toggle('is-low', p.stock <= 1);
           cards[i].card.classList.toggle('is-trend', ev.boostIndex === i);
         });
@@ -4377,24 +4662,37 @@
         }
         queue.forEach((o, index) => {
           const p = products[o.product], card = document.createElement('article'); card.className = 'rr-market-order';
-          card.innerHTML = '<div class="rr-market-customer"><span class="rr-market-avatar"><i class="bi bi-person-fill"></i></span><div><strong></strong><span></span></div></div>';
+          const mood = p.price <= o.budget ? 'happy' : 'sad';
+          card.innerHTML = '<div class="rr-market-customer"><span class="rr-market-avatar">' + (art?.customerFigure ? art.customerFigure(index + served, mood) : '<i class="bi bi-person-fill"></i>') + '</span><div><strong></strong><span></span></div></div>';
           card.querySelector('.rr-market-customer > div > strong').textContent = o.name;
           card.querySelector('.rr-market-customer > div > span').textContent = o.qty + '× ' + p.name + ' · budget ' + o.budget + ' koin/unit';
           const serve = makeButton('Layani di kasir', () => checkout(index)); serve.className = 'btn btn-primary btn-sm';
           card.append(serve); orders.append(card);
         });
+        if (people && art?.customerFigure) {
+          people.innerHTML = queue.slice(0, 3).map((o, idx) => {
+            const p = products[o.product];
+            return '<div class="rr-shop-customer is-arriving"><span class="rr-shop-bubble">' + o.qty + '× ' + p.name + '</span>' + art.customerFigure(idx + served, p.price <= o.budget ? 'happy' : 'sad') + '<small>' + o.name + '</small></div>';
+          }).join('');
+        }
       };
       const checkout = (index) => {
         if (state.paused || state.finished) return;
         const o = queue[index], p = products[o.product];
         state.moves++;
         if (p.stock < o.qty) { setStatus('Stok ' + p.name + ' kurang. Pesan dari pemasok dulu.'); sfx('error'); updateHud(); return; }
-        if (p.price > o.budget) { queue.splice(index, 1); setStatus(o.name + ' batal membeli karena harga di atas budget.'); sfx('hint'); drawOrders(); updateHud(); return; }
-        p.stock -= o.qty; cash += o.qty * p.price; revenue += o.qty * p.price; costs += o.qty * p.cost; sales[o.product] += o.qty;
+        if (p.price > o.budget) {
+          queue.splice(index, 1);
+          art?.floatText?.(shop, o.name + ' batal (mahal)', 'error');
+          setStatus(o.name + ' batal membeli karena harga di atas budget.'); sfx('error'); drawOrders(); updateHud(); return;
+        }
+        const saleTotal = o.qty * p.price;
+        p.stock -= o.qty; cash += saleTotal; revenue += saleTotal; costs += o.qty * p.cost; sales[o.product] += o.qty;
         served++; satisfied++; state.score += o.qty * (p.price - p.cost) * 20 + 50;
         if (cfg.eventTwo && !phaseTwo && served >= Math.floor(cfg.customerGoal / 2)) { phaseTwo = true; setStatus('Tren berubah menjadi: ' + cfg.eventTwo.label + '!'); }
-        people.innerHTML = '<span class="rr-market-walk-in"><i class="bi bi-person-check-fill"></i> ' + o.name + ' berbelanja</span>';
-        sfx('score'); queue.splice(index, 1);
+        art?.burst?.(shop, 'coin', 8);
+        art?.floatText?.(shop, '+' + saleTotal + ' koin (' + o.name + ')', 'gold');
+        sfx('coin'); queue.splice(index, 1);
         if (queue.length < 2) queue.push(...makeCustomers());
         update(); drawOrders(); updateHud();
         if (revenue - costs >= cfg.targetProfit && served >= cfg.customerGoal) {
@@ -4437,7 +4735,7 @@
       prompt.textContent='MAZE GARDEN · Temukan semua kunci dalam urutan bebas, lalu kembali ke gerbang. Lorong tertutup tidak dapat dilewati; setiap dunia menambah ukuran dan jumlah penanda.';
       const map=document.createElement('div');map.className='rr-maze-grid rr-maze-world-'+challenge.world;map.style.gridTemplateColumns='repeat('+size+',minmax(0,1fr))';
       box.appendChild(createLevelWorldBanner(state.level,challenge.boss?'Tantangan puncak · kumpulkan '+challenge.keyCount+' kunci lalu buka gerbang':'Dunia '+challenge.worldName+' · '+challenge.keyCount+' kunci · '+challenge.rule));box.append(map);const grid=[];
-      const render=()=>grid.forEach((button,i)=>{const row=Math.floor(i/size),col=i%size,up=i>=size&&passages.has(edge(i,i-size)),right=col<size-1&&passages.has(edge(i,i+1)),down=i<size*(size-1)&&passages.has(edge(i,i+size)),left=col>0&&passages.has(edge(i,i-1)),isKey=keyCells.has(i)&&!collected.has(i);button.innerHTML=i===pos?'<i class="bi bi-person-walking"></i>':i===goal?'<i class="bi bi-door-closed"></i>':isKey?'<i class="bi bi-key-fill"></i>':collected.has(i)?'<i class="bi bi-check-lg"></i>':'';button.classList.toggle('is-player',i===pos);button.classList.toggle('is-key',isKey);button.classList.toggle('is-exit',i===goal);button.classList.toggle('is-visited',collected.has(i));button.classList.toggle('wall-top',!up);button.classList.toggle('wall-right',!right);button.classList.toggle('wall-bottom',!down);button.classList.toggle('wall-left',!left);button.dataset.cellIndex=String(i);button.dataset.links=neighbors(i).filter(next=>passages.has(edge(i,next))).join(',');button.setAttribute('aria-label',i===pos?'Penjelajah':i===goal?'Gerbang keluar':isKey?'Lentera kunci':collected.has(i)?'Kunci terkumpul':'Lorong taman, petak '+(row+1)+', '+(col+1));});
+      const render=()=>grid.forEach((button,i)=>{const row=Math.floor(i/size),col=i%size,up=i>=size&&passages.has(edge(i,i-size)),right=col<size-1&&passages.has(edge(i,i+1)),down=i<size*(size-1)&&passages.has(edge(i,i+size)),left=col>0&&passages.has(edge(i,i-1)),isKey=keyCells.has(i)&&!collected.has(i);button.innerHTML=i===pos?(art?.explorerFigure?art.explorerFigure():'<i class="bi bi-person-walking"></i>'):i===goal?'<i class="bi '+(collected.size===keyCells.size?'bi-door-open-fill':'bi-door-closed')+'"></i>':isKey?'<i class="bi bi-key-fill"></i>':collected.has(i)?'<i class="bi bi-check-lg"></i>':'';button.classList.toggle('is-player',i===pos);button.classList.toggle('is-key',isKey);button.classList.toggle('is-exit',i===goal);button.classList.toggle('is-visited',collected.has(i));button.classList.toggle('wall-top',!up);button.classList.toggle('wall-right',!right);button.classList.toggle('wall-bottom',!down);button.classList.toggle('wall-left',!left);button.dataset.cellIndex=String(i);button.dataset.links=neighbors(i).filter(next=>passages.has(edge(i,next))).join(',');button.setAttribute('aria-label',i===pos?'Penjelajah':i===goal?'Gerbang keluar':isKey?'Lentera kunci':collected.has(i)?'Kunci terkumpul':'Lorong taman, petak '+(row+1)+', '+(col+1));});
       for(let i=0;i<size*size;i++){const button=makeButton('',()=>{if(state.finished||state.paused)return;const links=(button.dataset.links||'').split(',');if(!links.includes(String(pos))){miss('Dinding menutup lorong itu. Cari sambungan yang terbuka dari petakmu.');return;}pos=i;state.moves++;if(keyCells.has(i))collected.add(i);state.score+=keyCells.has(i)?60:2;render();updateHud();if(i===goal){if(collected.size===keyCells.size)win('Semua lentera kunci terkumpul. Gerbang taman terbuka.',Math.max(160,520-state.moves*6),[{label:'Lentera',value:collected.size+'/'+keyCells.size},{label:'Dunia',value:challenge.worldName}]);else setStatus('Gerbang masih tertutup. Kunci terkumpul '+collected.size+'/'+keyCells.size+'. Jelajahi lorong lain lalu kembali.');}else if(keyCells.has(i))setStatus('Lentera kunci ditemukan · '+collected.size+'/'+keyCells.size+'.');else setStatus('Lorong terpetakan. Kunci '+collected.size+'/'+keyCells.size+' · gerbang di ujung taman.');});button.className='rr-maze-cell';grid.push(button);map.append(button);}
       addHintControl(()=>{const target=[...keyCells].find(cell=>!collected.has(cell))??goal;setStatus('Petunjuk: penanda berikutnya berada di petak '+(Math.floor(target/size)+1)+','+(target%size+1)+'. Bergerak hanya mengikuti lorong yang terbuka.');return true;});
       const onMazeKey=event=>{if(state.finished||state.paused||event.repeat)return;const at=pos,delta=event.key==='ArrowLeft'||event.key==='a'?-1:event.key==='ArrowRight'||event.key==='d'?1:event.key==='ArrowUp'||event.key==='w'?-size:event.key==='ArrowDown'||event.key==='s'?size:0;if(!delta)return;const next=at+delta;if(next<0||next>=size*size||Math.abs(next%size-at%size)>1)return;event.preventDefault();grid[next]?.click();};window.addEventListener('keydown',onMazeKey);cleanup.push(()=>window.removeEventListener('keydown',onMazeKey));render();
@@ -4446,11 +4744,21 @@
       const row=Math.floor(treasure/size)+1,column=treasure%size+1;
       prompt.textContent='TREASURE MAP \u00b7 '+challenge.rule+'. Selidiki fragmen dan peti dengan giliran terbatas.';
       const map=document.createElement('div');map.className='rr-treasure-map';map.style.gridTemplateColumns='repeat('+size+',minmax(0,1fr))';
-      const clue=document.createElement('div');clue.className='rr-treasure-clue';clue.innerHTML='<i class="bi bi-compass"></i> Lokasi ekspedisi masih tertutup. Pilih petak untuk menyelidiki.';
-      const status=document.createElement('strong');status.className='rr-treasure-status';box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 buka seluruh fragmen sebelum verifikasi peti':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),clue,map,status);
-      const updateClue=()=>{const facts=[];if(opened.has(clueOne))facts.push('Fragmen A: peti berada di baris '+row+'.');if(opened.has(clueTwo))facts.push('Fragmen B: peti berada di kolom '+column+'.');if(clueThree!==undefined&&opened.has(clueThree))facts.push('Fragmen C: peti berada di sektor '+(Math.floor(row/2)+1)+'.');clue.innerHTML='<i class="bi bi-compass"></i> '+(facts.length?facts.join(' '):'Temukan fragmen peta untuk mengetahui baris dan kolom peti.');};
-      const render=()=>{cells.forEach((button,i)=>{const isOpen=opened.has(i);const isClue=clueCells.has(i);button.textContent=!isOpen?'?':i===treasure?'▣':isClue?'✦':'·';button.disabled=isOpen;button.classList.toggle('is-open',isOpen);button.classList.toggle('is-clue',isOpen&&isClue);button.classList.toggle('is-treasure',isOpen&&i===treasure);button.setAttribute('aria-label',!isOpen?'Lokasi belum diselidiki':i===treasure?'Peti harta ditemukan':isClue?'Fragmen peta ditemukan':'Lokasi sudah diperiksa');});updateClue();status.textContent='Fragmen '+clues+'/2 · Peti '+(foundTreasure?'ditemukan':'belum ditemukan')+' · Giliran '+Math.max(0,limit-state.moves)+'/'+limit;};
-      const search=(i)=>{if(opened.has(i)||state.finished)return;opened.add(i);state.moves++;if(clueCells.has(i)){clues++;state.score+=60;setStatus('Fragmen peta ditemukan. Baca petunjuk yang baru terbuka untuk mempersempit lokasi peti.');}else if(i===treasure){foundTreasure=true;state.score+=100;setStatus('Peti harta ditemukan. Temukan kedua fragmen untuk memverifikasi koordinat ekspedisi.');}else setStatus('Lokasi ini kosong. Gunakan petunjuk peta untuk memilih penyelidikan berikutnya.');updateHud();render();if(clues===clueCells.size&&foundTreasure){win('Kedua fragmen mengonfirmasi koordinat peti. Ekspedisi berhasil.',Math.max(150,500-state.moves*18));}else if(state.moves>=limit)finishGame('lost',{message:'Waktu penyelidikan habis sebelum koordinat peti terverifikasi. Coba lagi dengan membaca fragmen peta lebih awal.'});};
+      const totalClues=clueCells.size;
+      const fragBar=document.createElement('div');fragBar.className='rr-treasure-frags';
+      const clue=document.createElement('div');clue.className='rr-treasure-clue';
+      const status=document.createElement('strong');status.className='rr-treasure-status';
+      box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 buka seluruh '+totalClues+' fragmen sebelum verifikasi peti':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),fragBar,clue,map,status);
+      const updateClue=()=>{
+        const hasA=opened.has(clueOne),hasB=opened.has(clueTwo),hasC=clueThree!==undefined&&opened.has(clueThree);
+        const slots=[['A',hasA,'Baris '+row],['B',hasB,'Kolom '+column]];
+        if(clueThree!==undefined)slots.push(['C',hasC,'Sektor '+(Math.floor(row/2)+1)]);
+        fragBar.innerHTML=(art?.compassRoseSvg?art.compassRoseSvg():'')+slots.map(([id,ok,txt])=>'<span class="rr-frag-slot'+(ok?' is-found':'')+'"><strong>Fragmen '+id+'</strong><small>'+(ok?txt:'Belum terbuka')+'</small></span>').join('')+'<span class="rr-frag-chest">'+(art?.treasureChestSvg?art.treasureChestSvg(foundTreasure&&clues===totalClues):'')+'</span>';
+        const allOpen=clues===totalClues;
+        clue.innerHTML=allOpen?'<i class="bi bi-stars"></i> <strong>Peta lengkap!</strong> '+(foundTreasure?'Harta siap diverifikasi!':'Peti berada tepat di perpotongan <strong>Baris '+row+', Kolom '+column+'</strong>.'):'<i class="bi bi-compass"></i> Buka '+totalClues+' fragmen peta untuk melihat perpotongan baris dan kolom peti.';
+      };
+      const render=()=>{const allOpen=clues===totalClues;cells.forEach((button,i)=>{const isOpen=opened.has(i);const isClue=clueCells.has(i);const r=Math.floor(i/size)+1,c=(i%size)+1;button.textContent=!isOpen?'?':i===treasure?'▣':isClue?'✦':'·';button.disabled=isOpen;button.classList.toggle('is-open',isOpen);button.classList.toggle('is-clue',isOpen&&isClue);button.classList.toggle('is-treasure',isOpen&&i===treasure);button.classList.toggle('is-crosshair',allOpen&&!isOpen&&(r===row||c===column));button.setAttribute('aria-label',!isOpen?'Lokasi baris '+r+' kolom '+c:i===treasure?'Peti harta ditemukan':isClue?'Fragmen peta ditemukan':'Kosong');});updateClue();status.textContent='Fragmen '+clues+'/'+totalClues+' · Peti '+(foundTreasure?'ditemukan':'belum ditemukan')+' · Giliran '+Math.max(0,limit-state.moves)+'/'+limit;};
+      const search=(i)=>{if(opened.has(i)||state.finished)return;opened.add(i);state.moves++;if(clueCells.has(i)){clues++;state.score+=60;sfx('score');art?.burst?.(fragBar,'sparkle',6);setStatus('Fragmen '+clues+'/'+totalClues+' ditemukan! Periksa kotak fragmen di atas peta.');}else if(i===treasure){foundTreasure=true;state.score+=100;sfx('unlock');art?.burst?.(map,'coin',9);setStatus(clues===totalClues?'Peti terverifikasi dengan peta lengkap!':'Peti harta ditemukan! Buka sisa fragmen untuk verifikasi.');}else{sfx('move');setStatus('Lokasi ini kosong. Gunakan petunjuk fragmen untuk memilih berikutnya.');}updateHud();render();if(clues===totalClues&&foundTreasure){win('Seluruh '+totalClues+' fragmen mengonfirmasi koordinat peti. Ekspedisi berhasil!',Math.max(150,500-state.moves*18));}else if(state.moves>=limit)finishGame('lost',{message:'Giliran habis sebelum koordinat peti terverifikasi. Coba baca fragmen peta lebih awal.'});};
       for(let i=0;i<size*size;i++){const button=makeButton('?',()=>search(i));button.className='rr-treasure-cell';cells.push(button);map.append(button);}
       addHintControl(()=>{const target=challenge.clueCells.find(cell=>!opened.has(cell))??treasure;if(opened.has(target))return false;search(target);return true;});
       render();
@@ -4466,7 +4774,7 @@
         scaled:'<svg viewBox="0 0 64 64" focusable="false"><path d="M11 39c7-13 22-18 36-10l7 8-8 9H27l-9 7-3-9Z" fill="currentColor"/><path d="m18 34 5-5m2 10 6-7m1 12 6-8m1 12 5-7m2-16 8-5 2 10m-35 19-3 7m15-8-1 8" fill="none" stroke="#fffdf5" stroke-opacity=".65" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="27" r="1.5" fill="#fffdf5"/></svg>',
         mammal:'<svg viewBox="0 0 64 64" focusable="false"><path d="M13 39c7-14 22-18 36-9l5 8-8 9H27l-9 7-3-9Z" fill="currentColor"/><circle cx="45" cy="28" r="9" fill="currentColor"/><path d="m41 20 1-8 7 7m6 10 7 3-7 4M20 48l-2 8m17-8 1 8m8-10 4 8M13 39c-7 1-9 6-8 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="26" r="1.5" fill="#fffdf5"/></svg>'
       }[animalKind];
-      scene.innerHTML='<div class="rr-rescue-scene-top"><span class="rr-rescue-weather"><i class="bi bi-tree-fill"></i> '+incident.place+'</span><span class="rr-rescue-case">KASUS '+String(state.level).padStart(2,'0')+'</span></div><div class="rr-rescue-animal"><span class="rr-rescue-animal-art" aria-hidden="true">'+animalArt+'</span><div><small>Satwa ditemukan</small><strong>'+incident.animal+'</strong><span>'+incident.scene+'</span></div><span class="rr-rescue-stress" aria-live="polite"></span></div><div class="rr-rescue-gauges"></div><div class="rr-rescue-operations"></div><p class="rr-rescue-ethics">Jaga jarak, kurangi gangguan, dan hubungi penolong satwa yang kompeten. Simulasi ini tidak menggantikan arahan profesional.</p>';
+      scene.innerHTML='<div class="rr-rescue-scene-top"><span class="rr-rescue-weather"><i class="bi bi-tree-fill"></i> '+incident.place+'</span><span class="rr-rescue-case">'+(art?.explorerFigure?art.explorerFigure():'')+' KASUS '+String(state.level).padStart(2,'0')+'</span></div><div class="rr-rescue-animal"><span class="rr-rescue-animal-art" aria-hidden="true">'+animalArt+'</span><div><small>Satwa ditemukan</small><strong>'+incident.animal+'</strong><span>'+incident.scene+'</span></div><span class="rr-rescue-stress" aria-live="polite"></span></div><div class="rr-rescue-gauges"></div><div class="rr-rescue-operations"></div><p class="rr-rescue-ethics">Jaga jarak, kurangi gangguan, dan hubungi penolong satwa yang kompeten. Simulasi ini tidak menggantikan arahan profesional.</p>';
       const gauges=scene.querySelector('.rr-rescue-gauges'),operations=scene.querySelector('.rr-rescue-operations'),stressLabel=scene.querySelector('.rr-rescue-stress'),cards=[];box.replaceChildren(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 rangkaian evakuasi khusus':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),scene);
       const definitions=[
         {id:'call',icon:'bi-telephone-inbound',title:'Hubungi penolong',desc:'Minta arahan dari petugas atau organisasi satwa setempat.'},
@@ -4568,7 +4876,7 @@
       render();
     } else if(mechanic==='tactics'){
       const challenge=buildRuangRasaCampaignLevel(slug,state.level,state.difficulty),target=challenge.target,tiles=challenge.initial.slice(),history=[],buttons=[],size=3;const neighbors=i=>[i%size?i-1:-1,i%size<size-1?i+1:-1,i>=size?i-size:-1,i<size*(size-1)?i+size:-1].filter(n=>n>=0);
-      prompt.textContent='TILE TACTICIAN · Geser ubin bertetangga ke ruang kosong untuk menyusun angka 1–8. Rencanakan langkah dan gunakan Undo bila perlu.';const board=document.createElement('div');board.className='rr-tile-board';const targetGuide=document.createElement('small');targetGuide.className='rr-tile-guide';targetGuide.textContent='Tujuan '+challenge.worldName+': '+target.map(v=>v||'ruang kosong').join(' \u00b7 ');box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 selesaikan dalam '+challenge.moveBudget+' gerakan':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),board,targetGuide);const render=()=>{buttons.forEach((b,i)=>{b.textContent=tiles[i]||'·';b.disabled=tiles[i]===0;b.classList.toggle('is-empty',tiles[i]===0);});};
+      prompt.textContent='TILE TACTICIAN · Geser ubin bertetangga ke ruang kosong untuk menyusun angka 1–8. Rencanakan langkah dan gunakan Undo bila perlu.';const board=document.createElement('div');board.className='rr-tile-board';const targetGuide=document.createElement('div');targetGuide.className='rr-tile-preview';targetGuide.innerHTML='<small>Target susunan</small><div class="rr-tile-mini">'+target.map(v=>'<span class="'+(v===0?'is-empty':'')+'">'+(v||'·')+'</span>').join('')+'</div>';const layoutRow=document.createElement('div');layoutRow.className='rr-tile-layout';layoutRow.append(board,targetGuide);box.append(createLevelWorldBanner(state.level,challenge.boss?'Boss \u00b7 selesaikan dalam '+challenge.moveBudget+' gerakan':'Dunia '+challenge.worldName+' \u00b7 '+challenge.rule),layoutRow);const render=()=>{const blank=tiles.indexOf(0),mov=neighbors(blank);buttons.forEach((b,i)=>{b.textContent=tiles[i]||'·';b.disabled=tiles[i]===0;b.classList.toggle('is-empty',tiles[i]===0);b.classList.toggle('is-movable',mov.includes(i)&&tiles[i]!==0);});};
       for(let i=0;i<9;i++){const b=makeButton('',()=>{const blank=tiles.indexOf(0);if(!neighbors(blank).includes(i))return;history.push(tiles.slice());[tiles[i],tiles[blank]]=[tiles[blank],tiles[i]];state.moves++;state.score+=4;updateHud();render();if(state.moves>challenge.moveBudget){finishGame('lost',{message:'Batas '+challenge.moveBudget+' gerakan dunia '+challenge.worldName+' terlampaui.'});}else if(tiles.every((v,n)=>v===target[n]))win('Seluruh ubin kembali ke susunan target.',Math.max(150,500-state.moves*8));});b.className='rr-tile';buttons.push(b);board.append(b);}const controls=document.createElement('div');controls.className='d-flex justify-content-center gap-2 w-100';controls.append(makeButton('Undo',()=>{const old=history.pop();if(!old)return;tiles.splice(0,tiles.length,...old);state.moves=Math.max(0,state.moves-1);updateHud();render();}));box.append(controls);addHintControl(()=>{const mismatch=tiles.findIndex((v,i)=>v!==target[i]&&v!==0),tile=target[mismatch],at=tiles.indexOf(tile);setStatus('Petunjuk: ubin '+tile+' berada di posisi '+(Math.floor(at/3)+1)+','+(at%3+1)+'; targetnya posisi '+(Math.floor(mismatch/3)+1)+','+(mismatch%3+1)+'. Cari ubin itu yang bertetangga dengan ruang kosong.');return true;});render();
     } else if(mechanic==='orbit'){
       const cfg = batch5Config('breath-orbit', state.level, state.difficulty);

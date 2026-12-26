@@ -41,6 +41,7 @@
   let bgmTimer = null;
   let bgmStep = 0;
   let activeTheme = null;
+  let musicDucked = false;
   const voices = { music: new Set(), sfx: new Set() };
   let pref = { muted: false, music_volume: 65, sfx_volume: 65 };
 
@@ -107,10 +108,21 @@
   }
 
   function stopAll() {
+    musicDucked = false;
     stopMusic();
     stopVoices(voices.sfx);
     if (ctx && typeof ctx.suspend === 'function' && ctx.state === 'running') {
       ctx.suspend().catch(function () {});
+    }
+  }
+
+  function setMusicDuck(ducked) {
+    musicDucked = Boolean(ducked);
+    if (musicDucked) {
+      if (bgmTimer) { window.clearInterval(bgmTimer); bgmTimer = null; }
+      stopVoices(voices.music);
+    } else if (activeTheme && !pref.muted && pref.music_volume > 0 && !bgmTimer && !document.hidden) {
+      startMusic(activeTheme);
     }
   }
 
@@ -127,12 +139,12 @@
     stopMusic();
     const theme = THEMES[themeName] || THEMES.puzzle;
     activeTheme = themeName || 'puzzle';
-    if (pref.muted || pref.music_volume <= 0) { return; }
+    if (pref.muted || pref.music_volume <= 0 || musicDucked) { return; }
     ensureContext();
     bgmStep = 0;
 
     function tick() {
-      if (pref.muted || pref.music_volume <= 0 || document.hidden) { return; }
+      if (pref.muted || pref.music_volume <= 0 || musicDucked || document.hidden) { return; }
       const n = theme.notes[bgmStep % theme.notes.length];
       // Give each game its own pulse, bass and timbre. The level is deliberately
       // stronger than the old quiet ceiling while leaving headroom for layers.
@@ -196,6 +208,39 @@
         tone(246.94, 0.22, 'triangle', v * 0.7, 0.16);
         tone(196.00, 0.34, 'sine', v * 0.65, 0.34);
         break;
+      case 'rhythmAccent':
+        tone(880, 0.11, 'triangle', Math.min(0.45, v * 2.1), 0);
+        tone(1320, 0.08, 'sine', Math.min(0.3, v * 1.4), 0.01);
+        break;
+      case 'rhythmBeat':
+        tone(587.33, 0.1, 'triangle', Math.min(0.4, v * 1.8), 0);
+        break;
+      case 'rhythmTap':
+        tone(659.25, 0.07, 'sine', Math.min(0.35, v * 1.5), 0);
+        break;
+      case 'coin':
+        tone(987.77, 0.08, 'sine', v * 1.1, 0);
+        tone(1318.51, 0.14, 'triangle', v * 1.2, 0.06);
+        break;
+      case 'clear':
+        tone(523.25, 0.09, 'triangle', v * 1.0, 0);
+        tone(659.25, 0.09, 'triangle', v * 1.0, 0.06);
+        tone(783.99, 0.14, 'sine', v * 1.1, 0.12);
+        break;
+      case 'pour':
+        tone(392, 0.09, 'sine', v * 0.7, 0);
+        tone(466.16, 0.09, 'sine', v * 0.75, 0.06);
+        tone(523.25, 0.11, 'sine', v * 0.8, 0.12);
+        break;
+      case 'merge':
+        tone(440, 0.08, 'triangle', v * 0.9, 0);
+        tone(659.25, 0.12, 'triangle', v * 1.05, 0.05);
+        break;
+      case 'unlock':
+        tone(523.25, 0.1, 'triangle', v * 0.95, 0);
+        tone(659.25, 0.1, 'triangle', v * 1.0, 0.08);
+        tone(1046.5, 0.22, 'sine', v * 1.15, 0.16);
+        break;
     }
   }
 
@@ -212,7 +257,7 @@
     if (pref.muted || pref.music_volume <= 0) {
       if (bgmTimer) { window.clearInterval(bgmTimer); bgmTimer = null; }
       stopVoices(voices.music);
-    } else if (activeTheme && !bgmTimer && !document.hidden) {
+    } else if (activeTheme && !bgmTimer && !document.hidden && !musicDucked) {
       startMusic(activeTheme);
     }
   }
@@ -222,7 +267,7 @@
       window.clearInterval(bgmTimer);
       bgmTimer = null;
       stopVoices(voices.music);
-    } else if (!document.hidden && activeTheme && !pref.muted && pref.music_volume > 0 && !bgmTimer) {
+    } else if (!document.hidden && activeTheme && !pref.muted && pref.music_volume > 0 && !bgmTimer && !musicDucked) {
       startMusic(activeTheme);
     }
   });
@@ -233,6 +278,7 @@
     startMusic,
     stopMusic,
     stopAll,
+    setMusicDuck,
     sfx,
     unlock: ensureContext,
   };

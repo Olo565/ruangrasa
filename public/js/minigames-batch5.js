@@ -80,28 +80,38 @@
   /* -------------------------------------------------------------------------
      1. BLOCK PUZZLE
      ------------------------------------------------------------------------- */
-  const BP_COLORS = ['#4e6b52', '#82977a', '#b58b6b', '#5e9c9a', '#8e7fa8', '#c89b3b'];
+  const BP_COLORS = ['#4e6b52', '#7a9470', '#b5845d', '#4f8f8c', '#8474a1', '#c79733', '#b8685c', '#5b7ea0'];
   const BP_SHAPES_BASIC = [
-    [[0, 0]],
-    [[0, 0], [0, 1]],
-    [[0, 0], [1, 0]],
-    [[0, 0], [0, 1], [0, 2]],
-    [[0, 0], [1, 0], [2, 0]],
-    [[0, 0], [0, 1], [1, 0], [1, 1]],
+    [[0, 0]],                                  // 1x1 dot
+    [[0, 0], [0, 1]],                          // 1x2 horizontal
+    [[0, 0], [1, 0]],                          // 2x1 vertical
+    [[0, 0], [0, 1], [0, 2]],                  // 1x3 bar
+    [[0, 0], [1, 0], [2, 0]],                  // 3x1 bar
+    [[0, 0], [0, 1], [1, 0], [1, 1]],          // 2x2 square
+    [[0, 0], [1, 0], [1, 1]],                  // small L corner
+    [[0, 0], [0, 1], [1, 0]],                  // small corner top-left
+    [[0, 1], [1, 0], [1, 1]],                  // small corner bottom-right
+    [[0, 0], [0, 1], [1, 1]],                  // small corner top-right
   ];
   const BP_SHAPES_MID = BP_SHAPES_BASIC.concat([
-    [[0, 0], [0, 1], [0, 2], [0, 3]],
-    [[0, 0], [1, 0], [2, 0], [3, 0]],
-    [[0, 0], [1, 0], [1, 1]],
-    [[0, 0], [0, 1], [1, 0]],
-    [[0, 0], [0, 1], [0, 2], [1, 1]],
+    [[0, 0], [0, 1], [0, 2], [0, 3]],          // 1x4 bar
+    [[0, 0], [1, 0], [2, 0], [3, 0]],          // 4x1 bar
+    [[0, 0], [0, 1], [0, 2], [1, 1]],          // T down
+    [[0, 1], [1, 0], [1, 1], [1, 2]],          // T up
+    [[0, 0], [1, 0], [1, 1], [2, 0]],          // T right
+    [[0, 1], [1, 0], [1, 1], [2, 1]],          // T left
+    [[0, 1], [0, 2], [1, 0], [1, 1]],          // S
+    [[0, 0], [0, 1], [1, 1], [1, 2]],          // Z
+    [[0, 0], [1, 0], [2, 0], [2, 1]],          // L
+    [[0, 1], [1, 1], [2, 0], [2, 1]],          // J
   ]);
   const BP_SHAPES_ADV = BP_SHAPES_MID.concat([
-    [[0, 0], [1, 0], [2, 0], [2, 1]],
-    [[0, 0], [0, 1], [1, 1], [1, 2]],
-    [[0, 1], [1, 0], [1, 1], [1, 2]],
-    [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]],
-    [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]],
+    [[0, 0], [0, 1], [0, 2], [1, 0]],          // wide L
+    [[0, 0], [0, 1], [0, 2], [1, 2]],          // wide J
+    [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]],  // big 3x3 corner
+    [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2]],  // stair Z
+    [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]],  // plus / cross
+    [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]], // 2x3 rectangle
   ]);
 
   function buildBlockPuzzleLevel(level, difficulty) {
@@ -163,11 +173,15 @@
       }
     }
 
-    // Deterministic initial tray guaranteeing at least one small 1×1 or 1×2/2×1 fits anywhere
+    // Deterministic initial tray guaranteeing one small piece + diverse varied shapes
     const openingTray = [
       { cells: pool[0].map(p => p.slice()), color: BP_COLORS[m.level % BP_COLORS.length] },
-      { cells: pool[1 + Math.floor(rng() * Math.min(4, pool.length - 1))].map(p => p.slice()), color: BP_COLORS[(m.level + 2) % BP_COLORS.length] },
+      { cells: pool[3 + Math.floor(rng() * Math.max(1, Math.min(7, pool.length - 3)))].map(p => p.slice()), color: BP_COLORS[(m.level + 2) % BP_COLORS.length] },
       { cells: pool[Math.floor(rng() * pool.length)].map(p => p.slice()), color: BP_COLORS[(m.level + 4) % BP_COLORS.length] },
+    ];
+    const nextPreview = [
+      { cells: pool[1 + Math.floor(rng() * Math.max(1, pool.length - 1))].map(p => p.slice()), color: BP_COLORS[(m.level + 5) % BP_COLORS.length] },
+      { cells: pool[Math.floor(rng() * pool.length)].map(p => p.slice()), color: BP_COLORS[(m.level + 6) % BP_COLORS.length] },
     ];
 
     return {
@@ -182,6 +196,7 @@
       iceCells,
       prefilled,
       openingTray,
+      nextPreview,
       targetBonus: m.world === 2 ? Math.min(bonusCells.length, m.boss ? 3 : 2) : 0,
       targetIce: m.world === 3 ? Math.min(iceCells.length, m.boss ? 4 : 2) : 0,
     };
@@ -550,19 +565,28 @@
     const rotated = uniquePool.slice((m.level - 1) % uniquePool.length).concat(uniquePool.slice(0, (m.level - 1) % uniquePool.length));
     const targetPairs = rotated.slice(0, Math.min(wordCount, rotated.length)).sort((a, b) => b[0].length - a[0].length);
 
-    const dirs = m.world === 1
-      ? [[0, 1], [1, 0]]
-      : (m.world === 2
-        ? [[0, 1], [1, 0], [1, 1], [1, -1]]
-        : [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]]);
+    // Diverse directions by difficulty & world so words aren't stuck horizontal/vertical
+    const dirsByRank = [
+      [[0, 1], [1, 0], [1, 1]],                                             // Santai: H, V, gentle diagonal down-right
+      [[0, 1], [1, 0], [1, 1], [1, -1]],                                    // Klasik: H, V, both diagonals
+      [[1, 1], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 0]],                  // Tantangan: diagonals + reverse H/V
+      [[1, 1], [1, -1], [-1, -1], [-1, 1], [0, -1], [-1, 0], [0, 1], [1, 0]], // Ahli: all 8 directions
+    ];
+    const dirs = m.world === 3
+      ? [[1, 1], [1, -1], [-1, -1], [-1, 1], [0, -1], [-1, 0], [0, 1], [1, 0]]
+      : dirsByRank[m.rank];
 
     const grid = Array.from({ length: size }, () => Array(size).fill(''));
     const placedWords = [];
 
-    for (const [word, clue] of targetPairs) {
+    for (let wordIdx = 0; wordIdx < targetPairs.length; wordIdx++) {
+      const [word, clue] = targetPairs[wordIdx];
       let placed = false;
-      for (let attempt = 0; attempt < 200; attempt++) {
-        const [dr, dc] = dirs[Math.floor(rng() * dirs.length)];
+      // Rotate preferred direction per word so every board mixes horizontal, vertical, diagonal, and reverse
+      const preferredStart = (wordIdx + m.level) % dirs.length;
+      const orderedDirs = dirs.slice(preferredStart).concat(dirs.slice(0, preferredStart));
+      for (let attempt = 0; attempt < 260; attempt++) {
+        const [dr, dc] = attempt < orderedDirs.length * 4 ? orderedDirs[Math.floor(attempt / 4) % orderedDirs.length] : dirs[Math.floor(rng() * dirs.length)];
         const r0 = Math.floor(rng() * size);
         const c0 = Math.floor(rng() * size);
         const rEnd = r0 + dr * (word.length - 1);
@@ -577,7 +601,7 @@
         }
         if (ok) {
           coords.forEach(([r, c], i) => { grid[r][c] = word[i]; });
-          placedWords.push({ word, clue, coords, hiddenClue: m.world === 3 && (m.boss || placedWords.length >= Math.max(1, targetPairs.length - 2)) });
+          placedWords.push({ word, clue, coords, dir: [dr, dc], hiddenClue: m.world === 3 && (m.boss || placedWords.length >= Math.max(1, targetPairs.length - 2)) });
           placed = true;
           break;
         }
@@ -662,7 +686,10 @@
     const obstacles = [];
     const obsSet = new Set();
     const targetFoods = Math.min(18, 4 + Math.floor((m.worldLevel - 1) / 4) + (m.world - 1) * 2 + m.rank + (m.boss ? 3 : 0));
-    const speedMs = Math.max(82, [215, 175, 140, 112][m.rank] - Math.floor((m.worldLevel - 1) / 6) * 5 - (m.boss ? 8 : 0));
+    // Santai must genuinely feel relaxed; strictly slower mudah > sedang > sulit > ahli
+    const speedFloors = [320, 200, 130, 92];
+    const speedBase = [380, 240, 165, 120];
+    const speedMs = Math.max(speedFloors[m.rank], speedBase[m.rank] - Math.floor((m.worldLevel - 1) / 5) * 8 - (m.boss ? 10 : 0));
     const wrapHorizontal = m.world >= 2;
     const movingHazard = m.world === 3;
     const lives = [5, 4, 3, 2][m.rank];
@@ -867,8 +894,9 @@
       displaySequence,
       reverse,
       distractorCount: distractorIndices.length,
-      showMs: Math.max(260, [580, 480, 390, 310][m.rank] - (m.boss ? 30 : 0)),
-      gapMs: Math.max(120, [220, 190, 160, 135][m.rank]),
+      // Santai genuinely calm & readable; strictly slower mudah > sedang > sulit > ahli
+      showMs: Math.max([760, 520, 360, 270][m.rank], [920, 650, 460, 340][m.rank] - (m.boss ? 40 : 0) - Math.floor((m.worldLevel - 1) / 8) * 20),
+      gapMs: Math.max([280, 200, 150, 120][m.rank], [360, 260, 190, 145][m.rank]),
       replays: Math.max(0, [3, 2, 1, 0][m.rank]),
       lives: [5, 4, 3, 2][m.rank],
     };
@@ -1205,7 +1233,7 @@
   const MM_PRODUCTS = [
     { name: 'Roti gandum', icon: 'bi-basket2', cost: 4, price: 7, stock: 3 },
     { name: 'Teh melati', icon: 'bi-cup-hot', cost: 3, price: 6, stock: 4 },
-    { name: 'Selai buah', icon: 'bi-jar', cost: 5, price: 9, stock: 2 },
+    { name: 'Selai buah', icon: 'bi-cup-straw', cost: 5, price: 9, stock: 2 },
     { name: 'Bunga segar', icon: 'bi-flower1', cost: 6, price: 10, stock: 2 },
     { name: 'Kue jahe', icon: 'bi-cake2', cost: 5, price: 9, stock: 2 },
     { name: 'Madu hutan', icon: 'bi-droplet-fill', cost: 7, price: 12, stock: 2 },

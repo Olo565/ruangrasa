@@ -1417,7 +1417,7 @@ html, body.rr-body {
   cursor: pointer;
   transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
 }
-.mem-card .mem-back-mark { font-size: .95rem; opacity: .55; }
+.mem-card .mem-back-mark { font-size: 1.45rem; opacity: .88; color: #f6efe0; }
 .mem-card.is-flipped,
 .mem-card.is-matched {
   background: var(--rr-paper);
@@ -2316,4 +2316,433 @@ body.rr-game-play-page .rr-main { padding-bottom: 5.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .nm-grid.is-bump, .rr-bridge-segment.is-weak { animation:none!important; }
   .rr-breath-ring-outer, .rr-pp-pad { transition:none!important; }
+}
+
+
+/* =========================================================================
+   BATCH 5.2 — Premium Art Direction, Figures, Animations & Gameplay Fixes
+   ========================================================================= */
+.rr-game-board.rr-has-art-scene {
+  position: relative;
+  overflow: hidden;
+  padding-top: .5rem;
+}
+.rr-game-board.rr-has-art-scene > *:not(.rr-art-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+.rr-art-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 220px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .92;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+/* FX bursts & floating text */
+.rr-fx-burst {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.rr-fx-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 999px;
+  animation: rr-fx-pop .58s cubic-bezier(.16,.84,.44,1) forwards;
+}
+@keyframes rr-fx-pop {
+  0% { opacity: 1; transform: translate(0, 0) scale(.6); }
+  100% { opacity: 0; transform: translate(var(--dx, 24px), var(--dy, -24px)) scale(1.25); }
+}
+.rr-fx-float {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, 0);
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  background: #2b4432e8;
+  color: #fffdf6;
+  font-size: .82rem;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 42;
+  white-space: nowrap;
+  animation: rr-fx-rise .8s ease-out forwards;
+}
+.rr-fx-float.is-gold { background: #8f6716f0; color: #fff8d6; }
+.rr-fx-float.is-error { background: #9c3128f0; color: #fff; }
+@keyframes rr-fx-rise {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(.9); }
+  22% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -36px) scale(.96); }
+}
+@keyframes rr-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.is-shake { animation: rr-shake-x .26s ease; }
+
+/* Pattern Pulse overflow fix ("GILIRANMU" / "BALIK!") */
+.rr-sequence-display.is-text {
+  width: min(100%, 15rem);
+  min-height: 4.75rem;
+  padding: .65rem 1rem;
+  font-size: clamp(1rem, 3.8vw, 1.35rem);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Block Puzzle preview & flash */
+.bp-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: .45rem;
+  padding: .35rem .75rem;
+  border-radius: .75rem;
+  background: #f6f4ec;
+  border: 1px dashed #c8d2c4;
+  color: #485e4c;
+}
+.bp-preview-bar small { font-weight: 700; font-size: .74rem; }
+.bp-preview-chip { display: inline-grid; place-items: center; padding: .2rem .35rem; border-radius: .45rem; background: #fffdf8; border: 1px solid #e1e6db; }
+.bp-mini-block.is-sm { width: 8px; height: 8px; border-radius: 2px; }
+@keyframes rr-clear-glow {
+  0% { box-shadow: 0 0 0 0 rgba(210,174,90,.65); }
+  100% { box-shadow: 0 0 0 14px rgba(210,174,90,0); }
+}
+.bp-grid.is-clear-flash, .nm-grid.is-merge-pop { animation: rr-clear-glow .42s ease; }
+
+/* Sudoku readability + remaining counters + clear Notes chip */
+.sdk-mode-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto .45rem;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  background: #edf3ea;
+  color: #2f4b34;
+  border: 1px solid #cdd9ca;
+}
+.sdk-mode-hint.is-notes { background: #fbf1d8; border-color: #d6b66f; color: #5f4510; }
+.sdk-cell { font-size: clamp(1rem, 4.2vw, 1.35rem) !important; }
+.sdk-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  line-height: 1.05;
+  padding: .2rem;
+}
+.sdk-key strong { font-size: 1.02rem; }
+.sdk-key-rem { font-size: .64rem; color: #647765; font-weight: 700; }
+.sdk-key.is-complete { opacity: .48; background: #e8eee6; }
+.sdk-key.is-complete .sdk-key-rem { color: #366842; }
+.sdk-key.is-active-digit { background: #d6e8d2; border-color: #466e4e; box-shadow: 0 0 0 2px #466e4e30; }
+
+/* Minesweeper classic end reveal */
+.ms-cell.is-exploded { background: #c93b2b !important; color: #fff8d6 !important; box-shadow: inset 0 0 0 2px #7a1b11; }
+.ms-cell.is-flag-ok { background: #d4ebd5 !important; color: #245c2f !important; }
+.ms-cell.is-flag-wrong { background: #f8d2cd !important; color: #9c2b23 !important; }
+
+/* Memory Cards 3D flip & larger deck responsiveness */
+.mem-grid.is-medium { width: min(100%, 340px); gap: .38rem; }
+.mem-grid.is-large { width: min(100%, 312px); gap: .3rem; }
+.mem-card { perspective: 700px; padding: 0; background: transparent !important; border: 0 !important; }
+.mem-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .36s cubic-bezier(.22,.82,.35,1);
+}
+.mem-card.is-flipped .mem-card-inner,
+.mem-card.is-matched .mem-card-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border: 2px solid var(--rr-line);
+}
+.mem-back { transform: rotateY(0deg); z-index: 2; background: linear-gradient(135deg, #344638 0%, #526e58 100%); color: #eef4ec; }
+.mem-front { background: #fffdf8; color: #2d4d34; border-color: #7e9d81; transform: rotateY(180deg); font-size: clamp(1rem, 4.4vw, 1.55rem); }
+.mem-card.is-matched .mem-front { background: #dcead7; border-color: #344638; }
+
+/* Flow Connect empty badge */
+.rr-fc-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto .45rem;
+  padding: .24rem .75rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  background: #f5efe0;
+  color: #463a26;
+  border: 1px solid #d9cbb0;
+}
+.rr-fc-empty-badge.is-complete { background: #d6ebd4; border-color: #558458; color: #204924; }
+
+/* Word Forge selected tile + order badge + slots */
+.rr-word-answer { display: flex; flex-wrap: wrap; justify-content: center; gap: .32rem; min-height: 2.5rem; }
+.rr-word-slot {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.3rem;
+  border-radius: .5rem;
+  border: 2px dashed #b9c6b7;
+  background: #f7f4ec;
+  color: #758276;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.rr-word-slot.is-filled { border-style: solid; border-color: #4b6e52; background: #fffdf8; color: #28412d; }
+.rr-word-tile { position: relative; min-width: 44px; min-height: 44px; transition: transform .15s, background .15s, color .15s; }
+.rr-word-tile.is-selected {
+  background: #3d5d44 !important;
+  color: #fffdf6 !important;
+  border-color: #263d2b !important;
+  opacity: .72 !important;
+  transform: scale(.94);
+}
+.rr-word-pick-num {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: .64rem;
+  font-weight: 800;
+  background: #e0b24b;
+  color: #243025;
+}
+
+/* Light Weaver SVG reflective board */
+.rr-lw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem .85rem;
+  font-size: .74rem;
+  color: #eef5ec;
+  background: rgba(24,38,48,.78);
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  margin-bottom: .35rem;
+}
+.rr-lw-wrap { position: relative; width: min(100%, 340px); margin: 0 auto; }
+.rr-lw-beam { position: absolute; inset: .6rem; width: calc(100% - 1.2rem); height: calc(100% - 1.2rem); pointer-events: none; z-index: 2; }
+.rr-lw-wrap .rr-light-board { position: relative; z-index: 1; background: radial-gradient(circle at 40% 40%, #243642, #182530 78%); border-color: #46616f; }
+.rr-lw-wrap .rr-light-cell { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.12) !important; padding: 0 !important; }
+.rr-lw-wrap .rr-light-cell.is-mirror { background: rgba(210,235,242,.15) !important; cursor: pointer; }
+.rr-lw-wrap .rr-light-cell.is-hint { box-shadow: 0 0 0 3px #f2c94c !important; }
+.rr-lw-mirror-svg, .rr-lw-emitter-svg, .rr-lw-prism-svg { width: 88%; height: 88%; display: block; }
+.rr-lw-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.22); }
+
+/* Quick Catch legend */
+.rr-qc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+  font-size: .74rem;
+  font-weight: 700;
+}
+.rr-qc-legend span { padding: .18rem .6rem; border-radius: 999px; border: 1px solid #d2ddd0; background: #fffdf8; color: #36503a; }
+.rr-qc-legend .is-ok { background: #e1f0df; border-color: #7ea87f; }
+.rr-qc-legend .is-bad { background: #f8e5e2; border-color: #d19188; color: #7c2e26; }
+.rr-qc-legend .is-bonus { background: #fcf3d6; border-color: #d5b462; color: #6e5210; }
+
+/* Detektif Emosi investigation room & figures */
+.rr-detective-scene { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: .75rem; align-items: end; }
+.rr-detective-fig { display: flex; justify-content: center; }
+.rr-fig-detective { width: 88px; height: auto; filter: drop-shadow(0 4px 10px rgba(42,58,44,.16)); }
+.rr-detective-story-row { display: flex; align-items: flex-start; gap: .65rem; }
+.rr-detective-portrait { flex: 0 0 58px; width: 58px; height: 58px; }
+.rr-fig-witness { width: 100%; height: 100%; display: block; }
+@media (max-width: 520px) { .rr-detective-scene { grid-template-columns: minmax(0, 1fr); } .rr-detective-fig { display: none; } }
+
+/* Cipher Cove & Treasure Map */
+.rr-cipher-art-row { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: .35rem; }
+.rr-compass-svg, .rr-chest-svg { width: 52px; height: 52px; }
+.rr-treasure-frags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  width: 100%;
+  margin-bottom: .35rem;
+}
+.rr-frag-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .3rem .65rem;
+  border-radius: .65rem;
+  border: 1.5px dashed #b9a47e;
+  background: #f6efe0;
+  color: #6b5a3f;
+  font-size: .72rem;
+}
+.rr-frag-slot.is-found { border-style: solid; border-color: #547d58; background: #e3f0e0; color: #244729; }
+.rr-frag-chest .rr-chest-svg { width: 46px; height: 42px; }
+.rr-treasure-cell.is-crosshair { background: #faecc2 !important; border-color: #c89d3e !important; box-shadow: inset 0 0 0 1px #c89d3e; }
+
+/* Logic Lock vault & dot legend */
+.rr-vault-svg { width: 78px; height: 78px; transition: transform .5s ease; }
+.rr-vault-svg.is-open { transform: rotate(24deg) scale(1.06); }
+.rr-lock-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem .85rem;
+  font-size: .76rem;
+  color: #344a38;
+  margin-bottom: .3rem;
+}
+.rr-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 2px; }
+.rr-dot.is-ok { background: #417d4a; }
+.rr-dot.is-near { background: #d49c2a; }
+.rr-lock-pill { display: inline-block; padding: .1rem .45rem; border-radius: 999px; font-size: .72rem; font-weight: 700; margin-left: .25rem; }
+.rr-lock-pill.is-ok { background: #dff0de; color: #23572a; }
+.rr-lock-pill.is-near { background: #fbf0cf; color: #75530d; }
+.rr-lock-helper { display: block; text-align: center; margin-bottom: .35rem; font-size: .73rem; }
+
+/* Balance Bridge truss SVGs, flags & specs */
+.rr-bridge-truss { width: 100%; height: 28px; display: block; }
+.rr-bridge-support.wood, .rr-bridge-support.bamboo, .rr-bridge-support.steel {
+  background: transparent !important;
+  border: 0 !important;
+  height: auto !important;
+}
+.rr-bridge { padding: 2.6rem .6rem 2.35rem !important; min-height: 9.2rem !important; }
+.rr-bridge-bank { height: 1.5rem !important; z-index: 2; }
+.rr-bridge-flag {
+  position: absolute;
+  top: .14rem;
+  padding: .08rem .48rem;
+  border-radius: .35rem;
+  font-size: .68rem;
+  font-weight: 800;
+  background: #fffdf6;
+  color: #2f4634;
+  border: 1px solid #c9d4c4;
+}
+.rr-bridge-flag.is-start { left: .35rem; }
+.rr-bridge-flag.is-end { right: .35rem; }
+.rr-bridge-spec {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem .7rem;
+  font-size: .72rem;
+  color: #3b4f3d;
+  margin-bottom: .3rem;
+}
+.rr-bridge-spec span { background: #f5f3ea; padding: .16rem .5rem; border-radius: .45rem; border: 1px solid #dce2d6; }
+.rr-bridge-controls .is-active-mat { background: #344638 !important; color: #fffdf6 !important; border-color: #233327 !important; }
+
+/* Signal Sleuth comparison matrix chips */
+.rr-sig-chips { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .15rem; }
+.rr-sig-chip { font-style: normal; padding: .08rem .4rem; border-radius: 999px; font-size: .68rem; font-weight: 700; }
+.rr-sig-chip.is-match { background: #dcf0db; color: #205226; border: 1px solid #7aa87c; }
+.rr-sig-chip.is-miss { background: #f5e2df; color: #8c3128; border: 1px solid #d59d96; }
+
+/* Tile Tactician preview board */
+.rr-tile-layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; width: 100%; }
+.rr-tile-preview { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .5rem; border-radius: .75rem; background: #f5f2e9; border: 1px solid #d6dcd0; }
+.rr-tile-preview small { font-size: .7rem; font-weight: 700; color: #465d48; }
+.rr-tile-mini { display: grid; grid-template-columns: repeat(3, 24px); gap: 3px; }
+.rr-tile-mini span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: #fffdf8; border: 1px solid #cfd8cc; font-size: .72rem; font-weight: 800; color: #2c4330; }
+.rr-tile-mini span.is-empty { background: #e3dfd2; color: transparent; border-style: dashed; }
+.rr-tile.is-movable { box-shadow: inset 0 0 0 2px #6b9670; cursor: pointer; }
+
+/* Maze Garden explorer SVG & Wildlife Rescue compact badge */
+.rr-fig-explorer { width: 88%; height: 88%; display: block; margin: auto; }
+.rr-rescue-case { display: inline-flex; align-items: center; gap: .35rem; }
+.rr-rescue-case .rr-fig-explorer { width: 28px; height: 28px; margin: 0; flex: 0 0 28px; }
+.rr-lock-keypad button:last-child { grid-column: span 5; }
+
+/* Market Maker full storefront scene, SVG products & animated customer figures */
+.rr-market-scene {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: .65rem !important;
+  min-height: 11.5rem !important;
+  padding: .9rem !important;
+}
+.rr-market-scene > .rr-market-sign { justify-self: start; }
+.rr-market-scene > .rr-market-trend { justify-self: end; max-width: 16rem; }
+.rr-market-shelves {
+  grid-column: 1 / -1;
+  width: 100% !important;
+  justify-content: space-around !important;
+  gap: .4rem !important;
+}
+.rr-market-customers {
+  position: static !important;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: .5rem;
+  width: 100%;
+  padding: .45rem .35rem .15rem;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent, rgba(255,253,246,.48));
+  border-radius: .7rem;
+}
+@media (max-width: 560px) {
+  .rr-market-scene { grid-template-columns: minmax(0, 1fr) !important; }
+  .rr-market-scene > .rr-market-trend { justify-self: stretch; max-width: none; }
+}
+.rr-market-product-art svg { width: 42px; height: 42px; display: block; }
+.rr-shelf-svg svg { width: 28px; height: 28px; display: block; }
+.rr-market-shelf-item { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,253,246,.92); padding: .22rem .4rem; border-radius: .45rem; font-size: .64rem; font-weight: 700; color: #314834; }
+.rr-shop-customer { display: flex; flex-direction: column; align-items: center; text-align: center; animation: rr-cust-enter .38s ease-out; }
+.rr-shop-customer .rr-fig-customer { width: 42px; height: 52px; }
+.rr-shop-customer small { font-size: .64rem; font-weight: 800; color: #2b3f2f; background: rgba(255,253,246,.88); padding: 0 .3rem; border-radius: .3rem; }
+.rr-shop-bubble { font-size: .62rem; font-weight: 700; padding: .1rem .38rem; border-radius: .5rem; background: #fffdf8; border: 1px solid #c5d1c2; color: #2c4330; white-space: nowrap; margin-bottom: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+@keyframes rr-cust-enter { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+.rr-market-avatar .rr-fig-customer { width: 100%; height: 100%; display: block; }
+.rr-market-stock-bar { height: 5px; border-radius: 999px; background: #e3e8df; overflow: hidden; margin-top: 2px; }
+.rr-market-stock-bar i { display: block; height: 100%; background: #5a8460; transition: width .25s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-fx-dot, .rr-fx-float, .is-shake, .bp-grid.is-clear-flash, .nm-grid.is-merge-pop, .rr-shop-customer { animation: none !important; }
+  .mem-card-inner, .rr-vault-svg { transition: none !important; }
 }

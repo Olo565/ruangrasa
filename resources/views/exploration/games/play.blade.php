@@ -15,6 +15,7 @@
      data-audio-theme="{{ $game['audio_theme'] ?? 'puzzle' }}"
      data-audio-module-url="{{ asset('js/game-audio.js') }}?v={{ filemtime(public_path('js/game-audio.js')) }}"
      data-campaigns-module-url="{{ asset('js/minigames-batch5.js') }}?v={{ filemtime(public_path('js/minigames-batch5.js')) }}"
+     data-art-module-url="{{ asset('js/minigames-art.js') }}?v={{ filemtime(public_path('js/minigames-art.js')) }}"
      data-module-url="{{ asset('js/minigames.js') }}?v={{ filemtime(public_path('js/minigames.js')) }}"
      data-max-level="{{ $maxLevel }}"
      data-level-worlds='@json($game["worlds"] ?? [])'

@@ -4,9 +4,11 @@
 
   const fallbackEngineUrl = new URL('minigames.js', document.currentScript?.src || window.location.href).href;
   const fallbackCampaignsUrl = new URL('minigames-batch5.js', document.currentScript?.src || window.location.href).href;
+  const fallbackArtUrl = new URL('minigames-art.js', document.currentScript?.src || window.location.href).href;
   const fallbackAudioUrl = new URL('game-audio.js', document.currentScript?.src || window.location.href).href;
   let enginePromise = null;
   let campaignsPromise = null;
+  let artPromise = null;
   let audioPromise = null;
   let launcherPlaceholder = null;
 
@@ -66,9 +68,23 @@
       });
     }
 
+    if (!window.RRGameArt && !artPromise) {
+      artPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = gameRoot?.dataset.artModuleUrl || fallbackArtUrl;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { artPromise = null; reject(new Error('Ilustrasi game gagal dimuat.')); };
+        document.head.appendChild(script);
+      });
+    }
+
     enginePromise = Promise.all([
       Promise.resolve(audioPromise).catch(function () {
         // Audio is optional; a blocked audio asset must not block gameplay.
+      }),
+      Promise.resolve(artPromise).catch(function () {
+        // Visual art helper is optional; fallback keeps core gameplay functional.
       }),
       Promise.resolve(campaignsPromise),
     ]).then(function () { return new Promise(function (resolve, reject) {

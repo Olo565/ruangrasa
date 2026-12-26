@@ -43,7 +43,7 @@
                 <span class="small text-muted">{{ $completedTodayCount }}/{{ $todayChallenges->count() }}</span>
             </div>
             <div class="rr-exp-progress mb-2"><span style="width: {{ $challengePct }}%"></span></div>
-            <p class="small text-muted mb-0">{{ $today->translatedFormat('d F Y') }} Â· WIB</p>
+            <p class="small text-muted mb-0">{{ $today->translatedFormat('d F Y') }} · WIB</p>
         </div>
     </aside>
 
@@ -97,9 +97,9 @@
                 <article class="rr-exp-hub-card rr-exp-hub-card-accent">
                     <div class="rr-exp-card-icon"><i class="bi bi-controller" aria-hidden="true"></i></div>
                     <h2 class="rr-h h5">{{ $games->count() }} Mini Games</h2>
-                    <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>â€”lengkap dengan level berjenjang & audio.</p>
+                    <p class="small mb-3 opacity-75">Puzzle, memori, strategi, kata, hingga petualangan <strong>Detektif Emosi</strong>—lengkap dengan level berjenjang & audio.</p>
                     <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi Â· {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
+                        <span class="small fw-semibold opacity-75">{{ $metrics['games_played'] }} sesi · {{ $metrics['total_levels_completed'] ?? 0 }} level</span>
                         <a href="{{ route('exploration.games.index') }}" class="btn btn-light-on-dark btn-sm">Game Center <i class="bi bi-arrow-right ms-1"></i></a>
                     </div>
                 </article>
@@ -136,7 +136,7 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Tes & Kenali Dirimu</h2>
-                    <p class="text-muted mb-0">Sarana refleksi terstrukturâ€”bukan alat diagnostik atau pengganti pemeriksaan profesional.</p>
+                    <p class="text-muted mb-0">Sarana refleksi terstruktur—bukan alat diagnostik atau pengganti pemeriksaan profesional.</p>
                 </div>
             </div>
 
@@ -157,11 +157,11 @@
                         <p class="small mb-3">{{ $test['description'] }}</p>
                         <div class="small text-muted mb-3 d-flex flex-wrap gap-3">
                             <span><i class="bi bi-list-check me-1"></i>{{ count($test['questions']) }} pertanyaan</span>
-                            <span><i class="bi bi-clock me-1"></i>Â±{{ $test['estimated_minutes'] }} menit</span>
+                            <span><i class="bi bi-clock me-1"></i>±{{ $test['estimated_minutes'] }} menit</span>
                         </div>
                         @if ($latest)
                             <div class="rr-exp-last-result mb-3">
-                                <span class="small text-muted d-block">Hasil terakhir Â· {{ $latest->completed_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</span>
+                                <span class="small text-muted d-block">Hasil terakhir · {{ $latest->completed_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</span>
                                 <strong class="small">{{ $latest->level_label }}</strong>
                             </div>
                         @endif
@@ -212,7 +212,7 @@
             <div class="rr-exp-section-head">
                 <div class="min-w-0">
                     <h2 class="rr-h h3 mb-1">Mini Games RuangRasa</h2>
-                    <p class="text-muted mb-0">11 permainan berlevel dengan musik & efek suara, termasuk petualangan khas <strong>Detektif Emosi</strong>.</p>
+                    <p class="text-muted mb-0">{{ $games->count() }} permainan berlevel dengan musik & efek suara, termasuk petualangan khas <strong>Detektif Emosi</strong>.</p>
                 </div>
                 <a href="{{ route('exploration.games.index') }}" class="btn btn-primary btn-sm flex-shrink-0">Buka Game Center <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
@@ -244,7 +244,7 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Tantangan Harian</h2>
-                    <p class="text-muted mb-0">{{ $today->translatedFormat('l, d F Y') }} (Asia/Jakarta) Â· Berganti otomatis setiap hari, tanpa hukuman jika terlewat.</p>
+                    <p class="text-muted mb-0">{{ $today->translatedFormat('l, d F Y') }} (Asia/Jakarta) · Berganti otomatis setiap hari, tanpa hukuman jika terlewat.</p>
                 </div>
                 <span class="rr-badge">{{ $completedTodayCount }}/{{ $todayChallenges->count() }} selesai hari ini</span>
             </div>
@@ -331,7 +331,7 @@
                         <span class="small text-muted flex-shrink-0">{{ $item->challenge_date->translatedFormat('d M Y') }}</span>
                     </div>
                 @empty
-                    <p class="small text-muted mb-0">Belum ada tantangan yang ditandai selesai. Tidak apa-apaâ€”pilih satu aktivitas ringan kapan pun kamu siap.</p>
+                    <p class="small text-muted mb-0">Belum ada tantangan yang ditandai selesai. Tidak apa-apa—pilih satu aktivitas ringan kapan pun kamu siap.</p>
                 @endforelse
                 @endif
             </div>
@@ -342,13 +342,13 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Pertanyaan Refleksi Harian</h2>
-                    <p class="text-muted mb-0">Setiap jawaban langsung tersimpan ke <strong>Jurnal Emosi</strong> kamuâ€”tanpa membuat sistem jurnal ganda.</p>
+                    <p class="text-muted mb-0">Setiap jawaban langsung tersimpan ke <strong>Jurnal Emosi</strong> kamu—tanpa membuat sistem jurnal ganda.</p>
                 </div>
                 <a href="{{ route('journal.index') }}" class="btn btn-soft btn-sm"><i class="bi bi-journal-text me-1"></i>Buka Jurnal</a>
             </div>
 
             <div class="rr-panel rr-panel-arch mb-4">
-                <span class="rr-eyebrow d-block text-center">{{ $today->translatedFormat('l, d F Y') }} Â· Asia/Jakarta</span>
+                <span class="rr-eyebrow d-block text-center">{{ $today->translatedFormat('l, d F Y') }} · Asia/Jakarta</span>
                 <h3 class="rr-h h4 text-center mb-2">{{ $prompt['text'] }}</h3>
                 <p class="small text-muted text-center mb-4">{{ $prompt['hint'] }}</p>
 
@@ -407,7 +407,7 @@
             <div class="rr-exp-section-head">
                 <div>
                     <h2 class="rr-h h3 mb-1">Pencapaian & Lencana</h2>
-                    <p class="text-muted mb-0">Apresiasi ringan atas aktivitasmu di RuangRasaâ€”bukan ukuran kesehatan mental seseorang.</p>
+                    <p class="text-muted mb-0">Apresiasi ringan atas aktivitasmu di RuangRasa—bukan ukuran kesehatan mental seseorang.</p>
                 </div>
                 <span class="rr-badge">{{ $unlockedCount }}/{{ $totalAchievements }} terbuka</span>
             </div>
@@ -489,12 +489,12 @@
                             <div class="rr-exp-history-row">
                                 <div>
                                     <strong class="small d-block">{{ $g['title'] ?? $rec->game_slug }}</strong>
-                                    <span class="small text-muted">{{ ucfirst($rec->difficulty) }} Â· Skor {{ number_format($rec->score, 0, ',', '.') }}</span>
+                                    <span class="small text-muted">{{ ucfirst($rec->difficulty) }} · Skor {{ number_format($rec->score, 0, ',', '.') }}</span>
                                 </div>
                                 <span class="small text-muted">{{ $rec->played_at->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }}</span>
                             </div>
                         @empty
-                            <p class="small text-muted mb-0">Belum ada permainan tercatat. Coba salah satu dari 11 mini games untuk memulai.</p>
+                            <p class="small text-muted mb-0">Belum ada permainan tercatat. Coba salah satu dari {{ $games->count() }} mini games untuk memulai.</p>
                         @endforelse
                     </div>
                 </div>
@@ -505,7 +505,7 @@
                             <li>Kamu telah mencatat <strong>{{ $metrics['moods_logged'] }}</strong> check-in perasaan secara keseluruhan.</li>
                             <li>Kamu telah membuka <strong>{{ $unlockedCount }}</strong> dari <strong>{{ $achievements->count() }}</strong> lencana apresiasi.</li>
                             <li>Semua riwayat tes, game, tantangan, dan refleksi tidak pernah dibandingkan dengan pengguna lain.</li>
-                            <li>Tidak ada hukuman ketika kamu mengambil jedaâ€”kamu boleh kembali kapan saja sesuai ritmemu.</li>
+                            <li>Tidak ada hukuman ketika kamu mengambil jeda—kamu boleh kembali kapan saja sesuai ritmemu.</li>
                         </ul>
                     </div>
                 </div>
